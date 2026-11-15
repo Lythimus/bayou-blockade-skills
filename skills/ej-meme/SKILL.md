@@ -181,6 +181,9 @@ Where photos come from:
   imagery is public domain. Copernicus/Sentinel and EOX require attribution, and some EOX
   years are non-commercial share-alike, so check the source's terms. Crop tight to the
   facility; a whole parish at slot size is just green.
+- **A map of who lives next to it:** `bayou:ej-map` renders the zip or radius shaded by
+  EJI, SVI or CEJST with the facilities marked, on a public-domain USGS basemap. Use the
+  social PNG as a slot photo or a standalone image; its source line stays in the picture.
 - **Site plans and drawings from the permit file:** `bayou:permit-drawing-sheet-finder`
   plus the OCR'd permit PDFs, rendered to PNG. These are public records.
 - **The campaign's own photos:** a flare, smoke over the levee, standing water, the

@@ -1,0 +1,23 @@
+# <Site name> website
+
+Source for <domain>. Built and deployed with the `bayou:campaign-site` skill; read it
+before working here.
+
+- Edit `site.json` and `src/`. Never edit `dist/` (generated, gitignored, the only thing
+  uploaded).
+- `python3 build.py` builds and checks. `./deploy.sh` is a dry run; `./deploy.sh --go`
+  uploads, and only after the user has seen the dry run in this conversation.
+
+## Who runs this site
+<One paragraph: who the authors are, whether the campaign is an organization, what may
+and may not be said about them. Point to the private profile if one exists; nothing
+from it goes on the site unless the authors already made it public or approved it.>
+
+## Voice
+<Register, reading level, any writing-style skill to apply, words to avoid.>
+
+## Campaigns and their research folders
+
+| Slug | Project folder | Vetted fact base |
+|---|---|---|
+| example | ../projects/example | ../projects/example/campaign/fact-base.md |

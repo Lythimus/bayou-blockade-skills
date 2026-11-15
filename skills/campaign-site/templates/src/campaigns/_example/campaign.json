@@ -1,0 +1,41 @@
+{
+  "title": "Example rezoning",
+  "place": "Town name",
+  "headline": "Plain statement of what is at stake, in the reader's terms",
+  "lede": "One or two sentences: what is proposed, who decides, and what you are asking people to do.",
+  "summary": "One-line summary for the docket and link previews.",
+  "decided_by": "Planning & Zoning Commission, then Parish Council",
+  "case": "Case 2026-00-R",
+  "status": "open",
+  "status_text": "Hearing ahead",
+  "status_detail": "",
+  "status_checked": "2026-01-01",
+  "og_image": "img/og.jpg",
+  "share_text": "The share line people copy into Nextdoor: what, when, the ask.",
+  "notice": {
+    "kind": "zoning",
+    "title": "Public hearing",
+    "subtitle": "Zoning change",
+    "rows": [["Request", "C-3 to M-2"], ["Area", "100 acres, Example Rd."]]
+  },
+  "action": {
+    "type": "hearing",
+    "deadline": "2026-12-03T18:00",
+    "date_confirmed": false,
+    "body": "Planning & Zoning Commission",
+    "where": "Council Chambers, Courthouse, 123 Main St., Town",
+    "ask": "Ask the Commission to recommend denial.",
+    "how": ["Arrive a few minutes early and sign in", "Give your name and address", "Make one point; you have three minutes"],
+    "calendar_title": "Example rezoning hearing"
+  },
+  "secondary_actions": [
+    {
+      "type": "email",
+      "heading": "Can't come? Write to the Commission",
+      "ask": "Send a short comment before the hearing.",
+      "comment": {"to": ["planning@example.gov"], "subject": "Case 2026-00-R: please recommend denial", "template": "comment.txt"}
+    }
+  ],
+  "extra_scripts": [],
+  "extra_styles": []
+}

@@ -170,7 +170,8 @@ Each post gets:
   facts (Step 4) — grounded, not invented; every hard claim traces back to the research.
 - A bracketed image-suggestion line describing what photo/graphic would pair with the
   post (text description only — this skill does not generate images; for TRI release
-  charts sized for social posts, see `bayou:tri-release-report` and name the chart file
+  charts sized for social posts, see `bayou:tri-release-report`, and for a map of the
+  zip or radius shaded by EJ index with the plants on it, `bayou:ej-map`; name the image file
   in the suggestion line; for a meme to run under the post, the user can run
   `bayou:ej-meme --mode in-post --post <this post>` afterwards).
 - A CTA block — every post must end with a concrete call to action, never a vague
@@ -247,6 +248,11 @@ Every campaign needs *a* clear ask, but which one depends on what Step 4 found a
 The final post additionally includes a copy/paste, personalizable action template
 matching whichever CTA Step 7 selected (a comment-language template, or an RSVP-style
 hearing reminder if the CTA is hearing attendance), plus a closing "share this" line.
+
+If the campaign has a page built with `bayou:campaign-site`, link its permanent
+`/campaigns/<slug>/` URL rather than the homepage (the homepage changes when another
+campaign is featured), and keep the post's ask and date identical to the page's
+`action` block.
 
 ## Step 8: Assemble the file
 

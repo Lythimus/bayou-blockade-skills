@@ -111,6 +111,32 @@ for g in json.load(sys.stdin):
 
 Common `gas_id` values observed live: `1` = CO2, `2` = CH4, `3` = N2O. Note that `co2e_emission` is already CO2-equivalent (methane and N2O are pre-converted using their global warming potentials) — do not re-multiply by a GWP factor.
 
+## Every facility in an area (`ghgrp_area.py`)
+
+For a cumulative-burden argument ("these plants within 4 miles emit X t CO2e"), list every
+GHGRP facility within a radius or bounding box with its subpart-table total in one run:
+
+```bash
+G="${CLAUDE_PLUGIN_ROOT}/skills/epa-ghgrp-search/ghgrp_area.py"
+python3 "$G" --lat 29.97 --lon -90.38 --radius-mi 4            # text, largest first, with a combined total
+python3 "$G" --bbox -90.5,29.9,-90.3,30.05 --state LA --json > ghg.json
+```
+
+- It reads `PUB_DIM_FACILITY` for each `--state` (default LA; repeat near a state line), keeps
+  facilities inside the area by their reported coordinates, and sums
+  `PUB_FACTS_SUBP_GHG_EMISSION` for each, so the trap above is handled.
+- Without `--year` it uses the newest year with rows. Envirofacts answers an unpublished year
+  with an empty list rather than an error, so the script probes downward from last year.
+- A facility with no subpart rows prints "no subpart rows" and is left out of the combined
+  total; say how many were left out.
+- Exit status: 0 checked, 2 a source failed (not checked), 4 no facility in the area.
+- The `--json` file feeds `bayou:ej-map --ghg ghg.json`, which draws the facilities sized by
+  CO2e over an EJ tract map.
+
+Verified 2026-11-15: 15 facilities within 4 mi of 29.97, −90.38 for 2023, 13,114,698 t CO2e
+combined (four with no subpart rows); Norco Manufacturing Complex 1005911 at 4,143,881 t,
+matching the citation below.
+
 ## How to present results
 
 1. **Facility identification**: `facility_id`, name, parent company, address/coordinates, `frs_id`.

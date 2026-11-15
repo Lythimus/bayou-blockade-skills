@@ -1,0 +1,15 @@
+{
+  "name": "Campaign Name",
+  "base_url": "https://example.org",
+  "description": "Residents watching permits and rezonings in our parish, and showing up when it counts.",
+  "kit_url": "https://example.kit.com",
+  "timezone": "America/Chicago",
+  "active": "example-rezoning",
+  "og_image": "assets/og-default.jpg",
+  "nav": [["Campaigns", "/campaigns/"], ["About", "/about/"]],
+  "footer_html": "<p>Short line on who runs this site and that it is not an organization, if it isn't one.</p>",
+  "redirects": {
+    "/old-page.html": "/campaigns/example-rezoning/"
+  },
+  "copy_to_root": []
+}

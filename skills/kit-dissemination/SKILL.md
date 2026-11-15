@@ -264,6 +264,8 @@ Only proceed if the user's request to send is unambiguous and given as its own a
 
 ## Pairing with other bayou skills
 
+- `bayou:campaign-site` — link the campaign's permanent `/campaigns/<slug>/` page, not
+  the homepage, and keep the email's ask and date the same as the page's `action` block.
 - `bayou:toxic-truth-teller-style` — apply only if the user explicitly asks for that
   voice by name; don't assume it for every campaign.
 - Project-level `neighbor-impact-log.md`-style documents (where they exist) are a

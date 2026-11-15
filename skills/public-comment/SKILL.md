@@ -477,7 +477,11 @@ curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" -m 90 "https://web.arch
 A 302 with a `web.archive.org/web/<timestamp>/...` location is the archived copy. Anything else
 (a 429, a 5xx, a timeout) means it was not saved; say so and leave the footnote unchanged. This
 does not work for EDMS documents, SONRIS pages, or the results of a data query, none of which
-the Archive can capture; those must be attached as exhibits. For more than a handful of pages,
+the Archive can capture; those must be attached as exhibits. A tract map from `bayou:ej-map`
+is one such exhibit: embed its print PDF in the render with
+`![caption](<OUT>/ej-map-<layer>-print.pdf){width=100%}`, write the caption from its
+`MAP-<layer>.md` (source, field, vintage, retrieval date), and attach `tracts-<layer>.csv` so
+every shaded value is in the record. For more than a handful of pages,
 or for Archive.today as a second copy, see the `web-archiving` skill under "External skills and
 MCP servers" in `${CLAUDE_PLUGIN_ROOT}/README.md`.
 

@@ -28,6 +28,7 @@ $WORK/results/<stem>/results.json    # raw Surya -- single-witness geometry/conf
 $WORK/canonical/<stem>.json          # merged, per-line, with agreement + provenance
 $OUT_TXT/<stem>.txt                  # rendered from canonical, with page markers
 $WORK/tables/<stem>.json             # which pages look like tables (detect-table-pages.py)
+$WORK/maps/<stem>.json               # which pages look like maps/drawings/graphs/photos (detect-map-pages.py)
 $OUT_TXT/<stem>.azure.txt            # only after an Azure run: Azure's reading, tables as rows
 ```
 
@@ -93,8 +94,8 @@ inside that call.** The Bash call then returns as soon as the wrapper background
 pipeline was observed dying after its first file.
 
 Attach a `Monitor` to the background job's output, watching for `[OCR] done|FAIL|ALL DONE`,
-`[tables]` and `Traceback|Error` — each is one stdout line, so Monitor surfaces progress and
-crashes without polling. Each done stem is followed by a `[tables]` line (see "Tables" below);
+`[tables]`, `[maps]` and `Traceback|Error` — each is one stdout line, so Monitor surfaces progress and
+crashes without polling. Each done stem is followed by a `[tables]` line (see "Tables" below) and a `[maps]` line (see "Maps, drawings and graphs" below);
 collect those and act on them once the batch finishes, not one at a time.
 
 **Stopping a run.** `ocr-pipeline.sh` `exec`s into `lib/backend-local.sh` (or `lib/backend-remote.sh`), so
@@ -436,13 +437,67 @@ even when the surrounding cell reads above 90%, and both struggle with non-stand
 checkbox gets the same escalation treatment as a contested number — `bayou:ocr-verify` narrows
 candidates with Azure's `selection_mark`, it doesn't settle them outright.
 
+## Maps, drawings and graphs (read visually; no reader here extracts them)
+
+Surya reads a map's labels as scattered short fragments, MinerU crops a figure to an image file and
+reads nothing in it, and Azure `prebuilt-layout` returns the page text but not what a hatched polygon
+or a blue line means. Numbers on these pages (acres per polygon, feet per segment, a fill-volume
+box in a title block) come out garbled: in one run a "±2.9 Ac" label was read as "42.9", and a
+sheet of nine acreage rows came out as "AREA|AREA|AREA". Azure's table pass does not fix it. The only
+reliable reading is to render the page and look at it.
+
+Every tier runs `detect-map-pages.py` after the table detector and prints:
+
+```
+[maps] <stem>: <k>/<n> pages look like maps/drawings/graphs (<spec>) -> review: pages|none
+[maps] <stem>: by kind -- drawing: <spec>, map: <spec>, photo: <spec>
+```
+
+It also writes `$WORK/maps/<stem>.json` (per-page features and kind). It reads only Surya's
+geometry and text, so it is free and deterministic. Kinds: `map`, `drawing` (plan view, cross
+section, title block), `graph`, `photo` (a photo sheet, only worth a look for its captions) and
+`sparse` (no cue, but nothing on the page except short labels). Rerun it standalone on an older
+work dir: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/document-ocr/detect-map-pages.py <WORK_DIR> [--stem <stem> ...]`.
+
+**It is a first pass.** Checked by eye on six scanned USACE permit files, it found the figure, plan
+sheet, aerial and photo pages and dropped the table pages. It misses a soil map whose legend is
+mostly text, and a PJD form that carries a scale and a credit can still be flagged. A `[maps]`
+list is where to look, not a verdict.
+
+### What to do with a flagged batch
+
+Don't spend effort on every flagged page. Triage by kind, then pick the ones whose numbers matter.
+A series of 40 near-identical map tiles (ML1, ML2, ...) is rarely worth a page-by-page reading when
+the same figures appear in an acreage table on a nearby page; extract that table instead (Azure).
+A single delineation map, plan sheet or title block with totals is worth it.
+
+1. Render each chosen page upright, at 150-200 dpi: `pdftoppm -r 150 -png -singlefile -f <p> -l <p> <pdf> <out>`.
+   If the sheet is rotated in the PDF, rotate it (`sips -r 90|270 <png>` on macOS) and read the text
+   direction first: text reading bottom-to-top needs a 90 degree clockwise rotation.
+2. Read the legend, labelled values, scale and title block off the image. Crop the title block or
+   a dense label area at 200 dpi when it is too small to read.
+3. Check the arithmetic the sheet allows: labelled polygons against the legend total, listed
+   segment lengths against the stated linear feet, lot acreages against the table. A sheet that
+   sums is read right; one that doesn't is read wrong or is itself inconsistent.
+4. Store the result next to the source, in the project's own maps location, with: the image; a
+   record carrying source PDF and page, preparer, date and revision, scale, whether it is
+   georeferenced, how it was read, and what is still unchecked; and one row per labelled value in a
+   CSV keyed by map id and feature id. State the legend, don't paraphrase it. Say plainly when two
+   versions of a figure exist (a 7/14 and a 9/15 figure) and which one supersedes.
+5. Record what the OCR `.txt` got wrong on that page, so a later reader doesn't cite the `.txt`.
+
+Never infer a map's geometry or the relationship between two maps (same tract? same footprint?)
+from labels alone. Without coordinates on both, say it is unestablished.
+
 ## When it finishes
 
 On `[OCR] ALL DONE (<n> files) -> <OUT_TXT>`, list the produced `.txt` files. If the summary line
 reports any degraded stems, or the run's console output has `[coverage]` warnings, treat those
 documents as suspect before analysis starts — see below. If any `[tables]` line said `pages` or
 `whole`, offer Azure for those stems now, per "Tables → Azure Document Intelligence" above, before
-anyone quotes a number from a table page of `<stem>.txt`. The natural next steps:
+anyone quotes a number from a table page of `<stem>.txt`. If a `[maps]` line said `pages`, offer to
+render and read the pages that carry numbers, per "Maps, drawings and graphs" above, before anyone
+quotes a number from a map page. The natural next steps:
 `/bayou:ocr-validate <work-dir>` to flag arithmetic/plausibility candidates cheaply, then
 `/bayou:permit-analysis <file1.txt> [file2.txt ...] [--project-info <path>]` — using
 `bayou:ocr-verify` during its verify pass whenever a citation needs resolving with evidence rather

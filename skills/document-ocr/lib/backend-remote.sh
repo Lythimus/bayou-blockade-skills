@@ -19,6 +19,7 @@ VALIDATE="$DOC_OCR_DIR/validate-surya-json.py"
 RENDERTXT="$DOC_OCR_DIR/render-txt.py"
 COVERAGE="$DOC_OCR_DIR/check-reader-coverage.py"
 DETECT_TABLES="$DOC_OCR_DIR/detect-table-pages.py"
+DETECT_MAPS="$DOC_OCR_DIR/detect-map-pages.py"
 
 IN="${1:?Usage: backend-remote.sh <IN_DIR_OR_PDF> <OUT_TXT> <WORK>}"
 OUT_TXT="${2:?Usage: backend-remote.sh <IN_DIR_OR_PDF> <OUT_TXT> <WORK>}"
@@ -216,6 +217,8 @@ land_stem() {
   reader_list="$(IFS=,; echo "${landed_readers[*]}")"
   echo "[OCR] done $stem ($DONE_COUNT/$TOTAL) [readers: $reader_list]"
   python3 "$DETECT_TABLES" "$WORK" --stem "$stem" || true
+  # Runs after the table detector: it reads $WORK/tables/<stem>.json to tell table pages from maps.
+  python3 "$DETECT_MAPS" "$WORK" --stem "$stem" || true
 
   if [ "${#landed_readers[@]}" -lt "${#EXPECTED_READERS[@]}" ]; then
     local missing=()

@@ -288,5 +288,18 @@ fingerprint produces exit 3, not exit 2, and re-running the CAPTCHA solve won't 
   checks this itself (exit 3, file not written) rather than saving it silently; if it
   slipped through anyway, `file <path>` will show `HTML document` instead of `PDF
   document`.
+- **Exit 3 on one document while the rest of the batch succeeds** is usually a document
+  stored as HTML, not a block. Correspondence filed as EXTERNAL COMMENTS is sometimes an
+  Outlook email saved as Word HTML (P20090805 doc 2936668, 2026-11-11). Its Info and View
+  icons are the plain-page icon, not the PDF one. `&nativeFile=True` returns the same HTML.
+  Don't retry it. Read it in the user's browser instead (Claude in Chrome: an in-page
+  `fetch` of the `redirectUrl.jsp` URL, then `DOMParser` and `innerText`). To keep the
+  file, have the user save it: a download started by script in their tab waits for them,
+  and it doesn't save silently. The saved copy shows email addresses as
+  "[email protected]" (the site obfuscates them).
+- **Saved file names aren't the `dDocname`.** The server's Content-Disposition name is often
+  a different number (`dDocname=1221099` saved as `8022758.pdf`). Map files to documents
+  from the run's `[n/N] … dDocname=<id> … -> <file>` lines before renaming. Don't infer the
+  mapping from the names.
 
 $ARGUMENTS

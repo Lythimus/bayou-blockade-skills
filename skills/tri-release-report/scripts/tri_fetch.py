@@ -332,6 +332,7 @@ def cmd_radius(a):
             fl = flags(r)
             f = facs.setdefault(r["2"], {"trifd": r["2"], "name": r["4"], "city": r["6"],
                                          "state": r["8"], "parent": r["15"],
+                                         "lat": flat, "lon": flon,
                                          "distance_mi": round(d, 2), "onsite_lb": 0.0,
                                          "air_lb": 0.0, "carcinogen_lb": 0.0, "onsite_g": 0.0,
                                          "form_a": 0})

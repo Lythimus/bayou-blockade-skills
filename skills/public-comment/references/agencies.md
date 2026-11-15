@@ -198,6 +198,7 @@ the clerk or planning office are the sources.
 - Speak as well if you can. R.S. 42:14(D) requires a comment period before a vote, and the body may set
   reasonable rules, such as time limits or sign-up. `bayou:hearing-prep --oral` prepares remarks.
 - No portal or tracking number should be assumed. Keep proof of delivery.
+- Ask staff for the **packet date**: the date a comment must arrive to go out with the agenda. It can fall before the staff report posts. For example, St. Charles Parish P&Z staff said by email (2026-11-13), for a 12/3/2026 Commission meeting, that comments received by Friday 11/20 (13 days ahead) go to the Commissioners with their agenda. Later comments are handed out at the meeting, and all go into the record and the case file. If the packet date comes before the staff report, send on the record as it stands and supplement after it posts. Whether a commission's case file goes to the council wasn't established.
 
 **Put in the RE line** the case number, ordinance number, agenda item and hearing date. These often differ
 between commission and council.

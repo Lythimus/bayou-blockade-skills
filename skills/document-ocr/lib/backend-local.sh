@@ -27,6 +27,7 @@ DOC_OCR_DIR="$(dirname "$SCRIPT_DIR")"
 RENDERTXT="${RENDERTXT:-$DOC_OCR_DIR/render-txt.py}"
 MERGE="$DOC_OCR_DIR/merge-canonical.py"
 DETECT_TABLES="$DOC_OCR_DIR/detect-table-pages.py"
+DETECT_MAPS="$DOC_OCR_DIR/detect-map-pages.py"
 # shellcheck source=proc.sh
 . "$SCRIPT_DIR/proc.sh"
 
@@ -119,20 +120,25 @@ while IFS= read -r -d '' pdf; do
     continue
   fi
 
-  # Surya's own output layout has varied across versions: some nest an extra "surya/"
-  # directory under --results_dir, some don't (same dual-path check as ocr-pipeline.sh).
-  results_json="$WORK/results/surya/$stem/results.json"
-  [ -s "$results_json" ] || results_json="$WORK/results/$stem/results.json"
+  # Surya names its output folder after the input filename up to the FIRST period, so a stem like
+  # "Industrial Dev. Board_9_30" lands in results/Industrial Dev/ (and two such files collide).
+  # Hand it a period-free alias and copy its results.json to results/<stem>/, the path the merge,
+  # ocr-verify and rerender all expect.
+  alias_stem="s$(printf '%s' "$stem" | md5 -q 2>/dev/null || printf '%s' "$stem" | md5sum | cut -d' ' -f1)"
+  results_json="$WORK/results/$stem/results.json"
 
   if [ ! -s "$results_json" ]; then
+    mkdir -p "$WORK/surya-in" "$WORK/results/$stem"
+    ln -sf "$pdf" "$WORK/surya-in/$alias_stem.pdf"
+    surya_pdf="$WORK/surya-in/$alias_stem.pdf"
     surya_log="$WORK/logs/$stem.surya.log"
     if ! run_child env PYTORCH_MPS_HIGH_WATERMARK_RATIO=1.6 RECOGNITION_BATCH_SIZE=16 \
-        "${SURYA_RUN[@]+"${SURYA_RUN[@]}"}" surya_ocr "$pdf" --results_dir "$WORK/results" \
+        "${SURYA_RUN[@]+"${SURYA_RUN[@]}"}" surya_ocr "$surya_pdf" --results_dir "$WORK/results" \
         >"$surya_log" 2>&1; then
       if grep -qE 'CERTIFICATE_VERIFY_FAILED|self-signed certificate|huggingface\.co' "$surya_log" \
           && run_child env PYTORCH_MPS_HIGH_WATERMARK_RATIO=1.6 RECOGNITION_BATCH_SIZE=16 \
              HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
-             "${SURYA_RUN[@]+"${SURYA_RUN[@]}"}" surya_ocr "$pdf" --results_dir "$WORK/results" \
+             "${SURYA_RUN[@]+"${SURYA_RUN[@]}"}" surya_ocr "$surya_pdf" --results_dir "$WORK/results" \
              >>"$surya_log" 2>&1; then
         : # offline retry succeeded
       else
@@ -140,7 +146,22 @@ while IFS= read -r -d '' pdf; do
         continue
       fi
     fi
-    [ -s "$results_json" ] || results_json="$WORK/results/$stem/results.json"
+    # Some Surya versions nest an extra "surya/" directory under --results_dir.
+    for cand in "$WORK/results/surya/$alias_stem/results.json" "$WORK/results/$alias_stem/results.json"; do
+      if [ -s "$cand" ]; then
+        # Surya keys the JSON by its own (alias) stem; the merge and ocr-verify read it by the real one.
+        python3 - "$cand" "$alias_stem" "$stem" "$results_json" <<'PY'
+import json, sys
+src, alias, stem, dst = sys.argv[1:]
+d = json.load(open(src))
+if alias in d and stem not in d:
+    d = {stem: d[alias]}
+json.dump(d, open(dst, "w"))
+PY
+        rm -rf "$WORK/results/$alias_stem" "$WORK/results/surya/$alias_stem"
+        break
+      fi
+    done
   fi
 
   if [ ! -s "$results_json" ]; then
@@ -174,6 +195,8 @@ while IFS= read -r -d '' pdf; do
 
   echo "[OCR] done $stem ($i/$TOTAL)"
   python3 "$DETECT_TABLES" "$WORK" --stem "$stem" || true
+  # Runs after the table detector: it reads $WORK/tables/<stem>.json to tell table pages from maps.
+  python3 "$DETECT_MAPS" "$WORK" --stem "$stem" || true
 done <"$FILELIST"
 
 echo "[OCR] ALL DONE ($TOTAL files) -> $OUT_TXT"

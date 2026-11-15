@@ -159,9 +159,17 @@ CUP number. To find where a permit is, read its AUTHORIZATIONS document. Confirm
   after-the-fact CUP with its own `P` number, which is named in the enforcement letter or
   chronology. Search that number by `xRefNum` too. Its AUTHORIZATIONS document lists the
   unpermitted work, the mitigation and the penalty. For P20070461 that permit was P20090014.
-- **Results come newest first.** About 20 rows show per search page, so an old permit's
-  original APPLICATION may not be on page 1. The newest AUTHORIZATIONS and enforcement rows
-  are what matter.
+- **Results come newest first, 20 to a page, and a saved search holds only page 1.** Check
+  the pagination label in the HTML (`a-IRR-pagination-label`, e.g. "1 - 20 of 43") before
+  calling a list complete. An old permit's APPLICATION, plats and the State's own field
+  report are usually past row 20. In P20090805 the Biological Investigation Report (the
+  State's wetland acreage) was row 29 of 43. The interactive report's "Rows" selector
+  (`#DR_IR_row_select`) goes up to 50, which shows most permits on one page. `sonris_get.js`
+  can't page an APEX report. The tested way (2026-11-11) is the user's own browser through
+  Claude in Chrome: open the search URL in a new tab (it loads without a CAPTCHA if the user
+  has passed one recently), set the selector to 50 and dispatch `change`, wait a few
+  seconds, then read the rows from `table.a-IRR-table tr`. Then download the new
+  `dDocname`s with `sonris_get.js --url-file` as usual.
 
 If a step stops with exit 4 (the browser window died), resume from the
 `sonris_resume_<ts>.txt` it writes once the cause is known. Don't relaunch in a loop.

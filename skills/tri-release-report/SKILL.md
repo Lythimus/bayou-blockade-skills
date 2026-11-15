@@ -188,6 +188,9 @@ Write for the user:
    `![caption](path){width=100%}`.
 5. Cross-links: `bayou:epa-echo-search` (compliance), `bayou:ejscreen-report` (demographics
    for the same radius), and `bayou:epa-ghgrp-search` (CO2/CH4, which TRI omits).
+   `bayou:ej-map --tri <OUT>/summary.json` puts the radius-mode facilities on a map of EJ
+   tracts, sized by on-site pounds. It reads each facility's `lat` and `lon` from
+   `summary.json`; summaries written before those fields were added must be re-fetched.
 6. **Louisiana: reconcile against ERIC.** `bayou:ldeq-eric-emissions` `eric.py facility <AI>` has the
    state-certified toxic air pollutant emissions (lb) for the same years.
    - **What to compare.** Use TRI *air* releases only (fugitive plus stack), the same year, joined on the

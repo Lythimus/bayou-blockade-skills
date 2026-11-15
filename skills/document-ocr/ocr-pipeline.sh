@@ -40,6 +40,7 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RENDERTXT="${RENDERTXT:-$SCRIPT_DIR/render-txt.py}"
 DETECT_TABLES="$SCRIPT_DIR/detect-table-pages.py"
+DETECT_MAPS="$SCRIPT_DIR/detect-map-pages.py"
 # shellcheck source=lib/proc.sh
 . "$SCRIPT_DIR/lib/proc.sh"
 
@@ -237,6 +238,8 @@ while IFS= read -r -d '' pdf; do
 
   echo "[OCR] done $stem ($i/$TOTAL)"
   python3 "$DETECT_TABLES" "$WORK" --stem "$stem" || true
+  # Runs after the table detector: it reads $WORK/tables/<stem>.json to tell table pages from maps.
+  python3 "$DETECT_MAPS" "$WORK" --stem "$stem" || true
 done < "$FILELIST"
 
 echo "[OCR] ALL DONE ($TOTAL files) -> $OUT_TXT"

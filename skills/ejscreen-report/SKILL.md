@@ -1,6 +1,6 @@
 ---
 name: ejscreen-report
-description: Pull EPA EJScreen environmental-justice indicators (demographics, pollution burden, proximity scores) for a point or radius, from a live community-hosted mirror of the official dataset or a block-weighted EJAM buffer report (state and national percentiles, EJ indexes, RSEI), and corroborate a facility's demographics against EPA ECHO's official ACS profile; add CDC/ATSDR's Social Vulnerability Index 2022 for the tract (overall and four themes, national percentile ranks) as a second, federally hosted vulnerability index
+description: Pull EPA EJScreen environmental-justice indicators (demographics, pollution burden, proximity scores) for a point or radius, from a live community-hosted mirror of the official dataset or a block-weighted EJAM buffer report (state and national percentiles, EJ indexes, RSEI), and corroborate a facility's demographics against EPA ECHO's official ACS profile; add CDC/ATSDR's Social Vulnerability Index 2022 for the tract (overall and four themes, national percentile ranks) as a second, federally hosted vulnerability index; CDC/ATSDR's Environmental Justice Index 2024 (overall, social, environmental, health and climate modules and their domains) and CEJST v2.0's disadvantaged designation and named burden thresholds (archived; offline since January 2025) for the tract at a point, every tract in a radius, a ZIP code with each tract's share of it, or a whole parish
 allowed-tools: Bash, AskUserQuestion
 ---
 
@@ -220,6 +220,120 @@ point.
 - Don't confuse it with the social vulnerability rating inside FEMA's National Risk Index
   (`bayou:fema-flood` `nri.py`), which comes from a different index.
 
+## Area options for Steps 5–6 (`arcgis_area.py`)
+
+`eji.py` and `cejst.py` take the same area flags: `--lat --lon [--radius-mi]` (the tract at a
+point, or every tract touching a radius), `--zcta 70047` (a ZIP code, as the Census 2020 ZIP
+Code Tabulation Area from TIGERweb), `--bbox w,s,e,n`, or `--geoid-prefix 22089` (a whole parish
+or state). Output is text, or `--csv`, `--json`, `--geojson` (tract polygons).
+
+**Run zip queries under `uv` with shapely**, so each tract's share of the zip is computed:
+
+```bash
+uv run --no-project --with shapely python -I "${CLAUDE_PLUGIN_ROOT}/skills/ejscreen-report/eji.py" --zcta 70047
+```
+
+An ArcGIS "intersects" query returns every tract touching the zip, including ones that share
+only a boundary line. For 70047, nine tracts touch it and four are part of it. The scripts mark
+a tract as an edge sliver, and leave it out of the text report, when under 5% of the tract is
+inside the zip **and** it covers under 1% of the zip. Under plain `python3` (no shapely) the
+shares are not computed and every touching tract is listed: say so if you report from that.
+Shares are planar in Web Mercator; at one zip's scale the error is well under a percent.
+
+Exit status for both scripts: 0 checked, 2 the source failed (say "not checked", never
+"none"), 4 nothing found (a bad zip, or outside coverage).
+
+## Step 5: CDC/ATSDR Environmental Justice Index 2024 (tract)
+
+EJI is CDC/ATSDR's cumulative-impacts index. It combines social vulnerability, environmental
+burden and health vulnerability for each 2020 census tract, with a climate burden module
+alongside. CDC hosts it (`onemap.cdc.gov`, no key). The ACS inputs are 2018–2022; other inputs
+and every indicator are listed in the
+[EJI 2024 Technical Documentation](https://www.atsdr.cdc.gov/place-health/media/pdfs/2024/10/EJI_2024_Technical_Documentation.pdf).
+
+```bash
+E="${CLAUDE_PLUGIN_ROOT}/skills/ejscreen-report/eji.py"
+python3 "$E" --lat 29.967 --lon -90.365 [--radius-mi 1]
+uv run --no-project --with shapely python -I "$E" --zcta 70047 [--csv]
+python3 "$E" --geoid-prefix 22089 --csv          # every tract in St. Charles Parish
+```
+
+What it reports, per tract:
+
+| Module | Field | What it measures |
+|---|---|---|
+| Overall EJI | `RPL_EJI` | social + environmental + health modules combined |
+| Social-Environmental Ranking | `RPL_SER` | social + environmental only |
+| EJI + Climate Burden | `RPL_EJI_CBM` | the overall EJI with the climate module added |
+| Social Vulnerability Module | `RPL_SVM` | domains: minority status, socioeconomic status, household characteristics, housing type |
+| Environmental Burden Module | `RPL_EBM` | domains: air pollution, potentially hazardous and toxic sites, built environment, transportation infrastructure, water pollution |
+| Health Vulnerability Module | `F_HVM` | count of 5 health flags (see below) |
+| Climate Burden Module | `RPL_CBM` | domains: extreme heat, wildfire, extreme weather events |
+
+The text report lists every domain at or above 0.75 by name.
+
+- **Ranks are national percentile ranks among U.S. tracts, 0 to 1.** "0.82" means the tract
+  ranks higher than about 82% of U.S. tracts.
+- **HVM is not a percentile.** It counts five flags (asthma, cancer, coronary heart disease,
+  poor mental health, diabetes), each set when the tract's CDC PLACES estimate is in the top
+  third of U.S. tracts. `RPL_HVM` is that count times 0.2. Report it as "4 of 5 health flags
+  (asthma, ...)", never as "the 80th percentile."
+- **0.75 is a convention, not a CDC threshold.** The script marks ranks at or above 0.75 as
+  HIGH (the top quarter, the cut EJDAP also uses). CDC sets no EJI screening threshold; write
+  "in the top quarter of U.S. tracts", not "above the CDC threshold."
+- **-999 is "not computed".** It prints as n/a.
+- **Domain fields follow the service, not the document's order.** `RPL_CBM_DOM2` holds
+  wildfire (burn probability, smoke days) even though the Technical Documentation lists the
+  climate domains in another order. `eji.py`'s `DOMAINS` names each field by its contents.
+
+Verified 2026-11-15 for 70047: tract 622 (30% of the zip) is EJI 0.98, EBM 0.82, SVM 0.89,
+4 of 5 health flags; tract 624 (23%) is EJI 0.94, EBM 0.93; tracts 623.01 (31%) and 623.02
+(15%) are EJI 0.17 and 0.31. A population-blind "zip average" would hide that half the zip's
+area is in the top 6% nationally, so report tract by tract.
+
+## Step 6: CEJST v2.0 (2010 tract; historical record)
+
+The Climate and Economic Justice Screening Tool identified disadvantaged communities for the
+Justice40 initiative. **The federal government took it offline on January 22, 2025, and it no
+longer designates anything.** It is still evidence: a filed comment can say a tract "was
+identified as disadvantaged in CEJST v2.0 (December 2024)" and name the burdens behind that.
+
+The script queries the ArcGIS Living Atlas archive of the v2.0 data (credited to CEQ and the
+Public Environmental Data Partners copy at screening-tools.com; 74,134 tracts; no key, no
+download):
+
+```bash
+C="${CLAUDE_PLUGIN_ROOT}/skills/ejscreen-report/cejst.py"
+python3 "$C" --lat 29.967 --lon -90.365
+uv run --no-project --with shapely python -I "$C" --zcta 70047 [--csv | --json]
+```
+
+Per tract: whether it was identified as disadvantaged (and whether through neighbors, tribal
+overlap, or v1.0 grandfathering), the number of thresholds exceeded and categories, low-income
+status, and **which thresholds** by name. Threshold names come from the service's field aliases,
+read at run time.
+
+- **A threshold counts only with the socioeconomic test.** CEJST counts a burden only where it
+  is at or above the 90th percentile **and** the tract is low income (or, for workforce
+  criteria, has low high-school attainment). A tract at the 95th percentile for diesel PM that
+  is not low income exceeds zero thresholds. Don't present a raw burden percentile as a CEJST
+  threshold.
+- **2010 tracts.** CEJST uses 2010 census tracts; EJI and SVI use 2020 tracts. GEOIDs and
+  boundaries can differ. Never join CEJST rows to EJI or SVI rows by GEOID, and give CEJST its
+  own table.
+- **The archive's item description misdates the removal** ("January 2024"). The correct date
+  is January 22, 2025; cite that.
+
+Verified 2026-11-15 for 70047: 2010 tract 22089062200 exceeds 7 thresholds in 4 categories
+(building loss rate, population loss rate, share of properties at risk of flood in 30 years,
+diesel particulate matter, DOT transit barriers, proximity to RMP sites, diabetes); tract 22089062400 exceeds 6; tracts
+623.01 and 623.02 exceed 0.
+
+## Maps
+
+`bayou:ej-map` draws any of these indexes (and EJScreen low income or the demographic index)
+as a tract map for a zip, radius or site buffer, with TRI and GHGRP facilities on top.
+
 ## Field reference
 
 Raw indicators (facility/area's actual values):
@@ -247,7 +361,21 @@ Other prefixes present on the service, not requested by default above: `D2_`/`D5
 
 9. If Step 4 ran, give the SVI tract's overall and theme ranks in their own table, labeled "CDC/ATSDR SVI 2022, national ranks, census tract [FIPS]". Never merge them into the EJScreen block-group table.
 
-10. If the user needs a page or dataset EPA has taken down (the old EJScreen site, a removed technical document), the `internet-archive` MCP server listed under "External skills and MCP servers" in `${CLAUDE_PLUGIN_ROOT}/README.md` finds earlier captures. Check whether it is installed before suggesting it.
+10. If Step 5 ran, give EJI in its own table labeled "CDC/ATSDR EJI 2024, national percentile
+    ranks, 2020 census tracts", one row per tract with its share of the zip or radius. Show HVM
+    as a flag count with the flags named. Describe ranks at or above 0.75 as "top quarter of U.S.
+    tracts", never as exceeding a CDC threshold, and cite the Technical Documentation.
+
+11. If Step 6 ran, give CEJST in a separate table labeled "CEJST v2.0 (December 2024), 2010
+    census tracts", with the disadvantaged flag, thresholds exceeded and their names. State in
+    the same sentence that CEJST was taken offline January 22, 2025 and is cited as the record
+    of what v2.0 found, from the Living Atlas archive.
+
+12. For a zip, name the tracts treated as part of it and their shares, and say that edge-sliver
+    tracts were excluded and why. If shapely was unavailable, say every touching tract was
+    listed.
+
+13. If the user needs a page or dataset EPA has taken down (the old EJScreen site, a removed technical document), the `internet-archive` MCP server listed under "External skills and MCP servers" in `${CLAUDE_PLUGIN_ROOT}/README.md` finds earlier captures. Check whether it is installed before suggesting it.
 
 ### Citation format
 
@@ -256,6 +384,10 @@ Other prefixes present on the service, not requested by default above: `D2_`/`D5
 > **EPA EJAM site report**, [N]-mile radius around [lat], [lon], EJScreen v2.32 indicators, run on EDGI's public EJAM instance (ejamapi-84652557241.us-central1.run.app; PDF report via api.ejanalysis.com), retrieved [date]. Not an EPA-hosted URL. Population [N]; diesel PM [X]th percentile nationally ([Y]th in state).
 
 > **CDC/ATSDR Social Vulnerability Index 2022** (U.S. ranks), census tract 22093040500, St. James Parish, LA: overall 0.80; racial and ethnic minority status theme 0.94; 4 flags. Source: [CDC/ATSDR SVI 2022 FeatureServer](https://services3.arcgis.com/ZvidGQkLaDJxRSJ2/arcgis/rest/services/CDC_ATSDR_Social_Vulnerability_Index_2022_USA/FeatureServer) (retrieved 2026-10-23).
+
+> **CDC/ATSDR Environmental Justice Index 2024** (national percentile ranks), census tract 22089062200, St. Charles Parish, LA (30% of ZIP code area 70047): overall EJI 0.98; Environmental Burden Module 0.82; Social Vulnerability Module 0.89; 4 of 5 health vulnerability flags (asthma, coronary heart disease, poor mental health, diabetes). Source: [CDC/ATSDR EJI 2024 Data Service](https://onemap.cdc.gov/onemapservices/rest/services/EJI/EJI_2024_Data_Service/MapServer/0) (retrieved 2026-11-15); methods: [EJI 2024 Technical Documentation](https://www.atsdr.cdc.gov/place-health/media/pdfs/2024/10/EJI_2024_Technical_Documentation.pdf).
+
+> **Climate and Economic Justice Screening Tool v2.0** (December 2024; 2010 census tracts), tract 22089062200, St. Charles Parish, LA: identified as disadvantaged; 7 burden thresholds exceeded in 4 categories, including diesel particulate matter, proximity to Risk Management Plan sites, and share of properties at risk of flood in 30 years. CEJST was taken offline by the federal government on January 22, 2025; cited from the [ArcGIS Living Atlas archive of the v2.0 data](https://services.arcgis.com/jIL9msH9OI208GCb/arcgis/rest/services/CEJST_v2/FeatureServer/0) (credited to CEQ and Public Environmental Data Partners; retrieved 2026-11-15).
 
 > **EPA ECHO Detailed Facility Report**, [Facility Name] (FRS [RegistryID]), ACS demographic profile, 1-mile radius, [ACS block label, e.g. ACS2024], source: [echo.epa.gov](https://echo.epa.gov/detailed-facility-report?fid=[RegistryID]) (retrieved [date]). Population [N]; people of color [X]%; below low-income level [Y]%.
 

@@ -195,6 +195,19 @@ AIRNOW_API_KEY: <key>
 
 ---
 
+## Campaign site (SSH)
+
+Used by `bayou:campaign-site` to find the local site source and deploy its `dist/` folder
+with rsync. `CAMPAIGN_SITE_SSH_HOST` is an `~/.ssh/config` `Host` alias that carries the
+hostname, port (shared hosts often use a non-standard one) and key, so no key material
+lives here. See `skills/campaign-site/references/hosting.md`.
+
+CAMPAIGN_SITE_ROOT: /absolute/path/to/site
+CAMPAIGN_SITE_SSH_HOST: <ssh-config-host-alias>
+CAMPAIGN_SITE_REMOTE_ROOT: public_html
+
+---
+
 ## OCR Server (SSH)
 
 Used by `bayou:document-ocr` as the default backend (`OCR_BACKEND=remote`, or `auto` falling
