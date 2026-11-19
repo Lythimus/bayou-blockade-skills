@@ -1,0 +1,100 @@
+{
+  "_about": "Machine copy of references/complaint-routing.md. Edit both together; tests/test_incident_log.py checks that every phone number, email and URL here also appears in the reference.",
+  "checked": "2026-11-19",
+  "bodies": {
+    "911": {
+      "name": "Emergency services (911)",
+      "how": "Call 911.",
+      "phones": ["911"],
+      "anonymous": "n/a",
+      "note": "First, before logging, whenever anyone is hurt, a release is spreading, or people may need to shelter or leave."
+    },
+    "ldeq-phone": {
+      "name": "LDEQ Single Point of Contact (phone)",
+      "how": "Call SPOC; after hours leave a voicemail.",
+      "phones": ["225-219-3640", "225-342-1234"],
+      "hours": "Monday-Friday 8:00 AM-4:30 PM",
+      "urls": ["https://www.deq.louisiana.gov/emergency-radiation/single-point-of-contact"],
+      "anonymous": "yes (the online form refuses anonymous complaints; the phone line takes them)",
+      "note": "For odor, call while it is present and ask whether an inspector can take a Method 41 bag sample (LAC 33:III.2901.D, .G). Ask for the incident number."
+    },
+    "ldeq-form": {
+      "name": "LDEQ citizen complaint (online form)",
+      "how": "Online form; up to five attachments of 3 MB each.",
+      "urls": ["https://internet.deq.louisiana.gov/portal/ONLINESERVICES/FORMS/FILE-A-CITIZEN-COMPLAINT"],
+      "anonymous": "no (name, phone and email are required)",
+      "note": "Finalized investigation reports are stored in EDMS under the incident's T-number."
+    },
+    "ldeq-radiation": {
+      "name": "LDEQ radiation hotline",
+      "how": "Call immediately.",
+      "phones": ["225-765-0160"],
+      "anonymous": "not stated",
+      "note": "Both LDEQ complaint pages say radiological complaints go here, not to the form."
+    },
+    "nrc": {
+      "name": "National Response Center",
+      "how": "Call the hotline.",
+      "phones": ["1-800-424-8802"],
+      "urls": ["https://nrc.uscg.mil/"],
+      "anonymous": "not stated",
+      "note": "Anyone witnessing an oil spill or chemical release may call. Initial reports go into the yearly FOIA workbook (csb-nrc-hazmat)."
+    },
+    "usace": {
+      "name": "U.S. Army Corps of Engineers, New Orleans District (Regulatory, Jurisdiction and Enforcement Branch)",
+      "how": "Regulatory Request System (no login), or the Report of Violations Form mailed to CEMVN-RGJ, Rm 271, 7400 Leake Avenue, New Orleans, LA 70118-3651.",
+      "urls": ["https://rrs.usace.army.mil/rrs/", "https://www.mvn.usace.army.mil/Missions/Regulatory/Enforcement/"],
+      "anonymous": "yes, through RRS",
+      "note": "Needs a map locating the site, or the landowner's or contractor's contact. Northern parishes are outside MVN (V43)."
+    },
+    "ocm": {
+      "name": "Office of Coastal Management, Department of Conservation and Energy",
+      "how": "Violation Report Form, emailed to OCMInfo@la.gov or mailed to P.O. Box 44487, Baton Rouge, LA 70804-4487.",
+      "phones": ["(225) 342-7591"],
+      "emails": ["OCMInfo@la.gov"],
+      "urls": ["https://www.dce.louisiana.gov/assets/OCM/Interagency/ENF_COMPLIANCE/ComplaintForm2024.pdf"],
+      "anonymous": "yes (the form asks)",
+      "note": "Only for sites inside the Louisiana Coastal Zone. Latitude and longitude go in degrees, minutes and seconds."
+    },
+    "dce": {
+      "name": "Department of Conservation and Energy (oil and gas, pipelines, injection wells, E&P waste)",
+      "how": "Call; after hours use the 24-hour numbers.",
+      "phones": ["225-342-5540", "225-342-5515", "225-342-5505"],
+      "urls": ["https://www.dce.louisiana.gov/page/report-an-emergency"],
+      "anonymous": "not stated",
+      "note": "Oil spills also go to the NRC."
+    },
+    "epa": {
+      "name": "EPA, report an environmental violation",
+      "how": "Online tip form (English and Spanish).",
+      "urls": ["https://echo.epa.gov/report-environmental-violations"],
+      "anonymous": "not stated",
+      "note": "Escalation or a second channel. A tip creates no public record; follow-up is a FOIA request."
+    },
+    "parish": {
+      "name": "Parish government (code enforcement, permits, council office)",
+      "how": "Find the contact on the parish's own site; no parish channel is checked in this file.",
+      "anonymous": "varies",
+      "note": "Noise, nuisance, drainage, unpermitted local construction. St. Charles: scp-civics:scp-ordinances for the code section."
+    }
+  },
+  "types": {
+    "odor":      {"primary": ["ldeq-phone"], "also": ["ldeq-form", "parish", "epa"]},
+    "smoke":     {"primary": ["ldeq-form", "ldeq-phone"], "also": ["epa"]},
+    "flare":     {"primary": ["ldeq-form", "ldeq-phone"], "also": ["epa"]},
+    "dust":      {"primary": ["ldeq-form", "ldeq-phone"], "also": ["parish", "epa"]},
+    "noise":     {"primary": ["parish"], "also": [], "note": "LAC 33:III has no noise rule (searched 2026-11-19). Add LDEQ only if emissions came with it."},
+    "spill":     {"primary": ["nrc"], "also": ["ldeq-phone", "ldeq-form"]},
+    "sheen":     {"primary": ["nrc"], "also": ["ldeq-phone", "ldeq-form"]},
+    "release":   {"primary": ["nrc"], "also": ["ldeq-phone", "ldeq-form", "epa"]},
+    "fish-kill": {"primary": ["ldeq-phone", "ldeq-form"], "also": ["nrc"]},
+    "water":     {"primary": ["ldeq-form", "ldeq-phone"], "also": ["nrc"]},
+    "fill":      {"primary": ["usace"], "also": ["ocm", "parish"]},
+    "clearing":  {"primary": ["usace"], "also": ["ocm", "parish"]},
+    "coastal":   {"primary": ["ocm"], "also": ["usace"]},
+    "oil-gas":   {"primary": ["dce"], "also": ["nrc"]},
+    "pipeline":  {"primary": ["dce"], "also": ["nrc"]},
+    "radiological": {"primary": ["ldeq-radiation"], "also": []},
+    "other":     {"primary": ["ldeq-form", "ldeq-phone"], "also": ["epa", "parish"]}
+  }
+}

@@ -937,10 +937,11 @@ def cmd_alerts(a):
                 if x:
                     print(f"    {x}")
             print(f"    {h['url']}")
-        for g in gaps:
-            print(f"gap: {g}", file=sys.stderr)
         print(f"{len(hs)} hits {since}..{until}. A hit is a lead to read, not a finding.", file=sys.stderr)
     emit(hits, render)
+    # On stderr in both modes so --json callers (campaign-watch) can tell an unread meeting from a quiet one.
+    for g in gaps:
+        print(f"gap: {g}", file=sys.stderr)
 
 
 def distinctive(text):

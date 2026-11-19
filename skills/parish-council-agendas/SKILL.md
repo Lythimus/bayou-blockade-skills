@@ -28,7 +28,7 @@ A track st-bernard Z-2026-006              # docket through P&Z, introduction, h
 A get ascension 1702 --what packet --out ./agendas
 ```
 
-- `--json` and `--refresh` work on every command. Listings and PDFs are cached 6 hours under `~/.cache/bayou/parish-council-agendas/`, extracted text by file id and PDF hash. For a meeting more than 14 days past, the extracted text is reused without fetching the PDF again.
+- `--json` and `--refresh` work on every command. `alerts` prints `gap:` lines (meetings with no agenda yet, agendas that failed to parse) on stderr in both modes; `bayou:campaign-watch` reads them. Listings and PDFs are cached 6 hours under `~/.cache/bayou/parish-council-agendas/`, extracted text by file id and PDF hash. For a meeting more than 14 days past, the extracted text is reused without fetching the PDF again.
 - `get` stops before any single file over 25 MB. `track` and `alerts` add up the agenda PDFs not yet cached and stop if the total is over 25 MB, saying how much and from which body. Rerun with `--yes`, or narrow with `--since` (or `--body` for `alerts`). The first `track` in St. Bernard trips this: a year of council agendas is about 80 MB.
 - Exit codes: 2 bad arguments or a download over 25 MB without `--yes`; 3 unprobed parish, unknown meeting, or nothing found; 5 the platform is down or returned the wrong format.
 - **A keyword hit is a lead, not a finding.** Read the item and its attachments before citing it.

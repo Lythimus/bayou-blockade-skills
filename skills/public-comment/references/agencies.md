@@ -43,6 +43,18 @@ Court** within **30 days** after notice of the action is given. Request written 
 final decision in the letter so that clock starts cleanly. Do not confuse this with
 La. R.S. 30:2024, which governs the *applicant's* hearing request.
 
+**The 30 days run from the day LDEQ mails the notice** to the commenter, by ordinary mail, to the
+address in the comment (R.S. 30:2050.23(D): "effective when mailed"), not from the permit's date
+and not from receipt. Put a mailing address in every comment, keep the envelope, and run
+`bayou:decision-clock ldeq --ai <AI>` daily once a decision is pending: it reads the decision
+documents and any affidavit of mailing from EDMS. Filing doesn't stay the permit (2050.22(B)).
+
+**Title V permits have a second, federal clock.** After EPA's 45-day review, anyone may petition
+EPA to object within 60 days, on issues raised in the comment (42 U.S.C. 7661d(b)(2);
+`postures/title-v-petition.md`; `bayou:decision-clock titlev`). LDEQ can issue the permit before
+EPA's review ends, so the two clocks start on different days. Comments on a Title V permit should
+number every issue so the petition can cite comment and response pages (40 C.F.R. 70.12(a)(2)(v)–(vi)).
+
 **Known record quirks worth checking every time**
 - A permit may be absent from LDEQ's own live public-notices tracker even while its comment
   period is open. Check, and if it is missing, say so — it goes to notice adequacy.
@@ -70,6 +82,13 @@ Corps decisions run on a public-interest review balancing test, and NEPA applies
 alternatives analysis and cumulative-impact arguments have direct statutory purchase here in a
 way they do not in a Louisiana minor-source air permit.
 
+**Section 106** runs under 33 C.F.R. 325 Appendix C ("permit area", short SHPO and ACHP clocks)
+read beside 36 C.F.R. Part 800. The public notice states the Corps' current knowledge of historic
+properties (Appendix C ¶4.a). Consulting-party requests go to the project manager named in the
+notice, copied to the SHPO (`section106@crt.la.gov`). Argue it under `postures/section-106.md`,
+as its own letter or its own headed section; `la-species-cultural-review` Step 5 drafts the
+request.
+
 ---
 
 ## LADENR / Office of Coastal Management (LADENR-OCM)
@@ -78,6 +97,23 @@ Coastal Use Permits. The notice states the CUP number and deadline. Consistency 
 Louisiana Coastal Resources Program is the operative standard, and the coastal-use guidelines
 are the hook. Cross-reference CPRA Coastal Master Plan projects where a proposed activity
 conflicts with planned restoration or risk-reduction work.
+
+**After the decision** (R.S. 49:214.35, amended 2026): a written request for reconsideration to the
+secretary within **10 days** of the final permit's **posting on DCE's website**, and judicial review
+in the district court of the parish where the use is situated within **30 days** of the posting (or
+of the reconsideration decision). Nobody is mailed the start of the clock: watch the posting
+(`bayou:la-coastal-use-permits`, `bayou:campaign-watch`) and compute with `bayou:decision-clock
+compute cup-review <posting date>`. Any aggrieved person, or any other person adversely affected by
+the decision, may appeal (R.S. 49:214.30(D)), so the comment should say how the use affects the
+commenter.
+
+## LADENR / Office of Conservation (orders, Class VI)
+
+Suits over a Conservation order, rule or regulation go to the district court of the parish of the
+secretary's principal office, within **60 days** of the action, or for an adjudication within 60
+days after mailing of notice of the final decision (R.S. 30:12, amended 2025), after exhausting
+administrative remedies; review is on the record. Whether Class VI permit decisions are reviewed
+under this section is not established (`louisiana-hooks.md`).
 
 ---
 

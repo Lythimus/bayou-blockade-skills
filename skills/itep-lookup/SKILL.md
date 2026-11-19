@@ -22,6 +22,8 @@ S="${CLAUDE_PLUGIN_ROOT}/skills/itep-lookup"
 python3 "$S/fastlane.py" search Valero --parish "St. Charles"            # one row per project
 python3 "$S/fastlane.py" search Shell --parish "St. Charles" --program ITE --csv shell.csv
 python3 "$S/fastlane.py" search --program QJ --approved-from 2026-01-01   # board-approved in a window
+python3 "$S/fastlane.py" search --report application --received-from 2026-09-01 --parish Plaquemines  # new 2025-rules ITEP applications
+python3 "$S/fastlane.py" search --report advance --program QJ,EZ --received-from 2026-01-01           # advance notifications received
 python3 "$S/fastlane.py" project 20190099-ITE                             # promised vs actual, dates, history
 python3 "$S/fastlane.py" compare Valero --parish "St. Charles"            # promised-vs-reported table
 
@@ -35,6 +37,8 @@ python3 "$S/bci_board.py" minutes 06/24/2026 --grep Valero 20180370
 ```
 
 **Guards.** `fastlane.py` counts matches before fetching. Above 500 records it exits with code 3 and prints the count and an estimated size, at about 35 KB per record (a statewide ITEP pull is 12,919 records and about 450 MB). `bci_board.py` estimates uncached PDFs and exits 3 above 25 files or 50 MB. Full agendas run 5–8 MB, so a year of them is about 30 MB. `search`, `renewals` and `noncompliance` default to the last 12 months. Relay the estimate to the user and ask before rerunning with `--yes` (a global flag: `bci_board.py --yes search ...`), or narrow the query.
+
+**Which report shows a project first.** Under the 2025 ITEP rules the first filing is the **project application** (`--report application`); FastLane held 112 ITE applications received in 2026 and no ITE advance notifications. QJ, EZ and RTA still use advance notifications (`--report advance`), though none for QJ or EZ were received in 2026 through November 17, against 150 and 109 in 2025. `--received-from/--received-to` filter on the received date of whichever form the report covers. Search rows include `lic_due`, the Local ITEP Committee due date FastLane records on 2025-rules applications (field `externalReview.localITEPCommitteeContactDueDate`; what LED means by it is not documented), `product` and `project_start`. `bayou:campaign-watch` polls these reports every run.
 
 ## Workflow
 

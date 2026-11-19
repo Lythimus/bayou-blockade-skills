@@ -67,12 +67,12 @@ wired into the default skill flow, but documented so they can be added without a
 - **Auth**: query param `API_KEY=<key>` (no header).
 - **Get a key**: self-serve at **https://docs.airnowapi.org/account/request/** — near-instant
   approval historically.
-- **Core endpoints**:
-  - `GET observation/latLong/current/` — current AQI/conditions near a lat/lon.
-    Params: `format=application/json`, `latitude`, `longitude`, `distance` (miles), `API_KEY`.
-  - `GET observation/latLong/historical/` — **one hour per call.** Params: same as above plus
-    `date=YYYY-MM-DDTHH-0000` (exact format, hour + literal `-0000`). Loop across the incident
-    window.
+- **Core endpoint**: `GET data/` (observations by monitoring site). Params: `startDate` and
+  `endDate` as UTC hours (`YYYY-MM-DDTHH`), `parameters` (e.g. `OZONE,PM25,PM10,SO2,NO2,CO`),
+  `BBOX=W,S,E,N`, `dataType=B` (concentration and AQI), `format=application/json`, `verbose=1`
+  (site name, agency, AQS code), `monitorType=0` (permanent monitors), `API_KEY`. One call covers
+  the whole window. The older `observation/latLong/current/` and `.../historical/` services were
+  retired on October 1, 2026 and return HTTP 410 (checked 2026-11-19).
 - **Why it matters for CAMRA**: this is the data class the statute doesn't restrict — where a
   reference monitor is close enough to a facility/receptor to be relevant, an AirNow reading is
   the strongest single data point in a report and can be cited toward an actual violation

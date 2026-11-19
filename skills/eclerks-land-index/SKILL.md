@@ -21,6 +21,8 @@ It gives index rows, not the acts.
 
 ## Access rules
 
+- **Automation is refused (2026-11-17).** With the user signed in, a search call from the tab via `javascript_tool` returned `{"title": "Automated browser refused"}`: eClerks says requests from an automated browser or program are not allowed, and that the account stays active. Make one call to check. If it is refused, stop. Do not fall back to the form, which is still automation, and do not try to get around the check. Instead, give the user the search to run themselves (name, parish, dates, document type), and have them paste or export the results. Then work from those rows as described under Output. The endpoint notes below are kept in case the policy changes.
+
 - **The user signs in, in their own browser tab.** Never type their password, and never store it outside `~/.claude/bayou-credentials.md` (the template has an `ECLERKS_*` entry). If the tab is signed out, ask the user to sign in.
 - **Images cost money.** As of 2026-11-01, St. Charles offers 24 hours for $20, 1 month for $50, 3 months for $150, 6 months for $300, and 1 year for $600. Never buy. Tell the user the item and the price. If they buy access, give them a reading list (instrument numbers) so the window is used fully. Purchasing and payment entry are theirs to do. Per-page downloads cost $1 a page plus a flat $1.50 fee per order (a 22-page act was $23.50; two items totalling 11 pages showed $12.50). Confirm item and total with the user before adding anything to the cart; checkout ("Buy now") is theirs.
 - **No script outside the browser.** The endpoint authenticates with the session cookie and an anti-forgery token. Do not copy either out of the page into curl. Call the endpoint from the page with `javascript_tool`.

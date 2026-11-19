@@ -33,7 +33,8 @@ setup is done and this step can be skipped on future runs.
 
 ## Parsing arguments
 
-Requires an **AI number**. Then one of:
+For specific documents, prefer **direct mode** (`--direct`): no AI number is needed, and IDs from
+several AIs can share a batch. Grid mode needs an **AI number**, then one of:
 - Specific **document IDs** — the plain numeric "Document ID" shown in the EDMS results grid
   (this is the `id` field from `/bayou:ldeq-edms-search` results, *not* the hex `docIDSecured`
   used for viewer links). If the user is following up on a prior `ldeq-edms-search` result, use
@@ -50,6 +51,20 @@ large number of documents, warn them first (see "Batching and CAPTCHA count" bel
 with AskUserQuestion before proceeding — each batch of 20 needs its own manual CAPTCHA solve.
 
 ## Running the download
+
+Specific documents (recommended):
+
+```bash
+node ~/.claude/plugins/bayou/skills/ldeq-edms-download/edms_download.js \
+  --direct --doc 15257395 --doc 14091052 --ids-file ids/4885.txt \
+  --out /path/to/output/dir
+```
+
+`--ids-file` takes one plain document ID per line (`#` comments allowed) and can be repeated. If a
+run is interrupted, rerun the same command with `--skip-done`: it reads `<out>/batches.jsonl` and
+skips IDs already downloaded and verified.
+
+Grid mode (needed only for `--all`):
 
 ```bash
 node ~/.claude/plugins/bayou/skills/ldeq-edms-download/edms_download.js \
@@ -84,14 +99,29 @@ If no `--out` is given, files land in `~/Downloads/edms-<AI>-<timestamp>/`.
 
 ### Batching and CAPTCHA count
 
-EDMS caps "Download selected documents" at **20 documents per click**. This script batches
-automatically, but each batch of 20 opens its own window and needs its own CAPTCHA solve. For
-`--doc` with a handful of specific documents this is usually 1 batch. For `--all` on an AI with
-many documents, warn the user up front how many batches (`ceil(N/20)`) — and therefore how many
-manual CAPTCHA solves — the run will need, and suggest narrowing the search first (via
-`/bayou:ldeq-edms-search` filters) if that number is large.
+EDMS allows at most **20 documents per download request**. The page's own button handler
+refuses more, and this script never sends more. Each batch opens its own window and needs its
+own CAPTCHA solve.
+
+- **Direct mode:** `ceil(N/20)` solves for N documents, whatever AIs or grid pages they sit on.
+- **Grid mode:** one or more solves *per grid page* that holds a requested ID, because rows are
+  selected by position. Scattered IDs can cost several times more solves than direct mode.
+
+Before a large run, tell the user how many solves it will need. For `--all` on a big AI, suggest
+narrowing the search first (via `/bayou:ldeq-edms-search` filters).
 
 ## How the script works (for troubleshooting)
+
+**Direct mode.** The grid's download button only builds a URL:
+`/edmsv2/doc/download?docid=<docIDSecured>,<docIDSecured>,...`, where `docIDSecured` is the
+UTF-16LE hex of the plain document ID (15422657 → `31003500340032003200360035003700`). Direct
+mode loads `/quick-search` once to set up the session, then opens that URL in a new tab for each
+batch of up to 20. From there it is the same as steps 6–7 below. After each zip is fetched,
+it lists the zip's entries (EDMS names them `<docid>.pdf`), compares them with the request, and
+appends a line to `<out>/batches.jsonl` (requested, got, missing, unexpected). A mismatch is
+printed loudly, the remaining batches still run, and the script exits with status 2.
+
+**Grid mode:**
 
 1. Launches a **headful**, **persistent** Chromium profile (kept in `.pw-profile/` next to the
    script) — persistence keeps cookies/history across runs, which tends to reduce how often
@@ -120,6 +150,14 @@ manual CAPTCHA solves — the run will need, and suggest narrowing the search fi
    context's cookies — and writes the bytes to disk. No click on the link and no `download` event
    wait is needed; confirmed against a live single-document test.
 7. Closes the popup and repeats for the next batch.
+
+**CAPTCHA grace period (does not help).** After a successful request, the EDMS page stores a
+one-hour "no CAPTCHA" timestamp in that tab's `sessionStorage` and hides the CAPTCHA widget for
+later downloads in that tab. The server does not honor it: tested live on 2026-11-16, a second
+batch loaded in the same tab was refused with "Recaptcha token is empty, please try again", and
+the page then offered no CAPTCHA to solve. So every batch opens a fresh tab and needs its own
+solve. The script logs whether each batch showed a CAPTCHA (`captcha` in `batches.jsonl`) and
+echoes any refusal from EDMS's `CreateDownloadRequest`.
 
 ## Presenting results
 
@@ -165,10 +203,16 @@ on point. Two habits at filing time prevent that:
   never solved, or (more likely for a large batch) EDMS is still assembling the zip server-side;
   re-run with a larger `--timeout` (the default is already 3600s for this reason), or check that
   the Chrome window wasn't accidentally closed/backgrounded during the wait.
-- **`row/ID mismatch on grid page N`** — the results order changed between locating and
+- **`row/ID mismatch on grid page N`** (grid mode) — the results order changed between locating and
   selecting (e.g. a new document was indexed mid-run). Re-run; nothing was downloaded for that
   batch.
-- **Some `--doc` IDs not found** — the script scans up to 20 result pages (2,000 documents); IDs
+- **`ZIP CONTENTS DIFFER FROM REQUEST`** (direct mode) — EDMS left out a document or added one
+  that wasn't asked for. Check `batches.jsonl`, then rerun with `--skip-done` to retry what's
+  missing. A document that is missing every time may be restricted or confidential in EDMS.
+- **Direct-mode window shows an error instead of the CAPTCHA** — EDMS may have changed the
+  download route or the `docIDSecured` encoding. Use a grid-mode `--doc` run for one document
+  and compare the popup URL it opens with what `securedId()` produces.
+- **Some `--doc` IDs not found** (grid mode) — the script scans up to 20 result pages (2,000 documents); IDs
   beyond that, or IDs that don't actually belong to the given AI, will be reported as not found.
 - **`#download-link` selector stops matching** — the EDMS UI changed the post-processing markup.
   Re-pin by loading a doc URL directly (`/doc/download?docid=...`), solving the CAPTCHA, and

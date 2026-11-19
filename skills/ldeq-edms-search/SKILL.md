@@ -29,6 +29,7 @@ Examples:
 
 Points about the results:
 - The document date is when the report was written or received, not when the incident happened. Read each report's incident tracking number (`T-NNNNNN`), LSP case number and incident date before tying it to the event. A document late in the window can concern a later incident.
+- **Finding a citizen complaint by its incident number.** Complaints and release reports share one tracking-number series (`T-230586`, `T 230586`, `T230586`, "Spill or Complaint #: T192267"). A statewide search works: leave `aiInformation` empty and restrict to the three incident functions above. `bayou:incident-log followup --incident T-NNNNNN` does this and pages through the results with `filter.skip`/`start` (confirmed 2026-11-19).
 - For a noise or infrasound event, set the incident dates against archived spectra with `bayou:lf-acoustic-baselines`.
 - Reports are often indexed under several AIs (a site and its tenants, e.g. `[4384, 26336]`), so the sweep lists each document id once.
 

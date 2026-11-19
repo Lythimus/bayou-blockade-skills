@@ -97,6 +97,99 @@ Consequences for drafting: state standing in the letter; request written notice 
 decision so the 30-day clock starts cleanly; do not let the comment period close without every
 colorable issue raised, because unraised issues are generally waived.
 
+**Text read at legis.la.gov (d=87096), 2026-11-17:** "An aggrieved person may appeal devolutively a
+final permit action, a final enforcement action, or a declaratory ruling only to the Nineteenth
+Judicial District Court. A petition for review must be filed in the district court within thirty
+days after notice of the action or ruling being appealed has been given." (G): review of permits
+for new or modified facilities is decided "summarily and by preference", within 90 days of the
+court's receipt of the record.
+
+### La. R.S. 30:2050.22–.23 — no automatic stay; when notice is "given"
+**Read at legis.la.gov (d=87097, 87098), 2026-11-17.**
+- **.22(B):** "The filing of an appeal does not stay ... a final permit action". The secretary may
+  grant, or the court may order after notice and a hearing, a stay.
+- **.23(A)(2), (C)(1), (D):** notice to persons other than the applicant "shall be given by ordinary
+  mail", to "a person who submits a written comment ... at the address in ... the comment". "Notice
+  given by ordinary mail is effective when mailed."
+
+**The trap:** the 30 days run from the day LDEQ **mails** the notice of final permit action to the
+commenter, not from the permit's date and not from when the letter arrives. EDMS usually shows the
+evidence: a Final Permit "Affidavit of mailing" (Nucor Convent: permit 2023-09-20, affidavit
+2023-09-28) or "Returned Notifications of Final Permit Action". Formosa's permits are dated
+2020-01-06; the 19th JDC petition was filed 2020-02-14, which is 39 days later and 30 days after
+the earliest returned-notification document (dated 2020-01-15). That is consistent with a mailing
+around 1/15, not proof of it. **File within 30 days of the permit date when you can; never treat
+a window as closed because 30 days have passed since the permit date.** Use the comment's own
+mailing address so the notice reaches you (`bayou:decision-clock`).
+
+### La. C.C.P. art. 5059 and R.S. 1:55 — counting the days
+**Read at legis.la.gov (d=112147, 74097), 2026-11-17.**
+- **5059(A):** the day of the triggering event is not counted; the last day is, "unless it is a
+  legal holiday, in which event the period runs until the end of the next day that is not a legal
+  holiday". (C): "A half-holiday is considered a legal holiday."
+- **5059(D)(1):** "A legal holiday shall be excluded in the computation of a period of time allowed
+  or prescribed to seek rehearing, reconsideration, or judicial review or appeal of a decision or
+  order by an agency in the executive branch of state government." **(D)(2): this does not apply to
+  the Department of Environmental Quality** (or Revenue, or Insurance examination reports).
+- **R.S. 1:55(A):** Sundays and the listed days (Jan. 1, Jan. 8, MLK Day, Washington's Birthday,
+  Mardi Gras, Good Friday, Memorial Day, July 4, Aug. 30, Labor Day, Columbus Day, Nov. 1, Nov. 11,
+  Thanksgiving, Dec. 25, and Inauguration Day in Baton Rouge) are legal holidays; all of Saturday
+  is a holiday in Orleans and the city of Baton Rouge, and Saturday afternoon is a half-holiday
+  elsewhere unless the parish declares the whole day. (A)(4): Dec. 25, Jan. 1 or July 4 on a Sunday
+  moves to Monday.
+
+**What this means:** for LDEQ the 30 days are calendar days, with only a weekend or holiday last
+day rolling forward. For DCE decisions (coastal use permits, Office of Conservation orders), (D)(1)
+appears to drop Saturdays, Sundays and holidays from the count, which stretches 30 days to about
+six weeks. **That reading has not been tested against case law** (Verify register V31). Always
+file by the plain calendar count; treat the longer count as counsel's fallback, not a plan.
+
+### La. R.S. 30:12 — Office of Conservation orders: 60 days
+**Read at legis.la.gov (d=86931), 2026-11-17; amended Acts 2025, No. 458, eff. Oct. 1, 2025.** A
+person "aggrieved by ... a rule, regulation, or order made by the secretary hereunder ... and who has
+exhausted his administrative remedy" may sue in the district court of the parish of the
+secretary's principal office, "within sixty days of the administrative action". For adjudications,
+the 60 days run "after mailing of notice of the final decision or order, or if a rehearing is
+requested within sixty days after the decision thereon." Review is confined to the record.
+**Open:** whether Class VI (carbon storage) permit decisions are reviewed under this section or
+under the carbon-storage statute (R.S. 30:1101 et seq.) hasn't been checked.
+
+### La. R.S. 49:214.35 — coastal use permits: 10 days to reconsider, 30 days to sue
+**Read at legis.la.gov (d=103641), 2026-11-17; amended Acts 2026, No. 762, eff. June 2, 2026.**
+- (B): reconsideration by the secretary if a written petition is filed "within ten days following
+  posting of the final coastal use permit ... on the official website for the Department of
+  Conservation and Energy", on one of four grounds (clearly contrary to law or evidence, new
+  evidence, issues not considered through no fault of the petitioner, other good grounds in the
+  public interest). The secretary decides within 15 days.
+- (D)–(E): judicial review in the district court **of the parish where the use is situated**,
+  "within thirty days after the final decision ... is posted on the official website", or 30 days
+  after the reconsideration decision is posted if one was sought. Reconsideration is optional.
+- (F): the permittee may intervene.
+
+**The trap:** the trigger is **posting on DCE's website**, not mailing; nobody is mailed the start of
+the clock. Watch the posting (`bayou:la-coastal-use-permits`).
+
+**Who may appeal: R.S. 49:214.30(D)** (legis.la.gov d=103636, read 2026-11-17): "The applicant, the
+secretary, and affected local government or affected federal, state, or local agency, any aggrieved
+person, or any other person adversely affected by a coastal use permit decision may appeal the
+coastal use permit decision in accordance with R.S. 49:214.35." That is the "person authorized by
+this Subpart" in § 214.35(D). A commenter should state how the permitted use adversely affects
+them, in the comment, as in an LDEQ permit comment.
+
+### LAC 43:I.723.D.5 and E.1 — coastal use permit extensions and general permits
+**Read at Cornell LII (La-Admin-Code-tit-43-SS-I-723), 2026-11-17; history note ends LR 40:2595 (Dec. 2014).**
+- C.9.d.i: two years to initiate a CUP and five years to complete the use, both from issuance.
+- D.5.a: the term to initiate can be extended up to 2 more years, and the term to complete up to 3 more years.
+- D.5.b: the secretary decides whether an extension "may be considered" on the merits, including "the compliance of the permitted activity with the regulations and policies existing at the time of the request." This step comes **before** the notice.
+- D.5.c: there is a 10-day public comment period. "The sole reason for not allowing extension based upon public comment shall be that there has been a change in the conditions of the area affected by the permit since the permit was originally issued."
+- D.5.d: a denial of an extension can't be appealed. A grant can be appealed **only** on the ground that the activity "should be treated as a new application pursuant to Subsection C rather than be considered for extension."
+- D.5.h: an extension request that increases impacts is processed as a new application.
+- D.5.i: the decision is published in the bi-weekly status report and mailed to the joint public notice mailing list.
+- E.1.a: uses covered by a general permit skip full individual processing "unless the administrator determines, on a case-by-cases basis, that the public interest requires full review."
+- OCM's GP-5 (oil and gas) authorizations carry their own conditions. I.E lets the Secretary require an individual CUP "in the public interest." I.F requires completion within 90 days of initiation. I.G caps extensions at 2 years. I.J requires other permits before work starts. I.M requires written approval to transfer.
+
+**The trap:** an extension comment that argues the merits (hydrology, CO2 risk) can't defeat the extension. To preserve an appeal, a comment on a granted extension must ask, in D.5.d's own words, that the activity be treated as a new application. Note also that a GP-5 authorization can issue with no public notice at all ("Notice Type: None"), so the extension notice may be the public's first chance to comment.
+
 ### La. R.S. 30:209(4)(e) — state CO2 storage agreements need a parish hearing
 **Verified against primary text at `legis.la.gov` (2026-10-17).** The State Mineral and Energy
 Board may enter an operating agreement for CO2 (or hydrocarbon) storage beneath state land only
@@ -318,6 +411,16 @@ it predates *Alexander*; don't state it as current law without saying so.
   meter with an actual-emissions report within 30 days (§ 319.H). **No exit-velocity limit
   exists in § 319** — verified against primary text; do not assert one. In force unchanged
   since 2018.
+- **LAC 33:III.533 — EPA review and public petitions (Part 70).** Read in the current 33v03 DOCX,
+  2026-11-17 (last amended LR 46:1386, Oct. 2020). C.1: no permit for a major Part 70 source issues
+  if EPA objects within 45 days of receiving the proposed permit and statement of basis. C.2: LDEQ
+  may issue before the 45 days end if EPA first says it won't object. B.2.a–b: significant comment
+  received after the proposal went to EPA means a revised proposed permit, with the response to
+  comments, goes after the comment period closes, and that one is "the proposed permit". E.1: any
+  person may petition EPA "within 60 days after the expiration of the administrator's 45-day review
+  period", in the 40 CFR 70.12 form, copying LDEQ and the applicant. E.2: reasonable specificity
+  rule; no stay of a permit issued after the 45 days and before an objection. EPA's Louisiana
+  timeline cites this section (`bayou:decision-clock titlev`).
 - **LAC 33:III.513 — relocation and temporary sources.** § 513.C.1 authorizes relocation only
   for a facility "presently operating under a certificate of approval"; § 513.C.2 makes the
   test comparative against an approved baseline (plot plan, property-line distances, prior

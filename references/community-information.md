@@ -22,5 +22,7 @@ experiences, sensitive locations, or claims to represent a community's position.
   they do not establish broader community agreement. Existing protections for burial
   locations remain applicable, including when a source is public.
 
-This guidance adds no governance questionnaire, consent registry, outreach process, incident
-intake, or community-history workflow. Existing drafting, review, and sending rules still apply.
+This guidance adds no governance questionnaire, consent registry, outreach process, or
+community-history workflow. Incident intake is `bayou:incident-log`, under these same rules: each
+entry's sharing scope is the observer's, and an unresolved scope is flagged, not assumed. Existing
+drafting, review, and sending rules still apply.

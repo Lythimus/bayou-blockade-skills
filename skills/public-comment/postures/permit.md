@@ -141,7 +141,16 @@ List the relief in this order:
 - LDEQ produces a **Basis for Decision** and a **Public Comments Response Summary**. Numbered
   comments make a skipped one visible.
 - **Clock:** 30 days from notice of the final action (R.S. 30:2050.21), which is why the letter
-  requests written notice.
+  requests written notice. Notice is effective **when LDEQ mails it** (2050.23(D)), so count from
+  the permit date to be safe and never call the window closed on the permit date alone
+  (`bayou:decision-clock ldeq --ai <AI>`).
+- **Title V permits also open a petition to EPA**, 60 days after EPA's 45-day review ends, on issues
+  raised in the comment (`postures/title-v-petition.md`; `decision-clock titlev`). Number every
+  issue so the petition can cite comment and response pages. NSR/PSD issues can't go in the petition
+  after 91 FR 61026; they need the state appeal.
+- **Other permit clocks:** coastal use permits, 10 days to seek reconsideration and 30 to sue, both
+  from posting on DCE's website (R.S. 49:214.35); Office of Conservation orders, 60 days (R.S. 30:12).
+  USACE and Class VI challenge periods aren't established here. `decision-clock rules` lists them.
 
 ## Posture-specific QA
 

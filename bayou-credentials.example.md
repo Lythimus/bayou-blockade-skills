@@ -302,6 +302,32 @@ CourtListener token: <token>
 
 ---
 
+## Native Land Digital (native-land.ca)
+
+Used by `bayou:tribal-context` for the territories and languages Native Land maps at a point. Free account;
+sign up at https://native-land.ca/auth/signup, open the API tab, and accept the Data Sovereignty Treaty to
+see the key. Keys have been required since late 2024. The treaty allows non-commercial educational and research
+use, and bars storing or redistributing the data, so the skill prints names and links only and caches nothing.
+The skill reads the line below, or the `NATIVE_LAND_API_KEY` environment variable. Without a key, the check is
+reported as not run.
+
+Registration email: <email>
+
+NATIVE_LAND_API_KEY: <key>
+
+---
+
+## Census Data API (api.census.gov), optional
+
+Used by `bayou:tribal-context` for ACS counts. Free key at https://api.census.gov/data/key_signup.html.
+api.census.gov has refused keyless requests since at least 2026-11-19, so without a key the skill falls back
+to data.census.gov's table endpoint. That endpoint is undocumented and may change. The skill reads the line
+below, or the `CENSUS_API_KEY` environment variable.
+
+CENSUS_API_KEY: <key>
+
+---
+
 ## Notes
 
 - Keep the real file private and outside version control.

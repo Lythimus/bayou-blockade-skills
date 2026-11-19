@@ -2,7 +2,8 @@
 """LED FastLane public report: ITEP, Quality Jobs, Enterprise Zone and Restoration Tax Abatement.
 
   search   TERMS [--program ITE,QJ,EZ,RTA] [--parish P] [--report project|advance|application]
-                 [--status S] [--approved-from D --approved-to D] [--csv FILE] [--yes]
+                 [--status S] [--approved-from D --approved-to D] [--received-from D --received-to D]
+                 [--csv FILE] [--yes]
   project  ID
   compare  TERMS_OR_IDS... [--program ..] [--parish ..] [--yes]
 
@@ -51,6 +52,12 @@ def body(a, terms, start, length):
         lo = (a.approved_from.isoformat() if a.approved_from else "1990-01-01") + "T00:00:00.000Z"
         hi = (a.approved_to.isoformat() if a.approved_to else "2100-01-01") + "T23:59:59.000Z"
         b["boardApprovalDateRange"] = [lo, hi]
+    if getattr(a, "received_from", None) or getattr(a, "received_to", None):
+        # Advance notifications and applications each carry their own received-date filter.
+        key = "advanceReceivedDateRange" if a.report == "advance" else "applicationReceivedDateRange"
+        lo = (a.received_from.isoformat() if a.received_from else "1990-01-01") + "T00:00:00.000Z"
+        hi = (a.received_to.isoformat() if a.received_to else "2100-01-01") + "T23:59:59.000Z"
+        b[key] = [lo, hi]
     return b
 
 
@@ -169,6 +176,10 @@ def summary(r):
         "est_new_payroll": num(g(form, "estimatedPayroll.new"), form, allow_zero=False),
         "est_benefit": benefit,
         "naics": g(form, "projectDetails.naicsCode"),
+        "product": g(form, "ite.productManufactured") or None,
+        "project_start": date(g(form, "projectDetails.projectStartDate")),
+        # 2025-rules applications only; the date the Local ITEP Committee's input is due.
+        "lic_due": date(g(form, "externalReview.localITEPCommitteeContactDueDate")),
         "migrated_record": migrated(form),
     }
 
@@ -439,6 +450,8 @@ def main():
             q.add_argument("--report", choices=sorted(REPORTS), default="project")
         q.add_argument("--approved-from", type=c.arg_date)
         q.add_argument("--approved-to", type=c.arg_date)
+        q.add_argument("--received-from", type=c.arg_date, help="advance or application received on/after")
+        q.add_argument("--received-to", type=c.arg_date)
 
     q = sp.add_parser("search")
     q.add_argument("terms", nargs="*", default=[])
@@ -448,7 +461,8 @@ def main():
 
     q = sp.add_parser("project")
     q.add_argument("id")
-    q.set_defaults(fn=cmd_project, parish=None, status=None, report="project", approved_from=None, approved_to=None)
+    q.set_defaults(fn=cmd_project, parish=None, status=None, report="project", approved_from=None, approved_to=None,
+                   received_from=None, received_to=None)
 
     q = sp.add_parser("compare")
     q.add_argument("terms", nargs="+")

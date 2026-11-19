@@ -37,7 +37,8 @@ by itself. AirNow reference monitors sometimes carry additional criteria polluta
 SO₂, CO) at a given site — check what's actually reported at the nearest AirNow site rather than
 assuming PM-only.
 
-Cross-links: `bayou:wind-history` (did wind carry the plume toward this sensor at the observed
+Cross-links: `bayou:incident-log` (attaches AirNow and PurpleAir readings, with this CAMRA block, to a
+resident's logged observation and drafts the complaint), `bayou:wind-history` (did wind carry the plume toward this sensor at the observed
 time?), `bayou:firms-active-fire` + `bayou:satellite-imagery` (independent heat/optical
 confirmation for the same window), `bayou:facility-coordinates` / `bayou:geo-distance` (resolve
 facility lat/lon and distance to each sensor), `bayou:csb-nrc-hazmat` + `bayou:epa-rmp-lookup` +
@@ -159,26 +160,24 @@ curl -s --get "https://api.openaq.org/v3/sensors/${SENSORS_ID}/measurements" \
 ```bash
 AIRNOW_API_KEY="..."   # from ~/.claude/bayou-credentials.md
 
-# Current conditions at the nearest reference monitor(s)
-curl -s --get "https://www.airnowapi.org/aq/observation/latLong/current/" \
+# Reference monitors in a bounding box (W,S,E,N), whole incident window in one call.
+# startDate/endDate are UTC hours, YYYY-MM-DDTHH.
+curl -s --get "https://www.airnowapi.org/aq/data/" \
+  --data-urlencode "startDate=2025-12-22T02" \
+  --data-urlencode "endDate=2025-12-22T05" \
+  --data-urlencode "parameters=OZONE,PM25,PM10,SO2,NO2,CO" \
+  --data-urlencode "BBOX=-90.66,29.75,-90.16,30.25" \
+  --data-urlencode "dataType=B" \
   --data-urlencode "format=application/json" \
-  --data-urlencode "latitude=${LAT}" \
-  --data-urlencode "longitude=${LON}" \
-  --data-urlencode "distance=25" \
-  --data-urlencode "API_KEY=${AIRNOW_API_KEY}" | python3 -m json.tool
-
-# Historical — one call per hour of interest, date format is exact: YYYY-MM-DDTHH-0000
-curl -s --get "https://www.airnowapi.org/aq/observation/latLong/historical/" \
-  --data-urlencode "format=application/json" \
-  --data-urlencode "latitude=${LAT}" \
-  --data-urlencode "longitude=${LON}" \
-  --data-urlencode "date=2025-12-21T21-0000" \
-  --data-urlencode "distance=25" \
+  --data-urlencode "verbose=1" \
+  --data-urlencode "monitorType=0" \
   --data-urlencode "API_KEY=${AIRNOW_API_KEY}" | python3 -m json.tool
 ```
 
-AirNow's historical endpoint is **one hour per call** — loop it across the incident window
-rather than assuming a range parameter exists. **Flag AirNow results explicitly as the
+The lat/long observation services (`observation/latLong/current/` and `.../historical/`) were
+retired on October 1, 2026 and return HTTP 410 (checked 2026-11-19). The monitoring-site service
+above returns each site's name, AQS code, coordinates, value, unit and AQI per hour, so compute the
+distance to the receptor yourself. `bayou:incident-log enrich` does this. **Flag AirNow results explicitly as the
 EPA-reference (FRM/FEM) tier** — this is the data class CAMRA doesn't restrict, and if a
 reference monitor is close enough to be relevant, it's the strongest single data point in the
 report.

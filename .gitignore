@@ -31,6 +31,10 @@ skills/aircraft-registry-lookup/cache/
 # Local workflow notes — not for the public snapshot
 .claude/PUBLISH_WORKFLOW.md
 
+# Gap analysis and build order. Holds unverified notes on law and endpoints, so it stays
+# out of the public snapshot.
+ROADMAP.md
+
 # OS cruft
 .DS_Store
 

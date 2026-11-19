@@ -22,7 +22,7 @@ permits, but nearly every coastal-zone job still needs a CUP.
 |---|---|---|
 | OCM status reports (semi-monthly PDFs) | Every application acknowledged and every decision: applicant, parish, CUP number, and often the Corps number. **No site location.** | `curl`, no session |
 | OCM current public notices | Notices open for comment now, with a project description and location | WebFetch |
-| St. Charles Parish LCP notices | Parish-level CUPs (`SCP-yyyy-nn`) published as legal notices | Herald-Guide legals PDF |
+| St. Charles Parish LCP notices | Parish-level CUPs (`SCP-yyyy-nn`) published as legal notices | Herald Guide legals PDF |
 | SONRIS document index | The CUP application and authorization, whose `LOCATION:` line gives the lat/long | `bayou:sonris-doc-search` (CAPTCHA session) |
 
 ## Step 1: Status reports — which CUPs exist
@@ -86,15 +86,24 @@ parish and applicant type.
 https://www.dce.louisiana.gov/page/coastal-management-public-notices
 ```
 
-The old `dnr.louisiana.gov` address redirects here. Every section is an accordion on one page
-of text, so a single WebFetch reads it all. Only notices currently open for comment appear;
+The old `dnr.louisiana.gov` address redirects here. Every section is an accordion on one page.
+Read it with the script, which needs no browser:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/la-coastal-use-permits/ocm_notices.py" --parish "St. Bernard" [--grep Hilcorp] [--json]
+```
+
+Each row gives the section (Coastal Use Permit, Consistency, Compliance, Public Hearings), the CUP or
+consistency number, applicant, project, parish, notice date, comment deadline, and links to the SONRIS
+permit record, the notice document and the comment form. Links are told apart by URL, because the page
+sometimes swaps them. `bayou:campaign-watch` reads this page weekly as its `ocm-notices` source. Only notices currently open for comment appear;
 past notices are not archived on this page.
 
 ## Step 4: St. Charles Parish Local Coastal Program
 
 St. Charles Parish runs its own LCP, so some CUPs there never pass through OCM's reports.
 These notices are titled "Notice of Pending Application" and numbered `SCP-yyyy-nn`. They
-are published in the **Herald-Guide** legal notices, which come out on Thursdays:
+are published in the **Herald Guide** legal notices, which come out on Thursdays:
 
 ```
 https://www.heraldguide.com/wp-content/uploads/{yyyy}/{mm}/HGLegals_{yyyymmdd}.pdf

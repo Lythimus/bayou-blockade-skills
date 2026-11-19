@@ -18,6 +18,8 @@ statutes by regulation (rulemaking).
 | `rulemaking.md` | adopt a rule of general applicability | an interest, not a gate | a rule-text, scope, or record edit |
 | `financing.md` | approve public financing for a private project | an interest, not a gate; never an appeal statute | a record disclosure, a Bond Counsel statement, deferral, or transmittal |
 | `land-use.md` | a parish or municipal rezoning, plat, variance, or land-use ordinance | an interest at the hearing, not a gate; the test for a later suit differs by instrument | a corrected step, a record item, a stated finding, a plat outcome, deferral, or denial |
+| `title-v-petition.md` | ask EPA to object to a Title V operating permit after the comment period | not a gate ("any person"); only issues raised in the comment | an objection tied to a permit term and an applicable requirement, with the comment and response pages cited |
+| `section-106.md` | the NHPA Section 106 review of a federal undertaking (Corps permit, FERC licence, federal funding) | not a gate for comment; consulting-party status is the agency's call under 36 C.F.R. 800.3(f)(3), except federally recognized tribes | a Part 800 / Appendix C step or a redone finding (APE, identification, ACHP and Secretary for an NHL, a § 110(k) determination) — never denial under the NHPA |
 
 ## Adding a posture
 

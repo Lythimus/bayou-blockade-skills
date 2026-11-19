@@ -1,6 +1,6 @@
 ---
 name: la-species-cultural-review
-description: Check Louisiana rare/threatened/endangered species tracking lists, draft an LDWF Wildlife Diversity project-review request, list the federally listed species NMFS and FWS map at a point (Section 7 consultation areas, IPaC, critical habitat), find surveyed colonial waterbird nesting colonies near a coastal site with nest counts and aerial imagery (Gulfwide Avian Colony Monitoring), list the Essential Fish Habitat (species, life stage, fishery council) and National Wetlands Inventory wetlands (Cowardin codes, and the date of the imagery they were mapped from) at and around a point for Magnuson-Stevens EFH consultation and Section 404 or coastal use review, search the National Register of Historic Places near a project site, and list the tribes with a Section 106 consultation interest in the parish — the NEPA/ESA/Section 106 review bundle
+description: Check Louisiana rare/threatened/endangered species tracking lists, draft an LDWF Wildlife Diversity project-review request, list the federally listed species NMFS and FWS map at a point (Section 7 consultation areas, IPaC, critical habitat), find surveyed colonial waterbird nesting colonies near a coastal site with nest counts and aerial imagery (Gulfwide Avian Colony Monitoring), list the Essential Fish Habitat (species, life stage, fishery council) and National Wetlands Inventory wetlands (Cowardin codes, and the date of the imagery they were mapped from) at and around a point for Magnuson-Stevens EFH consultation and Section 404 or coastal use review, screen the National Register and National Historic Landmarks near a site, list the tribes with a Section 106 interest in the parish, and take the Section 106 route for a federal undertaking (lead agency, draft consulting-party and ACHP requests) — the NEPA/ESA/Section 106 review bundle
 allowed-tools: Bash, AskUserQuestion
 ---
 
@@ -16,6 +16,7 @@ The user may provide:
 - A **project location** (facility name, address, or lat/lon) — for the federal ESA check (Step 2b), the waterbird colony search (Step 2c) and the NRHP proximity search
 - A **species or taxon** of interest — to check against the LDWF tracking lists
 - A **parish** — for the tribal consultation list (Step 4)
+- A **federal permit, licence or funding** (Corps file number, FERC docket, grant) and a requester — for the Section 106 route (Step 5)
 - A request to **draft a Wildlife Diversity Project Review request** — this produces a ready-to-send letter/email, it does not submit anything automatically (LDWF requires a $30/quad fee and processes requests manually)
 
 ## Step 1: LDWF rare species and natural communities — statewide tracking lists
@@ -272,7 +273,31 @@ Limits, to repeat in any write-up:
 - Exit 2 means EFH or NWI failed and was not checked. A failed imagery-date lookup still prints the wetlands,
   with the date marked failed.
 
-## Step 3: National Register of Historic Places — live spatial search
+## Step 3: National Register of Historic Places and National Historic Landmarks
+
+Run the script first. It queries both NRHP layers, merges them by NRIS reference number, measures to the
+nearest polygon edge, flags National Historic Landmarks (`Is_NHL = 'X'`), searches a wider radius for NHLs
+only, and runs Step 4 for the parish at the point:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/la-species-cultural-review/section106.py" --lat 30.03 --lon -90.67
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/la-species-cultural-review/section106.py" --lat 30.03 --lon -90.67 --radius-mi 5 --nhl-radius-mi 15 --json
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/la-species-cultural-review/section106.py" --lat 30.03 --lon -90.67 --only nrhp
+```
+
+- **Query both layers, always.** Some properties exist only as polygons: Evergreen Plantation (NHL, St. John
+  the Baptist) and Homeplace Plantation House (NHL, St. Charles) have no point record, so a point-only search
+  misses the two NHLs nearest to Wallace and to the Esperanza site. The script marks them "polygon only".
+- **NHLs carry a stronger duty.** 54 U.S.C. 306107 (§ 110(f)) and 36 C.F.R. 800.10: minimize harm "to the
+  maximum extent possible", bring in the ACHP and notify the Secretary. List every NHL within the wider radius
+  even when it is outside the APE the agency drew; setting and visual effects reach further than fill.
+  There is no separate NPS NHL service (checked 2026-11-17: `cultural_resources` holds only `nrhp_locations`).
+- **Distances are from the point given.** For a site of any size they overstate separation; for a footprint,
+  build it with `bayou:parish-assessor-gis` and measure edge to edge with `bayou:geo-distance`.
+- The parish comes from the FCC Census area API (`geo.fcc.gov/api/census/area`); pass `--parish-fips` to skip it.
+- Exit 2 means a source failed and was not checked. Never report it as "no historic properties".
+
+The raw query, for a property-level look or another layer field:
 
 ```bash
 LAT=29.9976
@@ -331,10 +356,100 @@ for name in sorted(tribes):
 
 Rows are one per *contact*, so a tribe appears once for its THPO and again for its chairman or chief; the same person is sometimes listed twice, and a superseded leader can linger beside the current one. An apostrophe in a parish name is doubled in the `where` clause. `CNSLTTN_*` columns hold the tribe's stated consultation preferences (how to be contacted, project types it does not need to see); they are empty for most Louisiana rows. The `CNTCT_LAST_UPD_DTTM` date matters: several Louisiana contacts were last updated in 2023, so confirm the name against the tribe's own website before a letter cites it.
 
+`section106.py` runs this query by parish FIPS and collapses duplicate contacts.
+
 Limits to state when presenting this:
 - It is HUD's directory, built for HUD-assisted projects. For a Corps permit or another federal action, the lead agency keeps its own consultation list, and that list controls. Use TDAT to ask *whether these tribes were consulted*, not to assert who must be.
-- It covers federally recognized tribes only. State-recognized tribes with ties to the coastal parishes (for example the United Houma Nation and the Pointe-au-Chien Indian Tribe) are absent, and have no Section 106 consultation right as tribes, though they can ask to be consulting parties.
+- It covers federally recognized tribes only. A federally recognized tribe that asks in writing to be a consulting party "shall be one" (36 C.F.R. 800.3(f)(2)). State-recognized tribes with ties to the coastal parishes (for example the United Houma Nation and the Pointe-au-Chien Indian Tribe) are absent from TDAT and are not an "Indian tribe" under 800.16(m). They can ask to be consulting parties under 800.2(c)(5), and the agency decides (800.3(f)(3)).
 - Section 106 applies only where there is a federal undertaking (a Corps permit, federal funding). A state-only LDEQ permit does not trigger it.
+
+<!-- tribal-context hand-off: state-recognized tribes, Census SDTSAs and the notification packet are added
+here by the `tribal-context` skill when it is built. Add below this line; don't rewrite the limits above. -->
+
+**State-recognized tribes, Census tribal areas and notice:** run `bayou:tribal-context` (`tribal_context.py screen
+--lat --lon`). It adds the eleven state-recognized tribes from the Governor's Office of Indian Affairs, the Census
+reservations, trust land and State Designated Tribal Statistical Areas at or near the site, ACS population, and each
+tribe's basis for being listed, and it drafts (never sends) a per-tribe notification packet. A tribe that wants to be a
+consulting party writes its own request; the 5b request is for a requester speaking for itself.
+
+## Step 5: The Section 106 route (federal undertakings only)
+
+Steps 3–4 say which historic properties and tribes are near. This step turns that into participation. The
+authorities are in `public-comment/references/federal-hooks.md` ("Section 106"); the argument is the
+`section-106` posture in `public-comment`. Section 106 is procedural: it makes the agency take effects into
+account and give the ACHP a chance to comment. It can't by itself make the agency deny a permit.
+
+### 5a. Is there an undertaking, and whose?
+
+| Federal hook | Lead agency | Its Section 106 procedure |
+|---|---|---|
+| Corps § 404 / § 10 individual permit, § 408 permission | Corps district (MVN for south Louisiana) | 33 C.F.R. 325 Appendix C, read beside Part 800 |
+| Nationwide or regional general permit | Corps district | Appendix C ¶12–13: a pre-construction notification can be suspended for a historic property |
+| LNG terminal, interstate gas pipeline | FERC | Part 800; records in the FERC docket (Presenting results, item 8) |
+| Deepwater port | MARAD / USCG | Part 800 (`federal-register-search` follows the docket) |
+| Federal grant, loan or guarantee (HUD CDBG-DR, DOE loan, EDA, USDA) | the funding agency | Part 800; HUD's TDAT list is the one that controls for HUD money |
+| FAA launch-site licence | FAA | Part 800 |
+
+Not undertakings: an LDEQ permit, a coastal use permit by itself, a parish rezoning, a state (LED) grant. A
+Corps jurisdictional determination authorizes no work, and Appendix C defines the undertaking as "the work,
+structure or discharge that requires a Department of the Army permit" (¶1.f); don't call a JD an undertaking.
+When there is no undertaking yet, say so, name the likely trigger (for example, a Corps public notice for fill
+in the wetlands a JD mapped), and offer the pre-application letter in 5b. MVN notices can't be fetched by script
+(they return 403); the user checks the MVN public-notice page or `usace-408-permits`.
+
+### 5b. Draft (never send) a consulting-party request
+
+Written in the requester's own name: the person, family, descendant group, tribe, church or organization asking.
+Never write it as Joseph or Bayou Blockade speaking for a descendant community (`references/community-information.md`).
+Mark it **DRAFT ONLY — NOT SENT**; leave names, addresses and the requester's interest as placeholders unless
+the user supplied them.
+
+- **To:** the agency official named in the public notice (for MVN, the project manager and the file number).
+  **Copy:** the SHPO (Louisiana Division of Historic Preservation, `section106@crt.la.gov`, SHPO Carrie
+  Broussard, P.O. Box 44247, Baton Rouge, LA 70804-4241; page checked 2026-11-17), because the SHPO advises the
+  agency on who should consult (800.3(f)(3); ACHP Citizen's Guide p. 16).
+- **Ask:** to be a consulting party under 36 C.F.R. 800.2(c)(5) and 800.3(f)(3) (for a Corps permit, cite
+  Appendix C ¶4.a, which sends notices to "interested citizens", and ¶5.e, which lists who the Corps may consult).
+- **Show demonstrated interest** in the regulation's three terms: legal relation (owns or neighbours an affected
+  property), economic relation, or "concern with the undertaking's effects on historic properties" (descent from
+  people buried or enslaved there, a congregation's cemetery, a society's documented work). One paragraph, facts only.
+- **Name the properties** from Step 3 by NRIS number, with the NHLs first, and any undesignated place the requester
+  knows of (a cemetery, a church, a freedom-colony site). Describe sensitive locations without coordinates
+  (54 U.S.C. 307103; Appendix C ¶4.c).
+- **Ask for documents:** the APE (or Corps permit area) and how it was drawn; the identification effort and survey
+  reports (800.4(b)(1), "a reasonable and good faith effort"); SHPO correspondence; the tribes invited.
+- **Ask for notice** of every finding, so the requester can object in writing within the 30 days of 800.4(d) or
+  800.5(c). Only a consulting party's objection triggers 800.5(c)(2).
+
+Pre-application (no notice yet): send the same letter to the Corps district's regulatory branch and SHPO, citing
+Appendix C ¶2.e ("encourage the consideration of historic properties at the earliest practical time") and asking to
+be told when an application is received.
+
+### 5c. Ask the ACHP in
+
+When the agency refuses consulting-party status, skips the public, draws the permit area to exclude a known
+property, or an NHL is involved: draft a letter to the ACHP (`https://www.achp.gov/contact`; the e106 form is for agencies) naming
+the agency, the project, the properties, the concern, and which Appendix A criterion applies (national significance,
+foreclosure or anticipatory demolition, substantial controversy, consulting-party dispute, tribal concern). The ACHP
+can review a denial of consulting-party status and advise; the agency still decides. Active ACHP cases are mapped at
+`https://www.achp.gov/protecting-historic-properties/active-section-106-case-map`.
+
+### 5d. Records
+
+- **SHPO:** the project's Section 106 file (submittal, SHPO response letters). A Public Records Act request via
+  `bayou:la-public-records-request`.
+- **Division of Archaeology:** site-file check and the survey report by name, as in `unmarked-burial-screen` Step 5.
+  Site locations will be withheld; ask for the finding and the report's conclusions.
+- **Corps:** the cultural-resources part of the administrative record by FOIA, if not posted.
+- **Premature work:** if clearing or fill shows up before the application (`satellite-imagery` time series against
+  the application date), ask the agency to make the § 110(k) anticipatory-demolition determination (54 U.S.C. 306113,
+  800.9(c)). Present the dates, not a conclusion about intent.
+
+### 5e. National Trust listing
+
+The National Trust's 11 Most Endangered list put the West Bank of St. John the Baptist on the map in 2023, before
+Greenfield quit (2024-08-06). The nomination page was not found this session (`savingplaces.org/11-most-endangered`
+returns 404); search savingplaces.org for the current call for nominations before suggesting it.
 
 **Dead end:** an ArcGIS Online copy of the same table (`services.arcgis.com/VTyQ9soqVukalItT/.../TDAT_AGOL/FeatureServer/1`) answers queries but was last edited in January 2022. Use the `egis.hud.gov` service.
 
@@ -346,9 +461,10 @@ Limits to state when presenting this:
 2. **Federal ESA table** (Step 2b): Species | Status | Service (NMFS/FWS) | At the point, or nearest distance | Season / life stage | Critical habitat. State the coordinates queried, list proposed species separately, and never merge the two Services' results into one "none found".
 3. **Waterbird colony table** (Step 2c): Colony | Distance (mi) | Last year counted | Nests that year | Peak nests (species, year). State the radius and coordinates, name the nearest surveyed colony when none is inside the radius, and repeat the coverage limit (surveyed coastal colonies only). Embed or link a photo only when it supports a specific point.
 4. **EFH and wetlands** (Step 2d): EFH table: FMP or species | Life stage | Council | At the point or within N mi. NWI table: Cowardin code | Wetland type | Polygons | Whole-polygon acres. Under the tables give the imagery year, and say that NWI is not a delineation and that HAPC was not checked.
-5. **NRHP table**: Property Name | Address/City | County | NRIS Ref # | Listed Date | Status | link
+5. **NRHP table**: Property Name | Type | City | Parish | NRIS Ref # | Listed | Distance (mi, to edge) | NHL | Status | link. NHLs first, then the rest by distance. State both radii.
+   **Section 106 route** (Step 5): federal undertaking (or "none yet" and the likely trigger) | lead agency | its procedure | drafts prepared (all DRAFT ONLY). Say plainly that Section 106 is procedural.
 6. If drafting the LDWF request letter: present it as ready-to-send text, and flag the $30/quad fee and the need for the user to actually send it (no auto-submission).
-7. **Tribal consultation list** (Step 4): Tribe | Section 106 contact | Email / phone | Contact last updated, followed by the three limits listed in that step.
+7. **Tribal consultation list** (Step 4): Tribe | Section 106 contact | Email / phone | Contact last updated, followed by the three limits listed in that step. For state-recognized tribes and each tribe's basis, present `tribal-context`'s tribe table beside it.
 8. For a FERC-jurisdictional project (LNG terminal, interstate gas pipeline), FERC is the lead federal agency for ESA Section 7 and NHPA Section 106. Its EIS, biological assessment, the Services' opinions and the SHPO and tribal correspondence are in the FERC docket (`bayou:ferc-elibrary eis <docket>`; `search "Biological Opinion" --docket <docket>` and `search "Section 106" --docket <docket>` search descriptions). Compare them with what Steps 2b–4 find.
 9. State retrieval date for the LDWF PDF, the NMFS and IPaC queries, the avian colony tables, the EFH and NWI queries, the NPS query, and the TDAT query.
 

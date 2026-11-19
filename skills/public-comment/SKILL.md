@@ -1,7 +1,7 @@
 ---
 name: public-comment
-description: Turn research findings plus the private Bayou Blockade profile into a filed-ready public comment for any decision-maker — a permit or license (LDEQ, USACE, LADENR/OCM, LDOTD, FAA), a rulemaking (federal NPRM, Louisiana Register), a public financing approval (LPFA/TEFRA bond hearing, State Bond Commission), or a local land-use decision (parish or municipal rezoning, plat, variance, or land-use ordinance). Selects a posture that sets standing, what each numbered request ends in, the leverage tiers, and the terminal clock; produces a standing/interest statement, numbered requests, an enumerated relief list, and a candor section — then optionally renders a styled PDF. Use after /bayou:permit-analysis, or after any research memo, when it is time to write the actual comment.
-argument-hint: <findings-or-memo-path> [more paths...] [--posture <permit|rulemaking|financing|land-use>] [--agency <ldeq|usace|ladenr|faa|lpfa|parish|other>] [--revise <existing-draft>] [--deadline <date>] [--slug <name>] [--render] [--no-profile]
+description: Turn research findings plus the private Bayou Blockade profile into a filed-ready public comment for any decision-maker — a permit or license (LDEQ, USACE, OCM, FAA), a rulemaking, a public financing approval (TEFRA hearing, State Bond Commission), a parish or municipal land-use decision (rezoning, plat, variance, ordinance), a Title V petition asking EPA to object to an operating permit, or Section 106 consultation on a federal undertaking. Selects a posture that sets standing, what each numbered request ends in, the leverage tiers, and the terminal clock; produces a standing/interest statement, numbered requests, an enumerated relief list, and a candor section — then optionally renders a styled PDF. After the decision, `--matrix` builds the issue-preservation matrix and `--handoff` drafts a packet for counsel (clocks, timeline, record index). Use after /bayou:permit-analysis, or after any research memo, when it is time to write the actual comment.
+argument-hint: <findings-or-memo-path> [more paths...] [--posture <permit|rulemaking|financing|land-use|title-v-petition|section-106>] [--agency <ldeq|usace|ladenr|faa|lpfa|parish|other>] [--revise <existing-draft>] [--deadline <date>] [--slug <name>] [--render] [--no-profile] [--matrix <filed-comment>] [--handoff]
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, AskUserQuestion, Skill, WebSearch, WebFetch
 ---
 
@@ -29,6 +29,10 @@ Bundled in this skill's directory:
     Bond Commission).
   - `postures/land-use.md` — parish or municipal rezonings, plats, variances, and land-use
     ordinances, in any parish.
+  - `postures/title-v-petition.md` — a petition asking EPA to object to a Title V permit, after
+    the comment period.
+  - `postures/section-106.md` — comments, objections and consulting-party letters in the NHPA
+    Section 106 review of a federal undertaking (a Corps permit, FERC licence, federal funding).
 - `references/leverage.md` — **what actually changes a decision**: the principle, the shared
   Tier 4 cut list, and the structural multipliers. The posture file carries Tiers 1–3.
 - `references/louisiana-hooks.md` — Louisiana authorities with current status and the trap
@@ -39,6 +43,8 @@ Bundled in this skill's directory:
   produces in response.
 - `templates/comment.md` — the letter skeleton.
 - `templates/qa-checklist.md` — the pre-filing pass.
+- `templates/issue-matrix.md` — the issue-preservation matrix (`--matrix`).
+- `templates/handoff.md` — the packet for counsel (`--handoff`).
 
 These instructions were developed from real filed comments, which aren't part of this plugin. If the
 user keeps filed comments locally and wants one used as a model, ask them for the path.
@@ -63,8 +69,14 @@ next to the notice, and ask before proceeding.
 
 Flags:
 
-- `--posture <permit|rulemaking|financing|land-use>` — the kind of decision. **If absent, infer it from
-  the notice:**
+- `--posture <permit|rulemaking|financing|land-use|title-v-petition|section-106>` — the kind of decision. **If absent,
+  infer it from the notice:**
+  - the comment period is over and the user wants EPA to object to a Title V (Part 70) permit, or
+    the evidence is EPA's review timeline, a proposed permit sent to EPA, or a final Title V permit
+    with the campaign's comment and LDEQ's response → `title-v-petition`;
+  - the letter is about historic properties, an area of potential effects, consulting-party status,
+    SHPO or ACHP review, or a National Historic Landmark, on a federal permit or federal funding →
+    `section-106` (with a Corps notice, often alongside a separate `permit` comment);
   - a docket number, RIN, "proposed rule," or a La. Register notice of intent → `rulemaking`;
   - TEFRA, "public hearing" on bonds, a conduit issuer, or a State Bond Commission docket →
     `financing`;
@@ -79,12 +91,18 @@ Flags:
   skill into revise mode (Step 5R below). **This is the common case once a draft exists** —
   drafting from findings alone discards synthesis work the findings file does not contain.
 - `--deadline <date>` — the comment deadline. If absent, look for it in the findings doc or
-  the project `CLAUDE.md`; if still absent, **stop and ask.** Never guess a deadline.
+  the project `CLAUDE.md`; if still absent, **stop and ask.** Never guess a deadline. Under
+  `title-v-petition` the deadline comes from `bayou:decision-clock titlev --ai <AI>`, run today;
+  state both its dates and the state-appeal clock beside it.
 - `--agency <ldeq|usace|ladenr|faa|lpfa|parish|other>` — who receives the comment. It selects only the
   submission-mechanics block in `references/agencies.md`. Defaults to `ldeq` under the permit
   posture. Under any other posture there is no default: take it from the notice.
 - `--slug <name>` — output basename. Defaults to `PUBLIC-COMMENT`.
 - `--render` — after the markdown is final, run Step 9 to produce a styled PDF.
+- `--matrix <filed-comment>` — build the issue-preservation matrix instead of a letter (see "After
+  the decision" below). Pass the filed comment; the response to comments, the draft and final
+  permits come from the evidence paths.
+- `--handoff` — draft a packet for counsel instead of a letter (see "After the decision").
 - `--no-profile` — draft without the private profile. **This forfeits the standing/interest
   section.** Only honor it if the user confirms they are filing anonymously or on someone
   else's behalf.
@@ -143,6 +161,11 @@ interest" section governs what the comparison must show and what the section is 
   answered without reaching the merits, and it leaves nothing to appeal. If the profile shows
   **no** connection to the covered area, say so plainly to the user and ask how they want to
   proceed. Do not invent proximity, and do not quietly file without standing.
+- **Under `section-106` the heading is "Interest of the commenters"**, stated in 36 C.F.R. 800.2(c)(5)'s
+  terms (legal or economic relation, or concern with effects on historic properties); never an
+  aggrieved-person or Article III allegation.
+- **Under `title-v-petition` there is no standing section.** "Any person may petition"; name the
+  petitioners and a contact address, and keep the interest statements for the record index.
 - **Where the posture makes interest the test, not a gate** (rulemaking, financing, land use), do not
   stop for lack of proximity. Concede distance plainly, then tie the interest to what the
   action actually does. The FAA letter is the model: "I don't live in Vermilion Parish…" and
@@ -579,5 +602,58 @@ clock and the event that starts it, so the user knows what to watch for after fi
 
 If the user will also speak at a hearing, offer `bayou:hearing-prep --oral` on the finished
 letter.
+
+## After the decision: `--matrix` and `--handoff`
+
+Both are drafting modes. They replace Steps 5–9 and use the same citation discipline (Step 4), the
+same reading rule (read every input in full) and Step 10's reporting.
+
+### `--matrix <filed-comment>` — issue-preservation matrix
+
+Inputs: the comment as filed (with its own page numbers), the agency's response to comments and
+basis for decision, the draft permit, and the final permit; for Title V, also the proposed and any
+revised proposed permit (all in EDMS; OCR with `bayou:document-ocr` if scanned). Output:
+`ISSUE-MATRIX.md` from `templates/issue-matrix.md`.
+
+1. **Run the clocks first:** `bayou:decision-clock ldeq --ai <AI>` and, for a Title V permit,
+   `titlev --ai <AI>`. Put both in the header. If every window has closed, say so at the top and keep
+   going only if the user wants the matrix for the next permit.
+2. **One row per numbered request in the comment**, in the comment's order. For each, find the
+   response to it. Cite the response's printed page, or write **no response**. Say in one clause
+   why the response is inadequate or, if it is adequate, say so and mark the row "not pursued".
+3. **Fill (ii)–(iv) from the hooks files.** (ii) is the applicable requirement or Part 70 rule; for
+   the state appeal it may be a state ground (*Save Ourselves*, the EAS statute). (iv) only for
+   public-participation claims.
+4. **Diff the permits term by term:** draft against proposed against revised proposed against final.
+   Every term that appeared or changed after the comment period gets a row in "Changed after the
+   comment period" with the foreseeability question answered from the draft and statement of basis.
+5. **Route each row** with `postures/title-v-petition.md`: a Title V row needs a permit term and a
+   Title V-reviewable requirement; an NSR/PSD term as set, a 112(r)(1) claim, or a state-law ground
+   routes to the state appeal only. Fill the routing summary.
+6. **List what wasn't preserved.** Campaign concerns absent from the comment go in "Not preserved"
+   with the exception that might apply. Don't soften this table: it's what counsel needs most.
+
+Check every page number against the PDF's printed page. A wrong page in column (v) or (vi) is the
+fastest way to lose a claim.
+
+### `--handoff` — packet for counsel
+
+Output: `HANDOFF.md` from `templates/handoff.md`, a **draft for the user to send**, never sent by
+Claude. Its reader is a lawyer or clinic deciding quickly whether they can take the matter.
+
+1. Clocks from `bayou:decision-clock` (every forum that applies, with its trigger evidence), and the
+   days left to the earliest. Lead with the earliest date.
+2. A timeline from the record (EDMS, the agency's notices, the campaign's own filings), each row with a
+   public link.
+3. The issue matrix, if built; otherwise each issue with the comment page and response page.
+4. A record index of public documents with dates and page counts.
+5. **Declarants by role only.** Describe what each could attest to and a general proximity. Never put a
+   name, address, health detail or contact in the packet (`references/community-information.md`);
+   counsel asks for them directly, with each person's consent.
+6. Open questions for counsel, starting with what the record can't settle (the mailing date).
+7. Point to `references/legal-help.md` at the plugin root for possible counsel; don't pick one for the
+   user, and don't contact anyone.
+
+Say in the report that the packet is a draft and that the user chooses whether and to whom to send it.
 
 Do not submit anything. This skill drafts; filing is the user's action, always.

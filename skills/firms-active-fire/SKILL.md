@@ -257,6 +257,8 @@ Report to the user:
   watch the 5000-transaction / 10-minute budget (`mapkey_status`).
 - Sensors & resolution: **VIIRS 375 m** (SNPP, NOAA-20, NOAA-21) is preferred for small/industrial
   sources; **MODIS 1 km** (Terra/Aqua) extends coverage back to ~2000 for historical events.
+- For a flare a resident reported, `bayou:incident-log enrich` runs this check for the observation
+  window and puts the result in the complaint draft.
 - Pair with `bayou:satellite-imagery` (optical true color / thermal-anomaly imagery) for the same
   location+date to combine a visual plume with the hot-pixel/FRP evidence.
 - For dates worth checking, `bayou:csb-nrc-hazmat nrc --county "<parish>" --company "<name>"` lists

@@ -11,44 +11,68 @@
  * it opens a visible window and waits for a human to click it.
  *
  * Usage:
- *   node edms_download.js --ai 26336 --out ~/Downloads/edms-26336
- *   node edms_download.js --ai 26336 --doc 15257395 --doc 15257366 --out ./out
- *   node edms_download.js --ai 26336 --all --out ./out
+ *   node edms_download.js --direct --doc 15257395 --doc 14091052 --out ./out
+ *   node edms_download.js --direct --ids-file ids/4885.txt --ids-file ids/1738.txt --out ./out
+ *   node edms_download.js --ai 26336 --doc 15257395 --doc 15257366 --out ./out   (grid mode)
+ *   node edms_download.js --ai 26336 --all --out ./out                         (grid mode)
  *
- * The EDMS "Download selected documents" button caps selection at 20
- * documents per click, so requests are split into batches of 20 — each
- * batch opens its own popup and requires its own CAPTCHA solve.
+ * EDMS refuses more than 20 documents per download request ("Max 20 selected"), so every
+ * request is split into batches of 20, and each batch needs its own CAPTCHA solve.
+ *
+ * --direct opens EDMS's own download page, /doc/download?docid=<docIDSecured,...>, for each
+ * batch. That is the page the grid's download button opens. It skips the grid entirely, so a
+ * batch can hold any 20 IDs from any grid page or AI, and the grid's 2,000-row scan limit does
+ * not apply. Grid mode selects rows by position, which only means something within one grid
+ * page, so IDs spread over many pages cost one CAPTCHA per page there.
  */
 
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+const { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 
 const BASE = 'https://edms.deq.louisiana.gov/edmsv2';
-const BATCH_SIZE = 20; // hard site limit ("Max 20 selected")
+// EDMS's stated per-request limit ("Max 20 selected"). Never raise it: the cap is enforced in
+// the page's own button handler, and exceeding it would be working around the site's limit.
+const BATCH_SIZE = 20;
 const MAX_PAGES_TO_SCAN = 20; // safety cap when hunting for --doc ids across result pages
 
 function parseArgs(argv) {
-  const args = { doc: [], out: null, ai: null, all: false, timeout: 3600 };
+  const args = { doc: [], out: null, ai: null, all: false, direct: false, skipDone: false, batchSize: BATCH_SIZE, timeout: 3600 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--ai') args.ai = argv[++i];
     else if (a === '--doc') args.doc.push(String(argv[++i]));
     else if (a === '--out') args.out = argv[++i];
     else if (a === '--all') args.all = true;
+    else if (a === '--direct') args.direct = true;
+    else if (a === '--skip-done') args.skipDone = true;
+    // Accepted for old command lines; every batch already gets a new tab.
+    else if (a === '--new-tab-per-batch') { /* no-op */ }
+    else if (a === '--batch-size') args.batchSize = parseInt(argv[++i], 10);
+    else if (a === '--ids-file') args.doc.push(...readIdsFile(argv[++i]));
     else if (a === '--timeout') args.timeout = parseInt(argv[++i], 10);
     else if (a === '--help' || a === '-h') { printHelp(); process.exit(0); }
     else { console.error(`Unknown argument: ${a}`); printHelp(); process.exit(1); }
   }
-  if (!args.ai) { console.error('error: --ai <AI number> is required'); process.exit(1); }
+  args.doc = [...new Set(args.doc)];
+  if (!(args.batchSize >= 1 && args.batchSize <= BATCH_SIZE)) {
+    console.error(`error: --batch-size must be 1-${BATCH_SIZE} (the EDMS per-request limit)`); process.exit(1);
+  }
+  if (args.direct) {
+    if (args.all) { console.error('error: --all needs grid mode (drop --direct)'); process.exit(1); }
+    if (args.doc.length === 0) { console.error('error: --direct needs --doc <id> or --ids-file <path>'); process.exit(1); }
+    const bad = args.doc.filter((d) => !/^\d+$/.test(d));
+    if (bad.length) { console.error(`error: document IDs must be plain numbers: ${bad.join(', ')}`); process.exit(1); }
+  } else if (!args.ai) { console.error('error: --ai <AI number> is required (or use --direct)'); process.exit(1); }
   if (!args.all && args.doc.length === 0) {
     console.error('error: pass --all to download every result, or one or more --doc <id>');
     process.exit(1);
   }
   if (!args.out) {
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    args.out = path.join(os.homedir(), 'Downloads', `edms-${args.ai}-${stamp}`);
+    args.out = path.join(os.homedir(), 'Downloads', `edms-${args.ai || 'direct'}-${stamp}`);
   }
   return args;
 }
@@ -57,20 +81,40 @@ function printHelp() {
   console.log(`
 ldeq-edms-download — download real files from LDEQ EDMS via a headful browser
 
-  --ai <number>       AI (Agency Interest) number to search (required)
+  --direct            Open EDMS's download page directly for each batch of 20 IDs,
+                       skipping the search grid. IDs may come from any AI. --ai is
+                       not needed. Recommended for --doc / --ids-file runs.
+  --ids-file <path>   File of plain document IDs, one per line (# comments and
+                       blank lines ignored). Repeatable; merged with --doc.
+  --batch-size <n>    With --direct: documents per batch, 1-20 (default 20). Smaller
+                       batches are only useful for testing.
+  --skip-done         With --direct: skip IDs already verified in <out>/batches.jsonl
+                       from an earlier, interrupted run.
+  --ai <number>       AI (Agency Interest) number to search (grid mode only)
   --doc <id>          Document ID to download (the plain numeric "Document ID"
                        column, e.g. 15257395). Repeatable.
-  --all               Download every result on the first results page
-                       (up to 100 docs, batched 20 at a time — one CAPTCHA
-                       solve per batch of 20).
-  --out <dir>         Output directory (default: ~/Downloads/edms-<AI>-<ts>)
+  --all               Grid mode: download every result on the first results page
+                       (up to 100 docs).
+  --out <dir>         Output directory (default: ~/Downloads/edms-<AI|direct>-<ts>)
   --timeout <seconds> Max seconds to wait per batch for the CAPTCHA to be
-                       solved and the download to complete (default: 300)
+                       solved and the zip to be assembled (default: 3600)
 
-A visible Chrome window will open. EDMS shows a classic "I'm not a robot"
-checkbox for every download batch — click it (and solve any image challenge
-Google shows) in that window; the download starts automatically afterward.
+Every batch holds at most 20 documents, the EDMS limit. A visible Chrome window
+will open; when it shows the "I'm not a robot" checkbox, click it (and solve any
+image challenge Google shows).
 `);
+}
+
+function readIdsFile(file) {
+  return fs.readFileSync(file, 'utf8')
+    .split(/\r?\n/)
+    .map((l) => l.replace(/#.*/, '').trim())
+    .filter(Boolean);
+}
+
+/** EDMS's docIDSecured is the UTF-16LE hex of the decimal document ID (15422657 -> "31003500..."). */
+function securedId(docId) {
+  return Buffer.from(String(docId), 'utf16le').toString('hex');
 }
 
 async function searchByAi(page, ai) {
@@ -166,18 +210,57 @@ async function runDownloadBatch(context, page, outDir, batchLabel, timeoutSecond
     downloadBtn.click(),
   ]);
   await popup.waitForLoadState('domcontentloaded').catch(() => {});
+  return (await waitForZip(context, popup, outDir, batchLabel, timeoutSeconds)).dest;
+}
 
+/**
+ * Same page the grid's download button opens, built from the IDs instead of grid selections.
+ *
+ * Each batch gets a fresh tab. The EDMS page skips its CAPTCHA widget for an hour after a success
+ * in the same tab, but the server still requires a token on every request and refuses a reused
+ * tab with "Recaptcha token is empty", leaving a page with no CAPTCHA to solve.
+ */
+async function runDirectBatch(context, docIds, outDir, batchLabel, timeoutSeconds) {
+  if (docIds.length > BATCH_SIZE) throw new Error(`[${batchLabel}] ${docIds.length} IDs exceeds the EDMS limit of ${BATCH_SIZE}`);
+  const url = `${BASE}/doc/download?docid=${docIds.map(securedId).join(',')}`;
+  console.log(`\n[${batchLabel}] loading download page for ${docIds.join(', ')}`);
+  const tab = await context.newPage();
+  await tab.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  return waitForZip(context, tab, outDir, batchLabel, timeoutSeconds);
+}
+
+async function waitForZip(context, popup, outDir, batchLabel, timeoutSeconds) {
   let popupClosed = false;
-  popup.on('close', () => { popupClosed = true; });
+  const onClose = () => { popupClosed = true; };
+  popup.on('close', onClose);
 
-  console.log(`[${batchLabel}] >>> A Chrome window is open. Click the "I'm not a robot" checkbox`);
-  console.log(`[${batchLabel}] >>> (and solve any image challenge Google shows) to continue.`);
-  console.log(`[${batchLabel}] Waiting up to ${timeoutSeconds}s for the CAPTCHA solve + server-side`);
-  console.log(`[${batchLabel}] file assembly (large batches can take several minutes after the CAPTCHA)...`);
+  // The page shows a refusal, but echo it here so it isn't mistaken for slow zip assembly.
+  const onResponse = async (resp) => {
+    if (!/document\/CreateDownloadRequest/i.test(resp.url())) return;
+    const body = await resp.json().catch(() => null);
+    if (body && body.hasErrors) {
+      console.error(`[${batchLabel}] EDMS refused the request: ${body.errorsMessage || '(no message)'}`);
+      console.error(`[${batchLabel}] >>> Follow any prompt in the Chrome window; still waiting until --timeout.`);
+    } else if (body) {
+      console.log(`[${batchLabel}] EDMS accepted the request; assembling the zip...`);
+    }
+  };
+  popup.on('response', onResponse);
+
+  console.log(`[${batchLabel}] Click the "I'm not a robot" checkbox in the Chrome window (and solve any`);
+  console.log(`[${batchLabel}] image challenge). Waiting up to ${timeoutSeconds}s for the CAPTCHA and the zip...`);
 
   const deadline = Date.now() + timeoutSeconds * 1000;
   let href = null;
+  let captchaShown = false;
   while (Date.now() < deadline && !popupClosed) {
+    if (!captchaShown) {
+      const frame = await popup.$('iframe[src*="recaptcha"]').catch(() => null);
+      if (frame && (await frame.isVisible().catch(() => false))) {
+        captchaShown = true;
+        console.log(`[${batchLabel}] >>> CAPTCHA is showing in the Chrome window — please solve it.`);
+      }
+    }
     const link = await popup.$('#download-link').catch(() => null);
     if (link) {
       const visible = await link.isVisible().catch(() => false);
@@ -210,8 +293,76 @@ async function runDownloadBatch(context, page, outDir, batchLabel, timeoutSecond
   fs.writeFileSync(dest, buf);
   console.log(`[${batchLabel}] saved -> ${dest}`);
 
+  popup.off('response', onResponse);
+  popup.off('close', onClose);
   await popup.close().catch(() => {});
-  return dest;
+  return { dest, captchaShown };
+}
+
+/**
+ * EDMS names each zip entry <docid>.pdf (alongside _README.txt and _INDEX.csv). Comparing those
+ * names to the request is the only check that the zip holds what was asked for, since the
+ * download page never echoes the IDs back.
+ */
+function verifyZip(zipPath, wanted) {
+  const entries = execFileSync('unzip', ['-Z1', zipPath], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  const got = new Set(entries.map((e) => path.basename(e).match(/^(\d+)\.pdf$/i)).filter(Boolean).map((m) => m[1]));
+  const want = new Set(wanted.map(String));
+  return {
+    got: [...got].filter((id) => want.has(id)),
+    missing: [...want].filter((id) => !got.has(id)),
+    extra: [...got].filter((id) => !want.has(id)),
+  };
+}
+
+function doneIds(outDir) {
+  const manifest = path.join(outDir, 'batches.jsonl');
+  if (!fs.existsSync(manifest)) return new Set();
+  const ids = new Set();
+  for (const line of fs.readFileSync(manifest, 'utf8').split('\n').filter(Boolean)) {
+    try { for (const id of JSON.parse(line).got || []) ids.add(String(id)); } catch { /* partial line from a killed run */ }
+  }
+  return ids;
+}
+
+async function runDirect(context, page, args) {
+  // Load the app once so the session cookie exists before the first download page opens.
+  await page.goto(`${BASE}/quick-search`, { waitUntil: 'networkidle', timeout: 60000 });
+
+  let ids = args.doc;
+  if (args.skipDone) {
+    const done = doneIds(args.out);
+    const before = ids.length;
+    ids = ids.filter((id) => !done.has(id));
+    console.log(`--skip-done: ${before - ids.length} already downloaded, ${ids.length} left.`);
+  }
+  const batches = chunk(ids, args.batchSize);
+  console.log(`${ids.length} document(s) in ${batches.length} batch(es) of up to ${args.batchSize}.`);
+  console.log('Each batch opens its own tab and needs its own CAPTCHA.');
+
+  fs.mkdirSync(args.out, { recursive: true });
+  const manifest = path.join(args.out, 'batches.jsonl');
+  const saved = [];
+  const problems = [];
+  let solves = 0;
+  for (let i = 0; i < batches.length; i++) {
+    const label = `batch ${i + 1}/${batches.length}`;
+    const r = await runDirectBatch(context, batches[i], args.out, label, args.timeout);
+    const dest = r.dest;
+    if (r.captchaShown) solves++;
+    const v = verifyZip(dest, batches[i]);
+    fs.appendFileSync(manifest, JSON.stringify({ at: new Date().toISOString(), zip: path.basename(dest), captcha: r.captchaShown, requested: batches[i], ...v }) + '\n');
+    if (v.missing.length || v.extra.length) {
+      const msg = `[${label}] ZIP CONTENTS DIFFER FROM REQUEST — missing: ${v.missing.join(', ') || 'none'}; unexpected: ${v.extra.join(', ') || 'none'}`;
+      console.error(msg);
+      problems.push(msg);
+    } else {
+      console.log(`[${label}] verified ${v.got.length}/${batches[i].length} documents in ${path.basename(dest)}`);
+    }
+    saved.push(dest);
+  }
+  console.log(`\nCAPTCHAs shown: ${solves} of ${batches.length} batch(es).`);
+  return { saved, problems };
 }
 
 async function main() {
@@ -227,8 +378,13 @@ async function main() {
   });
   const page = context.pages()[0] || (await context.newPage());
 
-  const saved = [];
+  let saved = [];
+  let problems = [];
   try {
+    if (args.direct) {
+      ({ saved, problems } = await runDirect(context, page, args));
+      return;
+    }
     console.log(`Searching AI ${args.ai}...`);
     await searchByAi(page, args.ai);
 
@@ -275,10 +431,14 @@ async function main() {
     }
   } finally {
     await context.close().catch(() => {});
+    console.log('\nSaved files:');
+    for (const f of saved) console.log(f);
+    if (problems.length) {
+      console.error(`\n${problems.length} batch(es) did not match the request (details in batches.jsonl):`);
+      for (const m of problems) console.error(m);
+      process.exitCode = 2;
+    }
   }
-
-  console.log('\nDone. Saved files:');
-  for (const f of saved) console.log(f);
 }
 
 main().catch((e) => {

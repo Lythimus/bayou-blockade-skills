@@ -1,0 +1,254 @@
+"""Offline tests for the S1b adapters: keys, prose dates, gap handling, filters. No network.
+
+Run: python3 -B -m unittest discover -s skills/campaign-watch/tests
+"""
+import datetime as dt
+import importlib.util
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve()
+sys.path.insert(0, str(HERE.parents[1] / "scripts"))
+from adapters import common as c, edms, issuers, miso, ocm, parish_agendas as pa, titlev  # noqa: E402
+
+SKILLS = HERE.parents[2]
+spec = importlib.util.spec_from_file_location("ocm_notices", SKILLS / "la-coastal-use-permits" / "ocm_notices.py")
+ocm_notices = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ocm_notices)
+
+TODAY = dt.date.today()
+FUTURE = (TODAY + dt.timedelta(days=10)).isoformat()
+
+# Shapes copied from agendas.py alerts --json for St. Charles, 2026-10 (titles shortened).
+COUNCIL = {"parish": "st-charles", "meeting_id": "1988", "date": "2026-10-12", "body": "Parish Council",
+           "section": "ORDINANCES INTRODUCED (PUBLIC HEARING AT A LATER MEETING)", "item_no": "",
+           "title": "An ordinance to change the zoning classification from C-3 to M-1 and M-2 on Lots 12, 6007, Esperanza Plantation",
+           "matter_file": "2026-0340", "action": "Publish/Scheduled for Public Hearing", "outcome": "",
+           "hearing_date": "Monday, October 26, 2026, 6:00 pm, Council Chambers, Courthouse, Hahnville",
+           "attachments": [{"name": "x", "url": "y"}], "url": "https://example/matter",
+           "categories": {"rezoning": "zoning classification", "custom": "Esperanza"}}
+PZ = {"parish": "st-charles", "meeting_id": "1967", "date": "2026-10-08", "body": "SCP Planning & Zoning Commission",
+      "section": "", "item_no": "", "matter_file": "", "action": "", "outcome": "", "hearing_date": "",
+      "title": "2026-12-R requested by Esperanza Land, LLC for a change of zoning from M-1 to M-2",
+      "attachments": [], "url": "https://example/meeting", "categories": {"rezoning": "2026-12-R"}}
+
+
+class WrittenDate(unittest.TestCase):
+    def test_legistar_and_lpfa_prose(self):
+        self.assertEqual(c.written_date(COUNCIL["hearing_date"]), "2026-10-26")
+        self.assertEqual(c.written_date("on September 14, 2026, at ten o'clock (10:00) a.m."), "2026-09-14")
+        self.assertEqual(c.written_date(""), "")
+        self.assertEqual(c.written_date("at the next regular meeting"), "")
+
+
+class ParishAgendas(unittest.TestCase):
+    def test_keys(self):
+        self.assertEqual(pa.item_key(COUNCIL), "st-charles|1988|2026-0340")
+        k = pa.item_key(PZ)
+        self.assertTrue(k.startswith("st-charles|1967|t"))
+        # Re-spacing or re-casing a title on a revised agenda keeps its key; a different item in the same meeting does not.
+        self.assertEqual(k, pa.item_key(dict(PZ, title=PZ["title"].upper().replace(" ", "  "))))
+        self.assertNotEqual(k, pa.item_key(dict(PZ, title="2026-8-SPU requested by someone else")))
+        # The same matter on a later agenda is a new appearance.
+        self.assertNotEqual(pa.item_key(COUNCIL), pa.item_key(dict(COUNCIL, meeting_id="1989")))
+
+    def test_item_deadline_match_and_flag(self):
+        it = pa.item(COUNCIL, ["Esperanza"], "St. Charles Parish", TODAY.isoformat())
+        self.assertEqual(it["deadline"]["date"], "2026-10-26")
+        self.assertEqual(it["flag"], "rezoning")  # "custom" is the term, reported under match instead
+        self.assertIn("term 'Esperanza'", it["match"])
+        self.assertNotIn("attachments", it["track"])
+        upcoming = pa.item(dict(PZ, date=FUTURE), [], "St. Charles Parish", TODAY.isoformat())
+        self.assertEqual(upcoming["deadline"]["date"], FUTURE)
+        past = pa.item(PZ, [], "St. Charles Parish", TODAY.isoformat())
+        self.assertNotIn("deadline", past)
+
+    def test_registry_key(self):
+        reg = {"st-charles": {"name": "St. Charles Parish"}, "east-baton-rouge": {"name": "East Baton Rouge Parish (Metro Council)"},
+               "orleans": {"name": "Orleans Parish (New Orleans City Council)"}}
+        self.assertEqual(pa.registry_key("St. Charles", reg), "st-charles")
+        self.assertEqual(pa.registry_key("East Baton Rouge", reg), "east-baton-rouge")
+        self.assertEqual(pa.registry_key("Orleans", reg), "orleans")
+        self.assertIsNone(pa.registry_key("Cameron", reg))
+
+    def fetch(self, side_effect, parishes=("St. Charles",)):
+        reg = '{"parishes": {"st-charles": {"name": "St. Charles Parish", "status": "verified"},' \
+              '"iberia": {"name": "Iberia Parish", "status": "probed-unusable", "note": "nothing published"}}}'
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "parishes.json"
+            p.write_text(reg)
+            with mock.patch.object(pa, "REGISTRY", p), mock.patch.object(pa.c, "run_json", side_effect=side_effect):
+                return pa.fetch({"parishes": list(parishes), "terms": ["Esperanza"]}, TODAY, TODAY)
+
+    def test_stderr_gaps_split_from_unposted_agendas(self):
+        err = "gap: st-charles 2026-12-03 SCP Planning & Zoning Commission: no agenda posted yet\n" \
+              "gap: st-charles 2026-11-10 Parish Council: upstream: HTTP 500\n"
+        got = self.fetch(lambda *a, **k: ([COUNCIL], err), parishes=("St. Charles", "Iberia", "Nowhere"))
+        self.assertEqual(len(got["items"]), 1)
+        self.assertTrue(any("no agenda posted yet: st-charles 2026-12-03" in x for x in got["checked"]))
+        self.assertTrue(any("HTTP 500" in g for g in got["gaps"]))
+        self.assertTrue(any(g.startswith("Iberia: agenda source probed-unusable") for g in got["gaps"]))
+        self.assertTrue(any(g.startswith("Nowhere: no agenda source") for g in got["gaps"]))
+
+    def test_guard_is_a_gap_and_total_failure_raises(self):
+        def guard(*a, **k):
+            raise c.GuardStop("alerts would download 40 agenda PDFs, 80 MB")
+        # The only watched parish was guarded, so nothing was read: the core must keep the old snapshot.
+        with self.assertRaises(RuntimeError):
+            self.fetch(guard, parishes=("St. Charles",))
+
+
+class RunJsonGuard(unittest.TestCase):
+    def run_script(self, body, **kw):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "x").mkdir()
+            (Path(d) / "x" / "s.py").write_text("import sys\n" + body)
+            with mock.patch.object(c, "SKILLS", Path(d)):
+                return c.run_json("x/s.py", [], **kw)
+
+    def test_exit_2_is_a_guard_only_with_the_guard_message(self):
+        with self.assertRaises(c.GuardStop):
+            self.run_script("print('alerts would download 9 agenda PDFs, 80 MB', file=sys.stderr); sys.exit(2)",
+                            guard_codes=(2,), guard_text="would download")
+        with self.assertRaises(RuntimeError):
+            self.run_script("print('usage: error: dates are YYYY-MM-DD', file=sys.stderr); sys.exit(2)",
+                            guard_codes=(2,), guard_text="would download")
+
+    def test_with_stderr(self):
+        out, err = self.run_script("print('[1]'); print('gap: x', file=sys.stderr)", with_stderr=True)
+        self.assertEqual((out, err.strip()), ([1], "gap: x"))
+
+
+SWAPPED = ('<a href="https://sonlite.dnr.state.la.us/ords/f?p=129:570:::::P570_CUP_NUM,P570_SHOW_APPL_EMAIL:P20260872,N">'
+           '<strong>P20260872</strong></a><strong>, </strong>McMoRan Oil &amp; Gas, LLC, '
+           '<a href="https://sonlite.dnr.state.la.us/ords/f?p=129:550:::::P550_CUP_NUM,P550_REQUEST_ID:P20260872,5F">'
+           'CS 69 SL 16798 No. 1 Well Flowline Removal</a>, <strong>Saint Bernard Parish</strong>, Notice Date '
+           '<strong>11/07/2026</strong>, <a href="https://sonlite.dnr.state.la.us/dnrservices/redirectUrl.jsp?dID=23511982">'
+           'submit comments</a> until <strong>12/02/2026</strong>.')
+MAILTO = ('&nbsp;<a href="https://sonlite.dnr.state.la.us/x?p20_consistency_num=C20240045"><strong>C20240045 Mod 02</strong></a>'
+          ' NRCS<strong>, </strong><a href="https://sonlite.dnr.state.la.us/dnrservices/redirectUrl.jsp?dDocname=1">South '
+          'Grand Chenier Marsh Creation Project</a>, <strong>Cameron Parish</strong>, Notice Date <strong>11/02/2026</strong>, '
+          '<a href="mailto:someone@la.gov">submit comments</a> 11/17/2026')
+
+
+class OcmNotices(unittest.TestCase):
+    def test_links_told_apart_by_url(self):
+        r = ocm_notices.parse_notice("Coastal Use Permit", SWAPPED)
+        self.assertEqual((r["number"], r["applicant"], r["parish"]), ("P20260872", "McMoRan Oil & Gas, LLC", "Saint Bernard Parish"))
+        self.assertEqual(r["project"], "CS 69 SL 16798 No. 1 Well Flowline Removal")
+        self.assertIn("redirectUrl.jsp", r["notice_url"])
+        self.assertIn("P550_", r["comment_url"])
+        self.assertEqual((r["notice_date"], r["comments_until"]), ("2026-11-07", "2026-12-02"))
+
+    def test_mailto_not_stored(self):
+        r = ocm_notices.parse_notice("Consistency", MAILTO)
+        self.assertEqual(r["number"], "C20240045 Mod 02")
+        self.assertEqual((r["comment_url"], r["comment_by_email"], r["comments_until"]), ("", True, "2026-11-17"))
+        self.assertNotIn("someone", str(r))
+
+    def test_adapter_filters(self):
+        notices = [ocm_notices.parse_notice("Coastal Use Permit", SWAPPED),
+                   dict(ocm_notices.parse_notice("Coastal Use Permit", SWAPPED), number="P20260999",
+                        applicant="A Homeowner", project="Bulkhead replacement, Boat slip, and dock"),
+                   dict(ocm_notices.parse_notice("Coastal Use Permit", SWAPPED), number="P20260998",
+                        applicant="Hilcorp Energy Company", project="Bulkhead at the field office", parish="Cameron Parish")]
+        page = {"notices": notices, "last_updated": "11/10/2026", "unparsed_paragraphs": 0}
+        with mock.patch.object(ocm.c, "run_json", return_value=page):
+            got = ocm.fetch({"parishes": ["St. Bernard"], "terms": ["Hilcorp"]}, TODAY, TODAY)
+        keys = [i["key"].split("|")[0] for i in got["items"]]
+        self.assertEqual(keys, ["P20260872", "P20260998"])  # homeowner dropped; a term match keeps small work
+        self.assertEqual(got["items"][0]["deadline"]["date"], "2026-12-02")
+        self.assertTrue(any("1 small residential" in x for x in got["checked"]))
+
+
+class Miso(unittest.TestCase):
+    def test_unlocated_listed_once_and_eras_error_is_a_gap(self):
+        unloc = {"projectNumber": "J4186", "applicationStatus": "Active", "summerNetMW": 1540.0, "queueDate": "2025-10-07",
+                 "transmissionOwner": "ENTERGY LOUISIANA, LLC"}
+        located = {"projectNumber": "J3871", "applicationStatus": "Withdrawn", "summerNetMW": 735.0, "county": "St. Charles",
+                   "poiName": "WATERFORD 500 SS", "queueDate": "2024-12-19"}
+
+        def run(script, args, **kw):
+            parish = args[args.index("--parish") + 1]
+            return {"matches": [located] if parish == "St. Charles" else [], "location_not_published": [unloc],
+                    "eras_matches": [], "eras": {"source_error": "HTTP 404"} if parish == "Ascension" else {}}
+        with mock.patch.object(miso.c, "run_json", side_effect=run):
+            got = miso.fetch({"parishes": ["St. Charles", "Ascension"]}, TODAY, TODAY)
+        by = {i["key"]: i for i in got["items"]}
+        self.assertEqual(set(by), {"J3871", "J4186"})
+        self.assertEqual(len(by["J4186"]["match"]), 2)
+        self.assertEqual(by["J4186"]["flag"], "location not published")
+        self.assertTrue(any("ERAS workbook not read" in g for g in got["gaps"]))
+
+
+class LpfaNotices(unittest.TestCase):
+    def test_parish_matched_in_location_and_hearing_deadline(self):
+        rows = [{"posted": "2026-09-03", "title": "PUBLIC NOTICE: Exempt-Facility Revenue Bonds (STEEL LLC PROJECT)",
+                 "url": "https://www.lpfa.com/n1/", "borrower": "Steel LLC", "par_not_to_exceed": "$900,000,000",
+                 "hearing": "on %s, at ten o'clock" % (TODAY + dt.timedelta(days=5)).strftime("%B %d, %Y"),
+                 "project_location": "8579 LA Highway 405, Donaldsonville, Louisiana in Ascension Parish"},
+                {"posted": "2026-09-09", "title": "PUBLIC NOTICE: Charter School Project", "url": "https://www.lpfa.com/n2/",
+                 "hearing": None, "project_location": None}]
+        with mock.patch.object(issuers.c, "run_json", return_value=rows):
+            got = issuers.fetch_notices({"parishes": ["Ascension"], "terms": []}, TODAY - dt.timedelta(days=90), TODAY)
+        self.assertEqual([i["key"] for i in got["items"]], ["https://www.lpfa.com/n1/"])
+        self.assertEqual(got["items"][0]["match"], ["parish Ascension"])
+        self.assertEqual(got["items"][0]["deadline"]["date"], (TODAY + dt.timedelta(days=5)).isoformat())
+
+
+class TitleV(unittest.TestCase):
+    # Shape of clock.py titlev --all --json, 2026-11-17 (rows shortened).
+    PAGE = {"source": "https://www.epa.gov/caa-permitting/operating-permit-timeline-louisiana", "table_updated": "November 16, 2026",
+            "rows_in_table": 483, "unparsed_rows": [],
+            "matches": [
+                {"company": "Valero Refining - New Orleans LLC - St Charles Refinery", "ai": "26003", "permit": "2520-00027-V27",
+                 "review_end": "2026-12-14", "epa_petition_end": "2027-02-12", "raw_petition_end": "2027-02-12",
+                 "file_by": "2027-02-12", "status": "EPA review running until 2026-12-14", "comments": "Significant Modification",
+                 "warnings": []},
+                {"company": "Air Products and Chemicals, Inc. - Clean Energy Production Facility", "ai": "233211",
+                 "permit": "0180-00231-V0", "review_end": None, "epa_petition_end": None, "raw_petition_end": None,
+                 "file_by": None, "status": "no dates listed", "comments": "EPA Review suspended.", "warnings": ["x"]},
+                {"company": "Westlake US 2 LLC - Lake Charles Operations", "ai": "1255", "permit": "2216-V7",
+                 "review_end": "2026-12-07", "epa_petition_end": "2027-02-05", "file_by": "2027-02-05", "comments": "", "warnings": []}]}
+
+    def test_match_key_track_and_deadline(self):
+        with mock.patch.object(titlev.c, "run_json", return_value=self.PAGE) as rj:
+            got = titlev.fetch({"ais": ["26003"], "terms": ["Air Products"]}, TODAY, TODAY)
+        self.assertEqual(rj.call_args[0][1], ["titlev", "--all", "--json"])
+        self.assertEqual([i["key"] for i in got["items"]], ["2520-00027-v27", "0180-00231-v0"])
+        v = got["items"][0]
+        self.assertEqual(v["match"], ["AI 26003"])
+        self.assertEqual(v["deadline"]["date"], "2027-02-12")
+        self.assertEqual(set(v["track"]), {"review_end", "epa_petition_end", "comments"})
+        self.assertNotIn("deadline", got["items"][1])  # suspended review: no date to give
+        self.assertIn("483 rows", got["checked"][0])
+
+
+class EdmsAppealDeadline(unittest.TestCase):
+    def doc(self, i, date, sub, desc):
+        return {"id": i, "entryDate": date + "T00:00:00", "documentDate": date + "T00:00:00", "function": "Permits",
+                "documentSubtype": sub, "description": desc, "docIDSecured": "s%d" % i, "aiNumbers": [157847]}
+
+    def test_one_earliest_per_decision_and_a_likely_from_the_affidavit(self):
+        page = {"total": 4, "data": [
+            self.doc(1, "2023-09-20", "Final Permit", "Title V Regular Permit Renewal/Modification; 3086-V10; DRI"),
+            self.doc(2, "2023-09-20", "Final Permit", "Response to Comment; 3086-V10"),
+            self.doc(3, "2023-09-28", "Final Permit", "Affidavit of mailing."),
+            self.doc(4, "2023-09-30", "DMR", "LA0123587 - 001 - A")]}
+        with mock.patch.object(edms.c, "post_json", return_value=page):
+            got = edms.fetch({"ais": ["157847"]}, dt.date(2023, 9, 1), dt.date(2023, 10, 31))
+        dl = {i["key"]: i.get("deadline") for i in got["items"]}
+        self.assertEqual(dl["1"]["date"], "2023-10-20")
+        self.assertTrue(dl["1"]["what"].startswith("earliest"))
+        self.assertIsNone(dl["2"])
+        self.assertEqual(dl["3"]["date"], "2023-10-27")
+        self.assertTrue(dl["3"]["what"].startswith("likely"))
+        self.assertIsNone(dl["4"])
+
+
+if __name__ == "__main__":
+    unittest.main()
