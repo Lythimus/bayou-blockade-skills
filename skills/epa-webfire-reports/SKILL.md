@@ -2,6 +2,9 @@
 name: epa-webfire-reports
 description: Search and download the NESHAP/NSPS compliance reports that facilities file through EPA CEDRI and that EPA publishes in WebFIRE — semiannual periodic/compliance and excess-emissions reports (flare root-cause analyses, LDAR, pressure-relief releases), performance tests, and notifications of compliance status
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "WebFIRE/CEDRI search pages and download endpoints"
 ---
 
 # EPA WebFIRE Report Search (CEDRI filings)
@@ -106,7 +109,7 @@ To find the right report:
 2. Search for that period with `--to` at least 90 days past its end, as above.
 3. Open the Excel or PDF and filter its event sheet to the date.
 
-An event that is absent from the table is not proof that nothing happened. Only events that cross a regulatory threshold have to be reported. A flare can be operating, and audible, within its limits. The state-side incident reports are in `ldeq-edms-search`; there is a multi-AI sweep recipe there. For archived infrasound and seismic spectra around a flare event, see `lf-acoustic-baselines`.
+An event that is absent from the table is not proof that nothing happened. Only events that cross a regulatory threshold have to be reported. A flare can be operating, and audible, within its limits. The state-side incident reports are in `ldeq-edms-search`; there is a multi-AI sweep recipe there. For archived infrasound and seismic spectra around a flare event, see `bayou-lab:lf-acoustic-baselines` (bayou-lab plugin, if installed).
 
 ### Refinery fenceline benzene: try EPA's dashboard first
 

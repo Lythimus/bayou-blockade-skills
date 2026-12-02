@@ -2,6 +2,9 @@
 name: ldeq-ai-lookup
 description: Look up a company's LDEQ EDMS AI (Agency Interest) number by name
 allowed-tools: WebFetch, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "EDMS AI search endpoint and response shape"
 ---
 
 # LDEQ EDMS AI Number Lookup

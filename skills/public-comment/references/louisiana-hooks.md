@@ -83,10 +83,41 @@ benefit of a sequence whose first step it never completed. Say that explicitly.
 - **§ 2018(H)** is the savings clause and names *Save Ourselves* explicitly: nothing in the
   section relieves applicants or the department of the Article IX public-trustee requirements.
 
+- **§ 2018(C): a hearing on request.** "The department may, and if requested shall conduct a
+  public hearing on the environmental assessment statement in the parish where the facility is
+  located." It may be combined with the permit hearing and is run under R.S. 30:2017 ((D)). It
+  covers what (A) covers: a new permit or a major modification authorizing hazardous waste
+  treatment, storage or disposal, solid waste disposal, or water discharges or air emissions at
+  major-source levels, under LDEQ's own major/minor rules ((G)). (E) excludes minor
+  modifications, minor sources, authority to commence construction, remediation decisions, renewals
+  without major changes, and rulemaking. (F) excludes permits applied for before 1997-09-15. **Read
+  2026-11-20.** No time limit for the request appears in the section. File it inside the comment
+  period. How LDEQ applies (C) in practice (whether it treats the request as sufficient on its own)
+  wasn't found. `bayou:hearing-turnout` drafts the request.
+
 **The move this supports** — used successfully in the EMPCo filing: concede the exemption
 plainly, then assert the constitutional duty through (H). The statutory exemption removes the
 filing formality and leaves the constitutional obligation fully intact. Conceding the point
 that cuts against you buys the rest.
+
+### La. R.S. 30:2017(B) — who speaks first at an LDEQ permit hearing
+**Read 2026-11-20.** After the applicant's introductory presentation of up to 30 minutes ((B)(2)),
+the presiding officer gives preference "for speaking up to one hour" first to "citizens who live within
+a two-mile radius of the location of the facility", second to those who work within two miles, and
+third to others ((B)(1)). Public officials may be given preference at any time but are held to the
+same time limit ((B)(3)). (A) lets the officer limit "excessively cumulative" testimony. **Use:** for
+turnout, recruit residents and workers within two miles to sign up first. That first hour is theirs.
+
+### La. R.S. 30:2022(A) — notice of every application in the parish, on written request
+**Read 2026-11-20.** The secretary "shall promptly send a notice of the subject matter of each
+application" to the parish governing authority "and any public interest group or individual within
+the affected parish who has requested notice in writing and provided a mailing address", within 30
+days after receipt of a permit, license or registration application. A "public interest group within
+the affected parish" is an association of at least 25 members who reside in the parish ((A)(3)).
+Failure to give notice "shall not affect the validity of the action" ((A)(2)). So this is an early
+warning, not a ground for appeal. It is application-stage notice, earlier than LDEQ's per-parish email
+lists of permit public notices (`internet.deq.louisiana.gov/portal/subscribes/public-notification`).
+Ask for both.
 
 ### La. R.S. 30:2050.21 — appeal by an aggrieved person
 **The standing provision.** An aggrieved person may appeal a final permit action **only to the
@@ -121,6 +152,57 @@ the earliest returned-notification document (dated 2020-01-15). That is consiste
 around 1/15, not proof of it. **File within 30 days of the permit date when you can; never treat
 a window as closed because 30 days have passed since the permit date.** Use the comment's own
 mailing address so the notice reaches you (`bayou:decision-clock`).
+
+### La. R.S. 30:2026 — state citizen suits ⚠️ (`postures/enforcement.md`)
+**Read at legis.la.gov (d=87063), 2026-11-20; last amended Acts 1993, Nos. 344 and 452.**
+- **(A)(1):** "any person having an interest, which is or may be adversely affected, may commence a civil
+  action ... against any person whom he alleges to be in violation of this Subtitle or of the regulations
+  promulgated hereunder", in the district court of the parish where the violation occurs or of the
+  violator's domicile, with "preferential hearing".
+- **(A)(2):** a civil penalty "not to exceed ten thousand dollars for each day of the continued
+  noncompliance", and an injunction "if appropriate". **(A)(3):** fees "to the prevailing party"; actual
+  damages "to the prevailing plaintiff"; penalties go to the state treasury.
+- **(B):** no action "(1) Prior to thirty days after the plaintiff has given written notice of the
+  violation to the secretary and to any alleged violator by certified mail, return receipt requested";
+  "(2) If the secretary ... has commenced and is diligently prosecuting a civil or criminal action in a
+  court of this state"; "(3) If the alleged violator is operating under a variance and is in compliance";
+  "(4) Against any person while such person, with respect to the same violation is: (a) Under any order
+  issued pursuant to this Subtitle ...; (b) A defendant in any civil suit brought under ... R.S. 30:2025;
+  (c) The subject of an action to assess and collect a civil penalty pursuant to R.S. 30:2025(E)."
+- **(C):** other injunctive and ordinary relief under the Code of Civil Procedure is not limited.
+
+**The traps:**
+- **Fees run both ways.** "to the prevailing party" means a citizen who loses can be ordered to pay the
+  facility's fees. The federal statutes differ (CWA: "prevailing or substantially prevailing party"; CAA:
+  "whenever the court determines such award is appropriate"). Prefer the federal routes, with counsel,
+  and say this plainly to the user (`references/organizer-legal-risk.md` at the plugin root).
+- **Any LDEQ order on the same violation bars the suit** under (B)(4)(a), including a compliance order or
+  CONOPP, not just a court action. LDEQ issues these routinely (monthly enforcement-action lists,
+  `bayou:violation-ledger enforcement`).
+- **"Given" is undefined.** Federal rules deem notice given on the postmark date; this statute requires
+  certified mail with return receipt. Count the 30 days from the return-receipt date, and treat the day 30
+  as the earliest filing day, never a deadline.
+- **Limitations period: not researched** (Verify register). Don't state one.
+
+### La. R.S. 30:2050.7 — LDEQ penalty settlements take 45 days of public comment
+**Read at legis.la.gov (d=87111), 2026-11-20.**
+- **(B):** "Before signing a settlement or compromise, the secretary shall invite and receive written
+  public comment on the proposed settlement agreement or compromise during the forty-five days following
+  notice to the attorney general."
+- **(C):** the secretary "shall give notice of the proposed settlement or compromise to a person who has
+  requested notice", and the respondent publishes notice in the parish official journal.
+- **(D):** the secretary "may hold a public hearing" when "(1) A written request for a public hearing has
+  been filed by twenty-five persons, by a governmental subdivision or agency, or by an association having
+  not less than twenty-five members who reside in the parish in which the facility is located", or "(2)
+  The secretary finds a significant degree of public interest".
+- **(E):** settlements may include beneficial environmental projects (BEPs) and go to the attorney
+  general, who may reject in writing for failure to follow the Act; silence for 90 days lets the secretary
+  sign.
+
+**Use:** LDEQ's "Settlement Agreements <year>" pages list each proposed settlement with a "Date To AG"
+and a blank "Finalized" until signed; **comment-by = Date To AG + 45 days** (`bayou:violation-ledger
+settlements`). A (C) letter asking for notice of every proposed settlement for an AI costs nothing. A
+(D) hearing request is discretionary ("may"); organize the 25 signatures with `bayou:hearing-turnout`.
 
 ### La. C.C.P. art. 5059 and R.S. 1:55 — counting the days
 **Read at legis.la.gov (d=112147, 74097), 2026-11-17.**
@@ -189,6 +271,47 @@ them, in the comment, as in an LDEQ permit comment.
 - OCM's GP-5 (oil and gas) authorizations carry their own conditions. I.E lets the Secretary require an individual CUP "in the public interest." I.F requires completion within 90 days of initiation. I.G caps extensions at 2 years. I.J requires other permits before work starts. I.M requires written approval to transfer.
 
 **The trap:** an extension comment that argues the merits (hydrology, CO2 risk) can't defeat the extension. To preserve an appeal, a comment on a granted extension must ask, in D.5.d's own words, that the activity be treated as a new application. Note also that a GP-5 authorization can issue with no public notice at all ("Notice Type: None"), so the extension notice may be the public's first chance to comment.
+
+### LAC 43:I.723.C.6 — public hearings on a coastal use permit
+**Read at Cornell LII (La-Admin-Code-tit-43-SS-I-723), 2026-11-29; history note ends LR 40:2595 (Dec. 2014). Confirmed 2026-11-29 against the official LAC Title 43 Part I, July 2026 edition (Office of the State Register, doa.la.gov/media/yknidgcz/43v01-06.docx; the .pdf link 404s).**
+- C.6.b: "Any person may request in writing within the comment period specified in the public notice that a public hearing be held to consider material matters at issue in a permit application." The permitting body "shall determine whether the issues raised are substantial, and there is a valid public interest to be served by holding a public hearing."
+- C.6.c: hearings "are appropriate when there is significant public opposition to a proposed use," or on requests "from legislators or from local governments or other local authorities," "or in controversial cases involving significant economic, social, or environmental issues." The secretary has discretion.
+- C.6.e: if a request is received and no hearing will be held, "public notice of the decision shall be given." The rule requires no reasons.
+- C.4.f: the decision is due within 30 days of public notice, or 15 days after the hearing record closes, whichever is later. C.7.a: a request for information interrupts those periods, and "a new processing period will begin" when the information arrives.
+- C.8.a: OPC must put a dated, signed "short and clear statement explaining the basis for its decision" in the record before final action.
+- C.5.c.v: the notice states that comments are received "for 25 days following publication".
+
+**The trap:** OPC's notices add their own wording, such as reasons stated "with particularity" and a "State or Federal" hearing. Meet that wording, but argue the request in C.6.b's terms: material matters, substantial issues, a valid public interest. Then fit it to one of C.6.c's three bases. Claim "significant public opposition" only if the record shows it, and claim legislator or local-government requests only if they exist. Don't write that OPC must give reasons for refusing a hearing.
+
+### LAC 43:I.723.H — beneficial use of dredged material (BUDM)
+**Read at Cornell LII, 2026-11-29; same history note. Confirmed 2026-11-29 against the official LAC Title 43 Part I, July 2026 edition (Office of the State Register, doa.la.gov/media/yknidgcz/43v01-06.docx; the .pdf link 404s).**
+- H.1.a.i: an application involving "25,000 cubic yards or more of dredging shall include a BUDM plan"; "The application is incomplete until a BUDM plan is submitted."
+- H.1.a.ii: the requirement applies only when the dredging's primary purpose is "to facilitate the movement or mooring of vessels".
+- H.1.b allows four routes, alone or combined: a new beneficial-use project; use on an existing restoration project; equivalent alternative dredging; or a Coastal Resources Trust Fund contribution.
+- H.2.a sets out the exceptions (material replaced; a master-plan protection project; the secretary's written finding). Under H.2.b the applicant must claim an exception in a statement with the application.
+- H.3.b makes the plan part of the application for "public notice of the application, public comment, consideration of public comment, public hearings".
+- What the plan must carry:
+  - H.3.d: other agencies' permits, including a State Land Office reclamation permit for material placed on state water bottoms;
+  - H.3.e: an affected-persons affirmation;
+  - H.3.g: an indemnity affirmation;
+  - H.4.b: the plan's required contents (location, use, wetland effect, mitigation, schedule, cost, design).
+  - H.5.b.x: for use on an existing restoration project, a "written agreement signed by the agency or person charged with construction of the project". H.6.b.x requires the same for another party's project.
+
+**The trap:** the rule never says "long-term management plan" or "LTMS". Those are OPC checklist labels. Argue from H.1, H.3.b and H.3.d–H.5, and ask which document is the plan rather than calling the application incomplete. An applicant will point to its marsh-creation sheets as the plan.
+
+### LAC 43:I.711 — OPC's checklist letters can run one behind the code
+**Read at Cornell LII (La-Admin-Code-tit-43-SS-I-711), 2026-11-29; promulgated LR 6:493 (Aug. 1980), no amendments shown. Confirmed 2026-11-29 against the official LAC Title 43 Part I, July 2026 edition (Office of the State Register, doa.la.gov/media/yknidgcz/43v01-06.docx; the .pdf link 404s). The offset was seen on one OPC checklist so far.**
+- The code's letters:
+  - C: Reserved;
+  - D: wetlands not drained or filled;
+  - E: coastal water dependent uses;
+  - F: restoration of temporary-use areas;
+  - I: barrier islands, cheniers and natural ridges;
+  - N: contaminant-free fill.
+- OPC's Basic Findings checklist (P20260831, 11/18/2026) prints the same guidelines as D, E, H and M. An applicant who cites the code's letters is right.
+- Sections 701 and 705 match OPC's checklist numbering, so cite them by number (e.g. 705.J, inland movement of storm-generated surges).
+
+**The trap:** don't call an applicant's 711 citation wrong because it differs from OPC's checklist. Cite the subject, quote the wording, and use the code letter.
 
 ### La. R.S. 30:209(4)(e) — state CO2 storage agreements need a parish hearing
 **Verified against primary text at `legis.la.gov` (2026-10-17).** The State Mineral and Energy
@@ -427,6 +550,24 @@ it predates *Alexander*; don't state it as current law without saying so.
   dispersion estimate). § 513.B.3.b (Temporary Sources) requires notice **at least 10 days in
   advance of each change in location.** Where a permit cites § 513.C with no baseline anywhere
   in the record, both readings are adverse — say so.
+- **Hearing requests and comment periods by program (read in the current DOCX volumes, 2026-11-20).**
+  - LPDES: IX.3115.A (any interested person may request a hearing during the comment period, in
+    writing, stating "the nature of the issues proposed to be raised"); IX.3117.A.1 ("shall hold a
+    public hearing whenever he or she finds, on the basis of requests, a significant degree of public
+    interest"); 3117.B (comment period automatically extends to the close of the hearing).
+  - LPDES extensions: IX.3119 ("Additional time shall be granted ... to the extent that a commenter
+    who requests additional time demonstrates the need") and 3121.A.4 ("Commenters may request longer
+    comment periods and they shall be granted ... to the extent they appear necessary").
+  - Solid waste: VII.513 (request within 30 days after the draft decision is published on the
+    website, in writing, with name, affiliation and comments; a denial is sent in writing if the
+    requests "do not raise genuine and pertinent issues"; notice at least 20 days before the hearing;
+    comments taken for 30 days after it).
+  - Part 70 air: III.531.A.3.b.vii (the notice must state "the time and place of any hearing that may
+    be held with a statement of procedures to request a hearing"); 531.A.3.c (at least 30 days for
+    comment, 30 days' notice of a hearing); 531.D (written response to all significant comments).
+  - PSD: III.509.Q.2.e (opportunity for a public hearing on air quality impact, alternatives and
+    control technology).
+  - Not read: Part V (hazardous waste) hearing rules.
 - **LAC 33:VII.709.5 — solid waste land use.** Requires a description of total existing land
   use within 3 miles. A missing one goes to technical completeness.
 

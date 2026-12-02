@@ -2,6 +2,9 @@
 name: ldeq-edms-download
 description: Actually download document files (PDFs/zips) from LDEQ EDMS by driving a real headful browser, surfacing the CAPTCHA for the user to solve
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "EDMS download flow and CAPTCHA; Playwright/npm package versions"
 ---
 
 # LDEQ EDMS Document Download

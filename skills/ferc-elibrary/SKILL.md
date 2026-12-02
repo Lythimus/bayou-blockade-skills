@@ -3,6 +3,9 @@ name: ferc-elibrary
 description: FERC eLibrary docket research. Covers interstate gas pipeline and compressor-station certificates (CP), LNG terminal authorizations (CP, NGA §3/§7), NEPA pre-filing (PF), gas and electric rate cases (RP, ER) and hydro projects (P-). It lists filings on a docket, the draft/final EIS and EA documents, Commission and delegated orders (certificate, rehearing, stay, construction clearances), notices that open scoping, comment or intervention periods, and who moved to intervene. It also finds a docket from a project or company name and downloads public PDFs. Use when a facility is FERC-jurisdictional (an interstate pipeline flagged by phmsa-npms-search, an LNG export terminal), when someone asks about a FERC docket, EIS, motion to intervene, intervenors, rehearing, or a petition for review of a FERC order, or to find CEII or privileged filings and the route to request them. Also searches the MISO generator interconnection queue and the ERAS fast-track request list (miso_queue.py) by state, parish, substation, fuel, status or project number, to see what generation is queued at a plant's substation, test a utility's need claim, or find an applicant's withdrawn requests.
 argument-hint: docket <CP22-21[-001]> [--all] | eis|orders|notices|movants <docket> | search "<project or company>" | files|get <accession>
 allowed-tools: Bash, Read, WebFetch, WebSearch
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "eLibrary search API and file download URLs; MISO queue file"
 ---
 
 # FERC eLibrary

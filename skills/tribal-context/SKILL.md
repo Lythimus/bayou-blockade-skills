@@ -2,6 +2,10 @@
 name: tribal-context
 description: Which tribal governments should hear about a project at a Louisiana site, and why each is listed — the four federally and eleven state-recognized tribes from the Governor's Office of Indian Affairs (GOIA) with public contacts, Census tribal areas (reservations, trust land and the ten State Designated Tribal Statistical Areas) containing or near the point or overlapping the parish, HUD TDAT tribes for the parish with THPO contacts, ACS American Indian population for the parish, tracts and tribal areas with margins of error, and Native Land Digital names at the point. Drafts (never sends) a per-tribe notification packet so each tribal government can decide for itself whether and how to speak. Also routes the fish-consumption-rate argument to the forum that can decide it. Use for any permit, rezoning, financing or federal undertaking at a site, before a Section 106 consulting-party request, or when a comment is about to mention a tribe.
 allowed-tools: Bash, Read
+metadata:
+  freshness-cadence: "annual"
+  freshness-watch: "GOIA tribe list; TIGERweb tribal layers; HUD TDAT contacts; tribal websites"
+  freshness-sources: "GOIA state-recognized tribes | session | 11 state, 4 federal | 2027-08-01; ACS 5-year | annual | 2020-2024 | 2026-12; Census tract boundaries | 10y | 2020 tracts | 2032-01"
 ---
 
 # Tribal context

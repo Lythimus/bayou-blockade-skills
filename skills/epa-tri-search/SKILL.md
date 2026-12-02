@@ -2,6 +2,10 @@
 name: epa-tri-search
 description: Search EPA's Toxics Release Inventory (TRI) for a facility's year-over-year chemical releases, by medium (air/water/land) and carcinogen status, via the Envirofacts REST API
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "Envirofacts TRI table names and field codes"
+  freshness-sources: "EPA TRI dataset | annual | latest RY in Envirofacts | 2027-07"
 ---
 
 # EPA Toxics Release Inventory (TRI) Search

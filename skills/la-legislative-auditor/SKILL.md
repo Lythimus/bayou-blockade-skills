@@ -3,6 +3,9 @@ name: la-legislative-auditor
 description: Search the Louisiana Legislative Auditor's public audit reports by entity, parish or words in the report's name — performance audits, investigative reports, state financial audits, and the CPA audits and sworn financial statements that local bodies (parish councils, school boards, levee and drainage districts, industrial development boards, ports, fire districts) file with the auditor. Returns title, date, type, entity, period, report number and link. Use to find a local body's audited financials, a program audit such as ITEP's, or what the auditor has released lately. No browser or key.
 argument-hint: search "<words in the report's name>" | parish "<parish>" | agency "<exact name>" | agencies "<words>" | new
 allowed-tools: Bash, Read, WebSearch, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "app.lla.la.gov JSON feeds (searchReportsJSON-V1.20, vwPRByParishJSON, vwPRByAgencyJSON)"
 ---
 
 # Louisiana Legislative Auditor reports

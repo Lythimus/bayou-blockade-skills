@@ -4,9 +4,15 @@ A conduit issuer or public body approving public financing for a private project
 - a TEFRA hearing under IRC § 147(f) for tax-exempt private activity bonds (LPFA, a parish
   Industrial Development Board, LCDA, a port);
 - the State Bond Commission's approval of those bonds;
-- related incentive approvals, such as a PILOT lease-back or a cooperative endeavor agreement.
+- related incentive approvals, such as a PILOT lease-back or a cooperative endeavor agreement;
+- an incentive contract before the Board of Commerce and Industry (ITEP, Quality Jobs, Enterprise
+  Zone, RTA). See "Incentive contracts before the BCI" at the end of this file.
 
 The body is not a regulator, and nothing it decides is a permit.
+
+Private lenders, Equator Principles banks, export-credit agencies (EXIM, JBIC, K-SURE) and grievance
+mechanisms (a JBIC objection, the US NCP) belong to `private-finance.md`, even though an ECA is also a
+public body financing a private project.
 
 Run a verification pass before filing: one caught a wrong clock and statute. Don't trust a research
 report on how a board decides without the primary text; see the warnings below.
@@ -179,3 +185,56 @@ The requested-relief block opens the letter; it does not close it. The closing:
 - The clock names 9:2347(G) and the notice-of-sale trigger.
 - The SBC docket number is included if it is published. Rerun `bayou:la-bond-dockets` the day
   before filing, because a Posted agenda can change the caption or the item number.
+
+---
+
+## Incentive contracts before the BCI (ITEP, Quality Jobs, EZ, RTA)
+
+**Primary sources, no filing yet.** This section comes from the 2025 ITEP rule (LAC 13:I, Ch. 5,
+LR 51:365, March 2025), BCI agendas, and the transcripts of 12/3/2025 and 6/24/2026. No comment in
+this forum has been filed yet. Where to send it and how the meeting runs are in
+`references/agencies.md` (LED / Board of Commerce and Industry). Research comes from
+`bayou:itep-lookup`.
+
+**Audience.** The BCI approves contracts "on such terms and conditions as the Board, with the
+approval of the Governor, deems is in the best interest of the state" (La. Const. art. VII,
+§21(F), quoted in §539(A)(2)). It approves almost everything, in batches, with little discussion.
+The realistic outcomes are deferral, a statement on the record, or a contract term. Denial is
+not realistic.
+
+**Interest (not a gate).** Use the same "Who I am" section as above: resident and taxpayer of the
+parish whose taxing bodies lose the revenue, with no financial interest. Never cite R.S. 30:2050.21
+or "aggrieved person".
+
+**What each numbered request ends in:**
+- **Deferral** to a stated event: the regulator's certification of the asset (an LPSC order), the
+  board packet's disclosure, or the Local ITEP Committee's recommendation.
+- **A statement by the company on the record.** Examples: how the investment splits among units
+  or phases; who receives the tax savings when a single customer pays the asset's revenue
+  requirement; that no foundations were started before filing (§§541, 547(A)(1)).
+- **A record item:** the Local ITEP Committee's recommendation, or a statement that it made none.
+- **A contract term**, which §21(F) and §557(A) leave to the board. Examples: limiting the exempt
+  value to the application's estimate, or a shorter term.
+
+**Leverage tiers:**
+
+| Tier | Finding type |
+|---|---|
+| 1 | Eligibility on the rule's own terms: the application filed after foundations started (§547(A)(1); "Beginning of Construction" in §541 is the first day foundations start, not site preparation); assets the rule excludes (land, miscellaneous capital additions); a late filing the agenda flags. Put each as a question unless the record proves it. |
+| 2 | Who benefits. Who receives the exempt tax, what the forgone revenue is per year (80% × the application's "annual ad valorem", as arithmetic from FastLane), and the absence of any jobs commitment under the 2025 rules (state it as a policy fact, not a data gap). Also the asset's approval by another regulator still pending, and cost growth since filing (the exemption follows property as placed in service, §557(C); label that as your reading). |
+| 3 | The parish's taxing bodies (school board, sheriff, parish) and their committee seats; the company's compliance record (`bci_board.py renewals --noncompliant`, `noncompliance`). |
+| 4 (cut) | "This isn't manufacturing" as a lead argument for power generation. The board has approved NAICS 221112 plants (20170362-ITE in 2018, 20250139-ITE in 2025), so raise it, if at all, as a §555(A) eligibility question. Also cut fee-income or donor accusations against board members. |
+
+**Health-mechanism section:** none. Environmental facts enter only as schedule, cost or
+approval risk to the exempted asset.
+
+**Response owed and terminal clock:** none owed. After the board, the Governor signs or denies
+(§557(G)). Renewal is near-automatic (§561(B)). Ask for written notice of the board's action,
+and send a copy to the Governor's office if the board approves.
+
+**QA:**
+- The project ID, rule set and board date match FastLane and the posted agenda as rechecked the
+  day before.
+- Every dollar figure is labelled as the company's estimate or LED's estimate.
+- Each eligibility point is framed as a question.
+- The letter says the board is not being asked to decide whether the facility should be built.

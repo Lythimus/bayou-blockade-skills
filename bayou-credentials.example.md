@@ -144,6 +144,31 @@ Process API: https://sh.dataspace.copernicus.eu/api/v1/process
 CDSE_CLIENT_ID: <client-id>
 CDSE_CLIENT_SECRET: <client-secret>
 
+The OData download service (`download.dataspace.copernicus.eu`) does not accept the OAuth
+client's token ("Token audience not allowed"). Downloads of products such as S5P `AUX_CTMANA`,
+used by `bayou-lab:satellite-nox`, need the account login instead:
+
+CDSE_USERNAME: <login email>
+CDSE_PASSWORD: <login password>
+
+---
+
+## ECMWF Climate Data Store (cds.climate.copernicus.eu)
+
+Used by `bayou-lab:satellite-nox` for ERA5 winds. Free account.
+
+1. Register at https://cds.climate.copernicus.eu
+2. Accept the licence on the Download tab of `reanalysis-era5-single-levels` and
+   `reanalysis-era5-pressure-levels`
+3. Copy the personal access token from your profile page. The API uses the token, not the
+   password.
+
+Account email: <email>
+Password: <password>
+
+ECMWF_CDS_URL: https://cds.climate.copernicus.eu/api
+ECMWF_CDS_API_KEY: <personal-access-token>
+
 ---
 
 ## NASA FIRMS (firms.modaps.eosdis.nasa.gov)

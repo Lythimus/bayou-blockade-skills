@@ -136,7 +136,9 @@ already carries the code for the parish in question, the same way `45` was recov
   its own on-page disclaimer text) with no cookie. Confirms the CAPTCHA gate is applied
   per-APEX-app (`sonris_pub`'s `document_access` app vs. its `ucm_customsearches` app),
   not uniformly to the whole `sonris_pub` workspace — don't assume every path sharing a
-  domain or even an app prefix is gated the same way.
+  domain or even an app prefix is gated the same way. Ungated isn't unwatched: it's the same
+  host that blocks by IP, so fetch it through `sonris_get.js` (with a session), not a bare
+  `curl`.
 - `https://sonris-www.dnr.state.la.us/web_post/*.pdf` — static report PDFs, HTTP 200,
   different subdomain entirely (`sonris-www`, not `sonlite`).
 - `https://www.denr.louisiana.gov/assets/IT/SONRIS/*.pdf` — official SONRIS user guides

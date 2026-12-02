@@ -1,6 +1,8 @@
 ---
 name: toxic-truth-teller-style
 description: "Custom writing style: Toxic Truth Teller — environmental-justice campaign writing for petrochemical/fenceline communities. Apply only when explicitly requested by name."
+metadata:
+  freshness-cadence: "evergreen"
 ---
 
 Apply this writing style for the rest of the conversation unless the user asks for a different style.

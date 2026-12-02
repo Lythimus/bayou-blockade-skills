@@ -3,6 +3,8 @@ name: public-comment-tts
 description: Convert a finished public-comment Markdown letter into a TTS-clean plain-text file for auditory proofreading (e.g. piping into chatterbox TTS) — disables pandoc's smart-quote injection, expands unicode typographic and scientific-unit characters (em dash, µg/m³, §, etc.) into spoken-safe text via a data-driven substitution table, strips bracket-citation shorthand, and rewrites markdown tables and dash dividers into labeled spoken sentences instead of column-mashed noise. Produces a normalized `<basename>.tts.txt` only — it does not synthesize audio. Use once a bayou:public-comment draft is finalized and before an audio proofread pass.
 argument-hint: <comment-doc-path.md> [--out <path>] [--keep-brackets] [--keep-tables] [--table <path>]
 allowed-tools: Bash, Read, Grep, Edit
+metadata:
+  freshness-cadence: "evergreen"
 ---
 
 # bayou:public-comment-tts — TTS-clean export for auditory proofreading

@@ -2,6 +2,9 @@
 name: federal-register-search
 description: Search the Federal Register for EPA/agency notices, proposed rules, and rules mentioning a facility, location, or topic, and surface open public comment deadlines; then follow the docket into regulations.gov for its documents, attachments and public comments, including MARAD Deepwater Port Act licensing and USCG Waterway Suitability Assessment records
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "Federal Register API v1; regulations.gov API v4 and api.data.gov key"
 ---
 
 # Federal Register Search

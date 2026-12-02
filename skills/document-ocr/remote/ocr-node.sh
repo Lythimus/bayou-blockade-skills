@@ -79,7 +79,7 @@ if [ -n "$SURYA_GPU" ]; then
 fi
 
 # Reader endpoints -- ports are provisioning-time choices, see references/remote-setup.md.
-# CLI shapes confirmed against `olmocr --help` / `chandra --help` on holos (2026-08-25):
+# CLI shapes confirmed against `olmocr --help` / `chandra --help` on the remote OCR box (2026-08-25):
 # olmocr takes a workspace dir as its positional arg (not the pdf) plus --pdfs/--model/--server;
 # chandra takes positional INPUT_PATH OUTPUT_PATH plus --method, and points at the vLLM server
 # via the VLLM_API_BASE env var -- there is no --server flag on chandra.

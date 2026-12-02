@@ -3,6 +3,9 @@ name: sonris-doc-search
 description: Search SONRIS documents by operator code, well serial number, parish, and/or document type, then bulk-download the matching PDFs — covers well permits and orders as well as coastal, mineral-lease, and inspection records for any DNR-regulated operator
 argument-hint: <operator code or name> [well serial] [parish] [doctype] [download]
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "SONRIS document search forms and session handling"
 ---
 
 # SONRIS Document Search & Download
@@ -16,8 +19,9 @@ up whatever gets downloaded here.
 > **Throttling is not optional.** SONRIS's Terms of Use prohibit automated access and
 > describe a 7-day IP ban for detected bot-like behavior. Every request in this skill goes
 > through `sonris_get.js`, which enforces a minimum delay (default 2.5s + jitter) and a
-> per-run cap (default 200) automatically — **do not raise `--throttle` down or `--max` up
-> "to go faster."** A handful of well-targeted searches and a handful of document
+> per-run cap (default 200) automatically, plus a cap shared by every run and session (20
+> requests per 10 minutes, 60 per hour, 150 per day; exit 6). **Do not lower `--throttle` or
+> raise `--max` "to go faster."** A handful of well-targeted searches and a handful of document
 > downloads is the normal shape of a research session here; if a task is starting to look
 > like it needs hundreds of documents, stop and point the user at SONRIS's paid Data
 > Subscription Service instead of grinding through it request-by-request.
@@ -99,7 +103,7 @@ rather than assuming a fixed column layout.
 If a search returns zero `dDocname` hits, don't assume "no documents" — first check
 whether the response is actually the CAPTCHA page (`sonris_get.js` should have already
 caught this and exited 2, but verify) or a Cloudflare/edge block that slipped through as
-an empty-looking body (exit 3 — see `bayou:sonris-session`'s exit-code table) before
+an empty-looking body (exit 3 or 5 — see `bayou:sonris-session`'s exit-code table) before
 reporting an empty result to the user.
 
 ## Step 4 — download
@@ -112,8 +116,10 @@ node ~/.claude/plugins/bayou/skills/sonris-session/sonris_get.js \
   --out-dir . --throttle 2500
 ```
 
-Pass `--url` once per document (repeatable) or `--url-file` for a longer list. **Put all
-the downloads for the task in one run**; don't call `sonris_get.js` once per document. Default
+**Fetch the first document on its own and run `file` on it.** Request the rest only if it
+reports a PDF (or the expected format), not `HTML document`. On 2026-11-23 a batch of 17
+"downloads" were 601-byte HTML stubs and nobody noticed. Then put **all the remaining downloads
+in one run** with `--url-file`; don't call `sonris_get.js` once per document. Default
 output directory should be the current case-file directory unless the user names another,
 matching the existing `~1.pdf`-style convention already used for hand-downloaded SONRIS
 files in these folders.
@@ -135,7 +141,8 @@ CUP number. To find where a permit is, read its AUTHORIZATIONS document. Confirm
    <dir>` run.
 2. **Pick one document per permit:** the newest AUTHORIZATIONS row's Content Id
    (`dDocname`), else the newest APPLICATION. Don't download everything.
-3. **Download all the picks in one second run** (`redirectUrl.jsp?dDocname=<id>&showInline=True`).
+3. **Download one pick alone and check it with `file`, then the rest in one run**
+   (`redirectUrl.jsp?dDocname=<id>&showInline=True`).
 4. **Read the site:**
    `pdftotext -layout <file> - | rg -i -m3 -A2 "^LOCATION:|^DESCRIPTION:"`.
    `LOCATION:` gives lat/long, parish and section/township, and `DESCRIPTION:` gives the
@@ -166,13 +173,24 @@ CUP number. To find where a permit is, read its AUTHORIZATIONS document. Confirm
   State's wetland acreage) was row 29 of 43. The interactive report's "Rows" selector
   (`#DR_IR_row_select`) goes up to 50, which shows most permits on one page. `sonris_get.js`
   can't page an APEX report. The tested way (2026-11-11) is the user's own browser through
-  Claude in Chrome: open the search URL in a new tab (it loads without a CAPTCHA if the user
+  Claude in Chrome. First confirm `~/.claude/plugins/bayou/skills/sonris-session/.session/blocked.json`
+  doesn't exist; if it does, stop. Open the search URL in a new tab (it loads without a CAPTCHA if the user
   has passed one recently), set the selector to 50 and dispatch `change`, wait a few
   seconds, then read the rows from `table.a-IRR-table tr`. Then download the new
   `dDocname`s with `sonris_get.js --url-file` as usual.
 
 If a step stops with exit 4 (the browser window died), resume from the
 `sonris_resume_<ts>.txt` it writes once the cause is known. Don't relaunch in a loop.
+
+**Identifying an unfamiliar number (2026-11-29).** Search-result rows can leave Applicant Name
+empty. To learn whose file a `P` number is, download one letter: a Local Concern or
+authorization letter names the applicant and site; an "APPLICATION CHECKLIST" may not.
+`xRefNum` also takes violation numbers (`E<yyyy><nnn>`); the "REPORT FORM FOR POSSIBLE LCRP
+VIOLATIONS" gives the party, lat/long and the work.
+
+**Conditions in other permits.** An authorization lists its operating conditions. P20230831
+(Terrebonne, 2023) carries a Chitimacha discovery-notification condition, a model for asking
+for the same on a site OPC's GIS flags.
 
 Other searches tried on 2026-10-07, and why they don't enumerate CUPs:
 - `xApplicantName=ENTERGY LOUISIANA, LLC` returned "No documents found". The match is
@@ -212,10 +230,12 @@ user-pasted URL or a constructed `idx`/`val` search.
 - **`sonris_get.js` exits 2** — no valid session (missing or no longer carries the
   `SONRIS_CAPTCHA2.0` cookie); re-run `bayou:sonris-session`, then resume from wherever
   the batch stopped (don't restart a large download from scratch).
-- **`sonris_get.js` exits 3** — the request was blocked or rejected at the edge (a
-  Cloudflare challenge or a 502/504), **not** a session problem — re-running
-  `bayou:sonris-session` won't fix this. Try a stronger `--transport` per its `--help`,
-  or pause and retry after a longer gap.
+- **`sonris_get.js` exits 3** — a challenge page or the wrong content came back, **not** a
+  session problem. Stop and read it before sending anything else.
+- **`sonris_get.js` exits 5** (429/502/504/52x) — the IP is blocked or rate-limited. Send
+  nothing more to SONRIS and follow "A 502, 504 or 52x means blocked" in `bayou:sonris-session`.
+- **`sonris_get.js` exits 6** — the shared request cap is reached. It prints when the next
+  request is allowed; resume from the `sonris_resume_<ts>.txt` it wrote after that time.
 - **Zero results for a known-good operator** — double check the operator code (not the
   company name) is what's in `val=`, and that `idx=` field casing/name is right per the
   vocabulary reference; try the DCE Class VI page or `bayou:la-class-vi` as a
@@ -224,7 +244,7 @@ user-pasted URL or a constructed `idx`/`val` search.
   browser window crashed or was closed. See `bayou:sonris-session` Troubleshooting. Check it
   offline before spending more SONRIS requests.
 - **A downloaded file is 0 bytes or looks like an HTML error page, not a PDF** —
-  `sonris_get.js` now catches this itself (exit 3, file not written); if one slips
-  through anyway, confirm with `file <path>`.
+  `sonris_get.js` catches this itself from the body's first bytes (exit 3, file not written,
+  run stopped). If one slips through anyway, confirm with `file <path>`.
 
 $ARGUMENTS

@@ -13,7 +13,7 @@ from unittest import mock
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[1] / "scripts"))
-from adapters import common as c, edms, issuers, miso, ocm, parish_agendas as pa, titlev  # noqa: E402
+from adapters import common as c, edms, issuers, legislature as leg, miso, ocm, parish_agendas as pa, titlev  # noqa: E402
 
 SKILLS = HERE.parents[2]
 spec = importlib.util.spec_from_file_location("ocm_notices", SKILLS / "la-coastal-use-permits" / "ocm_notices.py")
@@ -248,6 +248,50 @@ class EdmsAppealDeadline(unittest.TestCase):
         self.assertEqual(dl["3"]["date"], "2023-10-27")
         self.assertTrue(dl["3"]["what"].startswith("likely"))
         self.assertIsNone(dl["4"])
+
+
+class Legislature(unittest.TestCase):
+    BILL = {"instrument": "HB5", "session_code": "26RS", "author": "Mike Johnson",
+            "status": "Involuntarily deferred in House Natural Resources - Considered 5/19/26",
+            "history": [{"date": "05/19", "chamber": "H", "action": "Involuntarily deferred in committee."}],
+            "documents": [{"label": "HB5 Original", "url": "x"}], "votes": [{"label": "vote", "url": "y"}],
+            "url": "https://legis.la.gov/legis/BillInfo.aspx?s=26RS&b=HB5", "title": "ENERGY: ..."}
+    AGENDAS = {"meetings": [
+        {"chamber": "House Committee Meetings", "committee": "Natural Resources", "when": "Tue 5/19 9:00 a.m.",
+         "where": "Room 6", "state": "Scheduled", "agenda": "https://legis.la.gov/legis/Agenda.aspx?m=25972",
+         "items": [{"instrument": "HB5", "match": ["bill", "carbon dioxide"]}], "testimony": "House Rule 14.33 ..."},
+        {"chamber": "Senate Committee Meetings", "committee": "Finance", "when": "Wed 5/20", "where": "A",
+         "state": "Scheduled", "agenda": "https://legis.la.gov/legis/Agenda.aspx?m=1", "items": []}], "gaps": []}
+
+    def test_fetch(self):
+        def run(script, args, **kw):
+            self.assertEqual(script, "la-legislature/legis.py")
+            if args[0] == "bill":
+                self.assertEqual(args[:4], ["bill", "HB5", "--json", "--session"])
+                return self.BILL
+            self.assertIn("--bills", args)
+            return self.AGENDAS
+        with mock.patch.object(leg.c, "run_json", side_effect=run), \
+                mock.patch.object(leg, "meeting_date", return_value="2026-05-19"):
+            r = leg.fetch({"bills": ["26RS:HB5"], "terms": ["carbon dioxide"]}, dt.date(2026, 5, 1), dt.date(2026, 5, 18))
+        keys = [i["key"] for i in r["items"]]
+        self.assertEqual(keys, ["bill|26RS|HB5", "agenda|25972"])  # an agenda with no hit is not an item
+        self.assertEqual(r["items"][0]["date"], "2026-05-19")
+        self.assertEqual(r["items"][1]["match"], ["carbon dioxide"])
+        self.assertEqual(r["items"][1]["deadline"]["date"], "2026-05-19")
+
+    def test_bill_error_is_a_gap(self):
+        with mock.patch.object(leg.c, "run_json", side_effect=RuntimeError("legis.py exited 1: no bill")):
+            r = leg.fetch({"bills": ["HB9999"]}, dt.date(2026, 5, 1), dt.date(2026, 5, 18))
+        self.assertEqual(r["items"], [])
+        self.assertTrue(any("HB9999" in g for g in r["gaps"]))
+
+    def test_dates(self):
+        self.assertEqual(leg.meeting_date("Thu 1/8 3:00 p.m.", today=dt.date(2026, 12, 20)), "2027-01-08")
+        self.assertEqual(leg.meeting_date("Thu 12/10 3:00 p.m.", today=dt.date(2026, 11, 21)), "2026-12-10")
+        self.assertEqual(leg.history_date("05/19", leg.session_year("26RS")), "2026-05-19")
+        self.assertEqual(leg.parse_bill_entry("27rs: sb 12"), ("27RS", "SB12"))
+        self.assertEqual(leg.parse_bill_entry("HB5"), ("", "HB5"))
 
 
 if __name__ == "__main__":

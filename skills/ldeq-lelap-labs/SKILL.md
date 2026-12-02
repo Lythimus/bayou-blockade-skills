@@ -3,6 +3,9 @@ name: ldeq-lelap-labs
 description: Louisiana Environmental Laboratory Accreditation Program (LELAP, LAC 33:I Subpart 3) — which labs are accredited today for a matrix, method and analyte, which labs hold a given method, and whether a named lab held accreditation for an analysis on a past sample date, using the lab's annual certificates, scope amendments and suspension notices in EDMS. Use when a permit application, DMR, stack test or sampling report names the lab that produced its data, to check that the lab was accredited for that analysis, or to draft a records request when the public file has a gap.
 argument-hint: check <lab|AI> --method X --analyte Y --matrix NPW|SCM|AE|BT --date YYYY-MM-DD | scope <lab|AI> | who --method X | history <AI> | labs [name]
 allowed-tools: Bash, Read, WebFetch, WebSearch
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "LELAP accredited-lab list and EDMS certificate documents"
 ---
 
 # LDEQ LELAP laboratory accreditation

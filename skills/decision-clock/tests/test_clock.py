@@ -186,5 +186,64 @@ class TitleV(unittest.TestCase):
         self.assertEqual(clock.norm_permit("2520-00027-V27 "), clock.norm_permit("2520 00027 v27"))
 
 
+
+class Enforcement(unittest.TestCase):
+    """Waiting periods give an earliest filing day and move only later; deadlines move only earlier."""
+
+    def test_wait_on_weekend_moves_later(self):
+        o = clock.compute("caa-304-notice", D(2026, 12, 1))  # day 60 = Sat 2027-01-30
+        self.assertEqual(o["not_before"], "2027-01-30")
+        self.assertEqual(o["earliest_open_day"], "2027-02-01")
+        self.assertIsNone(o["file_by"])
+        self.assertGreater(clock.parse_date(o["earliest_open_day"]), clock.parse_date(o["not_before"]))
+
+    def test_wait_on_weekday_unchanged(self):
+        o = clock.compute("cwa-505-notice", D(2026, 12, 3))  # day 60 = Mon 2027-02-01
+        self.assertEqual(o["not_before"], "2027-02-01")
+        self.assertEqual(o["earliest_open_day"], "2027-02-01")
+
+    def test_state_wait_uses_louisiana_holidays(self):
+        o = clock.compute("state-citizen-notice", D(2026, 11, 25))  # day 30 = Fri 2026-12-25, Christmas
+        self.assertEqual(o["not_before"], "2026-12-25")
+        self.assertEqual(o["earliest_open_day"], "2026-12-28")  # past Sat and Sun
+        self.assertIn("Christmas", " ".join(o["warnings"]))
+
+    def test_deadline_on_holiday_still_moves_earlier(self):
+        o = clock.compute("ldeq-settlement-comment", D(2026, 11, 10))  # day 45 = Fri 2026-12-25
+        self.assertEqual(o["raw_last_day"], "2026-12-25")
+        self.assertEqual(o["file_by"], "2026-12-24")
+        self.assertNotIn("not_before", o)
+
+    def test_settlement_backtest(self):
+        self.assertEqual(clock.compute("ldeq-settlement-comment", D(2026, 2, 6))["raw_last_day"], "2026-03-23")
+
+    def test_eca_category_a_is_a_deadline_before_day_30(self):
+        o = clock.compute("eca-category-a-30", D(2026, 10, 8))  # Papua LNG ESIA date on EXIM's table
+        self.assertEqual(o["file_by"], "2026-11-06")  # EXIM may act from 2026-11-07
+        self.assertNotIn("not_before", o)
+        self.assertEqual(o["warnings"], [])
+
+    def test_309g6_last_day_is_119(self):
+        o = clock.compute("cwa-309g6-120", D(2026, 12, 1))
+        self.assertEqual(o["file_by"], "2027-03-30")
+        self.assertEqual((clock.parse_date(o["file_by"]) - D(2026, 12, 1)).days, 119)
+
+    def test_penalty_limitations_years(self):
+        o = clock.compute("penalty-limitations", D(2022, 1, 31))
+        self.assertEqual(o["file_by"], "2027-01-31")
+        self.assertIn("Sunday", " ".join(o["warnings"]))
+        self.assertEqual(clock.compute("penalty-limitations", D(2024, 2, 29))["file_by"], "2029-02-28")
+
+    def test_consent_decree_has_no_computed_date(self):
+        o = clock.compute("doj-consent-decree", D(2026, 12, 1))
+        self.assertIsNone(o["file_by"])
+        self.assertIn("Federal Register", o["note"])
+
+    def test_text_labels(self):
+        t = clock.text_compute(clock.compute("caa-304-notice", D(2026, 12, 1)))
+        self.assertIn("NOT BEFORE: 2027-01-30", t)
+        self.assertNotIn("FILE BY", t)
+
+
 if __name__ == "__main__":
     unittest.main()

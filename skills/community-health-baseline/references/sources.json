@@ -1,0 +1,37 @@
+{
+ "built": "2026-11-21",
+ "files": [
+  {
+   "file": "ltr-appendix.pdf",
+   "url": "https://publichealth.lsuhsc.edu/louisiana-tumor-registry/docs/04_Vol%209_Appendix%20A1-A17.pdf",
+   "sha256": "5932244510d79135b8eccef3b79b06a34fb8f2a2a20f744a4808d8f03e0b93d2",
+   "bytes": 2188567,
+   "last_modified": "",
+   "fetched": ""
+  },
+  {
+   "file": "ltr-main.pdf",
+   "url": "https://publichealth.lsuhsc.edu/louisiana-tumor-registry/docs/01_Cancer-Incidence-in-LA-by-Census-Tract_Vol-9_2013-2022.pdf",
+   "sha256": "ae3b12fac2038ea7e4653ae2aeb287fe68e9a3ba75a873a5adc7865f24ea9479",
+   "bytes": 6712993,
+   "last_modified": "",
+   "fetched": ""
+  },
+  {
+   "file": "rel-st22.txt",
+   "url": "https://www2.census.gov/geo/docs/maps-data/data/rel2020/tract/tab20_tract20_tract10_st22.txt",
+   "sha256": "81a7697dd5b834f6d8c6562218037fcb636452c3f4bd69c3f0afe32b33cf12d1",
+   "bytes": 305552,
+   "last_modified": "",
+   "fetched": ""
+  },
+  {
+   "file": "iarc-sites.pdf",
+   "url": "https://monographs.iarc.who.int/wp-content/uploads/2019/07/Classifications_by_cancer_site.pdf",
+   "sha256": "7807c5f72163f719c64aa9a2e53ef18087b67450a7e30d8a7dc82c8aca7c3604",
+   "bytes": 131459,
+   "last_modified": "",
+   "fetched": ""
+  }
+ ]
+}

@@ -125,8 +125,9 @@ File: `$WORK/canonical/<stem>.json`
   dissent — either verdict still tells us which MinerU span this is), `null` otherwise. Kept
   **strictly separate from `confidence`**: it is a layout/detection-quality score, not a
   transcription confidence, and must never be read as one.
-- `reading_order` — float, present only on pages where at least one reader matched something (see
-  `merge-canonical.py`'s `assign_reading_order`); absent entirely otherwise. `render-txt.py` sorts
+- `reading_order` — float, present only on pages where a reader matched at least half of the
+  page's lines (`MIN_READER_ORDER_COVERAGE` in `merge-canonical.py`, see `assign_reading_order`);
+  absent entirely otherwise. `render-txt.py` sorts
   a page's lines by this field when present, falling back to Surya `(y, x)` bbox order when it
   isn't. Matched lines get the chosen reader's own linear position on that page (see
   `READER_PRIORITY` in `merge-canonical.py` for which reader wins when more than one is present);

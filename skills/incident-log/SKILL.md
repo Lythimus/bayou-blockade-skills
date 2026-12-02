@@ -2,6 +2,9 @@
 name: incident-log
 description: Log what residents near an industrial site see, smell, hear or photograph, and turn each entry into DRAFT complaints routed to the right body (LDEQ phone line or online form, National Response Center, Corps of Engineers, Coastal Management, Conservation and Energy, EPA, parish). Keeps the observer's sharing scope, SHA-256 hashes of original photos with GPS-stripped copies, and the wind, satellite fire detections and AirNow/PurpleAir readings for the hour. Later finds LDEQ's own record in EDMS by incident number (T-NNNNNN) and NRC reports in the parish. Use when someone reports a flare, odor, smoke, spill, sheen, fish kill, wetland fill or noise, asks where to complain, or wants to know what LDEQ did with a complaint. Never files or sends anything.
 allowed-tools: Bash, Read
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "routing.json contacts and filing URLs (LDEQ, NRC, Corps, OCM, DCE, EPA, parish); IEM and PurpleAir enrichment APIs"
 ---
 
 # Incident log
@@ -35,6 +38,9 @@ Script: `skills/incident-log/incident_log.py` (stdlib only, Python 3.9+). Routin
   metadata removed (exiftool) and confirms no GPS remains; `verify` re-hashes.
 - **Times are Central.** `--start` is read as America/Chicago unless it ends in `Z` or an offset. Photo
   EXIF without an offset is assumed Central, and the record says so.
+- **Observe from public ground.** Photos, video and odor notes are taken from a public road, a public
+  sidewalk or the observer's own property, never from a plant, a right-of-way, a levee or a
+  construction site, and never by drone. Read [organizer-legal-risk](../../references/organizer-legal-risk.md) before asking residents to document.
 - **Synthetic entries** (`--synthetic`, for tests and backtests) are bannered in every draft and never
   exported beyond the campaign. Keep them in a scratch log.
 
@@ -89,7 +95,9 @@ A missing key (`FIRMS_MAP_KEY`, `AIRNOW_API_KEY`, `PURPLEAIR_API_KEY`) skips tha
 
 **route / draft.** Routing comes from `routing.json`. `--coastal no` drops OCM; unknown adds a note to
 confirm the coastal zone. The draft has the filing method, phones and URLs, the complaint text (first
-person only when the observer is named and the scope allows the agency to see the name), a Method 41
+person only when the observer is named and the scope allows the agency to see the name; **before a
+draft names the observer, say that LDEQ can post a named complaint in EDMS with the filer's name, phone,
+mailing address and email unredacted (seen 2026-11-03), and that an anonymous SPOC call avoids it**), a Method 41
 sample request for odor, a follow-up request for the LDEQ form and OCM, and a form-field table for
 `ldeq-form`, `ocm` (latitude and longitude in DMS), `epa` and `usace`. When the station wind was not blowing
 from the source toward the location, a note above the text says so. The user decides whether to keep that sentence.
@@ -115,9 +123,11 @@ laboratory's own custody form takes over at hand-off.
 
 - What LDEQ does with a complaint becomes visible in EDMS only once its report is final. A complaint
   found by number before then is the intake record, not the finding.
-- Whether the LDEQ online form gives the filer a T-number at submission (V41), and which AI a finished
-  complaint investigation is filed under (V42), are not established. Statewide search by number works
-  either way.
+- The LDEQ online form returned an `OC####` confirmation, not the T-number, in the one filing checked
+  (V41). Every finished complaint file seen so far was filed under the source facility's AIs (V42).
+  Statewide search by number works either way.
+- In St. Charles Parish, `scp-civics:scp-facilities` adds the parish's 24/7 Emergency Operations Center
+  line (it takes odor reports when LDEQ's phone line is closed) and the parish roster of registered sites.
 - The Corps' New Orleans District covers southern Louisiana; northern parishes are in the Vicksburg
   District (V43).
 - Documenting from public places is safest. Don't trespass or fly a drone over a plant (see the Open

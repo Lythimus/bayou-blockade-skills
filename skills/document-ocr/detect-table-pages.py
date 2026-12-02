@@ -15,14 +15,17 @@ a narrow line starting under them within the next 6 rows -- the header of a shor
 wrapped data rows never form clean visual rows (a two-row corrective-action table is the usual
 case). The "below" requirement is what keeps justified prose out: Surya sometimes splits a
 justified line into single words, and those words line up with the letterhead above, not with
-anything under them. `strong` needs >= 3 recurring columns.
+anything under them. `strong` needs >= 3 recurring columns. A list marker that starts a row ("2.",
+"(b)", a bullet) is not a cell: with it, every numbered paragraph of a contract or a notice of
+violation is a two-cell row.
 
 Measured against Azure's own table detection on 396 pages of scanned regulatory filings --
 excess-emission summaries, flare/deviation reports, monitoring reports, inspection forms: recall
 0.94, precision 0.92 against tables of >= 2 rows x >= 2 cols (0.95 / 0.87 at >= 3 rows).
 Thresholds were tuned on that same set, so treat the numbers as optimistic for very different
-layouts. Most "false positives" were
-genuinely tabular (aligned label/value forms) where Azure chose not to emit a table. Misses are
+layouts. Those numbers predate the list-marker rule; on 781 pages that Surya had read (permit
+applications, NOVs, USACE permits, a Phase I) that rule cleared 10 pages, 9 of them numbered
+prose and one whose only table had a single data row. Most "false positives" were genuinely tabular (aligned label/value forms) where Azure chose not to emit a table. Misses are
 mostly continuation pages carrying a few rows of a table that started on the previous page;
 --neighbors adds the pages on either side of each hit to catch those, at the cost of selecting
 most of a table-heavy document.
@@ -53,6 +56,9 @@ HEADER_LOOKAHEAD = 6  # rows below a header searched for cells aligned under it
 HEADER_ALIGNED = 2
 STRONG_COLS = 3
 
+# A paragraph or list number ("2.", "(b)", "iv)", a bullet) set off to the left of its text. With
+# it, every numbered paragraph looks like a two-cell row and a numbered contract reads as a table.
+LIST_MARKER_RE = re.compile(r"^(\(?\d{1,3}[.)]|\(?[A-Za-z][.)]|\([0-9A-Za-z]{1,4}\)|\(?[ivxlcIVXLC]{1,5}[.)]|[\u2022\u00b7\u25aa\u25e6\u2013*-])$")
 NUMERIC_RE = re.compile(r"^[\s$(<>~+-]*[\d.,/:%-]*\d[\d.,/:%-]*[\s%)a-zA-Z/]{0,8}$")
 
 
@@ -77,13 +83,21 @@ def visual_rows(lines):
     return rows
 
 
+def without_marker(row):
+    """The row less a list marker that starts it."""
+    row = sorted(row, key=lambda l: l["bbox"][0])
+    if len(row) >= 2 and LIST_MARKER_RE.match(row[0]["text"].strip()):
+        return row[1:]
+    return row
+
+
 def page_features(page):
     bbox = page.get("image_bbox") or [0, 0, 1, 1]
     width = (bbox[2] - bbox[0]) or 1
     rows = visual_rows(page.get("text_lines") or [])
     n_lines = sum(len(r) for r in rows)
     cell_rows = [
-        r for r in rows
+        r for r in (without_marker(r) for r in rows)
         if len(r) >= 2 and min(l["bbox"][2] - l["bbox"][0] for l in r) < NARROW * width
     ]
     lefts = sorted(l["bbox"][0] for r in cell_rows for l in r)

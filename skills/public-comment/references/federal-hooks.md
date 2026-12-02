@@ -156,7 +156,7 @@ denial of such petition shall be subject to judicial review under section 7607."
   specificity" in the comment period is out unless it was impracticable to raise or arose later.
   This is why the permit-posture comment must carry every Title V issue.
 - **EPA's 60-day duty to answer is often missed.** The remedy is a deadline suit, which needs its
-  own notice (CAA § 304, not verified here; see `violation-ledger` when built).
+  own notice: 60 days to the Administrator only (7604(a)(2), (b)(2); see "Citizen enforcement" below).
 
 ### 40 C.F.R. 70.8(d): the regulation behind the petition
 **Status: live (last amended 91 FR 61072, Sept. 25, 2026).** Same 60-day window and
@@ -433,3 +433,287 @@ sustained consulting-party and preservation-group pressure can outlast a project
 **Not a Section 106 example:** the Corps' November 2020 suspension of Formosa's St. James permit stated only
 that "an element of the permit warrants additional evaluation"; the burial and NHPA claims were the
 plaintiffs' allegations.
+
+---
+
+## Corps public hearings and comment periods (`bayou:hearing-turnout`)
+
+### 33 C.F.R. 327.4(b)–(c): a hearing request "shall be granted" unless insubstantial
+**Status: read in eCFR (current to 2026-11-19), 2026-11-20.** Unless the public notice already
+schedules one, "any person may request, in writing, within the comment period specified in the public
+notice ... that a public hearing be held to consider the material matters at issue". The request must
+state "with particularity, the reasons for holding a public hearing". The district engineer may first
+"attempt to resolve the issues informally". Otherwise he "shall promptly set a time and place".
+Requests "shall be granted, unless the district engineer determines that the issues raised are
+insubstantial or there is otherwise no valid interest to be served by a hearing". That determination
+is made "in writing" and its reasons go "to all requesting parties". (c): "In case of doubt, a public
+hearing shall be held." Form letters and petitions "may be acknowledged as a group".
+
+**Use:** each requester states particular reasons tied to the notice (a material matter, why written
+comment can't resolve it). A request without reasons gives the district its "insubstantial" finding.
+Ask for the written determination if it is denied.
+
+### 33 C.F.R. 325.2(d)(2): the comment period and its extension
+**Status: read in eCFR (current to 2026-11-19), 2026-11-20.** The comment period "should not be more
+than 30 days nor less than 15 days from the date of the notice". Before setting less than 30 days, the
+district engineer considers whether the proposal is "routine or noncontroversial", "mail time and need
+for comments from remote areas", comments on similar proposals, and "the need for a site visit".
+After considering those, the district engineer "may extend the comment period up to an additional 30
+days if warranted". (The paragraph cross-refers to its factors as "(a)(2)(i) through (iv)"; they are
+the (i)–(iv) of (d)(2) itself.)
+
+**Use:** an extension request argues the four factors (a non-routine proposal, remote or
+limited-English residents, the controversy on similar proposals, a site visit) and asks for a
+specific date no more than 30 days past the original deadline. The request doesn't extend anything.
+File on the noticed date unless the district says otherwise in writing.
+
+---
+
+## Citizen enforcement (`postures/enforcement.md`, `bayou:violation-ledger`)
+
+Statute text read at Cornell LII and regulation text at eCFR (title 40 current to 2026-11-19, title 28
+current to 2026-11-19), both on 2026-11-20. Cases read in CourtListener's opinion text on 2026-11-20,
+with pin pages taken from its star-page markers. The 60-day and 30-day periods below are **waiting
+periods**: they give the earliest day a suit may be filed, not a deadline. Filing a day early is fatal
+(*Hallstrom*).
+
+### 42 U.S.C. 7604 (CAA § 304): citizen suits
+**Status: live.** (a)(1): "any person may commence a civil action" against any person "who is alleged to
+have violated (if there is evidence that the alleged violation has been repeated) or to be in violation
+of (A) an emission standard or limitation under this chapter or (B) an order issued by the Administrator
+or a State with respect to such a standard or limitation". (a)(3) reaches construction or modification of
+a major emitting facility without a PSD or nonattainment permit, and violations of that permit. (b)(1):
+no action "(A) prior to 60 days after the plaintiff has given notice of the violation (i) to the
+Administrator, (ii) to the State in which the violation occurs, and (iii) to any alleged violator", or
+"(B) if the Administrator or State has commenced and is diligently prosecuting a civil action in a court
+of the United States or a State to require compliance". (c)(1): venue only in the district where the
+source is. (c)(3): serve the complaint on the Attorney General and the Administrator; no consent judgment
+"prior to 45 days following the receipt of a copy of the proposed consent judgment" by both. (d): costs
+and fees "to any party, whenever the court determines such award is appropriate". (f)(4): "emission
+standard or limitation" includes "any other standard, limitation, or schedule established under any
+permit issued pursuant to subchapter V [Title V] or under any applicable State implementation plan ...,
+any permit term or condition, and any requirement to obtain a permit as a condition of operations".
+(g)(2): the court may direct up to $100,000 of penalties to "beneficial mitigation projects".
+
+**The traps:**
+- **"Repeated" is the CAA's own reach to past violations,** unlike the CWA (*Gwaltney*, below). In the
+  Fifth Circuit a claim needs at least two violations of the same standard (*Exxon II*, below, citing
+  *Env't Tex.*, 824 F.3d 507, 518–19 (5th Cir. 2016)). The ledger groups rows by standard for this reason.
+- **Only a court action bars the suit** under (b)(1)(B). An administrative compliance order or LDEQ
+  penalty assessment does not, on the text; the CWA differs (309(g)(6)) and so does R.S. 30:2026(B)(4).
+- **Title V permit terms are enforceable** through (f)(4), which is what makes self-reported deviations
+  from a Louisiana Part 70 permit the raw material of a CAA suit.
+- **EPA's failure to answer a Title V petition in 60 days** is a nondiscretionary-duty claim under
+  (a)(2); its notice goes to the Administrator only, 60 days ahead (b)(2).
+
+### 33 U.S.C. 1365 (CWA § 505): citizen suits
+**Status: live.** (a): "Except as provided in subsection (b) of this section and section 1319(g)(6)",
+"any citizen may commence a civil action" against any person "who is alleged to be in violation of (A) an
+effluent standard or limitation under this chapter or (B) an order ... with respect to such a standard or
+limitation". (b)(1)(A): no action "prior to sixty days after the plaintiff has given notice of the alleged
+violation" to the Administrator, the State and the alleged violator; (B) not if the Administrator or State
+"has commenced and is diligently prosecuting a civil or criminal action in a court". (c)(3): 45-day
+federal review of consent judgments. (d): fees "to any prevailing or substantially prevailing party".
+(f)(7): "effluent standard or limitation" includes "a permit or condition of a permit issued under
+section 1342" (NPDES/LPDES). (g): "citizen" means "a person or persons having an interest which is or may
+be adversely affected".
+
+**The traps:** "to be in violation" requires an ongoing violation (*Gwaltney*); the 309(g)(6)
+administrative-penalty bar applies on top of (b)(1)(B), and Louisiana's scheme has been held comparable
+(*Lockett*).
+
+### 33 U.S.C. 1319(g)(6) (CWA § 309(g)(6)): the administrative-penalty bar ⚠️
+**Status: live.** A violation "(ii) with respect to which a State has commenced and is diligently
+prosecuting an action under a State law comparable to this subsection, or (iii) for which ... the State
+has issued a final order not subject to further judicial review and the violator has paid a penalty ...
+shall not be the subject of a civil penalty action under ... section 1365". (B): the bar does not apply
+where "(i) a civil action under section 1365(a)(1) ... has been filed prior to commencement" of the
+state action, or "(ii) notice of an alleged violation ... has been given ... prior to commencement of an
+action under this subsection and an action under section 1365(a)(1) ... is filed before the 120th day
+after the date on which such notice is given".
+
+**The trap: the 120-day race.** A CWA notice sent without counsel ready to file between day 61 and day
+119 invites LDEQ to open a penalty action (a CONOPP or penalty assessment) that then bars the penalty
+claim. That is what happened in *Lockett*. The bar reaches civil penalties, not injunctive relief, by its
+terms. Whether a CONOPP is "commenced" for (g)(6) purposes is not established here (Verify register).
+
+### 40 C.F.R. Part 54 (CAA) and Part 135, Subpart A (CWA): how notice is given
+**Status: live; Part 54 unamended since 36 FR 23386 (1971); Part 135 Subpart A from 56 FR 11515 (1991).**
+- **Service.** CAA 54.2: certified mail to the Administrator (Washington, DC 20460) with a copy to the
+  Regional Administrator; certified mail to "an authorized representative of the State agency charged
+  with responsibility for air pollution control", with a copy to the Governor; certified mail or personal
+  service on "the owner or managing agent" of the facility, and for a corporation a copy by certified mail
+  to its registered agent in the state. CWA 135.2(a)(1): certified mail or personal service on the owner
+  or managing agent; copies mailed to the Administrator, the Regional Administrator, "the chief
+  administrative officer of the water pollution control agency for the State", and the registered agent.
+- **When given.** "deemed given on the postmark date, if served by mail, or on the date of receipt, if
+  personally served" (54.2(d); 135.2(c) says "served").
+- **Contents.** 54.3(b) and 135.3(a): "sufficient information to permit the recipient to identify the
+  specific standard, limitation, or order alleged to have been violated, the activity alleged to
+  constitute a violation, the person or persons responsible for the alleged violation, the location of
+  the alleged violation, the date or dates of such violation", and the full name and address (CWA: and
+  telephone number) of the person giving notice. 135.3(c): "the name, address, and telephone number of
+  the legal counsel, if any".
+- **Complaint service (CWA 135.4):** mail a date-stamped or conformed copy to the Administrator, the
+  Regional Administrator and the Attorney General on the filing date.
+
+**Use:** these are the ledger's required columns. A violation not identified with this specificity in the
+notice is outside the suit; the safe course is a notice that lists every row and says the violations are
+continuing.
+
+### 28 U.S.C. 2462: five years for civil penalties
+**Status: live.** "an action, suit or proceeding for the enforcement of any civil fine, penalty, or
+forfeiture ... shall not be entertained unless commenced within five years from the date when the claim
+first accrued". Neither 7604 nor 1365 sets its own period; courts apply 2462 to citizen-suit penalty
+claims (how each circuit treats tolling during the notice period was not researched). **Count back five
+years from the planned filing date, which is at least notice + 60 days**, not from the notice date.
+
+### 40 C.F.R. 19.4: maximum civil penalty per day, as adjusted
+**Status: live; last amended 90 FR 1377 (Jan. 8, 2025), checked 2026-11-20.** For violations after
+2015-11-02 where penalties are assessed on or after 2025-01-08: **CAA 42 U.S.C. 7413(b) $124,426 per
+day; CWA 33 U.S.C. 1319(d) $68,445 per day** (before 2025-01-08: $121,275 and $66,712). These are
+ceilings. A court weighs the 7413(e) or 1319(d) factors (seriousness, economic benefit, history, good
+faith, economic impact). Never present ceiling × days as an expected penalty.
+
+### 28 C.F.R. 50.7: comment on a proposed federal consent decree
+**Status: live (38 FR 19029, 1973).** DOJ policy is to consent to a judgment "in an action to enjoin
+discharges of pollutants into the environment only after or on condition that an opportunity is
+afforded persons ... who are not named as parties ... to comment". The proposed judgment is lodged "at
+least 30 days before the judgment is entered", and DOJ "will receive and consider, and file with the
+court, any written comments". DOJ reserves the right to withdraw consent if comments "disclose facts or
+considerations which indicate that the proposed judgment is inappropriate, improper or inadequate".
+
+**The trap:** 30 days is a minimum. Take the comment deadline from the Federal Register notice of
+lodging (`bayou:federal-register-search`), never compute it.
+
+### *Gwaltney of Smithfield, Ltd. v. Chesapeake Bay Foundation, Inc.*, 484 U.S. 49 (1987)
+**Status: good law; read 2026-11-20.** CWA § 505 does not reach wholly past violations. "The most natural
+reading of 'to be in violation' is a requirement that citizen-plaintiffs allege a state of either
+continuous or intermittent violation — that is, a reasonable likelihood that a past polluter will
+continue to pollute in the future." *Id.* at 57. The allegation must be made in good faith.
+
+**Use and trap:** the ledger reports recency and recurrence per parameter for CWA rows. It states no
+threshold as law. It does not apply to the CAA's "repeated" branch.
+
+### *Hallstrom v. Tillamook County*, 493 U.S. 20 (1989)
+**Status: good law; read 2026-11-20.** Under RCRA's identically structured provision, "the notice and
+60-day delay requirements are mandatory conditions precedent to commencing suit", *id.* at 31, and where
+they are not met "the district court must dismiss the action", *id.* at 33. The opinion lists CWA
+§ 505(b) among the provisions it describes.
+
+### *Friends of the Earth, Inc. v. Laidlaw Environmental Services (TOC), Inc.*, 528 U.S. 167 (2000)
+**Status: good law; read 2026-11-20.** Injury in fact is adequately alleged by members who use the
+affected area and "for whom the aesthetic and recreational values of the area will be lessened", *id.* at
+183. "A defendant's voluntary cessation of allegedly unlawful conduct ordinarily does not suffice to moot
+a case", and civil penalties "may serve, as an alternative to an injunction, to deter future violations
+and thereby redress the injuries that prompted a citizen suitor to commence litigation", *id.* at 174.
+
+### *Environment Texas Citizen Lobby, Inc. v. ExxonMobil Corp.*, 968 F.3d 357 (5th Cir. 2020) ("*Exxon II*"), and the en banc affirmance (No. 17-20545, Dec. 11, 2024), cert. denied, No. 24-982 (June 30, 2025) ⚠️
+**Status: read 2026-11-20 (2020 slip opinion and 2024 en banc opinions); cert denial read on the Supreme
+Court docket.** *Exxon II*: "Clean Air Act plaintiffs must prove standing for each violation in support
+of their claims", 968 F.3d at 367 (as quoted in the 2024 opinions). A claim needs at least two violations
+of the same standard. The panel set a traceability rubric for remand (*id.* at 370–71): for small events
+that violated only a zero-emission standard, evidence must show the pollutants could have reached
+members offsite; emissions above non-zero limits or reportable quantities, to members "squarely in the
+discharge zone", could have; and "the geographic nexus inquiry is unnecessary for any violation that
+could have caused or contributed to flaring, smoke, or haze". On remand the district court found 3,651
+days traceable and set a $14.25 million penalty (March 2, 2021). The en banc court heard argument in May
+2023, vacating the 2022 panel opinion (47 F.4th 408), and on Dec. 11, 2024 affirmed the March 2, 2021
+judgment per curiam, citing delay, with separate concurrences and dissents. The district court's day
+count ("a twenty-four-hour period", each standard violated by an event counted separately) was not
+disputed (968 F.3d at 363 n.1).
+
+**The traps:**
+- **Plan for per-violation traceability in the Fifth Circuit** (Louisiana is in it). Each ledger row
+  carries the pollutant, the emission point, the standard type (zero, numeric, reportable quantity),
+  whether the event could produce flaring, smoke, haze, odor or irritation, and the declarant roles who
+  could perceive it.
+- **What binds now is unsettled.** The en banc per curiam gives no majority rationale. Whether *Exxon II*'s
+  per-violation rule survives as circuit precedent is an open Verify row. Build to satisfy it anyway,
+  because the district court applied it and the affirmance left that judgment standing.
+- **The evidence was the operator's own event reports** (Texas STEERS). Louisiana's equivalents are LDEQ
+  unauthorized-discharge and emission-event notifications, Title V deviation reports and CEDRI
+  excess-emission reports (`bayou:violation-ledger`).
+
+### *Lockett v. EPA*, 319 F.3d 678 (5th Cir. 2003) ⚠️
+**Status: read 2026-11-20.** A CWA citizen suit over the Village of Folsom's sewage plant was dismissed
+because "Louisiana is diligently prosecuting an action under a comparable state law": LDEQ had assessed a
+$446,450 penalty, and the plaintiffs neither filed within 120 days of their first notice nor gave their
+second notice before LDEQ acted, so 309(g)(6)(B)(ii) did not save them. Affirmed.
+
+**The trap:** this is the Louisiana-specific reason to have counsel lined up before the notice goes out.
+
+### *Louisiana Environmental Action Network v. City of Baton Rouge*, 677 F.3d 737 (5th Cir. 2012)
+**Status: read 2026-11-20.** LEAN's CWA suit over sewer overflows had been dismissed as moot because of a
+2002 consent decree. Reversed: the district court applied the wrong mootness standard (*City of Dallas*'s
+rule addresses developments after the suit was filed), and the case was remanded. The defendants had
+argued the diligent-prosecution bar. **Use:** a pre-existing consent decree is not automatic mootness;
+it goes to the diligent-prosecution question, which turns on the decree's scope and enforcement.
+
+### *Atlantic States Legal Foundation, Inc. v. Tyson Foods, Inc.*, 897 F.2d 1128 (11th Cir. 1990) — out of circuit
+**Status: read 2026-11-20.** Follows the Fourth Circuit's *Gwaltney* remand opinion (791 F.2d 304, 314)
+that a violation of a monthly average limit is a violation on each day of that month for the penalty
+ceiling, *id.* at 1139–40, while noting a contrary district ruling (*Monsanto*, 1988 WL 156691) and that
+the court may weigh why the average was exceeded. **No Fifth Circuit holding was found.** The ledger
+prints this reading as a ceiling labelled "per-day reading adopted elsewhere", next to a one-per-DMR
+count.
+
+### San Antonio Bay Estuarine Waterkeeper v. Formosa Plastics Corp. (S.D. Tex. No. 6:17-cv-47)
+**Status: secondary sources read 2026-11-20 (ELAW case summary, Law.com, Courthouse News); docket not
+read.** CWA citizen suit over plastic pellet discharges at Point Comfort, Texas. Members collected about
+2,400 dated and located pellet samples, which were the trial evidence. Liability order June 27, 2019;
+consent decree entered late 2019 (sources differ on Nov. 27 or December) requiring $50 million over five
+years for mitigation projects, not a civil penalty, plus per-discharge payments. **Use:** the model for
+citizen-collected evidence (`bayou:incident-log` chain of custody). Don't call it the largest result
+without checking.
+
+---
+
+## Private finance and export credit (`postures/private-finance.md`)
+
+None of these is a statute. Each is an agency procedure or a voluntary framework, and none gives a
+right to sue. They set what an ECA or a bank says it will do, and so what a letter can hold it to.
+
+### OECD Common Approaches (OECD/LEGAL/0393, adopted 2012, rev. 2016 and 2024), ¶¶38–39
+**Status: read 2026-11-21 (legalinstruments.oecd.org, doc 280).** It applies to officially supported
+export credits with a repayment term of two years or more. ¶38: for Category A projects, Members make
+project information and the ESIA public "at least 30 calendar days before a final commitment". ¶39:
+comments received in that window are considered, "including possible denial of support".
+**The trap:** doc 501 on the same site is the superseded 2003 text, so cite the 2024 revision.
+
+### US EXIM Environmental and Social Due Diligence Procedures (rev. 2025-04-08), ¶9
+**Status: read 2026-11-21.** "The ESIA will be made available upon its receipt by EXIM Bank, though in
+no case for fewer than 30 days prior to any Bank action with respect to financing of the application."
+Count from the ESIA availability date on EXIM's pending-transactions table, not the posting date
+(`bayou:decision-clock` rule `eca-category-a-30`; `bayou:financier-map` `eca`).
+**The trap:** day 30 is the earliest day EXIM may act, not a comment deadline, so get the comment in
+before it.
+
+### JBIC Procedures for Submitting Objections (rev. May 2022)
+**Status: read 2026-11-21.**
+- **Who may file:** two or more residents of the host country with actual or likely damage, under their
+  real names. They may ask that their names be withheld from the proponent, and an agent may file with
+  written authority.
+- **Window:** from loan signing to the end of disbursement, or 1 year after JBIC discloses its review
+  results for a listing under "documents not available at the time of decision-making".
+- **What is reviewed:** JBIC's own compliance with its Guidelines.
+- **Timeline:** the Examiner reports to JBIC's Executive Committee within 3 months, extendable by 2. The
+  Operational Department answers within 1 month (§§ 5–6).
+
+### US National Contact Point, OECD Guidelines for Multinational Enterprises: specific instances
+**Status: State Department procedure page read 2026-11-21.**
+- **Who may file:** "a community affected by a company's activities, … an NGO, or an individual" with a
+  specified interest. The NCP of the country where the issues arise leads.
+- **Process:** a written response within two weeks; an Initial Assessment, which weighs parallel
+  proceedings and court rulings; a Final Statement is published at the end.
+**The trap:** mediation requires signing an agreement with a confidentiality clause, so what is said in
+mediation can't be used in the campaign.
+
+### Equator Principles EP4 (2020), Principles 3, 6 and 10
+**Status: read 2026-11-21.**
+- **Principle 3:** in a Designated Country, which includes the US, the standard is "compliance with
+  relevant host country laws, regulations and permits", and IFC standards are optional guidance.
+- **Principle 6:** the EPFI must require a project grievance mechanism.
+- **Principle 10:** project names are reported after financial close.
+**The trap:** a voluntary framework. Write "signatory (checked <date>)", never "bound". The signatory
+list renders by script, so check it in a browser.

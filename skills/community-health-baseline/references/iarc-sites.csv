@@ -1,0 +1,468 @@
+site,evidence,agent
+Lip,sufficient,Hydrochlorothiazide
+Lip,limited,Solar radiation
+Oral cavity,sufficient,Acetaldehyde associated with consumption of alcoholic beverages
+Oral cavity,sufficient,Alcoholic beverages
+Oral cavity,limited,"Bitumens, occupational exposure to hard bitumens and their emissions during mastic asphalt work"
+Oral cavity,sufficient,Betel quid with tobacco
+Oral cavity,sufficient,Betel quid without tobacco
+Oral cavity,limited,"Bitumens, occupational exposure to oxidized bitumens and their emissions during roofing"
+Oral cavity,sufficient,Human papillomavirus type 16
+Oral cavity,sufficient,"Tobacco, smokeless"
+Oral cavity,sufficient,Tobacco smoking
+Oral cavity,limited,Human papillomavirus type 18
+Salivary gland,sufficient,Acetaldehyde associated with consumption of alcoholic beverages
+Salivary gland,sufficient,X- and Gamma-radiation
+Salivary gland,limited,"Radioiodines, including iodine 131"
+Pharynx: oropharynx,sufficient,Human papillomavirus type 16
+Pharynx: tonsil,sufficient,Human papillomavirus type 16
+Pharynx: nasopharynx,sufficient,Epstein–Barr virus
+Pharynx: nasopharynx,sufficient,Formaldehyde
+Pharynx: nasopharynx,sufficient,"Salted fish, Chinese-style"
+Pharynx: nasopharynx,sufficient,Wood dust
+Pharynx: nasopharynx,limited,Pickled vegetables (traditional Asian)
+Pharynx: all combined,limited,Asbestos (all forms)
+Pharynx: all combined,sufficient,Acetaldehyde associated with consumption of alcoholic beverages
+Pharynx: all combined,sufficient,Alcoholic beverages
+Pharynx: all combined,sufficient,Betel quid with tobacco
+Pharynx: all combined,limited,"Bitumens, occupational exposure to hard bitumens and their emissions during mastic asphalt work"
+Pharynx: all combined,limited,"Bitumens, occupational exposure to oxidized bitumens and their emissions during roofing"
+Pharynx: all combined,limited,Opium consumption
+Pharynx: all combined,sufficient,Tobacco smoking
+Pharynx: all combined,limited,"Tobacco smoke, secondhand"
+Oesophagus,sufficient,Acetaldehyde associated with consumption of alcoholic beverages
+Oesophagus,sufficient,Alcoholic beverages
+Oesophagus,limited,"Bitumens, occupational exposure to hard bitumens and their emissions during mastic asphalt work"
+Oesophagus,sufficient,Betel quid with tobacco
+Oesophagus,sufficient,Betel quid without tobacco
+Oesophagus,limited,"Bitumens, occupational exposure to oxidized bitumens and their emissions during roofing"
+Oesophagus,sufficient,"Tobacco, smokeless"
+Oesophagus,limited,Dry cleaning
+Oesophagus,sufficient,Tobacco smoking
+Oesophagus,limited,Opium consumption
+Oesophagus,limited,Pickled vegetables (traditional Asian)
+Oesophagus,limited,Rubber manufacturing industry
+Oesophagus,sufficient,X- and Gamma-radiation
+Oesophagus,limited,Very hot beverages (squamous cell carcinoma)
+Stomach,sufficient,Helicobacter pylori (infection with)
+Stomach,sufficient,Rubber manufacturing industry
+Stomach,limited,"Art glass, glass containers and pressed ware (manufacture of)"
+Stomach,sufficient,Tobacco smoking
+Stomach,limited,Asbestos (all forms)
+Stomach,limited,Automotive gasoline
+Stomach,limited,Epstein–Barr virus
+Stomach,limited,"Lead compounds, inorganic"
+Stomach,limited,Nitrate or nitrite (ingested) under conditions that result in endogenous nitrosation
+Stomach,limited,Opium consumption
+Stomach,limited,Pickled vegetables (traditional Asian)
+Stomach,limited,Processed meat (consumption of)
+Stomach,sufficient,X- and Gamma-radiation
+Stomach,limited,"Salted fish, Chinese-style"
+Colon,sufficient,Alcoholic beverages
+Colon,limited,Asbestos (all forms)
+Colon,sufficient,Processed meat (consumption of)
+Colon,sufficient,Tobacco smoking
+Colon,limited,Firefighter (occupational exposure as a)
+Colon,limited,Night shift work
+Colon,limited,Red meat (consumption of)
+Colon,sufficient,X- and Gamma-radiation
+Colon,limited,Schistosoma japonicum (infection with)
+Rectum,sufficient,Alcoholic beverages
+Rectum,limited,Asbestos (all forms)
+Rectum,sufficient,Processed meat (consumption of)
+Rectum,limited,Night shift work
+Rectum,limited,Red meat (consumption of)
+Rectum,limited,Schistosoma japonicum (infection with)
+Rectum,sufficient,Tobacco smoking
+Rectum,limited,X- and Gamma-radiation
+Anus,sufficient,Human immunodeficiency virus type 1 (infection with)
+Anus,sufficient,Human papillomavirus type 16
+Anus,limited,Human papillomavirus types 18 and 33
+Liver,sufficient,Aflatoxins
+Liver,limited,Androgenic (anabolic) steroids
+Liver,sufficient,Alcoholic beverages
+Liver,limited,Arsenic and inorganic arsenic compounds
+Liver,sufficient,Estrogen–progestogen oral contraceptives (combined)
+Liver,limited,Aspartame (hepatocellular carcinoma)
+Liver,sufficient,Hepatitis B virus (chronic infection with)
+Liver,limited,Betel quid without tobacco
+Liver,sufficient,Hepatitis C virus (chronic infection with)
+Liver,limited,"DDT (4,4'-dichlorodiphenyl- trichloroethane)"
+Liver,sufficient,Hepatitis D virus (hepatocellular carcinoma)
+Liver,limited,Human immunodeficiency virus type 1 (infection with)
+Liver,sufficient,Plutonium
+Liver,sufficient,Thorium-232 and its decay products
+Liver,limited,Schistosoma japonicum (infection with)
+Liver,sufficient,Tobacco smoking
+Liver,limited,Trichloroethylene
+Liver,sufficient,Vinyl chloride
+Liver,limited,X- and Gamma-radiation
+Childhood liver cancer (hepatoblastoma),sufficient,Parental tobacco smoking
+Bile duct,sufficient,Clonorchis sinensis (infection with)
+Bile duct,limited,Androgenic (anabolic) steroids
+Bile duct,sufficient,"1,2-Dichloropropane"
+Bile duct,sufficient,Opisthorchis viverrini (infection with)
+Bile duct,limited,Arsenic and inorganic arsenic compounds
+Bile duct,sufficient,Plutonium
+Bile duct,limited,Betel quid without tobacco
+Bile duct,sufficient,Thorium-232 and its decay products
+Bile duct,limited,"DDT (4,4'-dichlorodiphenyl- trichloroethane)"
+Bile duct,limited,Dichloromethane (methylene chloride)
+Bile duct,limited,Hepatitis B virus (chronic infection with)
+Bile duct,limited,Hepatitis C virus (chronic infection with)
+Bile duct,limited,Schistosoma japonicum (infection with)
+Bile duct,limited,Trichloroethylene
+Bile duct,sufficient,Tobacco smoking (in smokers)
+Bile duct,limited,X- and Gamma-radiation
+Gall bladder,sufficient,Thorium-232 and its decay products
+Pancreas,sufficient,"Tobacco, smokeless"
+Pancreas,limited,Alcoholic beverages
+Pancreas,limited,Opium consumption
+Pancreas,limited,Red meat (consumption of)
+Pancreas,limited,Thorium-232 and its decay products
+Pancreas,sufficient,Tobacco smoking
+Pancreas,limited,X- and Gamma-radiation
+"Digestive tract, unspecified",limited,"Radioiodines, including iodine-131"
+Nasal cavity and paranasal sinus,limited,Carpentry and joinery
+Nasal cavity and paranasal sinus,sufficient,Isopropyl alcohol manufacture using strong acids
+Nasal cavity and paranasal sinus,limited,Chromium(VI) compounds
+Nasal cavity and paranasal sinus,sufficient,Leather dust
+Nasal cavity and paranasal sinus,limited,Formaldehyde
+Nasal cavity and paranasal sinus,sufficient,Nickel compounds
+Nasal cavity and paranasal sinus,sufficient,Radium-226 and its decay products
+Nasal cavity and paranasal sinus,sufficient,Radium-228 and its decay products
+Nasal cavity and paranasal sinus,sufficient,Tobacco smoking
+Nasal cavity and paranasal sinus,sufficient,Wood dust
+Nasal cavity and paranasal sinus,limited,Textile manufacturing industry (work in)
+Larynx,limited,Alachlor
+Larynx,sufficient,Acetaldehyde associated with consumption of alcoholic beverages
+Larynx,sufficient,"Acid mists, strong inorganic"
+Larynx,sufficient,Alcoholic beverages
+Larynx,limited,"Bitumens, occupational exposure to hard bitumens and their emissions during mastic asphalt work"
+Larynx,sufficient,Asbestos (all forms)
+Larynx,sufficient,Opium consumption
+Larynx,limited,"Bitumens, occupational exposure to oxidized bitumens and their emissions during roofing"
+Larynx,limited,Human papillomavirus types 16 and 18
+Larynx,limited,Rubber manufacturing industry
+Larynx,limited,Sulfur mustard
+Larynx,sufficient,Tobacco smoking
+Larynx,limited,"Tobacco smoke, secondhand"
+Lung,limited,"Acid mists, strong inorganic"
+Lung,sufficient,"Acheson process, occupational exposure associated with"
+Lung,sufficient,Acrylonitrile
+Lung,sufficient,Aluminium production
+Lung,limited,"Art glass, glass containers and pressed ware (manufacture of)"
+Lung,limited,Benzene
+Lung,sufficient,Arsenic and inorganic arsenic compounds
+Lung,sufficient,Asbestos (all forms)
+Lung,limited,"Biomass fuel (primarily wood), indoor emissions from household combustion of"
+Lung,sufficient,Beryllium and beryllium compounds
+Lung,sufficient,Bis(chloromethyl)ether; chloromethyl methyl ether (technical grade)
+Lung,sufficient,Cadmium and cadmium compounds
+Lung,limited,"Bitumens, occupational exposure to hard bitumens and their emissions during mastic asphalt work"
+Lung,sufficient,Chromium(VI) compounds
+Lung,sufficient,"Coal, indoor emissions from household combustion"
+Lung,limited,"Bitumens, occupational exposure to oxidized bitumens and their emissions during roofing"
+Lung,sufficient,Coal gasification
+Lung,limited,Carbon electrode manufacture
+Lung,sufficient,Coal-tar pitch
+Lung,sufficient,Coke production
+Lung,sufficient,"Engine exhaust, diesel"
+Lung,sufficient,Haematite mining (underground)
+Lung,limited,"alpha-Chlorinated toluenes (benzal chloride, benzotrichloride, benzyl chloride) and benzoyl chloride (combined exposures)"
+Lung,sufficient,Iron and steel founding (occupational exposure during)
+Lung,limited,Cobalt metal with tungsten carbide
+Lung,limited,Creosotes
+Lung,limited,Diazinon
+Lung,sufficient,MOPP and other combined chemotherapy including alkylating agents
+Lung,sufficient,Nickel compounds
+Lung,limited,"Frying, emissions from high- temperature"
+Lung,sufficient,Opium consumption
+Lung,limited,Hydrazine
+Lung,sufficient,Outdoor air pollution
+Lung,sufficient,"Outdoor air pollution, particulate matter in"
+Lung,limited,Non-arsenical insecticides (occupational exposures in spraying and application of)
+Lung,sufficient,Painter (occupational exposure as a)
+Lung,sufficient,Plutonium
+Lung,limited,Printing processes (occupational exposures in)
+Lung,sufficient,Radon-222 and its decay products
+Lung,limited,"Silicon carbide, fibrous"
+Lung,sufficient,Rubber manufacturing industry
+Lung,limited,"2,3,7,8-Tetrachlorodibenzo-para- dioxin"
+Lung,sufficient,"Silica dust, crystalline, in the form of quartz or cristobalite"
+Lung,limited,Trivalent antimony
+Lung,sufficient,Soot (as found in occupational exposure of chimney sweeps)
+Lung,sufficient,Sulfur mustard
+Lung,sufficient,"Tobacco smoke, secondhand"
+Lung,sufficient,Tobacco smoking
+Lung,sufficient,Welding fumes
+Lung,sufficient,X- and Gamma-radiation
+Lung,limited,"Uranium, mixture of isotopes"
+"Upper aerodigestive tract (oral cavity, pharynx, larynx, oesophagus)",sufficient,Acetaldehyde associated with consumption of alcoholic beverages
+"Upper aerodigestive tract (oral cavity, pharynx, larynx, oesophagus)",sufficient,Alcoholic beverages
+"Upper aerodigestive tract (oral cavity, pharynx, larynx, oesophagus)",limited,"Bitumens, occupational exposure to hard bitumens and their emissions during mastic asphalt work"
+"Upper aerodigestive tract (oral cavity, pharynx, larynx, oesophagus)",sufficient,Tobacco smoking
+"Upper aerodigestive tract (oral cavity, pharynx, larynx, oesophagus)",limited,"Bitumens, occupational exposure to oxidized bitumens and their emissions during roofing"
+Bone,sufficient,Plutonium
+Bone,sufficient,Radium-224 and its decay products
+Bone,sufficient,Radium-226 and its decay products
+Bone,sufficient,Radium-228 and its decay products
+Bone,sufficient,X- and Gamma-radiation
+Bone,limited,"Radioiodines, including iodine-131"
+Skin (melanoma),sufficient,Polychlorinated biphenyls
+Skin (melanoma),sufficient,Solar radiation
+Skin (melanoma),limited,Firefighter (occupational exposure as a)
+Skin (melanoma),limited,Hydrochlorothiazide
+Skin (melanoma),sufficient,Ultraviolet-emitting tanning devices
+Skin (melanoma),limited,Petroleum refining (occupational exposures in)
+Skin (malignant non-melanoma),limited,Creosotes
+Skin (malignant non-melanoma),sufficient,Arsenic and inorganic arsenic compounds
+Skin (malignant non-melanoma),sufficient,Azathioprine (SCC)
+Skin (malignant non-melanoma),limited,Human immunodeficiency virus type 1 (infection with)
+Skin (malignant non-melanoma),sufficient,Coal-tar distillation
+Skin (malignant non-melanoma),sufficient,Ciclosporin (SCC)
+Skin (malignant non-melanoma),sufficient,Hydrochlorothiazide (SCC)
+Skin (malignant non-melanoma),limited,Human papillomavirus types 5 and 8 (in patients with epidermodysplasia verruciformis) (SCC)
+Skin (malignant non-melanoma),sufficient,Merkel cell polyomavirus (Merkel cell carcinomai)
+Skin (malignant non-melanoma),limited,"Hydrochlorothiazide (BCC, Merkel cell carcinoma, malignant adnexal skin tumours)"
+Skin (malignant non-melanoma),sufficient,Methoxsalen (8-methoxypsoralen) plus ultraviolet A radiation (SCC)
+Skin (malignant non-melanoma),limited,Nitrogen mustard (SCC)
+Skin (malignant non-melanoma),sufficient,"Mineral oils, untreated or mildly treated"
+Skin (malignant non-melanoma),limited,Petroleum refining (occupational exposures in)
+Skin (malignant non-melanoma),sufficient,Shale oils
+Skin (malignant non-melanoma),limited,Tacrolimus (SCC)
+Skin (malignant non-melanoma),sufficient,Solar radiation (SCC and BCC)
+Skin (malignant non-melanoma),sufficient,Soot (as found in occupational exposure of chimney sweeps)
+Skin (malignant non-melanoma),sufficient,Voriconazole (SCC)
+Skin (malignant non-melanoma),sufficient,X- and Gamma-radiation (BCC)
+Skin (malignant non-melanoma),limited,Ultraviolet-emitting tanning devices (SCC)
+"Mesothelium (pleura, peritoneum, and other)",sufficient,Asbestos (all forms)
+"Mesothelium (pleura, peritoneum, and other)",sufficient,Erionite
+"Mesothelium (pleura, peritoneum, and other)",sufficient,Firefighter (occupational exposure as a)
+"Mesothelium (pleura, peritoneum, and other)",sufficient,Fluoro-edenite fibrous amphibole
+"Mesothelium (pleura, peritoneum, and other)",sufficient,Painter (occupational exposure as a)
+Endothelium (Kaposi sarcoma),sufficient,Human immunodeficiency virus type 1 (infection with)
+Endothelium (Kaposi sarcoma),sufficient,Kaposi sarcoma herpesvirus
+Soft tissue,limited,Polychlorophenols and their sodium salts (combined exposures)
+Soft tissue,limited,"Radioiodines, including iodine-131"
+Soft tissue,limited,"2,3,7,8-Tetrachlorodibenzo-para- dioxin"
+Breast,sufficient,Alcoholic beverages
+Breast,sufficient,Diethylstilbestrol
+Breast,limited,"Dieldrin, and aldrin metabolized to dieldrin"
+Breast,limited,Digoxin
+Breast,sufficient,Estrogen–progestogen oral contraceptives (combined)
+Breast,limited,"Estrogen therapy, postmenopausal"
+Breast,sufficient,Estrogen–progestogen menopausal therapy (combined)
+Breast,limited,Ethylene oxide
+Breast,limited,Night shift work
+Breast,limited,Polychlorinated biphenyls
+Breast,sufficient,X- and Gamma-radiation
+Breast,limited,Tobacco smoking
+Vulva,limited,Human immunodeficiency virus type 1 (infection with)
+Vulva,sufficient,Human papillomavirus type 16
+Vulva,limited,"Human papillomavirus types 18, and 33"
+Vagina,sufficient,Diethylstilbestrol (exposure in utero)
+Vagina,sufficient,Human papillomavirus type 16
+Vagina,limited,Human immunodeficiency virus type 1 (infection with)
+Uterine cervix,sufficient,Diethylstilbestrol (exposure in utero)
+Uterine cervix,sufficient,Estrogen–progestogen oral contraceptives (combined)
+Uterine cervix,sufficient,Human immunodeficiency virus type 1 (infection with)
+Uterine cervix,sufficient,"Human papillomavirus types 16, 18, 31, 33, 35, 39, 45, 51, 52, 56, 58, and 59"
+Uterine cervix,sufficient,Tobacco smoking
+Uterine cervix,limited,"Human papillomavirus types 26, 53, 66, 67, 68, 70, 73, and 82"
+Endometrium,sufficient,"Estrogen therapy, postmenopausal"
+Endometrium,sufficient,Estrogen–progestogen menopausal therapy (combined)
+Endometrium,sufficient,Tamoxifen
+Endometrium,limited,Diethylstilbestrol
+Ovary,sufficient,Asbestos (all forms)
+Ovary,limited,Talc h
+Ovary,sufficient,"Estrogen therapy, postmenopausal"
+Ovary,sufficient,Tobacco smoking
+Ovary,limited,X- and Gamma-radiation
+Penis,limited,Human immunodeficiency virus type 1 (infection with)
+Penis,sufficient,Human papillomavirus type 16
+Penis,limited,Human papillomavirus type 18
+Prostate,limited,Androgenic (anabolic) steroids
+Prostate,limited,Arsenic and inorganic arsenic compounds
+Prostate,limited,Cadmium and cadmium compounds
+Prostate,limited,Firefighter (occupational exposure as a)
+Prostate,limited,Malathion
+Prostate,limited,Night shift work
+Prostate,limited,Red meat (consumption of)
+Prostate,limited,Rubber manufacturing industry
+Prostate,limited,Thorium-232 and its decay products
+Prostate,limited,X- and Gamma-radiation
+Testis,limited,"DDT (4,4'-dichlorodiphenyl- trichloroethane)"
+Testis,limited,Diethylstilbestrol (exposure in utero)
+Testis,limited,"N,N-Dimethylformamide"
+Testis,limited,Firefighter (occupational exposure as a)
+Testis,limited,Perfluorooctanoic acid (PFOA)
+Kidney,sufficient,Tobacco smoking
+Kidney,sufficient,Trichloroethylene
+Kidney,limited,Arsenic and inorganic arsenic compounds
+Kidney,limited,Automotive gasoline
+Kidney,limited,Cadmium and cadmium compounds
+Kidney,limited,Perfluorooctanoic acid (PFOA) (renal cell carcinoma)
+Kidney,sufficient,X- and Gamma-radiation
+Kidney,limited,Welding fumes
+Renal pelvis and ureter,sufficient,"Aristolochic acid, plants containing"
+Renal pelvis and ureter,sufficient,Phenacetin
+Renal pelvis and ureter,sufficient,"Phenacetin, analgesic mixtures containing"
+Renal pelvis and ureter,sufficient,Tobacco smoking
+Renal pelvis and ureter,limited,Aristolochic acid
+Urinary bladder,sufficient,Aluminium production
+Urinary bladder,limited,Acrylonitrile
+Urinary bladder,sufficient,4-Aminobiphenyl
+Urinary bladder,limited,4-Chloro-ortho-toluidine
+Urinary bladder,limited,Coal-tar pitch
+Urinary bladder,sufficient,Arsenic and inorganic arsenic compounds
+Urinary bladder,sufficient,Auramine production
+Urinary bladder,limited,Dry cleaning (occupational exposures in)
+Urinary bladder,sufficient,Automotive gasoline
+Urinary bladder,limited,"Engine exhaust, diesel"
+Urinary bladder,sufficient,Benzidine
+Urinary bladder,sufficient,Chlornaphazine
+Urinary bladder,limited,Hairdresser or barber (occupational exposure as a)
+Urinary bladder,sufficient,Cyclophosphamide
+Urinary bladder,limited,2-Mercaptobenzothiazole
+Urinary bladder,limited,Outdoor air pollution
+Urinary bladder,sufficient,Firefighter (occupational exposure as a)
+Urinary bladder,limited,Pioglitazone
+Urinary bladder,sufficient,Magenta production
+Urinary bladder,sufficient,2-Naphthylamine
+Urinary bladder,limited,Printing processes (occupational exposures in)
+Urinary bladder,sufficient,Opium consumption
+Urinary bladder,limited,Soot (as found in occupational exposure of chimney sweeps)
+Urinary bladder,sufficient,Painter (occupational exposure as a)
+Urinary bladder,sufficient,Rubber manufacturing industry
+Urinary bladder,limited,Tetrachloroethylene (Perchloroethylene)
+Urinary bladder,sufficient,Schistosoma haematobium (infection with)
+Urinary bladder,sufficient,Tobacco smoking
+Urinary bladder,sufficient,ortho-Toluidine
+Urinary bladder,sufficient,X- and Gamma-radiation
+Urinary bladder,limited,Textile manufacturing industry (work in)
+Eye,sufficient,Human immunodeficiency virus type 1 Solar radiatio (infection with)
+Eye,sufficient,Ultraviolet emissions from welding
+Eye,sufficient,Ultraviolet-emitting tanning devices
+Eye,limited,n
+Brain and central nervous system,sufficient,X- and Gamma-radiation
+Brain and central nervous system,limited,Radiofrequency electromagnetic fields (glioma and acoustic neuroma)
+Thyroid,sufficient,"Radioiodines, including iodine-131"
+Thyroid,sufficient,X- and Gamma-radiation
+Childhood acute lymphoblastic leukaemia,limited,Automotive gasoline
+Childhood acute lymphoblastic leukaemia,limited,Human cytomegalovirus
+Childhood acute lymphoblastic leukaemia,limited,Tobacco smoking (parental)
+Childhood acute myeloid leukaemia,limited,Benzene
+Childhood acute myeloid leukaemia,limited,Teniposide
+Childhood acute myeloid leukaemia,limited,Tobacco smoking (parental)
+Childhood leukaemia: all combined,limited,Chloramphenicol
+Childhood leukaemia: all combined,sufficient,"Fission products, including strontium- 90"
+Childhood leukaemia: all combined,sufficient,Thorium-232 and its decay products
+Childhood leukaemia: all combined,limited,"Magnetic fields, extremely low- frequency"
+Childhood leukaemia: all combined,limited,Painter (maternal occupational exposure as a)
+Childhood leukaemia: all combined,limited,"Radioiodines, including iodine-131"
+Childhood leukaemia: all combined,sufficient,X- and Gamma-radiation
+Childhood leukaemia: all combined,limited,Tobacco smoking (parental exposure)
+Acute myeloid leukaemia,sufficient,Automotive gasoline
+Acute myeloid leukaemia,limited,Bischloroethyl nitrosourea (BCNU)
+Acute myeloid leukaemia,sufficient,Benzene
+Acute myeloid leukaemia,limited,Etoposide
+Acute myeloid leukaemia,sufficient,Busulfan
+Acute myeloid leukaemia,limited,Mitoxantrone
+Acute myeloid leukaemia,sufficient,Chlorambucil
+Acute myeloid leukaemia,sufficient,Cyclophosphamide
+Acute myeloid leukaemia,sufficient,Etoposide in combination with cisplatin and bleomycin
+Acute myeloid leukaemia,sufficient,Formaldehyde
+Acute myeloid leukaemia,sufficient,Melphalan
+Acute myeloid leukaemia,sufficient,MOPP and other combined chemotherapy including alkylating agents
+Acute myeloid leukaemia,sufficient,"Phosphorus-32, as phosphorus"
+Acute myeloid leukaemia,sufficient,"Semustine [1-(2-Chloroethyl)-3-(4- methylcyclohexyl)-1-nitrosourea, Methyl-CCNU]"
+Acute myeloid leukaemia,sufficient,Thorium-232 and its decay products
+Acute myeloid leukaemia,sufficient,Tobacco smoking
+Acute myeloid leukaemia,sufficient,Treosulfan
+Acute myeloid leukaemia,sufficient,X- and Gamma-radiation
+Acute myeloid leukaemia,limited,Teniposide
+Myelodysplastic syndrome,limited,Automotive gasoline
+Other acute non-lymphocytic leukaemia,sufficient,Benzene
+Other acute non-lymphocytic leukaemia,sufficient,Formaldehyde
+Other acute non-lymphocytic leukaemia,sufficient,"Phosphorus-32, as phosphorus"
+Other acute non-lymphocytic leukaemia,sufficient,Thorium-232 and its decay products
+Other acute non-lymphocytic leukaemia,sufficient,X- and Gamma-radiation
+Other acute non-lymphocytic leukaemia,limited,Bischloroethyl nitrosourea (BCNU)
+Chronic myeloid leukaemia,sufficient,Formaldehyde
+Chronic myeloid leukaemia,sufficient,Thorium-232 and its decay products
+Chronic myeloid leukaemia,sufficient,Tobacco smoking
+Chronic myeloid leukaemia,sufficient,X- and Gamma-radiation
+Chronic myeloid leukaemia,limited,Benzene
+Acute lymphocytic leukaemia,sufficient,"Phosphorus-32, as phosphorus"
+Acute lymphocytic leukaemia,sufficient,Thorium-232 and its decay products
+Acute lymphocytic leukaemia,sufficient,X- and Gamma-radiation
+Chronic lymphocytic leukaemia,limited,Automotive gasoline
+Chronic lymphocytic leukaemia,limited,Benzene
+Chronic lymphocytic leukaemia,limited,Ethylene oxide
+Adult T-cell leukaemia/lymphoma (ATLL),sufficient,Human T-cell lymphotropic virus type 1
+Adult T-cell leukaemia/lymphoma (ATLL),sufficient,Thorium-232 and its decay products
+Adult T-cell leukaemia/lymphoma (ATLL),sufficient,X- and Gamma-radiation
+Leukaemia: all combined,sufficient,"1,3-Butadiene"
+Leukaemia: all combined,limited,Chloramphenicol
+Leukaemia: all combined,limited,Diazinon
+Leukaemia: all combined,sufficient,"Fission products, including strontium-90"
+Leukaemia: all combined,limited,Nitrogen mustard
+Leukaemia: all combined,sufficient,Rubber manufacturing industry
+Leukaemia: all combined,limited,Petroleum refining (occupational exposures in)
+Leukaemia: all combined,limited,"Radioiodines, including iodine-131"
+Leukaemia: all combined,limited,Radon-222 and its decay products
+Leukaemia: all combined,limited,Styrene
+Leukaemia: all combined,sufficient,Thiotepa
+Leukaemia: all combined,limited,Tacrolimus
+Hodgkin lymphoma,sufficient,Epstein–Barr virus
+Hodgkin lymphoma,sufficient,Human immunodeficiency virus type 1 (infection with)
+Primary effusion lymphoma,sufficient,Kaposi sarcoma herpesvirus
+Non-Hodgkin lymphoma: immunosuppression-related lymphoma (including post- transplant lymphoproliferative disorder),sufficient,Epstein–Barr virus
+Non-Hodgkin lymphoma: immunosuppression-related lymphoma (including post- transplant lymphoproliferative disorder),sufficient,Tacrolimus
+Non-Hodgkin lymphoma: Burkitt lymphoma,sufficient,Epstein–Barr virus
+Non-Hodgkin lymphoma: Burkitt lymphoma,limited,Malaria (caused by infection with Plasmodium falciparum in holoendemic areas)
+Non-Hodgkin lymphoma: extranodal NK/T-cell lymphoma (nasal type),sufficient,Epstein–Barr virus
+Non-Hodgkin lymphoma: low-grade B-cell mucosa associated lymphoid tissue (MALT) gastric lymphoma,sufficient,Helicobacter pylori (infection with)
+Non-Hodgkin lymphoma: positive for the chromosomal translocation t(14;18),limited,Atrazine
+Non-Hodgkin lymphoma: all combined,sufficient,Azathioprine
+Non-Hodgkin lymphoma: all combined,limited,Automotive gasoline
+Non-Hodgkin lymphoma: all combined,sufficient,Ciclosporin
+Non-Hodgkin lymphoma: all combined,limited,Benzene
+Non-Hodgkin lymphoma: all combined,limited,Chlorophenoxy herbicides
+Non-Hodgkin lymphoma: all combined,sufficient,Hepatitis C virus (chronic infection with)
+Non-Hodgkin lymphoma: all combined,limited,"DDT (4,4'-dichlorodiphenyl- trichloroethane)"
+Non-Hodgkin lymphoma: all combined,sufficient,Human immunodeficiency virus type 1 (infection with)
+Non-Hodgkin lymphoma: all combined,limited,Diazinon
+Non-Hodgkin lymphoma: all combined,sufficient,Lindane
+Non-Hodgkin lymphoma: all combined,sufficient,Pentachlorophenol
+Non-Hodgkin lymphoma: all combined,limited,Dichloromethane (methylene chloride)
+Non-Hodgkin lymphoma: all combined,limited,Ethylene oxide
+Non-Hodgkin lymphoma: all combined,limited,Firefighter (occupational exposure as a)
+Non-Hodgkin lymphoma: all combined,limited,Glyphosate
+Non-Hodgkin lymphoma: all combined,limited,Hepatitis B virus (chronic infection with)
+Non-Hodgkin lymphoma: all combined,limited,Malathion
+Non-Hodgkin lymphoma: all combined,limited,Polychlorinated biphenyls
+Non-Hodgkin lymphoma: all combined,limited,Polychlorophenols and their sodium salts (mixed exposures)
+Non-Hodgkin lymphoma: all combined,limited,"2,3,7,8-Tetrachlorodibenzo-para- dioxin"
+Non-Hodgkin lymphoma: all combined,limited,Trichloroethylene
+Non-Hodgkin lymphoma: all combined,sufficient,Tacrolimus
+Non-Hodgkin lymphoma: all combined,limited,X- and Gamma-radiation
+Multicentric Castleman disease,limited,Kaposi sarcoma herpesvirus
+Lymphoma: all combined,sufficient,"1,3-Butadiene"
+Lymphoma: all combined,sufficient,Rubber manufacturing industry
+Lymphoma: all combined,limited,Styrene
+Multiple myeloma,sufficient,"1,3-Butadiene"
+Multiple myeloma,limited,Automotive gasoline
+Multiple myeloma,limited,Benzene
+Multiple myeloma,limited,Ethylene oxide
+Multiple myeloma,limited,Styrene
+Multiple myeloma,limited,"1,1,1-Trichloroethane"
+Multiple myeloma,sufficient,Pentachlorophenol
+Multiple myeloma,limited,X- and Gamma-radiation
+Lymphoepithelioma-like carcinoma (LELC),limited,Epstein–Barr virus
+Multiple sites (unspecified),sufficient,Ciclosporin
+Multiple sites (unspecified),sufficient,"Fission products, including strontium-90"
+Multiple sites (unspecified),sufficient,X- and Gamma-radiation (exposure in utero)
+Multiple sites (unspecified),limited,Chlorophenoxy herbicides
+All cancer sites (combined),sufficient,"2,3,7,8-Tetrachlorodibenzo-para- dioxin"

@@ -2,6 +2,10 @@
 name: household-exposure
 description: Household air-exposure assessment for one Louisiana home — past exposure to industrial air toxics from EPA RSEI modeled concentrations over each person's years at the address, plus what a proposed facility could add, from an AERMOD run on the applicant's own modeling files and permitted rates; reports screening cancer risk and hazard index by organ, with a shareable version that withholds the address. Outputs REPORT.md, exposure.csv, charts and a reproducibility manifest. Needs `uv`; the proposed-facility tier needs `gfortran`. Also checks whether a home or site is in a Clean Air Act nonattainment or maintenance area for each NAAQS, including the revoked 1-hour and 1997 8-hour ozone standards, with classification, design value and Federal Register citations (stdlib, no `uv`)
 allowed-tools: Bash, Read, Write, AskUserQuestion, Skill
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "RSEI public data on S3; AirToxScreen block files; Census geocoder"
+  freshness-sources: "EPA RSEI modeled concentrations | annual | model years 1988-2022 | 2026-01; EPA AirToxScreen | irregular | 2020 | 2027-01"
 ---
 
 # Household Air-Exposure Assessment

@@ -3,6 +3,8 @@ name: permit-drawing-sheet-finder
 description: Locate a specific engineering drawing sheet (e.g. "Sheet A-3 of A-42", "Overall Area Map") inside a large multi-page CAD-exported permit exhibit PDF, when a comment letter or report cites the sheet by number but not by PDF page
 argument-hint: <path-to-pdf> <cited sheet number, e.g. "A-3">
 allowed-tools: Bash
+metadata:
+  freshness-cadence: "evergreen"
 ---
 
 # Permit Drawing Sheet Finder

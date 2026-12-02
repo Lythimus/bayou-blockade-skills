@@ -2,6 +2,10 @@
 name: comparable-facilities
 description: Peer-facility emissions benchmark for a repermit — reads a facility's SIC/NAICS codes from EPA ECHO, finds active facilities with the same codes (same state first, widening to EPA region, then national), sizes them by GHGRP CO2e plus web-sourced stated capacity, and compares NEI criteria/HAP and GHGRP emissions, with the draft permit's proposed limits layered on; outputs REPORT.md, comparables.csv, and social/print charts
 allowed-tools: Bash, Read, AskUserQuestion, WebSearch, WebFetch
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "ECHO facility search fields; ECHO bulk ZIP name and size; EIA-860 file layout"
+  freshness-sources: "EIA-860 annual final | annual | latest final | 2027-09"
 ---
 
 # Comparable Facilities: Peer Emissions Benchmark

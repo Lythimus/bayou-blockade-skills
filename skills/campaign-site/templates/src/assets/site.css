@@ -267,3 +267,27 @@ blockquote.template { font-style: normal; background: var(--paper); padding: 0.8
   .site-header nav, .button-row, .share, .site-footer .button { display: none; }
   body { background: #fff; }
 }
+
+/* --- layered pages: one spine, evidence collapsed ------------------------ */
+
+.spine { font-size: var(--step-1); line-height: 1.45; max-width: var(--measure); font-weight: 600; }
+.reasons { list-style: decimal; padding-left: 1.4rem; max-width: var(--measure); }
+.reasons li { margin: 0 0 1.25rem; padding-left: 0.4rem; }
+.reasons li::marker { font: 700 var(--step-0) var(--sans); color: var(--bayou-soft); }
+.reasons h3 { margin: 0 0 0.25rem; }
+.reasons .source { margin: 0.4rem 0 0; font: 400 var(--step--1)/1.45 var(--sans); color: var(--bayou-soft); border-top: 0; padding-top: 0; }
+
+details.evidence { border-top: 2px solid var(--rule); max-width: var(--page); }
+details.evidence:last-of-type { border-bottom: 2px solid var(--rule); }
+details.evidence > summary {
+  font: 600 var(--step-0)/1.35 var(--sans); cursor: pointer; padding: 0.75rem 0.25rem 0.75rem 1.6rem;
+  min-height: 2.75rem; list-style: none; position: relative; max-width: var(--measure);
+}
+details.evidence > summary::-webkit-details-marker { display: none; }
+details.evidence > summary::before { content: "\25B8"; position: absolute; left: 0.2rem; top: 0.75rem; }
+details.evidence[open] > summary::before { content: "\25BE"; }
+details.evidence > summary:focus-visible { outline: 3px solid var(--industrial); outline-offset: 2px; }
+details.evidence[open] { padding-bottom: 0.5rem; }
+details.evidence > :not(summary) { max-width: var(--measure); }
+details.evidence > .claim { max-width: none; }
+details.evidence > figure { max-width: var(--page); }

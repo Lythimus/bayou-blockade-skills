@@ -3,6 +3,9 @@ name: campaign-watch
 description: Early warning for Louisiana industrial projects. A standing watch on a company, project, parish or LDEQ facility (AI number) that sweeps several public sources and reports only what is new or changed since the last run. Covers new LDEQ EDMS documents for watched AIs (by the date LDEQ entered them, so backdated filings are caught), newly registered LDEQ Agency Interests in a parish or under a company name (often the first public trace of a new facility), ITEP project applications and QJ/EZ advance notifications on LED FastLane (with the Local ITEP Committee due date), State Bond Commission docket items, parish council and planning/zoning agenda items (rezonings, industrial uses, servitudes, incentives, with hearing dates), OCM coastal use permit and consistency notices with their comment deadlines, EPA Title V review and petition dates for watched facilities, the LDEQ appeal deadline when a final permit appears, MISO interconnection-queue and ERAS requests in a parish, LPFA TEFRA notices and LPFA, port and Ascension IDB board agendas, and LED's own footprint through led-project-signals (Certified Sites taken off the market or given new due-diligence files, LEDC/BCI/report uploads, news releases, LED cooperative agreements). Each run lists upcoming deadlines it found. Use to catch a project months before the draft-permit notice, to keep a campaign's sources under one weekly check, or to replay a past window and see when a project first surfaced.
 argument-hint: "<terms, parishes or AI numbers to watch, or the watch folder to rerun>"
 allowed-tools: Bash, Read, Write, Grep, Glob, Skill, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "every adapter's source (EDMS, FastLane, SBC, Legistar/CivicClerk, OCM, EPA Title V timeline, MISO, LPFA, ports, LED, legis.la.gov); rerun any baselined watch as the smoke test"
 ---
 
 # Campaign watch
@@ -13,7 +16,7 @@ Most fights are lost because residents hear about a project at the draft-permit 
 W="${CLAUDE_PLUGIN_ROOT}/skills/campaign-watch/scripts/watch.py"
 ```
 
-Standard library only; Python 3.9 or later. Every source except `edms` and `ldeq-ai` calls a sibling skill's script (`itep-lookup/fastlane.py`, `la-bond-dockets/sbc_dockets.py` and `issuer_agendas.py`, `parish-council-agendas/agendas.py`, `la-coastal-use-permits/ocm_notices.py`, `ferc-elibrary/miso_queue.py`, `led-project-signals/led.py`) and reads its `--json` output, so each source's parser and privacy allowlist stay in one place. The SBC and issuer sources need `pdftotext` (poppler); the St. James and Assumption agendas need `tesseract`.
+Standard library only; Python 3.9 or later. Every source except `edms` and `ldeq-ai` calls a sibling skill's script (`itep-lookup/fastlane.py`, `la-bond-dockets/sbc_dockets.py` and `issuer_agendas.py`, `parish-council-agendas/agendas.py`, `la-legislature/legis.py`, `la-coastal-use-permits/ocm_notices.py`, `ferc-elibrary/miso_queue.py`, `led-project-signals/led.py`) and reads its `--json` output, so each source's parser and privacy allowlist stay in one place. The SBC and issuer sources need `pdftotext` (poppler); the St. James and Assumption agendas need `tesseract`.
 
 ## 1. Set up or find the watch
 
@@ -21,7 +24,7 @@ A watch is a folder in the user's project holding `watch.json` and `reports/`. L
 
 ```bash
 python3 "$W" add --dir <folder> --name "<label>" \
-  --term "<company or project>" --parish "<Parish>" --ai <AI number> \
+  --term "<company or project>" --parish "<Parish>" --ai <AI number> [--bill HB5 --bill 27RS:SB12] \
   [--source edms --source itep ...] [--since YYYY-MM-DD]
 python3 "$W" sources            # what each source needs and covers
 python3 "$W" show --dir <folder>
@@ -30,6 +33,7 @@ python3 "$W" show --dir <folder>
 - **Terms** are company, project and site names, matched as plain text, not case-sensitive. Use the legal entity names the filings use ("Plaquemines Expansion", "Venture Global"), plus a short form. Add the project's code name if one is known ("Project Henry" was the Port of South Louisiana's bond caption for the Hyundai-Posco steel mill). Agencies keep using code names on agendas and in CEAs long after the company is public, and a company-name term won't match them.
 - **Parishes** are written the way LDEQ and LED write them: `Plaquemines`, `St. Charles`, `East Baton Rouge`. The LDEQ parish filter is case-sensitive, so `PLAQUEMINES` returns nothing, and the script treats a zero count for a parish as an error rather than as "nothing new".
 - **AIs** are LDEQ Agency Interest numbers (`bayou:ldeq-ai-lookup`).
+- **Bills** are Louisiana Legislature instruments, read by the `legislature` source: `HB5` for the session `legis.py` defaults to, or `27RS:HB5` to name the session. Find them with `bayou:la-legislature` (`legis.py bills <terms>`).
 - `--source` limits the watch to named sources; without it every source whose inputs are present runs. `--since` defaults to 90 days back.
 
 Run `add` again to extend a watch. A new term, parish or AI rebaselines only the sources that read it (each adapter's `INPUTS`), so their next run reports nothing new while the other sources report as usual; `add` prints which ones. Run the watch just before extending it.
@@ -67,6 +71,7 @@ python3 "$W" run --dir <scratch folder> --until 2026-10-15 --replay
 | `miso` | MISO queue and ERAS requests in each watched parish, plus unlocated requests under a transmission owner serving it | project number (J…, E…) | yes | queue date |
 | `lpfa-notices` | LPFA TEFRA public notices naming a term, or a watched parish in the project location | notice URL | no (windowed) | posted date; hearing date as a deadline |
 | `issuer-agendas` | LPFA, Port of South Louisiana, Port of New Orleans, Port of Greater Baton Rouge and Ascension IDB agendas and minutes naming a term | PDF URL | no (windowed, plus 60 days ahead) | meeting date |
+| `legislature` | Each watched bill's status and latest action; upcoming House, Senate and joint committee agendas naming a watched bill or term | session and bill; agenda id | no (current status and upcoming meetings only) | latest action date; hearing date as a deadline |
 | `led-sites` | LED Certified Sites in watched parishes (all Louisiana if none) | site id | yes | listing modified date |
 | `led-docs` | PDF and spreadsheet links on the LEDC board, BCI board, FastSites, Certified Sites and reports pages | file URL | yes | upload month in the URL |
 | `led-news` | LED news releases whose slug names a term or watched parish | URL | no (windowed) | sitemap lastmod |
@@ -83,7 +88,9 @@ What each one is good for, and its traps:
 - **`ocm-notices`.** The page holds only recent notices and drops each one some days after its comment period ends, so it is read every week or a notice can be missed; it is not marked "no longer listed". A parish-only match on bulkheads, piers, docks and camps is counted, not listed, because those applicants are mostly homeowners; a term match lists it. Applications acknowledged before any notice are in OCM's semi-monthly status reports, which `la-coastal-use-permits` reads by hand (2026 reports are scanned and need OCR); they are not a watch source yet.
 - **`miso`.** Newer requests are published with no state, county or POI; they are listed when their transmission owner serves a watched parish, flagged "location not published". Those are often the earliest sign of a large load (the ERAS E0029 summary names a hyperscale data center). A withdrawn request is not a cancelled project. If the ERAS workbook can't be read, that is a gap and nothing is marked "no longer listed" that run.
 - **`lpfa-notices`, `issuer-agendas`.** A TEFRA notice names the borrower, par, location and hearing date; the hearing is reported as a deadline. Agenda hits are passages naming a term, with "notice of sale" flagged (R.S. 9:2347(G) contest period). The Port of Greater Baton Rouge posts scans, counted in one gap line per issuer. Check `la-bond-dockets` for what the hit means.
+- **`legislature`.** Runs `legis.py bill` once per watched bill and `legis.py agendas` once. A changed status, latest action or document count is reported as a change; a new committee vote or amendment shows up as a new document. Agenda terms are matched against item captions only, not bill text. Committee meetings during session are posted shortly before they are held, so run the watch daily while the Legislature sits (the regular session opens in March in even years and April in odd years). Between sessions the agenda list holds only interim meetings. It cannot be replayed. The keyword sweep of all bills (`legis.py bills`, about 40 MB) is not run by the watch; run it by hand at the start of a session and add what it finds with `--bill`.
 - **`led-*`.** See `bayou:led-project-signals` for what each LED source means and what it cannot show.
+- **St. Charles Parish.** The parish's own sources are watched by `scp-civics:scp-watch` in the companion plugin: the Herald Guide legal notices (rezoning, plat, variance and coastal-use notices) and the Legistar calendar for every parish body, which lists meetings and cancellations before agendas post. This watch has neither. For a St. Charles project, run both: `scp-watch` for the parish, this skill for the state, federal and financing sources. Both report St. Charles agenda items; treat `scp-watch` as the record for those.
 
 ## 4. Check what it found
 
@@ -92,10 +99,13 @@ What each one is good for, and its traps:
 - **An SBC item:** `bayou:la-bond-dockets` for the stage, the issuer's TEFRA notice and, after the meeting, the outcome.
 - **A Certified Site going unavailable:** pull its due-diligence file list with `led-project-signals site <id>` before it is taken down; those files are the applicant's later exhibits.
 - **A parish agenda item:** `bayou:parish-council-agendas track <parish> "<case or applicant>"` for its path from commission to council, then `bayou:hearing-prep` for the meeting.
+- **A bill change or hearing:** `bayou:la-legislature` (`legis.py bill`, then `vote` on any new committee vote, and `agendas --meeting <id>` for the testimony instructions), then `bayou:hearing-prep`.
 - **An OCM notice:** resolve the CUP number to its site through SONRIS (`bayou:la-coastal-use-permits`, step 2) and note the comment deadline.
 - **A MISO or ERAS request:** `bayou:lpsc-dockets` for the utility's certification docket and `bayou:ferc-elibrary` for the interconnection agreement.
 - **An LPFA notice or issuer agenda hit:** `bayou:la-bond-dockets` for the SBC stage and the outcome.
-- **A deadline:** put it in the campaign calendar and check it against the source document before telling anyone. A FastLane date field is a data-entry value, not a notice.
+- **A deadline:** put it in the campaign calendar and check it against the source document before telling anyone. A FastLane date field is a data-entry value, not a notice. Once checked, it goes into `PROJECT.md` as a milestone or a track `clock` ([project layout](../../references/project-layout.md)).
+
+Where the watch folder sits in a project with an `OPEN.md`, offer to add each hit that needs follow-up there (`bayou:project add`, with the hit's key in `--source`), so it is not left only in a dated report.
 
 ## 5. Report
 

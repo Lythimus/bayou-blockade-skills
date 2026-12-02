@@ -1,0 +1,77 @@
+seed_id,type,kind,question,bears_on,closes_with,depends_on
+GEN-01,general,unknown,"Who is the applicant of record, and which parent company and affiliates stand behind it?","applicant history; financing; corporate commitments","bayou:la-power-map; bayou:doj-sec-search",
+GEN-02,general,unknown,"Where exactly is the site: parcels, owners of record, current zoning, and the nearest homes, schools, churches and nursing homes measured from the fenceline?","harm and siting arguments; standing","bayou:parish-assessor-gis; bayou:facility-coordinates; bayou:geo-distance",
+GEN-03,general,unknown,"Which permits, approvals and public-money decisions does the project need, from which bodies, and where does each stand now?","which tracks this project has","bayou:ldeq-ai-lookup; bayou:ldeq-permit-status; bayou:la-comment-calendar",GEN-01
+GEN-04,general,unknown,"What is the next public deadline on each track (comment close, hearing, vote), and is it confirmed against the official notice rather than a secondhand report?","every track's clock","bayou:la-comment-calendar; bayou:decision-clock",GEN-03
+GEN-05,general,unknown,"Who lives near the site, and what health baseline and cumulative burden from existing facilities do they already carry?","environmental justice; cumulative impacts","bayou:ejscreen-report; bayou:community-health-baseline; bayou:epa-tri-search",GEN-02
+GEN-06,general,unknown,"How exposed is the site to flooding, storm surge and land loss?","resilience; siting; drainage","bayou:fema-flood; bayou:cpra-master-plan",GEN-02
+GEN-07,general,unknown,"Are there cemeteries, burial grounds, archaeological sites or listed historic properties on or near the site?","cultural resources; Section 106","bayou:unmarked-burial-screen; bayou:la-species-cultural-review; bayou:usgs-historic-topo-lidar",GEN-02
+GEN-08,general,unknown,"Which protected species, rookeries or critical habitat are on or near the site?","species and habitat review","bayou:la-species-cultural-review",GEN-02
+GEN-09,general,unknown,"Which tribes have ties to the area, and has anyone notified them?","tribal consultation","bayou:tribal-context",GEN-02
+GEN-10,general,unknown,"What public money backs the project: tax exemptions, bonds, grants, site-readiness funds?","public benefit; financing tracks","bayou:itep-lookup; bayou:la-bond-dockets; bayou:led-project-signals",GEN-01
+GEN-11,general,unknown,"Who lends to, buys from or partners in the project, and what have they publicly committed to on human rights and the environment?","private finance; corporate commitments","bayou:financier-map; bayou:commitment-map",GEN-01
+GEN-12,general,unknown,"What is the compliance and enforcement history of the applicant and its affiliates at their other facilities?","applicant history; enforceability","bayou:epa-echo-search; bayou:osha-inspections; bayou:csb-nrc-hazmat",GEN-01
+GEN-13,general,unknown,"Who are the deciding officials, and do any have financial or political ties to the applicant?","conflicts; leverage","bayou:la-power-map",GEN-01
+GEN-14,general,records,"Which records that bear on the decision are not online (correspondence, agreements, site-selection files), and which custodian holds each?","record completeness","bayou:la-public-records-request",GEN-03
+GEN-15,general,user,"Whose standing or interest will a comment rest on: who lives, works, worships or fishes nearby and is willing to be named?","standing","user: confirm with the people involved",
+GEN-16,general,unknown,"What has been filed or noticed on this project since the last check?","early warning on every track","bayou:campaign-watch",GEN-03
+LU-01,land-use,unknown,"What criteria does the code set for this decision (rezoning, plan amendment, plat, variance), and which body decides and which only recommends?","the legal test","bayou:parish-council-agendas; bayou:la-rs-search",
+LU-02,land-use,unknown,"Was notice given as the parish code and state statute require (publications, days before the hearing, sign, certified mail)?","procedural defects","bayou:parish-council-agendas; bayou:la-rs-search",LU-01
+LU-03,land-use,unknown,"What uses does the requested district allow by right, and which would need no further public vote once the land is zoned?","harm argument; what is really being approved","bayou:parish-council-agendas",LU-01
+LU-04,land-use,unknown,"Is the request consistent with the comprehensive plan and the future land use map?","plan consistency criterion","bayou:parish-council-agendas",LU-01
+LU-05,land-use,ask,"Who is the end user, and what is planned for the land?","what is really being approved","ask: applicant or planning department, on the record",
+LU-06,land-use,unknown,"Do the applicant's own studies (drainage, traffic) cover the whole area being rezoned and the uses the new district would allow?","infrastructure criterion","bayou:environmental-data-audit",LU-03
+LU-07,land-use,unknown,"What do drainage capacity, wetlands and recent site work look like on the ground?","infrastructure criterion; wetlands","bayou:cwa-watershed-context; bayou:satellite-imagery; bayou:fema-flood",
+LU-08,land-use,unknown,"What do the land records show: recent sales, servitudes, use restrictions in the title chain?","site history; pipelines; restrictions","bayou:eclerks-land-index",
+LU-09,land-use,records,"Staff report, full application, studies and the planning department's correspondence with the applicant.","the record","bayou:la-public-records-request",
+LU-10,land-use,user,"Prepare to speak or submit written comment at the hearing.","the record; turnout","bayou:hearing-prep; user: attend and speak",LU-01
+LU-11,land-use,unknown,"What appeal route and clock apply after the vote?","post-decision","bayou:decision-clock",
+AIR-01,ldeq-air,unknown,"Interrogate the application and draft permit (emissions, BACT, modeling, monitoring); link each blocked group from verification/RESEARCH-TODO.md here.","every permit condition","bayou:permit-analysis",
+AIR-02,ldeq-air,unknown,"How do the proposed emissions compare with similar facilities?","BACT; need","bayou:comparable-facilities",AIR-01
+AIR-03,ldeq-air,unknown,"What are the health damages of the proposed emissions, in deaths, illnesses and dollars per year?","IT cost-benefit","bayou:health-damages",AIR-01
+AIR-04,ldeq-air,unknown,"What do nearby monitors show, and what is the area's attainment status?","modeling background; cumulative air","bayou:public-air-monitors",
+AIR-05,ldeq-air,unknown,"Which chemicals will be handled, how hazardous are they, and what does the risk management plan say?","process safety; emergency response","bayou:chemical-hazard-profile; bayou:epa-rmp-lookup",AIR-01
+AIR-06,ldeq-air,unknown,"What does the applicant already emit at this or nearby sites, and what deviations has it reported?","applicant history; cumulative air","bayou:ldeq-eric-emissions; bayou:ldeq-edms-search",
+AIR-07,ldeq-air,ask,"Which questions can only LDEQ answer from its own file (why a control was rejected, how a limit was set)?","the agency's duty to respond","ask: LDEQ in the comment",AIR-01
+AIR-08,ldeq-air,user,"Request a public hearing or a comment-period extension if the notice allows it.","the record; turnout","bayou:hearing-turnout; user: send the request",
+AIR-09,ldeq-air,unknown,"When do the EPA review and Title V petition windows open and close for this permit?","post-decision","bayou:decision-clock",
+WAT-01,ldeq-water,unknown,"Interrogate the discharge or 401 application; link each blocked group from verification/RESEARCH-TODO.md here.","every permit condition","bayou:permit-analysis",
+WAT-02,ldeq-water,unknown,"Is the receiving water impaired, and for what?","antidegradation; TMDLs","bayou:cwa-watershed-context; bayou:usgs-water-data",
+WAT-03,ldeq-water,unknown,"Which drinking-water intakes and public-supply wells are downstream or nearby?","drinking water","bayou:ldh-drinking-water",
+WAT-04,ldeq-water,unknown,"What is the discharge compliance record of the applicant's existing outfalls?","applicant history","bayou:epa-echo-search",
+CUP-01,cup,unknown,"What is in the coastal use permit file: application, status, agency comments, requests for more information?","the record","bayou:la-coastal-use-permits; bayou:sonris-doc-search",
+CUP-02,cup,unknown,"Has the same land had earlier coastal use permits, withdrawals, enforcement cases or after-the-fact permits?","site history","bayou:sonris-doc-search",CUP-01
+CUP-03,cup,unknown,"How much wetland is affected, what mitigation is proposed, and does the work conflict with coastal master plan projects?","coastal use guidelines","bayou:cpra-master-plan; bayou:satellite-imagery",CUP-01
+CUP-04,cup,unknown,"Are state water bottoms, state lands or state mineral leases involved?","state lands; public trust","bayou:la-state-lands",
+CUP-05,cup,ask,"Is the application complete, and what information has the agency asked the applicant for?","record completeness","ask: Office of Coastal Management",CUP-01
+CUP-06,cup,unknown,"What reconsideration and judicial-review clock runs after the decision?","post-decision","bayou:decision-clock",
+USACE-01,usace,records,"The Corps permit file and jurisdictional determination for the site.","wetland acreage; alternatives","records: USACE FOIA",
+USACE-02,usace,unknown,"Does the project alter a federal project such as a levee, so that a Section 408 permission is needed?","levee safety","bayou:usace-408-permits; bayou:slfpaw-geotechnical",
+USACE-03,usace,unknown,"Which historic properties and consulting parties belong in the Section 106 review?","Section 106","bayou:la-species-cultural-review; bayou:tribal-context",
+USACE-04,usace,unknown,"Interrogate the public notice and application against the public-interest factors.","public-interest review","bayou:permit-analysis",USACE-01
+USACE-05,usace,user,"Request a public hearing before the comment period closes.","the record","user: send the request",
+CCS-01,class-vi,unknown,"Where does the Class VI application stand, and what does the area of review cover?","the record","bayou:la-class-vi",
+CCS-02,class-vi,unknown,"Which existing, plugged or orphaned wells sit inside the area of review?","corrective action; leakage","bayou:sonris-well-lookup; bayou:sonris-doc-search",CCS-01
+CCS-03,class-vi,unknown,"Which drinking-water wells and intakes are near the area of review?","drinking water","bayou:ldh-drinking-water",CCS-01
+CCS-04,class-vi,unknown,"Do state lands, water bottoms or mineral leases overlap the storage area?","state lands","bayou:la-state-lands",CCS-01
+CCS-05,class-vi,unknown,"Interrogate the application (AoR, financial assurance, monitoring); link blocked groups from verification/RESEARCH-TODO.md here.","every permit condition","bayou:permit-analysis",CCS-01
+FIN-01,financing,unknown,"What is on the State Bond Commission or issuer docket: par amount, bond type, conduit issuer, meeting date and disposition?","the financing decision","bayou:la-bond-dockets",
+FIN-02,financing,unknown,"When and where is the TEFRA hearing, and was it noticed properly?","public hearing","bayou:la-bond-dockets",FIN-01
+FIN-03,financing,unknown,"Who is the obligor, who benefits, and how does the bond's stated public purpose compare with the project?","public purpose","bayou:la-power-map; bayou:financier-map",FIN-01
+FIN-04,financing,unknown,"What other incentives (ITEP, PILOT, cooperative endeavor agreements) are stacked on the project?","public benefit","bayou:itep-lookup; bayou:parish-council-agendas",
+LPSC-01,lpsc,unknown,"What is the docket's procedural schedule, who has intervened, and when are the hearings?","the record; intervention","bayou:lpsc-dockets",
+LPSC-02,lpsc,unknown,"What load does the project serve, and who pays for it?","ratepayer impact; need","bayou:lpsc-dockets",LPSC-01
+LPSC-03,lpsc,user,"Decide whether to intervene or give public comment, and by what date.","the record","user: file or attend",LPSC-01
+FED-01,federal-nepa,unknown,"What NEPA review applies (EIS, EA, categorical exclusion, waiver), and where are its documents and comment window?","the federal record","bayou:federal-register-search",
+FED-02,federal-nepa,unknown,"Which species, habitat and historic properties does the federal review have to consider?","ESA and Section 106","bayou:la-species-cultural-review; bayou:tribal-context",FED-01
+FED-03,federal-nepa,unknown,"Which other federal and state approvals hang on the federal decision?","which tracks this project has","bayou:federal-register-search; bayou:la-coastal-use-permits",FED-01
+ITEP-01,itep,unknown,"What is the ITEP application's status, its board dates, and the Local ITEP Committee due dates?","the incentive decision","bayou:itep-lookup",
+ITEP-02,itep,unknown,"What jobs, payroll and investment were promised, and what did the company later report?","public benefit","bayou:itep-lookup",ITEP-01
+ITEP-03,itep,unknown,"When do the local taxing bodies (parish, school board, sheriff) vote on it?","local approval","bayou:parish-council-agendas",ITEP-01
+CORP-01,corporate,unknown,"Which buyers, partners, parents or fund investors are tied to the project, and is each deal still live?","corporate commitments","bayou:commitment-map",
+CORP-02,corporate,unknown,"What has each of them committed to in its own human-rights and ESG policies, and where?","inconsistency with commitments","bayou:commitment-map",CORP-01
+CORP-03,corporate,unknown,"What have the applicant and its parent told investors about the project and its environmental liabilities?","disclosure","bayou:doj-sec-search",
+CORP-04,corporate,user,"Choose who hears it: the company, an OECD NCP, UN Special Procedures, investors.","the forum","user: decide",CORP-02
+PIPE-01,pipeline,unknown,"Is there a FERC docket (certificate, EIS, intervention deadline)?","the federal record","bayou:ferc-elibrary",
+PIPE-02,pipeline,unknown,"What is the route, and what are the operator's incident and enforcement histories?","safety","bayou:phmsa-npms-search",
+PIPE-03,pipeline,unknown,"Which coastal use permits and Corps permits does the route need?","state and federal tracks","bayou:la-coastal-use-permits",PIPE-02

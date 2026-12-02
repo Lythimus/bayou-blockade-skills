@@ -3,6 +3,9 @@ name: hearing-prep
 description: Prepare for and debrief in-person engagements in a campaign — open houses, public hearings, TEFRA hearings, parish council meetings. Three modes — --questions (short, memorizable questions grouped by the staffer likely to field them, keyed to findings), --oral (a 2–3 minute spoken version of a filed comment, pitched to the room), and --debrief (turn a meeting recording's transcript into a status-keyed record of what was asked, answered, committed, and where the oral account diverges from the written record). Use before or after any meeting where the campaign talks to people rather than files paper.
 argument-hint: --questions <findings-or-memo> [--event <description>] | --oral <filed-comment.md> [--minutes <n>] | --debrief <transcript(s)> [--questions <prep-file>] [--record <findings-or-memo>] [--out <path>]
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, AskUserQuestion, Skill
+metadata:
+  freshness-cadence: "annual"
+  freshness-watch: "hearing and TEFRA meeting formats; parish council public-comment rules"
 ---
 
 # bayou:hearing-prep: the spoken side of a campaign
@@ -29,7 +32,11 @@ Run exactly one mode per invocation. If none is given, ask which one.
 
 For a parish council, planning commission or zoning commission meeting, get the agenda items, the
 case history and the hearing date from `bayou:parish-council-agendas` (`items`, `track`) before
-writing questions or an oral statement.
+writing questions or an oral statement. In St. Charles Parish, the companion plugin adds what
+that doesn't: speaking and written-comment rules per body (`scp-civics:scp-government`), how the
+Council and each member voted on past cases like this one (`scp-civics:scp-decisions`), and, for
+`--debrief`, a timestamped transcript checked against the agenda from the meeting video
+(`scp-civics:scp-meeting-record`).
 
 ---
 
@@ -201,7 +208,10 @@ often the most useful output of the evening.
   in place: confirmed, contradicted (with the source), or still open.
 
 **Step 4 — Hand off; do not merge.**
-- Finish with **Open threads** and **Highest-value follow-ups, in order**.
+- Finish with **Open threads** and **Highest-value follow-ups, in order**. If the project keeps an
+  `OPEN.md` ([project layout](../../references/project-layout.md)), offer to add each one there with
+  `bayou:project add`. Use kind `ask` for a question the body left unanswered, `records` for a
+  document someone mentioned, and `unknown` for anything else. The debrief file keeps the full text.
 - Where the evidence is a `verification/` set, write a **proposed** block of new or updated
   `RESEARCH-TODO.md` items at the end of the debrief, and ask the user before anyone applies it.
 - Tag divergences and admissions that belong in the letter as **comment candidates** or

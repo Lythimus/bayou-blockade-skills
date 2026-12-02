@@ -26,7 +26,7 @@ markdown>", "attributes": {"pdf_page_numbers": [[start_char, end_char, page_num]
 confidence, ever** — olmOCR never populates `bbox`, `confidence`, or `layout_score` on any line.
 
 **Unverified:** whether `pdf_page_numbers` is 0-based or 1-based. `adapt_olmocr` assumes 1-based
-(matching Surya/Azure) pending a real run against holos — the highest-risk silent off-by-one in
+(matching Surya/Azure) pending a real run on the remote OCR box — the highest-risk silent off-by-one in
 the merge (see output-schema.md's page-index hazard). Confirm with the first real Phase 3 run: a
 known page-N span should recover text that is actually on source page N.
 
@@ -81,14 +81,12 @@ this is an optional refinement, not a hard dependency. Confirm with one real Pha
   fresh, never assume it matches Surya's.
 - **Weight download**: first run fetches from `modelscope.cn` (China-region HF mirror MinerU
   falls back to) via `models_download_utils.py`'s `auto_download_and_get_model_root_path`, not
-  `huggingface_hub` directly. **Hits the identical VPN TLS-interception failure already
-  documented for Surya + huggingface.co** (self-signed cert on the box), just against a different
-  host — confirmed live on this machine: failed with GlobalProtect connected, succeeded
-  immediately after disconnecting it. No offline-retry escape hatch exists for this one (unlike
-  Surya's `HF_HUB_OFFLINE`) because it's a first-time download, not a revalidation of an existing
-  cache — so **the first `OCR_BACKEND=local` run on a fresh machine needs the VPN down** if that
-  VPN is the same TLS-intercepting one gating `holos`. Once weights are cached, subsequent runs
-  don't re-trigger this.
+  `huggingface_hub` directly. A network path that intercepts TLS (a self-signed certificate in
+  the chain) breaks it the same way it breaks Surya's huggingface.co check. There is no offline
+  retry for this one (unlike Surya's `HF_HUB_OFFLINE`), because nothing is cached yet. So **the
+  first `OCR_BACKEND=local` run on a machine needs working HTTPS access to `modelscope.cn` and
+  `huggingface.co`**, which means the intercepting CA is trusted by conda's Python. Once the
+  weights are cached, later runs don't need it.
 
 Raw output: `_middle.json` (`pdf_info[]`, one entry per page — `page_idx` 0-based — containing
 `para_blocks[].lines[].spans[]`, each span carrying `content` and `score`), plus
@@ -97,6 +95,45 @@ Raw output: `_middle.json` (`pdf_info[]`, one entry per page — `page_idx` 0-ba
 **Contributes to canonical:** `agreement` votes, and — uniquely among the readers — real per-line
 geometry via `layout_score` (kept **strictly separate from `confidence`**: it is a
 layout/detection-quality score, not a transcription confidence, and must never be read as one).
+
+## Surya on the local tier: why it runs in chunks
+
+`surya_ocr` 0.6.13 (its `ocr_text.py`, read 2026-11-24) loads every page it is given twice, at
+`IMAGE_DPI` 96 and `IMAGE_DPI_HIGHRES` 192, holds them all until recognition finishes, and only
+then writes `results.json`. A 261-page scan on a 16 GB Mac reached 9.7 GB resident and then
+swap-thrashed in uninterruptible page-in for hours. Its log stayed empty and nothing reached
+disk.
+
+`lib/surya-chunked.sh` runs it on page ranges instead, using `--start_page` (0-based) and
+`--max` (a page count), both verified on 0.6.13 on 2026-11-24:
+- **Chunk size.** `machine-profile.py` sizes the chunks from free memory and corrects the size
+  from each chunk's measured peak.
+
+Peak memory footprint measured with `/usr/bin/time -l` on a 16 GB Apple Silicon Mac (mps), on
+the 261-page Phase I scan, 2026-11-24:
+
+| pages | `RECOGNITION_BATCH_SIZE` | `PYTORCH_MPS_HIGH_WATERMARK_RATIO` | peak footprint | time |
+|---|---|---|---|---|
+| 4 | 16 | 1.6 | 9.9 GB | 41 s |
+| 20 | 16 | 1.6 | 12.0 GB | 189 s |
+| 20 | 8 | 1.6 | 8.6 GB | 199 s |
+| 20 | 16 | 0.5 | stopped: "MPS backend out of memory" at the 5.9 GB limit | 18 s |
+
+The models take about 5.9 GB once loaded, and each page adds about 135 MB, so the profile starts
+from 6 GB plus 140 MB a page at batch 8. Resident set size (`ps` RSS) read 1.5-2.7 GB on the
+same runs: MPS allocations are not in it, so the watchdog reads `phys_footprint` instead
+(`proc-footprint.py`).
+- **Where chunks go.** Each chunk writes to its own `$WORK/chunks/<stem>/p<start>-<end>/`, with
+  a `.done` marker when it finishes.
+- **Joining.** `join-surya-chunks.py` concatenates the chunks and renumbers `page`, which Surya
+  restarts at 1 in every run, to the PDF's page number. `render-txt.py`, `merge-canonical.py` and
+  both page detectors key on that number.
+- **Output.** The joined file lands at `$WORK/results/<stem>/results.json`, so nothing
+  downstream sees chunks.
+
+MinerU on the same tier runs whole with `MINERU_PROCESSING_WINDOW_SIZE` set, which bounds its
+memory at any length (about 2.7 GB at 4 on a 16 GB Mac, mineru 3.4.5, 2026-11-02). Its own page
+range flags are `-s/--start` and `-e/--end`, both 0-based (`mineru --help`, 2026-11-24).
 
 ## Azure Document Intelligence `prebuilt-layout` (`--azure`, opt-in)
 
@@ -178,7 +215,19 @@ installing `rapidfuzz` where possible.
 
 **Reading order** (`reading_order`, see output-schema.md) is derived from whichever reader in
 `READER_PRIORITY` (`olmocr` > `chandra` > `mineru` > `azure` — a documented judgment call, the
-plan doesn't pin this) matched anything on a given page. `match_reader_to_page` now also returns
+plan doesn't pin this) matched at least half of a page's lines (`MIN_READER_ORDER_COVERAGE`).
+Below that, as on drawings, data sheets and boring logs, the page keeps Surya's `(y, x)` order:
+with a few anchors in an order unrelated to the layout, interpolating the rest between them
+interleaved the bottom of the page with its header (2026-11-25, 284-page soil report: 9.9% of
+adjacent lines jumped upward with no threshold, 0.1% at 0.5).
+
+A Surya line is matched against windows of up to 12 reader units, and `partial_ratio` scores 100
+for any window that contains the line. Among equal scores the window nearest the line's length
+wins, and the winner is narrowed with `partial_ratio_alignment` to the units the line actually
+covers. Only those units are consumed, and the first of them is the line's position. Without that,
+the earliest containing window won: the line took a position up to 11 units early and consumed its
+neighbours' units, which then came out `absent` (2026-11-25, 261-page Phase I report: 2,196 lines
+agreed and 13,663 were absent before, 8,935 and 7,067 after). `match_reader_to_page` now also returns
 each match's position in that reader's own linear unit stream; `assign_reading_order` gives
 matched lines that position directly and linearly interpolates unmatched lines between their
 nearest matched neighbors in Surya's original line order, so a dropped/unmatched cell stays near

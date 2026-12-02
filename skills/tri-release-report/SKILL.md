@@ -2,6 +2,10 @@
 name: tri-release-report
 description: TRI release reports and campaign charts — a multi-year release history for one facility (permit renewal), or a cumulative-burden table for every TRI facility within a radius with a proposed facility's permitted emissions layered on; outputs REPORT.md plus social (1080×1080, 1080×1350) and print (6.5 in, 300 dpi PNG + PDF) charts
 allowed-tools: Bash, Read, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "TRI basic data file URLs and column layout"
+  freshness-sources: "EPA TRI dataset | annual | latest RY in Envirofacts | 2027-07"
 ---
 
 # TRI Release Report + Charts

@@ -2,6 +2,9 @@
 name: sonris-operator-lookup
 description: Look up a company's SONRIS operator code by name (or the reverse) — the join key for sonris-doc-search, sonris-well-lookup, and la-class-vi, covering any DNR-regulated operator, not just oil-and-gas well operators
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "SONRIS operator search"
 ---
 
 # SONRIS Operator Code Lookup
@@ -63,8 +66,9 @@ Read the returned HTML for an operator name/autocomplete field. Oracle APEX page
 this commonly back such a field with a small AJAX "list of values" call — if the HTML
 references one (look for `wwv_flow.ajax` or a fetch/XHR call tied to the operator input),
 that's the real endpoint; note it here with today's date once confirmed, including its
-exact request shape, and convert this step into a direct `curl`/`sonris_get.js` call like
-`ldeq-ai-lookup` — don't leave it as a manual HTML-read step once a real endpoint is
+exact request shape, and convert this step into a `sonris_get.js` call like
+`ldeq-ai-lookup` (a POST goes through `sonris_get.js --url <url> --data-file <body>`, never a
+hand-built `curl`). Don't leave it as a manual HTML-read step once a real endpoint is
 found.
 
 If reading the HTML doesn't surface it cleanly, this is one of the few places using the

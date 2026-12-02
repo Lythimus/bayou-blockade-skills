@@ -3,6 +3,9 @@ name: ej-meme
 description: Turn finished permit/campaign research into a small set of environmental-justice memes for Nextdoor and similar local feeds. Each meme makes one sourced point, funny first, then the "bum deal" the community is being handed. Plain language, standalone or in-post mode, template choice by rhetorical move (searching beyond the usual formats), pre-render lint, a user review pause, and automated legibility QA (text too small or clipped at phone width). Also re-renders and QAs old meme CSVs. Use when research is done and the campaign needs images, or when the user asks for memes about a facility, permit or agency decision.
 argument-hint: <research-doc-or-csv> [more...] [--mode standalone|in-post] [--count <n>] [--slug <name>] [--backend memegen|imgflip] [--post <text-or-path>] [--footer <text>] [--render-only <csv>]
 allowed-tools: Read, Write, Edit, Bash, Glob, Grep, AskUserQuestion, Skill
+metadata:
+  freshness-cadence: "annual"
+  freshness-watch: "imgflip and memegen APIs; template IDs"
 ---
 
 # bayou:ej-meme: environmental-justice memes that survive the scroll
@@ -41,6 +44,10 @@ locations, or claims to represent a community position, read the shared
 [community-information guidance](../../references/community-information.md)
 (at `${CLAUDE_PLUGIN_ROOT}/references/community-information.md`). Apply it only to
 the affected material; public-record-only drafting proceeds normally.
+
+A meme that names a company or official, or that asks people to go somewhere or photograph
+something, follows [organizer-legal-risk](../../references/organizer-legal-risk.md)'s operating rules. Every claim is sourced and keeps the source's hedges. Don't
+invite drone footage or trespass. A joke about blocking a road reads as an instruction.
 
 ## Parsing arguments
 

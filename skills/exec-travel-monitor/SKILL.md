@@ -2,6 +2,9 @@
 name: exec-travel-monitor
 description: Monitor a watchlist of company/executive aircraft for arrivals at political and regulatory centers (e.g. state capitals) and surface trips that no public event explains — undisclosed lobbying/business travel — via public FAA + ADS-B data, on demand or on a recurring schedule.
 allowed-tools: Bash, Read, Write, WebFetch, WebSearch, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "the ADS-B sources it depends on (adsb-flight-search); cron and dedupe state format"
 ---
 
 # Executive Travel Monitor

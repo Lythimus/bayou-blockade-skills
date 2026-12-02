@@ -3,6 +3,10 @@ name: unmarked-burial-screen
 description: Documentary-research screen for Louisiana's Unmarked Human Burial Sites Preservation Act (R.S. 8:671-681) — checks the local case file first, then runs historic maps/lidar, newspaper archives, and NRHP proximity against a project site, and drafts (never sends) records requests to the state archaeologist, SHPO, USACE, and local archives
 argument-hint: <site name or facility> <lat,lon> [known adjacent community]
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "annual"
+  freshness-watch: "R.S. 8:671-681 text; the records sources each screening step names"
+  freshness-sources: "La. R.S. (acts of each regular session) | session | 2026 RS | 2027-08-01"
 ---
 
 # Unmarked Burial Site Documentary Screen

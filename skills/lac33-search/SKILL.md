@@ -2,6 +2,9 @@
 name: lac33-search
 description: Search Louisiana Administrative Code Title 33 (LDEQ environmental regulations) by section number (e.g., LAC 33:I.317) or keyword
 allowed-tools: Bash, WebFetch, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "doa.la.gov LAC Title 33 PDF URLs; Part numbering"
 ---
 
 # Louisiana Administrative Code Title 33 Search

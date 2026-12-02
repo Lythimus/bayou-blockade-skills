@@ -3,6 +3,10 @@ name: epa-rmp-lookup
 description: EPA Risk Management Program (Clean Air Act 112(r)) records for a facility — the regulated toxic and flammable substances it holds and how much, by process; program levels; prevention-program details (PHA dates and techniques, hazards, controls, mitigation, detection); emergency-response setup and coordinating agency; the executive summary; every submission since 1999; and an all-time, deduplicated accident history (deaths, injuries, evacuations, shelter-in-place, damage, causes). Also finds RMP facilities by name or within a radius of a home or school, and bridges an RMP facility to its FRS registry and other program IDs. States plainly that worst-case scenario (OCA) data is reading-room only. Use for siting and emergency-safety comments, "no significant risk" rebuttals, chemical inventories near receptors, and comparing self-reported accidents against NRC and CSB records.
 argument-hint: search "<name>" [--state LA] | near <lat> <lon> --radius-km N | facility <EPAFacilityID> | accidents <EPAFacilityID> | summary <id> | crosswalk <EPAFacilityID> | oca | health
 allowed-tools: Bash, Read, WebFetch, WebSearch
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "Data Liberation Project RMP release on GitHub; Envirofacts crosswalk tables"
+  freshness-sources: "FOIA'd RMP database | irregular | see health command | -"
 ---
 
 # EPA RMP lookup

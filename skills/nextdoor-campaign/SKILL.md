@@ -1,8 +1,11 @@
 ---
 name: nextdoor-campaign
 description: Turn permit/campaign research plus the Bayou Blockade profile into a dated series of Nextdoor social media posts, each pitched at a specific audience archetype (homeowner, parent, hunter, EJ advocate, etc.) and paced against a comment/hearing deadline. Applies the toxic-truth-teller-style writing voice by default. Use when research or a comment letter for a permit fight is done and it's time to turn it into a local social media push.
-argument-hint: <research-doc-path> [more doc paths...] --deadline <date> [--posts <n>] [--audiences <list>] [--no-style] [--slug <name>] [--cta <auto|hearing|comment>]
+argument-hint: <research-doc-path> [more doc paths...] --deadline <date> [--posts <n>] [--audiences <list>] [--no-style] [--slug <name>] [--cta <auto|hearing|comment>] [--translate es,vi]
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion, Skill, WebSearch
+metadata:
+  freshness-cadence: "annual"
+  freshness-watch: "Nextdoor posting rules and length limits; archetype assumptions"
 ---
 
 # bayou:nextdoor-campaign — local social media campaign generator
@@ -33,6 +36,15 @@ locations, or claims to represent a community position, read the shared
 (at `${CLAUDE_PLUGIN_ROOT}/references/community-information.md`). Apply it only to
 the affected material; public-record-only drafting proceeds normally.
 
+Before a post asks people to go somewhere, photograph something or collect anything, read
+[organizer-legal-risk](../../references/organizer-legal-risk.md) (at
+`${CLAUDE_PLUGIN_ROOT}/references/organizer-legal-risk.md`). Posts follow its operating rules: observe
+from the public road, no drone requests, nothing that reads as blocking a road or entrance.
+
+This skill writes a paced series. For one event in every format (flyer, door hanger, church
+bulletin, radio, a single event post, press release), use `bayou:press-kit`; its `kit_lint.py`
+also checks this skill's output (Step 9).
+
 ## Parsing arguments
 
 Required:
@@ -56,6 +68,9 @@ Optional:
   says something like "prefer a hearing-attendance CTA if the hearing hasn't happened
   already." `comment` forces every post to a comment-submission CTA even if a hearing
   is scheduled. See Step 7 for the full decision logic.
+- `--translate <codes>` — after the user has approved the English series, draft one
+  translated file per language (`es`, `vi`, `fr`). Follow
+  `${CLAUDE_PLUGIN_ROOT}/references/translation.md`; Step 9 covers the files.
 
 ## Step 1: Confirm inputs are complete
 
@@ -259,11 +274,37 @@ campaign is featured), and keep the post's ask and date identical to the page's
 Combine the header (title, deadline, "N posts • date range" summary) and the drafted
 posts using `templates/campaign.md`'s skeleton.
 
+The same series can be cross-posted to local Facebook groups. Facebook doesn't truncate an
+opening line into an email subject, so the cold-open rule matters less there. Each group's
+own rules and admins decide what's allowed. A campaign-site link shows the page's `og_image` as the
+preview.
+
 ## Step 9: Write output
 
-Write to `notes/<slug>-nextdoor-posts.md` relative to the current working directory if
-a `notes/` directory exists there; otherwise write `<slug>-nextdoor-posts.md` directly
-in the CWD. Report the path back to the user.
+Write to `notes/<slug>-nextdoor-posts.md` under the project root (the folder that holds
+`PROJECT.md`; [project layout](../../references/project-layout.md)) if a `notes/` directory exists there;
+otherwise write `<slug>-nextdoor-posts.md` directly in the project root, or in the CWD when
+there is no project root. Report the path back to the user.
+
+Then lint the file against the campaign's date, time, place and ask:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/press-kit/scripts/kit_lint.py \
+  --campaign <site>/src/campaigns/<slug>/campaign.json --site <site> \
+  --fact-base <fact-base.md> --nextdoor <slug>-nextdoor-posts.md
+```
+
+It needs a `campaign-site` campaign.json with an `action` block. Without one, skip it and
+say so. It checks each post heading's weekday against its date and every weekday-date pair
+in the text. It also flags threat or drone wording, the fact base's "Don't say" phrases, and acronyms (as
+warnings). Fix errors before handing back, and list the warnings.
+
+**Translations (`--translate`).** Write each language beside the English file as
+`<slug>-nextdoor-posts.<lang>.md`. Start it with front matter carrying `lang:` and an empty
+`reviewed_by:`. Keep every English post heading exactly as it is, so each translated post
+pairs with its English post. Lint the English and the translations in one run (`--nextdoor` once per
+file): each translated post must carry the same numbers as its English post. A translation
+stays a draft, and isn't posted, until a fluent reader's name is in `reviewed_by:`.
 
 ## Step 10: Hand back for review — do not proceed further unasked
 

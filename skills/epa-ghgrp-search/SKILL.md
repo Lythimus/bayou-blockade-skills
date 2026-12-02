@@ -2,6 +2,10 @@
 name: epa-ghgrp-search
 description: Query EPA's Greenhouse Gas Reporting Program (GHGRP) for a facility's annual CO2e emissions, broken down by subpart (source category) and gas, and surface every co-located reporting facility for cumulative-impact framing
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "Envirofacts GHGRP table names; whether EPA still runs GHGRP after its 2025 proposal to end most reporting"
+  freshness-sources: "EPA GHGRP | annual | RY2023 | 2027-01"
 ---
 
 # EPA Greenhouse Gas Reporting Program (GHGRP) Search

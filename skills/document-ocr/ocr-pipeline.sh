@@ -13,7 +13,7 @@
 # SKILL.md, not this script, because it needs AskUserQuestion for the cost confirmation.
 #
 # OCR_BACKEND selects the geometry+reader tier (env var, default "auto"):
-#   remote      Surya + olmOCR + Chandra, run on holos via lib/backend-remote.sh (whole batch
+#   remote      Surya + olmOCR + Chandra, run on the remote OCR box via lib/backend-remote.sh (whole batch
 #               handed off in one call -- the remote leg manages its own per-file progress)
 #   local       Surya + MinerU, run on this machine via lib/backend-local.sh (Phase 4)
 #   surya-only  Surya alone, no readers -- this file's own per-file loop below
@@ -28,6 +28,8 @@
 #
 # Progress lines (for a Monitor watching stdout):
 #   [OCR] skip <stem>
+#   [OCR] machine: <RAM, free, device, cores> -> chunk <n> pp, mem cap <GB>, mineru window <n>
+#   [OCR] chunk <stem> pages <a>-<b>/<n> (<secs>s)
 #   [OCR] done <stem> (<i>/<total>)
 #   [OCR] FAIL <stem>: <stage>
 #   [tables] <stem>: <k>/<n> pages look tabular (<spec>) -> azure: whole|pages|none
@@ -143,9 +145,17 @@ if ! command -v surya_ocr >/dev/null 2>&1; then
     echo "[OCR]   Activate the surya env, or set CONDA=/path/to/conda (env: \$SURYA_ENV, default 'surya')." >&2
     exit 1
   fi
-  RUN=("$CONDA" run -n "$SURYA_ENV")
+  # --no-capture-output: otherwise conda holds surya_ocr's output until it exits, and a stopped
+  # or hung run leaves an empty log.
+  RUN=("$CONDA" run --no-capture-output -n "$SURYA_ENV")
   PY=("$CONDA" run -n "$SURYA_ENV" python)
 fi
+DOC_OCR_DIR="$SCRIPT_DIR"
+SURYA_RUN=(${RUN[@]+"${RUN[@]}"})
+# shellcheck source=lib/lock.sh
+. "$SCRIPT_DIR/lib/lock.sh"
+# shellcheck source=lib/surya-chunked.sh
+. "$SCRIPT_DIR/lib/surya-chunked.sh"
 
 if [ ! -f "$RENDERTXT" ]; then
   echo "[OCR] FAIL setup: render-txt.py not found at $RENDERTXT" >&2
@@ -153,8 +163,14 @@ if [ ! -f "$RENDERTXT" ]; then
 fi
 
 # Collect input PDFs (single file or whole directory) into a NUL-delimited list.
+FILELIST=""
+cleanup() {
+  [ -n "$FILELIST" ] && rm -f "$FILELIST"
+  release_work_lock
+}
+trap cleanup EXIT
+acquire_work_lock "$WORK"
 FILELIST="$(mktemp)"
-trap 'rm -f "$FILELIST"' EXIT
 
 if [ -f "$IN" ]; then
   printf '%s\0' "$IN" > "$FILELIST"
@@ -202,33 +218,9 @@ while IFS= read -r -d '' pdf; do
     continue
   fi
 
-  # "${RUN[@]+...}" keeps an empty prefix array safe under `set -u` on bash 3.2 (macOS).
-  mkdir -p "$WORK/logs"
-  surya_log="$WORK/logs/$stem.surya.log"
-  if ! run_child env PYTORCH_MPS_HIGH_WATERMARK_RATIO=1.6 RECOGNITION_BATCH_SIZE=16 \
-      "${RUN[@]+"${RUN[@]}"}" surya_ocr "$pdf" --results_dir "$WORK/results" >"$surya_log" 2>&1; then
-    if grep -qE 'CERTIFICATE_VERIFY_FAILED|self-signed certificate|huggingface\.co' "$surya_log"; then
-      # huggingface_hub revalidates cached model files over the network on every call
-      # (HEAD request for the etag) unless told not to. If the models were already
-      # downloaded in an earlier run, that revalidation is the only thing a VPN/proxy's
-      # SSL interception can break — retry fully offline before giving up.
-      if run_child env PYTORCH_MPS_HIGH_WATERMARK_RATIO=1.6 RECOGNITION_BATCH_SIZE=16 \
-          HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
-          "${RUN[@]+"${RUN[@]}"}" surya_ocr "$pdf" --results_dir "$WORK/results" >>"$surya_log" 2>&1; then
-        : # offline retry succeeded, fall through to results_json check below
-      else
-        echo "[OCR] FAIL $stem: surya_ocr (Hugging Face isn't accessible — surya_ocr needs to download or revalidate model weights from huggingface.co, and something on this network path is intercepting/blocking that HTTPS connection with a self-signed cert. This is the signature of a VPN or corporate proxy. An offline retry using any already-cached models also failed, so the weights aren't fully cached yet. Disconnect the VPN, or otherwise get huggingface.co reachable, then re-run — already-completed files are skipped automatically.)"
-        continue
-      fi
-    else
-      echo "[OCR] FAIL $stem: surya_ocr (see $surya_log)"
-      continue
-    fi
-  fi
-
   if [ ! -s "$results_json" ]; then
-    echo "[OCR] FAIL $stem: surya_ocr (no results.json under $WORK/results/surya/$stem/ or $WORK/results/$stem/ — see $surya_log)"
-    continue
+    results_json="$WORK/results/$stem/results.json"
+    surya_chunked "$pdf" "$stem" "$results_json" "$WORK/logs/$stem.surya.log" || continue
   fi
 
   if ! "${PY[@]}" "$RENDERTXT" "$results_json" "$out_file" "$canonical_json" >/dev/null 2>&1; then

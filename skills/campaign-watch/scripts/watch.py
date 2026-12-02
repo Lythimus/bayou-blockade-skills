@@ -2,7 +2,7 @@
 """Standing early-warning watch across several Louisiana sources, reporting only what changed.
 
   watch.py add  --dir DIR [--name N] [--term T ...] [--parish P ...] [--ai N ...]
-                [--source S ...] [--since YYYY-MM-DD]
+                [--bill HB5 | 27RS:HB5 ...] [--source S ...] [--since YYYY-MM-DD]
   watch.py run  --dir DIR [--source S ...] [--until YYYY-MM-DD] [--replay]
   watch.py show --dir DIR
   watch.py sources
@@ -17,6 +17,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -32,7 +33,7 @@ DEFAULT_LOOKBACK = 90
 RERUN_OVERLAP = 30
 DEADLINE_SOON = 21
 BASELINE_LIST = 25  # a first run lists what it baselined when the source holds this few items
-CONFIG_LISTS = ("terms", "parishes", "ais", "sources")
+CONFIG_LISTS = ("terms", "parishes", "ais", "bills", "sources")
 
 
 def state_path(d):
@@ -193,7 +194,8 @@ def render(state, results, until, replay):
                                         " Replay: everything in the window is listed as new." if replay else ""),
            "", "Terms: %s" % (", ".join(state.get("terms", [])) or "none"),
            "Parishes: %s" % (", ".join(state.get("parishes", [])) or "none"),
-           "AIs: %s" % (", ".join(state.get("ais", [])) or "none"), ""]
+           "AIs: %s" % (", ".join(state.get("ais", [])) or "none"),
+           "Bills: %s" % (", ".join(state.get("bills", [])) or "none"), ""]
 
     dl = deadlines(results, today, state.get("snapshots"))
     out.append("## Deadlines found: %d" % len(dl))
@@ -252,12 +254,14 @@ def cmd_add(a):
         state = load(a.dir)
     else:
         default = (dt.date.today() - dt.timedelta(days=DEFAULT_LOOKBACK)).isoformat()
-        state = {"version": 1, "name": "", "terms": [], "parishes": [], "ais": [], "sources": [],
+        state = {"version": 1, "name": "", "terms": [], "parishes": [], "ais": [], "bills": [], "sources": [],
                  "since": default, "last_run": None, "last_ok": {}, "snapshots": {}}
     if a.name:
         state["name"] = a.name
     widened = set()
-    for key, vals in (("terms", a.term), ("parishes", a.parish), ("ais", a.ai), ("sources", a.source)):
+    # Bills are stored upper-case with no spaces ("HB5", "27RS:HB5") so one bill isn't watched twice.
+    bills = [re.sub(r"\s+", "", b).upper() for b in (a.bill or [])]
+    for key, vals in (("terms", a.term), ("parishes", a.parish), ("ais", a.ai), ("bills", bills), ("sources", a.source)):
         if vals:
             before = set(state.get(key, []))
             state[key] = sorted(before | {v.strip() for v in vals if v.strip()})
@@ -277,8 +281,9 @@ def cmd_add(a):
         print("Next run rebaselines: %s" % ", ".join(hit))
     save(a.dir, state)
     active = [m.NAME for m in adapters.active(state)]
-    print("Watch %r in %s\n  terms %s\n  parishes %s\n  AIs %s\n  since %s\n  sources that will run: %s"
-          % (state["name"], a.dir, state["terms"], state["parishes"], state["ais"], state["since"], ", ".join(active) or "none"))
+    print("Watch %r in %s\n  terms %s\n  parishes %s\n  AIs %s\n  bills %s\n  since %s\n  sources that will run: %s"
+          % (state["name"], a.dir, state["terms"], state["parishes"], state["ais"], state.get("bills", []), state["since"],
+             ", ".join(active) or "none"))
 
 
 def cmd_run(a):
@@ -307,8 +312,9 @@ def cmd_run(a):
 
 def cmd_show(a):
     state = load(a.dir)
-    print("Watch %r\n  terms %s\n  parishes %s\n  AIs %s\n  since %s, last run %s"
-          % (state.get("name"), state["terms"], state["parishes"], state["ais"], state["since"], state.get("last_run")))
+    print("Watch %r\n  terms %s\n  parishes %s\n  AIs %s\n  bills %s\n  since %s, last run %s"
+          % (state.get("name"), state["terms"], state["parishes"], state["ais"], state.get("bills", []), state["since"],
+             state.get("last_run")))
     for name, snap in sorted(state.get("snapshots", {}).items()):
         print("  %-14s %5d items in snapshot, last read through %s" % (name, len(snap), state.get("last_ok", {}).get(name)))
 
@@ -328,6 +334,7 @@ def main():
     p.add_argument("--term", action="append")
     p.add_argument("--parish", action="append")
     p.add_argument("--ai", action="append")
+    p.add_argument("--bill", action="append", help="Louisiana bill to follow: HB5 (current session) or 27RS:HB5")
     p.add_argument("--source", action="append", help="limit the watch to these sources")
     p.add_argument("--since", help="YYYY-MM-DD; default %d days back" % DEFAULT_LOOKBACK)
     p.set_defaults(fn=cmd_add)

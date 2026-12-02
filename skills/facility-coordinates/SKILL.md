@@ -2,6 +2,9 @@
 name: facility-coordinates
 description: Look up GPS coordinates (lat/lon) for a petrochemical, O&G, utility, or industrial facility by name and approximate location using EPA ECHO
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "ECHO facility search fields for lat/lon"
 ---
 
 # Facility GPS Coordinate Lookup

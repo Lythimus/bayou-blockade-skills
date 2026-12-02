@@ -4,11 +4,11 @@
  * manually-captured browser session over the most browser-consistent
  * transport available on the machine.
  *
- * Every sonris-* skill (except la-class-vi, which only hits CAPTCHA-free
- * hosts) shells out to this instead of curl/fetch directly, so the
- * throttle, per-run cap, transport selection, and response classification
- * are enforced in exactly one place. Requires a session already saved by
- * sonris_session.js.
+ * Every request to sonlite.dnr.state.la.us goes through this, never through
+ * curl/fetch directly, so the block marker, the cross-session request cap
+ * (lib/pace.js), the throttle, transport selection and response
+ * classification are enforced in one place. Requires a session already
+ * saved by sonris_session.js.
  *
  * Usage:
  *   node sonris_get.js --url <url> [--url <url> ...]
@@ -16,10 +16,11 @@
  *   node sonris_get.js --url <url> --out-dir . --throttle 2500 --max 50
  *   node sonris_get.js --url <url> --transport browser --as ajax
  *   node sonris_get.js --url <url> --dry-run
+ *   node sonris_get.js --url <wwv_flow.ajax url> --data-file body.txt
  *
  * Exit codes: 0 ok, 1 error, 2 CAPTCHA-gated (session needs re-capture),
- * 3 transport blocked / edge rejected the request (NOT session expiry —
- * see the classification table in lib/transports.js).
+ * 3 rejected / wrong content / no response (NOT session expiry), 4 browser
+ * window gone, 5 IP blocked or rate-limited, 6 request cap reached.
  */
 
 const path = require('path');
@@ -27,6 +28,8 @@ const fs = require('fs');
 
 const sessionProfile = require('./lib/session_profile');
 const transports = require('./lib/transports');
+const blocks = require('./lib/block');
+const pace = require('./lib/pace');
 
 function parseArgs(argv) {
   const args = {
@@ -38,8 +41,11 @@ function parseArgs(argv) {
     transport: 'auto',
     as: 'navigate',
     referer: null,
+    data: null,
+    dataFile: null,
     dryRun: false,
   };
+  let asGiven = false;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--url') args.urls.push(argv[++i]);
@@ -48,7 +54,11 @@ function parseArgs(argv) {
     else if (a === '--throttle') args.throttle = parseInt(argv[++i], 10);
     else if (a === '--max') args.max = parseInt(argv[++i], 10);
     else if (a === '--transport') args.transport = argv[++i];
-    else if (a === '--as') args.as = argv[++i];
+    else if (a === '--as') {
+      args.as = argv[++i];
+      asGiven = true;
+    } else if (a === '--data') args.data = argv[++i];
+    else if (a === '--data-file') args.dataFile = argv[++i];
     else if (a === '--referer') args.referer = argv[++i];
     else if (a === '--dry-run') args.dryRun = true;
     else if (a === '--help' || a === '-h') {
@@ -75,6 +85,22 @@ function parseArgs(argv) {
     console.error(`error: --as must be "navigate" or "ajax", got "${args.as}"`);
     process.exit(1);
   }
+  if (args.data != null && args.dataFile) {
+    console.error('error: pass --data or --data-file, not both');
+    process.exit(1);
+  }
+  if (args.dataFile) args.data = fs.readFileSync(args.dataFile, 'utf8').replace(/\r?\n$/, '');
+  if (args.data != null) {
+    if (args.urls.length !== 1) {
+      console.error('error: --data/--data-file sends one POST; pass exactly one --url');
+      process.exit(1);
+    }
+    if (asGiven && args.as !== 'ajax') {
+      console.error('error: a POST is an ajax request; drop --as navigate');
+      process.exit(1);
+    }
+    args.as = 'ajax';
+  }
   return args;
 }
 
@@ -96,8 +122,9 @@ sonris_get.js — session-authenticated fetch for SONRIS, transport-ladder repla
                         per URL from a loop is paced the same as a batch.
   --max <n>            Max URLs to fetch in this run (default: 200).
   --transport <t>      auto (default) | impersonate | browser | curl | node
-                        auto picks the best available: curl-impersonate >
-                        real browser > system curl > node fetch. See
+                        auto picks curl-impersonate, else a real browser,
+                        and refuses to run if neither is available. curl and
+                        node are refused for SONRIS documents. See
                         lib/transports.js for why order matters — a Chrome
                         header set over the wrong TLS/HTTP2 fingerprint is a
                         mismatch, which is a stronger bot signal than an
@@ -105,38 +132,31 @@ sonris_get.js — session-authenticated fetch for SONRIS, transport-ladder repla
   --as <navigate|ajax> Header preset to apply (default: navigate). Use
                         "ajax" for wwv_flow.ajax / LOV endpoints.
   --referer <url>      Overrides the captured Referer for this request.
+  --data <body>        Send a form-encoded POST (APEX wwv_flow.ajax) with this
+                        body instead of a GET. One --url only; implies --as ajax.
+  --data-file <path>   Same, reading the body from a file (avoids shell quoting).
   --dry-run            Print the exact request that would be sent (headers
                         in order, cookie values redacted) without sending it.
+
+Every SONRIS request counts against a cap shared by all runs and sessions on
+this machine (lib/pace.js): 20 per 10 minutes, 60 per hour, 150 per 24 hours.
 
 The browser transport opens ONE visible window for the whole run and quits
 it cleanly at the end, so pass every URL for a step in one call (--url-file)
 rather than one call per URL.
 
+Any stop with URLs left writes them, starting with the one that failed, to
+sonris_resume_<ts>.txt in --out-dir (or the current directory).
+
 Exit codes: 0 ok, 1 error, 2 CAPTCHA-gated (run sonris_session.js again),
-3 transport blocked or edge rejected the request (see printed reason —
-this is NOT the same as session expiry; try a stronger --transport),
-4 the browser window crashed or was closed mid-run (remaining URLs are
-written to a resume file; do not loop on this — find out why first).
+3 rejected, wrong content, HTTP error or no response (see printed reason —
+this is NOT the same as session expiry; stop and find the cause),
+4 the browser window crashed or was closed mid-run (do not loop on this —
+find out why first),
+5 IP blocked or rate-limited (429/502/504/52x): all SONRIS traffic stops
+until the user clears the marker with sonris_session.js --clear-block,
+6 request cap reached: resume after the printed time.
 `);
-}
-
-const LAST_REQUEST_FILE = path.join(__dirname, '.session', 'last_request');
-
-function readLastRequest() {
-  try {
-    return parseInt(fs.readFileSync(LAST_REQUEST_FILE, 'utf8'), 10) || 0;
-  } catch (e) {
-    return 0;
-  }
-}
-
-function writeLastRequest() {
-  try {
-    fs.mkdirSync(path.dirname(LAST_REQUEST_FILE), { recursive: true });
-    fs.writeFileSync(LAST_REQUEST_FILE, String(Date.now()));
-  } catch (e) {
-    // pacing still holds within this run
-  }
 }
 
 /**
@@ -144,7 +164,7 @@ function writeLastRequest() {
  * run, so a shell loop calling this once per URL is paced like one batch.
  */
 async function waitForTurn(delay) {
-  const since = Date.now() - readLastRequest();
+  const since = Date.now() - pace.lastRequestAt();
   if (since < delay) await new Promise((r) => setTimeout(r, delay - since));
 }
 
@@ -213,10 +233,17 @@ async function main() {
 
   if (args.dryRun) {
     const url = urls[0];
-    const dry = await transports.request(url, profile, { transport: args.transport, as: args.as, referer: args.referer, dryRun: true });
+    const dry = await transports.request(url, profile, {
+      transport: args.transport,
+      as: args.as,
+      referer: args.referer,
+      body: args.data,
+      dryRun: true,
+    });
     console.log(`transport: ${dry.transport}`);
-    console.log(`GET ${url}`);
+    console.log(`${dry.method} ${url}`);
     for (const [name, value] of dry.headerList) console.log(`  ${name}: ${value}`);
+    if (args.data != null) console.log(`  (body: ${Buffer.byteLength(args.data)} bytes)`);
     return;
   }
 
@@ -239,7 +266,21 @@ async function main() {
     });
   }
 
-  let failures = 0;
+  // Every early stop saves what wasn't fetched, the failing URL first, so a resume after
+  // the cause is found doesn't mean rebuilding the list or restarting the batch.
+  const stop = async (i, code, message) => {
+    console.error(`[${i + 1}/${urls.length}] ${message}`);
+    const rest = urls.slice(i);
+    if (rest.length && args.data == null) {
+      const resumeFile = path.join(args.outDir || process.cwd(), `sonris_resume_${Date.now()}.txt`);
+      fs.writeFileSync(resumeFile, rest.join('\n') + '\n');
+      console.error(`Stopped. ${rest.length} URL(s) not fetched, saved to ${resumeFile}`);
+    } else {
+      console.error('Stopped.');
+    }
+    await finish(code);
+  };
+
   for (let i = 0; i < urls.length; i++) {
     const url = urls[i];
     await waitForTurn(nextDelay(args.throttle, i));
@@ -250,38 +291,38 @@ async function main() {
         transport,
         as: args.as,
         referer: args.referer,
+        body: args.data,
         browserSession,
       });
     } catch (e) {
-      writeLastRequest();
+      if (e.exitCode === blocks.EXIT_BLOCKED) return stop(i, e.exitCode, e.message);
+      if (e.exitCode === pace.EXIT_RATE_CAP) return stop(i, e.exitCode, e.message);
+      if (e.beforeSend) return stop(i, e.exitCode || 1, e.message);
+      pace.markDone(url);
       if (e instanceof transports.BrowserGoneError) {
-        const rest = urls.slice(i);
-        const resumeFile = path.join(args.outDir || process.cwd(), `sonris_resume_${Date.now()}.txt`);
-        fs.writeFileSync(resumeFile, rest.join('\n') + '\n');
-        console.error(`[${i + 1}/${urls.length}] ${e.message}`);
-        console.error(`Stopped. ${rest.length} URL(s) not fetched, saved to ${resumeFile}`);
-        console.error('Resume later with --url-file; do not relaunch in a loop.');
-        await finish(4);
-        return;
+        return stop(i, 4, `${e.message}\nResume later with --url-file; do not relaunch in a loop.`);
       }
-      failures++;
-      console.error(`[${i + 1}/${urls.length}] FAILED ${url}: ${e.message}`);
-      continue;
+      // A block can show up as timeouts or resets instead of a 504, so a network error
+      // ends the run rather than moving on to the next URL.
+      return stop(i, 3, `request failed (${e.message}) for ${url}. A block can look like this; stop and tell the user.`);
     }
-    writeLastRequest();
+    pace.markDone(url);
 
     // Only document URLs must come back as binary; search pages saved with
     // --out-dir are legitimately HTML.
-    const expectBinary = Boolean(new URL(url).searchParams.get('dDocname'));
+    const expectBinary = transports.isDocumentUrl(url);
     const classification = transports.classifyResponse(result, { expectBinary });
 
     if (!classification.ok) {
-      console.error(`[${i + 1}/${urls.length}] ${classification.reason} (${url})`);
-      if (classification.exitCode === 2) {
-        console.error('Run: node ~/.claude/plugins/bayou/skills/sonris-session/sonris_session.js');
+      const where = result.stage === 'landing' ? `landing page ${result.landingUrl}, before ${url}` : url;
+      if (classification.exitCode === blocks.EXIT_BLOCKED) {
+        blocks.recordBlock({ url: result.landingUrl || url, status: result.status, transport: result.transport });
       }
-      await finish(classification.exitCode);
-      return;
+      let message = `${classification.reason} (${where})`;
+      if (classification.exitCode === 2) {
+        message += '\nRun: node ~/.claude/plugins/bayou/skills/sonris-session/sonris_session.js';
+      }
+      return stop(i, classification.exitCode, message);
     }
 
     if (args.outDir) {
@@ -294,12 +335,11 @@ async function main() {
     }
   }
 
-  if (failures) console.error(`${failures} of ${urls.length} URL(s) failed; see FAILED lines above.`);
-  await finish(failures ? 1 : 0);
+  await finish(0);
 }
 
 main().catch(async (e) => {
   console.error(`\nerror: ${e.message}`);
   if (activeBrowserSession) await activeBrowserSession.close();
-  process.exit(1);
+  process.exit(e.exitCode || 1);
 });

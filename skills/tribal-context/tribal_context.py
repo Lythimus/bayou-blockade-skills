@@ -273,12 +273,20 @@ def _row(rec, var):
             "unreliable": est is not None and moe is not None and (est == 0 or moe >= est)}
 
 
+def api_ucgid(geo):
+    """data.census.gov geography strings in the form api.census.gov accepts. The API
+    returns 204 for data.census.gov's 050XX00US county prefix and 400 for a bare
+    'parent$childlevel' set, which it only takes wrapped in pseudo()."""
+    geo = re.sub(r"^050XX00US", "0500000US", geo)
+    return f"pseudo({geo})" if "$" in geo and not geo.startswith("pseudo(") else geo
+
+
 def acs_table(table, geo, year=ACS_YEAR, key=None):
     """Rows of one ACS 5-year table as dicts keyed by variable. Without a key this uses
     data.census.gov's table endpoint, which is what the data.census.gov site calls and
     is not a documented API; with CENSUS_API_KEY it uses api.census.gov."""
     if key:
-        params = {"get": f"NAME,group({table})", "ucgid": geo, "key": key}
+        params = {"get": f"NAME,group({table})", "ucgid": api_ucgid(geo), "key": key}
         body = http_json(f"{CENSUS_API}/{year}/acs/acs5", params)
         hdr, rows = body[0], body[1:]
     else:

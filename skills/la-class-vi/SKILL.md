@@ -1,8 +1,11 @@
 ---
 name: la-class-vi
-description: Track Louisiana's Class VI carbon-sequestration/CO2-injection permit program — application status, issued permits, and the associated Class V stratigraphic test wells, cross-checked against EPA UIC data and Federal Register notices, no CAPTCHA session required
+description: Track Louisiana's Class VI carbon-sequestration/CO2-injection permit program — application status, issued permits, and the associated Class V stratigraphic test wells, cross-checked against EPA UIC data and Federal Register notices; the main source needs no CAPTCHA session
 argument-hint: "[operator or project name] [parish]"
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "Class VI program status (primacy, litigation, moratoria); DCE injection-control pages; SONRIS Class VI queries"
 ---
 
 # Louisiana Class VI / Carbon Sequestration Tracker
@@ -10,8 +13,8 @@ allowed-tools: Bash, AskUserQuestion
 Louisiana took UIC Class VI primacy from EPA in **early 2024**, making the state (not EPA
 Region 6) the permitting authority for CO2 injection/carbon-sequestration wells. This
 skill tracks that program's status — who's applied, what's been issued, what's pending or
-paused — using **CAPTCHA-free sources only**, so it works even with no `bayou:sonris-session`
-established. It's the natural first stop for any CCS project (like the High West/Spoonbill
+paused. The DCE tracking page (Step 1) is CAPTCHA-free, so the skill works with no
+`bayou:sonris-session` established. The SONRIS report in Step 2 is used only when a session exists. It's the natural first stop for any CCS project (like the High West/Spoonbill
 case) before pulling individual documents via `bayou:sonris-doc-search`.
 
 > **Program status carries a real caveat as of the last verified check (2026-08-15):**
@@ -49,16 +52,18 @@ requests.
 ## Step 2 — SONRIS's own Class VI applications report
 
 ```bash
-curl -s "https://sonlite.dnr.state.la.us/ords/r/sonris_pub/ucm_customsearches/class-vi-applications?p10_full_screen=1" \
-  -H "User-Agent: bayou-la-class-vi/1.0 (public-records research)" 2>/dev/null
+node ~/.claude/plugins/bayou/skills/sonris-session/sonris_get.js \
+  --url "https://sonlite.dnr.state.la.us/ords/r/sonris_pub/ucm_customsearches/class-vi-applications?p10_full_screen=1" \
+  --throttle 2500
 ```
 
-**Confirmed CAPTCHA-free 2026-08-15** — an ORDS path on the same domain as the gated
-document search, but this specific app (`ucm_customsearches`, not `document_access`)
-returns real content without a session cookie. If a future run finds this now redirects
-to `SHOW_CAPTCHA_apex`, don't silently fall back — flag it, since the whole point of this
-skill is not needing `bayou:sonris-session` for the common case, and that stops being true
-if this changes.
+This app (`ucm_customsearches`, not `document_access`) returned real content without a session
+cookie on 2026-08-15. It is still on `sonlite.dnr.state.la.us`, though, where SONRIS blocks by IP
+address. A cookie-less `curl` there is the kind of request that preceded the 2026-11-23 block, and
+it skips the block marker and request cap in `sonris_get.js`. So fetch it only through
+`sonris_get.js`. That needs a saved session (`sonris_session.js --check`). Without one, skip this
+step, report Step 1 alone, and say the SONRIS report wasn't checked. If `sonris_get.js` exits 5 or
+6, stop SONRIS traffic as `bayou:sonris-session` describes.
 
 This is the direct SONRIS-side view (may include fields/detail the DCE page summarizes
 away) — cross-reference the two rather than treating either as sufficient alone.

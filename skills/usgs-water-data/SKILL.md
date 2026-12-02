@@ -2,6 +2,9 @@
 name: usgs-water-data
 description: Find USGS stream/groundwater gauges near a location, pull real-time or historical discharge/gage-height/water-quality data, and get NOAA flood-stage forecast context
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "USGS legacy waterservices retirement and the replacement water-data API; NOAA NWPS API"
 ---
 
 # USGS/NOAA Water Data

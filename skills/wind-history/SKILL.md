@@ -2,6 +2,9 @@
 name: wind-history
 description: Look up historical (forensic) wind direction and speed at a specific date/time and place, and state whether wind carried a plume from a facility toward a specific receptor. Optionally screen the vertical temperature/wind profile (KSIL radiosonde, Open-Meteo model levels) for downward- or upward-refracting sound propagation toward a receptor, for low-frequency noise questions
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "IEM ASOS download service; Open-Meteo historical forecast API"
 ---
 
 # Historical Wind Lookup (Forensic)
@@ -246,7 +249,7 @@ PY
   - Open-Meteo shows an almost isothermal model profile (22.3 → 21.9 °C) and gives −3.8 m/s.
   - Models smooth out shallow nocturnal inversions. Where both exist for the same hour, prefer the sounding for the temperature gradient, and say so when they disagree.
 
-For archived infrasound and seismic spectra for the same hours, use `bayou:lf-acoustic-baselines`. `ldeq-eric-emissions sources` gives the candidate sources and their stack heights.
+For archived infrasound and seismic spectra for the same hours, use `bayou-lab:lf-acoustic-baselines` (bayou-lab plugin, if installed). `ldeq-eric-emissions sources` gives the candidate sources and their stack heights.
 
 **Present this as a screening indicator, not a propagation model.** Give:
 - the source and its distance and time offset from the hour of interest;

@@ -1,0 +1,235 @@
+[
+ {
+  "file": "2025_BPT_PM_results_newHIF.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/2025_BPT_PM_results_newHIF.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 77933,
+  "sha256": "0e06b66a1b481fee0908296c1dbe4c5e7de9f82005d7fef09ce562cd0b7d84a3"
+ },
+ {
+  "file": "2025_BPT_O3_results_newHIF.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/2025_BPT_O3_results_newHIF.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 58160,
+  "sha256": "6859598161a2c33fd7b557ec9b7c414b95df74a51dcc9304f9de47b9823ae88b"
+ },
+ {
+  "file": "2025_BPT_PM_results_newHIF_eaf.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/2025_BPT_PM_results_newHIF_eaf.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 25941,
+  "sha256": "67b4c54885655697770a91712a012b2b81786365947c1618fc1095467686f0d2"
+ },
+ {
+  "file": "2025_BPT_O3_results_newHIF_eaf.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/2025_BPT_O3_results_newHIF_eaf.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 25692,
+  "sha256": "b4468bd8858efe2ad8b060f58823ebc63376099932aa3e03290b11c48bbd7bca"
+ },
+ {
+  "file": "BPT_PM_results_EGU_2025.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/BPT_PM_results_EGU_2025.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 51603,
+  "sha256": "957762656e8796e127e332ce8ec738de005802cbfb7a10d84be2f4a88d4c8cbd",
+  "status": "corrupt as served (not a readable zip); no values taken"
+ },
+ {
+  "file": "BPT_O3MDA8_results_EGU_2025.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/BPT_O3MDA8_results_EGU_2025.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 32462,
+  "sha256": "047d1a783d1b7652fdcfae024d73b729b4843cc8f9d21b1ef46170cfe64fc0ed"
+ },
+ {
+  "file": "2025_bpt_pm_incidence_results_newhif_wegu.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/BPTs/archives/2023%20BPTs/2025_bpt_pm_incidence_results_newhif_wegu.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 470087,
+  "sha256": "951a477b00c5a1c7552bf3c5d99d155a5ad8c3fcc744068dc2c8f7c50ac96b66"
+ },
+ {
+  "file": "2025_bpt_o3_incidence_results_newhif_wegu.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/BPTs/archives/2023%20BPTs/2025_bpt_o3_incidence_results_newhif_wegu.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 116363,
+  "sha256": "8b935afc69059c28e74f0d0840398274c03ef4658c120fcfcf46d8e89e9a0208"
+ },
+ {
+  "file": "2030_BPT_PM_results_newHIF.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/2030_BPT_PM_results_newHIF.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 72672,
+  "sha256": "fff43ea71c7c91ffd8767801dcf76ad7af87cf6e785feb519a5c15566f5d430b"
+ },
+ {
+  "file": "2030_BPT_O3_results_newHIF.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/2030_BPT_O3_results_newHIF.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 58701,
+  "sha256": "b7a9daf7c5234f07906bf5db3d6c0d54aa5cf42cc660d228ebe5b382f48b0c64"
+ },
+ {
+  "file": "2030_BPT_PM_results_newHIF_eaf.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/2030_BPT_PM_results_newHIF_eaf.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 21046,
+  "sha256": "8ae736d447f1a5e49e2bf28f4da71610df6519c9aa04ba56e4b8892456605353"
+ },
+ {
+  "file": "2030_BPT_O3_results_newHIF_eaf.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/2030_BPT_O3_results_newHIF_eaf.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 25693,
+  "sha256": "61130d314a813a912e7c594b20658907ebb3687f52286ee7c6f9dc12a2e498ab"
+ },
+ {
+  "file": "BPT_PM_results_EGU_2030.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/BPT_PM_results_EGU_2030.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 50742,
+  "sha256": "9f216ef7c2ee1abc85f917eb32a9eba22fc6287812ea542f31cf3ca82264825a"
+ },
+ {
+  "file": "BPT_O3MDA8_results_EGU_2030.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/BPT_O3MDA8_results_EGU_2030.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 32492,
+  "sha256": "bada728c82b0ee33e7a244ddee56ad8d99f6016c498f88f0f271fc1bef93c9a1"
+ },
+ {
+  "file": "2030_bpt_pm_incidence_results_newhif_wegu.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/BPTs/archives/2023%20BPTs/2030_bpt_pm_incidence_results_newhif_wegu.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 469701,
+  "sha256": "8f9a1e0a4abb1514d16a18a963cd9f27087ca970512aa0a329226f88b6caa81d"
+ },
+ {
+  "file": "2030_bpt_o3_incidence_results_newhif_wegu.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/BPTs/archives/2023%20BPTs/2030_bpt_o3_incidence_results_newhif_wegu.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 116378,
+  "sha256": "075669fceff6ae02ccc1d3aeff78dd7b1800791b678a6f3b40fa62be3d2b0559"
+ },
+ {
+  "file": "2035_BPT_PM_results_newHIF.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/2035_BPT_PM_results_newHIF.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 72741,
+  "sha256": "05c18a675290b399dd8290f9b107609a17b4567a48a20f358c92f24dfc88f133"
+ },
+ {
+  "file": "2035_BPT_O3_results_newHIF.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/2035_BPT_O3_results_newHIF.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 58186,
+  "sha256": "a8a2fb33d7964272831fdc2de49358e3f62266d31494a44a939cd89d613b379c"
+ },
+ {
+  "file": "2035_BPT_PM_results_newHIF_eaf.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/2035_BPT_PM_results_newHIF_eaf.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 26229,
+  "sha256": "a138daa0c9ede5e419154ebf17efb3da2871dfe5884677ae0767f8388d3cc65c"
+ },
+ {
+  "file": "2035_BPT_O3_results_newHIF_eaf.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/2035_BPT_O3_results_newHIF_eaf.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 25697,
+  "sha256": "8225230a906d22b32fc68af4703d825d4777b23343a65d7fb966ab171dae6b56"
+ },
+ {
+  "file": "BPT_PM_results_EGU_2035.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/BPT_PM_results_EGU_2035.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 50798,
+  "sha256": "590f5f397f4590478672c3d7c5309bf193869ca054a4765aca231b206bd036b1"
+ },
+ {
+  "file": "BPT_O3MDA8_results_EGU_2035.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/BPT_O3MDA8_results_EGU_2035.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 32464,
+  "sha256": "26f6e8f7575ca4f271353257b3491f335bb2ad7b720fd68863f53e324718d009"
+ },
+ {
+  "file": "2035_bpt_pm_incidence_results_newhif_wegu.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/BPTs/archives/2023%20BPTs/2035_bpt_pm_incidence_results_newhif_wegu.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 469219,
+  "sha256": "0c05f6d3293b5fe9fec9c99b0cc3adaa6805355c5c4c464c4040cee64f61a405"
+ },
+ {
+  "file": "2035_bpt_o3_incidence_results_newhif_wegu.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/BPTs/archives/2023%20BPTs/2035_bpt_o3_incidence_results_newhif_wegu.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 116396,
+  "sha256": "ccd3124e07899de30acc19cc5606edb81dfd0f66ae937c2f31d20247b26f4ebf"
+ },
+ {
+  "file": "2040_BPT_PM_results_newHIF.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/2040_BPT_PM_results_newHIF.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 72677,
+  "sha256": "8708d8430bc8c0de4ff3126518048338db65036fd3638b785c35b8e960836e67"
+ },
+ {
+  "file": "2040_BPT_O3_results_newHIF.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/2040_BPT_O3_results_newHIF.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 58038,
+  "sha256": "d3f3333ca7c98fc034a5bcbf21fb5f3a3b2217b64cf80e7a71daa32c4569c67e"
+ },
+ {
+  "file": "2040_BPT_PM_results_newHIF_eaf.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/2040_BPT_PM_results_newHIF_eaf.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 26223,
+  "sha256": "457aff3bf0a3aca62649d5939cc98ce90b2c726b17cca563135c8720aa2723cf"
+ },
+ {
+  "file": "2040_BPT_O3_results_newHIF_eaf.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/2040_BPT_O3_results_newHIF_eaf.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 20615,
+  "sha256": "5d1be9f543027901952da5720da489ce8cdd0ae5c6eb761444cfe82fa6f7dfa0"
+ },
+ {
+  "file": "BPT_PM_results_EGU_2040.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/BPT_PM_results_EGU_2040.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 50795,
+  "sha256": "9af36ecd22b72802c6f140134d126d7914a79d39192a86a0e9c6b4e5e3248931"
+ },
+ {
+  "file": "BPT_O3MDA8_results_EGU_2040.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/bpts/archives/2024%20bpts/BPT_O3MDA8_results_EGU_2040.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 32482,
+  "sha256": "9964e323214571988b73850900b0a4ea7083654ed06705d8983e2e5faac2e7cb",
+  "status": "corrupt as served (not a readable zip); no values taken"
+ },
+ {
+  "file": "2040_bpt_pm_incidence_results_newhif_wegu.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/BPTs/archives/2023%20BPTs/2040_bpt_pm_incidence_results_newhif_wegu.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 469158,
+  "sha256": "7dddf91586ffd11d00d027c32714105eb43873da40870b26140c2e6c1367af8d"
+ },
+ {
+  "file": "2040_bpt_o3_incidence_results_newhif_wegu.xlsx",
+  "url": "https://gaftp.epa.gov/benmap/BPTs/archives/2023%20BPTs/2040_bpt_o3_incidence_results_newhif_wegu.xlsx",
+  "retrieved": "2026-11-21",
+  "bytes": 116408,
+  "sha256": "22c6ae36a93d0434c6e1503cef9d3fa9c86ee9090077a84b199ef2f6dd61ca14"
+ },
+ {
+  "file": "epa_scghg_2023_report_final.pdf",
+  "url": "https://www.epa.gov/system/files/documents/2023-12/epa_scghg_2023_report_final.pdf",
+  "retrieved": "2026-11-21",
+  "bytes": 9236569,
+  "sha256": "3b4e653e745d5f4136a773f19444841e94861d7605f520c944e34e393ebac430"
+ }
+]

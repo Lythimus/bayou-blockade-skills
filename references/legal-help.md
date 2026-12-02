@@ -1,3 +1,9 @@
+---
+metadata:
+  freshness-cadence: "annual"
+  freshness-watch: "each organization's public page and intake route"
+---
+
 # Legal help for a Louisiana permit fight
 
 Read this when a deadline from `bayou:decision-clock` is close, when `public-comment --handoff` builds

@@ -3,6 +3,10 @@ name: csb-nrc-hazmat
 description: Federal chemical-incident records for a facility, company, parish or radius — U.S. Coast Guard National Response Center (NRC) spill and release reports from the yearly FOIA workbooks (1990 to date; material, amount, medium, injuries, evacuations, the caller's narrative, state agency report number), U.S. Chemical Safety Board investigations (findings, final reports, every recommendation with its recipient and open/closed status), and the CSB Accidental Release Events list under 40 CFR Part 1604 (2020 on; fatality, serious injury or $1M+ damage, with incident-report PDFs). Use to build a documented release history against "no significant risk" claims, count and characterize a facility's releases over time, check CSB recommendation follow-through, and compare federal release reports with a facility's self-reported RMP accident history (epa-rmp-lookup). NRC here is the National Response Center, not the Nuclear Regulatory Commission.
 argument-hint: nrc --state LA --county "<parish>" [--company "A|B"] [--years 2021-2026] | nrc-report <SEQNOS> | nrc-summary ... | csb-investigations --state LA | csb-detail <slug> | csb-releases --state Louisiana | health
 allowed-tools: Bash, Read, AskUserQuestion, WebFetch
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "NRC FOIA workbook URLs and sheet layout; CSB investigations and recommendations pages; 40 CFR 1604 event list"
+  freshness-sources: "NRC yearly FOIA workbook | annual | current-year workbook | 2027-01"
 ---
 
 # CSB and National Response Center incident records

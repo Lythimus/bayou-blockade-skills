@@ -1,3 +1,10 @@
+---
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "agency hotlines, filing URLs and agency structure (DENR/DCE reorganization)"
+  freshness-sources: "La. R.S. (acts of each regular session) | session | 2026 RS | 2027-08-01"
+---
+
 # Complaint routing for Louisiana incidents
 
 Read this before drafting a complaint about something a resident saw, smelled, heard or photographed,
@@ -50,6 +57,18 @@ Rules:
   complaint" is required. Up to **five attachments, 3 MB each**.
 - **Anonymous complaints go by phone:** SPOC **225-219-3640**, Monday–Friday 8:00 AM–4:30 PM. The SPOC
   page also lists 225-342-1234, and says that after hours callers should leave a voicemail.
+- **Also:** email SPOC@la.gov. LDEQ's complaint policy refers agriculture, drinking-water and indoor-air
+  complaints to other agencies, and criminal concerns go on a separate Criminal Investigation Division
+  form (read 2026-11-03).
+- **A named complaint can become public with the filer's details.** LDEQ posts the incident file to
+  EDMS, which anyone can search. One online complaint's file, checked 2026-11-03, reproduced the form
+  with the complainant's name, phone, mailing address and email, unredacted. Tell the filer this before
+  their details go into a draft, and let them choose; the way around it is an anonymous call to SPOC.
+- **Numbers.** The online form returns a confirmation number (`OC####`). The incident gets its own
+  tracking number (`T-######`), which is the one that labels the file in EDMS, so ask for it.
+- **Timing, one filing (file checked 2026-11-03):** filed online on a Saturday night, an email from the regional
+  office on the Monday, and the file in EDMS about eight weeks later. A single experience, not LDEQ's
+  stated timeline.
 - **Phone versus form for odor.** LAC 33:III.2901.D bars an odorous discharge that causes "a perceived
   odor intensity of six or greater on the specified eight point butanol scale when determined by the
   department's test method (Method 41)". Method 41 (2901.G) is a bag sample of the air, judged by an
@@ -59,6 +78,11 @@ Rules:
   points under 2301.D.3 (2901.E). LAC 33:III.111 also defines "public nuisance" as a condition of the
   ambient air beyond the property line "offensive to the senses", and permits and variances may not
   authorize a nuisance (§303.C, §537 general conditions).
+- **Smoke and flares** (LAC 33:III, read 2026-11-03): §1101, smoke not darker than 20% average opacity,
+  except one six-minute period in any 60 minutes; §1105, flare smoke not over 20% opacity for a combined
+  6 hours in any 10 consecutive days (no rule was found limiting how long a flare may burn); §1106,
+  opacity is read by Reference Method 9. Like Method 41, these are regulators' tests. A resident can't
+  establish them by eye, so a draft records what was seen and never says a standard was broken.
 - **What happens next.** The Surveillance Division says it "reviews non-emergency incidents and
   complaints that come through the agency's Single Point of Contact (SPOC) system", assigns each to
   regional staff, and investigates on site or off site. "Once finalized, a report is stored in LDEQ's
@@ -67,10 +91,13 @@ Rules:
 - **Finding the record.** EDMS files complaint and release incidents under one tracking-number series,
   written `T-230586`, `T 230586`, `T230586`, or "Spill or Complaint #: T192267". They sit under the
   functions `Incidents - Non-Emergency`, `Incidents - Emergency` and `Single Point of Contact (SPOC)`.
-  A statewide search with no AI works (45 non-emergency documents for 2026-09-01..03), so a complaint
-  can be found by its number even when the facility's AI is unknown: `incident-log followup
-  --incident T-NNNNNN`. Whether the online form gives the citizen a T-number at submission, and which
-  AI the finished investigation is indexed under, are not established (V41, V42).
+  EDMS's keyword filter has no effect, so the number can't be typed into a search. List documents
+  instead and read their descriptions for it: statewide by function and date with no AI (45
+  non-emergency documents for 2026-09-01..03), or by the source facility's AI and the incident date.
+  `incident-log followup --incident T-NNNNNN` does the statewide listing and matches every spelling.
+  Every finished complaint file seen so far was indexed under the source facility's AIs, not the
+  complainant's location (V42). Downloading a document means passing a reCAPTCHA, which the person
+  does themselves.
 
 ### National Response Center (NRC)
 
@@ -138,16 +165,18 @@ Rules:
 
 - Noise, nuisance, drainage, unpermitted local construction, and work against a parish permit or
   zoning condition. Find the parish's code-enforcement, permits or council-district contact on its own
-  site; no parish channel was checked for this file. For St. Charles Parish, `scp-civics:scp-ordinances`
-  finds the code sections (noise, nuisance, zoning) to cite, and `scp-civics:scp-government` lists the
-  offices.
+  site; no parish channel was checked for this file. For St. Charles Parish, the companion plugin holds
+  the parish side: `scp-civics:scp-facilities` has the parish call table (the 24/7 Emergency Operations
+  Center, which takes odor reports at any hour, the recorded public line, Waterford 3, company community
+  lines) and the parish roster of registered sites, `scp-civics:scp-ordinances` finds the code sections
+  (noise, nuisance, zoning) to cite, and `scp-civics:scp-government` lists the offices.
 - **Record later:** a public-records request under R.S. 44 (`bayou:la-public-records-request`).
 
 ## Follow-up: where each record appears
 
 | Body | What the filer gets | Where the agency's record turns up | Tool |
 |---|---|---|---|
-| LDEQ | Not established for the online form (V41); phone callers can ask for the incident number | EDMS, under the incident's T-number, once the report is final | `incident-log followup --incident T-NNNNNN`; `ldeq-edms-search` |
+| LDEQ | Online form: an `OC####` confirmation, not the T-number (V41); ask for the T-number by phone or reply | EDMS, under the incident's T-number, once the report is final | `incident-log followup --incident T-NNNNNN`; `ldeq-edms-search` |
 | NRC | Report number on the call | Yearly FOIA workbook | `csb-nrc-hazmat nrc`, `nrc-report` |
 | Corps MVN | RRS confirmation | FOIA; ORM-Public if an after-the-fact permit follows | `usace-408-permits` |
 | OCM | Follow-up if requested on the form | Status reports (after-the-fact CUPs); records request | `la-coastal-use-permits` |
@@ -156,12 +185,13 @@ Rules:
 
 ## Open
 
-- V41: whether LDEQ's online complaint form gives the filer a T-number at submission. Testing it needs
-  a real complaint.
+- V41: one online filing (file checked 2026-11-03) returned an `OC####` confirmation, and the T-number came later.
+  Whether that always holds rests on one filing.
 - V42: which AI a finished complaint investigation is indexed under (the facility, the complainant's
-  location, or none). The two complaint records seen at AI 1406 were indexed there, and a January 2026
+  location, or none). The two complaint records seen at AI 1406 were indexed there, a January 2026
   citizen complaint about Shell Norco (T-227223, EDMS 15127553) is indexed under the facility's AIs 4384 and
-  26336. Three cases, all under the facility; not yet a rule.
+  26336, and a 2026 online complaint's file (checked 2026-11-03) was indexed under the source's AIs. Four cases, all
+  under the facility; not yet a rule.
 - V43: the exact MVN/MVK parish split for regulatory enforcement.
 - Legal risk while documenting (trespass, drones over facilities): see `references/organizer-legal-risk.md`
   once it exists (roadmap S5). Until then: photograph from public places or with the property owner's

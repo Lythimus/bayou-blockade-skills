@@ -3,6 +3,9 @@ name: environmental-data-audit
 description: Assess whether existing environmental datasets, agency documents, or research outputs support a specific claim or research question. Use when an audit is requested or a material data limitation could change a finding; routine lookups do not require an audit.
 argument-hint: <files-or-URLs...> [claim or research question]
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion, Skill, WebSearch, WebFetch
+metadata:
+  freshness-cadence: "annual"
+  freshness-watch: "LAC 33:III.919 and Chapter 51 reporting thresholds; the dataset coverage notes it lists"
 ---
 
 # bayou:environmental-data-audit — evidence fit for a claim
@@ -101,10 +104,12 @@ Use these elements, combining them into a short paragraph when the evidence is s
   how each affects the claim. If none is identified within scope, say so briefly.
 - **Defensible wording:** a usable sentence that stays within the evidence.
 - **Targeted next steps:** only the retrieval, clarification, or recalculation needed to
-  resolve material uncertainty; no extra research list when none is needed.
+  resolve material uncertainty; no extra research list when none is needed. If the project
+  keeps an `OPEN.md` ([project layout](../../references/project-layout.md)), offer to add each step
+  there with `bayou:project add`, so it is not lost in the audit file.
 
 Include provenance compactly beside the evidence or in a small source table. Return the
-assessment in the conversation by default. In an established case directory, also save
+assessment in the conversation by default. In an established case directory (a project root holding `PROJECT.md`), also save
 `environmental-data-audit.md` alongside its research outputs (for example, in `verification/`
 when that is where the findings live), and report the path. Inspect any existing audit
 before writing: update it only for the same question and scope; otherwise use a descriptive

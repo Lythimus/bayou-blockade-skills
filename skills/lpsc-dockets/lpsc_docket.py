@@ -9,7 +9,8 @@ endpoint answers a plain POST, and ViewFile serves the PDFs directly.
   lpsc_docket.py download 32689 --out DIR [--match REGEX] [--public] [--yes]
   lpsc_docket.py grep DIR REGEX [REGEX ...]        # pdftotext each PDF once, print hits by file
 
-`--public` drops files whose names say confidential, under seal or highly sensitive.
+`--public` drops files whose names say confidential, under seal or highly sensitive, but keeps
+files named as a public or redacted version, which usually mention the sealed version too.
 `download` refuses more than 25 files or 100 MB without --yes; filings with exhibits run
 to tens of MB each, so narrow with --match first. Stdlib, plus pdftotext for `grep`.
 """
@@ -19,6 +20,22 @@ import urllib.parse, urllib.request
 BASE = "https://lpscpubvalence.lpsc.louisiana.gov/portal/PSC"
 UA = {"User-Agent": "Mozilla/5.0 (bayou-lpsc-dockets)"}
 SEALED = re.compile(r"confidential|under seal|highly sensitive|HSPM", re.I)
+# A public version's file name usually also describes the sealed version it stands in for:
+# "Public Redacted Version of ... (Confidential Version Filed Under Seal)".
+PUBLIC = re.compile(r"\bpublic\b|\bredacted\b", re.I)
+# Parentheticals that describe a different document than this file:
+# "(Confidential Documents were Filed Previously on 10-30-2024)",
+# "(Attachment B Confidential Filed Under Seal)" on Attachment A's file, or one item of a list,
+# "Exhibits CJL-1, CJL-2 (Confidential Filed Under Seal), CJL-3, and CJL-4".
+ELSEWHERE = re.compile(r"\((?=[^)]*(?:previously|\b(?:attachment|exhibit)\s+[A-Z0-9]))[^)]*\)"
+                       r"|\([^)]*\)(?=\s*,)", re.I)
+
+
+def sealed(name):
+    """True when a file name says the file itself is confidential or under seal."""
+    if PUBLIC.search(name):
+        return False
+    return bool(SEALED.search(ELSEWHERE.sub(" ", name)))
 
 
 def http(url, data=None, headers=None):
@@ -49,7 +66,7 @@ def files(rows, public=False, match=None):
     rx = re.compile(match, re.I) if match else None
     for r in rows:
         for f in r.get("Files") or []:
-            if public and SEALED.search(f["FileName"]):
+            if public and sealed(f["FileName"]):
                 continue
             if rx and not rx.search(f"{r.get('Description','')} {f['FileName']}"):
                 continue
@@ -76,7 +93,7 @@ def cmd_docs(a):
     rx = re.compile(a.grep, re.I) if a.grep else None
     n = 0
     for r in rows:
-        fl = [f for f in r.get("Files") or [] if not (a.public and SEALED.search(f["FileName"]))]
+        fl = [f for f in r.get("Files") or [] if not (a.public and sealed(f["FileName"]))]
         text = f"{r.get('Description','')} {' '.join(f['FileName'] for f in fl)}"
         if rx and not rx.search(text):
             continue

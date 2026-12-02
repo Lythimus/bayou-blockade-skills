@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<title>{{kind}}</title>
+<style>
+  /* Plain, high-contrast and deliberately unlike a parish or agency legal notice:
+     no seal, no boxed "NOTICE" header, no serif legal type. */
+  @page { size: {{page}}; margin: 0.45in; }
+  :root { --ink: #111; --accent: #0b5d4b; --muted: #555; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink); }
+  body { font-family: "Helvetica Neue", Arial, "Noto Sans", sans-serif; line-height: 1.3;
+         display: flex; flex-direction: column; min-height: calc(var(--h) - 0.9in); }
+  .flyer { --h: 11in; font-size: 17pt; }
+  .door-hanger { --h: 11in; font-size: 13pt; padding-top: 2.1in; position: relative; }
+  .church-bulletin { --h: 8.5in; font-size: 11.5pt; }
+  h1 { font-size: 2.1em; line-height: 1.05; margin: 0 0 0.35em; color: var(--accent); letter-spacing: -0.01em; }
+  .door-hanger h1 { font-size: 1.7em; }
+  h2 { font-size: 1.3em; margin: 0.6em 0 0.2em; }
+  p { margin: 0 0 0.6em; }
+  strong { font-weight: 800; }
+  ul { margin: 0 0 0.6em 1.1em; padding: 0; }
+  main { flex: 1; }
+  .sources { font-size: 7.5pt; color: var(--muted); border-top: 1px solid #ccc; padding-top: 0.4em; margin-top: 0.6em; }
+  .draft { font: 700 9pt/1.2 "Helvetica Neue", Arial, sans-serif; color: #a00; border: 2px solid #a00;
+           padding: 0.3em 0.5em; margin-bottom: 0.6em; text-align: center; }
+  /* Knob-hole cut guide: a 1.5 in circle with a slit to the edge, the common door-hanger die. */
+  .door-hanger::before { content: ""; position: absolute; top: 0.35in; left: 50%; width: 1.5in; height: 1.5in;
+           margin-left: -0.75in; border: 1px dashed #999; border-radius: 50%; }
+  .door-hanger::after { content: ""; position: absolute; top: 0; left: 50%; height: 0.35in; border-left: 1px dashed #999; }
+</style>
+</head>
+<body class="{{kind}}">
+{{draft}}
+<main>
+{{body}}
+</main>
+{{sources}}
+</body>
+</html>

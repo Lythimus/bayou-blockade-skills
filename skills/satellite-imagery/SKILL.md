@@ -2,6 +2,9 @@
 name: satellite-imagery
 description: Fetch a free satellite image of a place on a given date, auto-selecting the best free source (NASA GIBS, EOX Sentinel-2 cloudless, AWS Earth Search Sentinel-2/Landsat, Copernicus Data Space, or 0.3–1 m NAIP aerial photos via Planetary Computer) by date specificity, resolution, and true-color vs. thermal/fire need
 allowed-tools: Bash, AskUserQuestion, Read
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "GIBS layers; EOX cloudless tiles; Planetary Computer STAC; Copernicus Data Space auth"
 ---
 
 # Satellite Imagery Lookup
@@ -241,7 +244,7 @@ curl -s -o sat_naip_2023-05-03.png \
 For a change check, render the same bbox from two or three frames and compare them side by side.
 
 - **Not AWS Earth Search for the pixels.** Earth Search's `naip` collection lists the same frames, but its assets are `s3://naip-analytic/...` in a requester-pays bucket, which needs AWS credentials and bills the caller. Use it only to list dates if Planetary Computer is down.
-- **USDA's own image service** (`gis.apfo.usda.gov/arcgis/rest/services/NAIP/...`) did not respond on 2026-11-01 (tested from behind a corporate VPN, so it may work elsewhere).
+- **USDA's own image service** (`gis.apfo.usda.gov/arcgis/rest/services/NAIP/...`) did not respond on 2026-11-01 (tested from one network only, so it may work elsewhere).
 - **Caveats to state:** NAIP shows one day every two to three years, so "bare in 2023" says nothing about 2026. A frame near a tile edge may not cover the whole box; if the crop shows a blank wedge, take the adjacent quarter-quad's item from the search. Frames are orthorectified but not survey-grade; don't measure acreage from them to better than a few percent.
 
 ## Step 4: View and report
@@ -274,6 +277,11 @@ if sz < 2000: print('  -> likely empty/error tile; try +/-1 day, another sensor,
 Recovery order: nudge `TIME` ±1–3 days → switch sensor (VIIRS↔MODIS, SNPP↔NOAA20) → widen the BBOX → for 10 m, widen the STAC date window / raise the cloud threshold. If GIBS returns an XML `ServiceException` instead of an image, the file will be small and start with `<?xml` — open it to read the error.
 
 ## Notes & limits
+
+- This is the plugin's answer to "can someone fly a drone over it?": no. Louisiana's drone and
+  critical-infrastructure statutes (R.S. 14:61(A)(5), 14:337) are summarized in
+  [organizer-legal-risk](../../references/organizer-legal-risk.md). Satellite and NAIP imagery are public and carry none of that risk. Credit the source
+  (NASA GIBS, Copernicus Sentinel, USDA NAIP) when an image is published.
 
 - All endpoints are public, shared government/community services — be polite, avoid batch hammering, retry 5xx with backoff.
 - GIBS is best for **date-exact regional context** and **thermal/fire**; EOX for **clean 10 m backdrops**; Sentinel-2/Landsat (STAC + Copernicus) for **10 m detail on a specific date**.

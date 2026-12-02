@@ -3,6 +3,9 @@ name: la-court-opinions
 description: Louisiana state appellate case law. Searches Louisiana Supreme Court and Court of Appeal opinions (First Circuit first, since LDEQ permit appeals from the 19th JDC go there), downloads opinions and reads the decision date, disposition, panel, and rehearing actions, finds the page a pin cite points to, and verifies a citation — reporter cite, court, date, docket, LASC writ history, citing opinions — reporting found / conflicting / not found with the coverage gaps stated. Also lists LDEQ/DCE/DENR matters on the Division of Administrative Law hearing docket and searches DAL's Ethics decisions. Use before citing any Louisiana case in a comment, to find appeals of an LDEQ permit, or to check what happened to a permit challenge on appeal.
 argument-hint: <party or case name> | verify-cite "<citation>" | --docket <2023 CA 0578>
 allowed-tools: Bash, Read, WebFetch, WebSearch, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "lasc.org opinion pages; First Circuit CivicLive site; CourtListener API; DAL docket and Ethics decisions"
 ---
 
 # Louisiana court opinions

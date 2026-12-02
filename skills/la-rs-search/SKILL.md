@@ -2,6 +2,10 @@
 name: la-rs-search
 description: Look up Louisiana Revised Statutes text by R.S. number (e.g., R.S. 30:2020) or search for statutory language by keyword
 allowed-tools: Bash, WebSearch, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "legis.la.gov Law.aspx lookup and search"
+  freshness-sources: "La. R.S. (acts of each regular session) | session | 2026 RS | 2027-08-01"
 ---
 
 # Louisiana Revised Statutes Search

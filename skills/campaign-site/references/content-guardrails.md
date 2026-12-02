@@ -16,6 +16,16 @@ name the line that fails.
       quoted with that framing and the document named.
 - [ ] Unknowns are stated as questions, not as accusations.
 
+## Editorial
+- [ ] The spine is one sentence and a neighbor could repeat it.
+- [ ] Visible body text is within budget (about 800 words, 900 at most) and every visible
+      section serves the ask.
+- [ ] Any number from a document that may be superseded carries its date, and the spine
+      doesn't depend on it.
+- [ ] Read only the h2s and `<summary>` lines: the argument is intact, and no summary is a
+      generic label.
+- [ ] The date, place, ask and one point to make are visible with every block closed.
+
 ## Dates and action
 - [ ] The action's date, time and place match the posted agenda or legal notice. If they
       don't exist yet, `date_confirmed` is `false` and the page says "expected".

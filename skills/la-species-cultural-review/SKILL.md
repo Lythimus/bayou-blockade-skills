@@ -2,6 +2,10 @@
 name: la-species-cultural-review
 description: Check Louisiana rare/threatened/endangered species tracking lists, draft an LDWF Wildlife Diversity project-review request, list the federally listed species NMFS and FWS map at a point (Section 7 consultation areas, IPaC, critical habitat), find surveyed colonial waterbird nesting colonies near a coastal site with nest counts and aerial imagery (Gulfwide Avian Colony Monitoring), list the Essential Fish Habitat (species, life stage, fishery council) and National Wetlands Inventory wetlands (Cowardin codes, and the date of the imagery they were mapped from) at and around a point for Magnuson-Stevens EFH consultation and Section 404 or coastal use review, screen the National Register and National Historic Landmarks near a site, list the tribes with a Section 106 interest in the parish, and take the Section 106 route for a federal undertaking (lead agency, draft consulting-party and ACHP requests) — the NEPA/ESA/Section 106 review bundle
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "LDWF tracking list and project-review contacts; NPS NRHP/NHL services; ACHP pages; heron-colony data"
+  freshness-sources: "LDWF Rare Species and Natural Communities Tracking List | irregular | 2022 | -"
 ---
 
 # Louisiana Species & Cultural Resource Review

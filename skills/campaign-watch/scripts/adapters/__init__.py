@@ -1,8 +1,8 @@
 """Source registry. Each entry is a module (or namespace) with NAME, NEEDS, COMPLETE,
 REPLAYABLE, SUMMARY and fetch(cfg, since, until); see SKILL.md, "Adding a source"."""
-from . import edms, ldeq_ai, itep, sbc, led, parish_agendas, miso, issuers, ocm, titlev
+from . import edms, ldeq_ai, itep, sbc, led, parish_agendas, miso, issuers, ocm, titlev, legislature
 
-ALL = [edms, titlev, ldeq_ai, itep, sbc, parish_agendas, ocm, miso] + list(issuers.SOURCES) + list(led.SOURCES)
+ALL = [edms, titlev, ldeq_ai, itep, sbc, parish_agendas, ocm, miso, legislature] + list(issuers.SOURCES) + list(led.SOURCES)
 BY_NAME = {m.NAME: m for m in ALL}
 
 

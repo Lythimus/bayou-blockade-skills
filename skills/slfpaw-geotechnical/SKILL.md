@@ -2,6 +2,9 @@
 name: slfpaw-geotechnical
 description: Search SLFPA-W geotechnical records (soil borings, cross-sections, piezometers, site visit reports) for the New Orleans West Bank levee system via the USACE National Levee Database
 allowed-tools: Bash, WebFetch, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "SLFPA-W records pages; USACE levee data services"
 ---
 
 # SLFPA-W Geotechnical Records Search

@@ -1,7 +1,11 @@
 ---
 name: decision-clock
-description: Deadlines that start when a decision issues — the 30-day LDEQ appeal to the 19th JDC (with the EDMS evidence of when LDEQ mailed the notice), the 60-day Title V petition to EPA (from EPA's Louisiana review timeline), coastal use permit reconsideration and review, Office of Conservation orders, Open Meetings, board of adjustment, public-trust bond and FERC clocks. Gives a file-by date with its authority and trigger, the later dates counsel might argue as fallbacks, and says plainly when no period is established. Use the moment a final permit, order or vote is expected or has issued, when asked "how long do we have to appeal", to find which Louisiana Title V petition windows are open now, or to backtest a deadline on a past fight.
+description: Deadlines that start when a decision issues — the 30-day LDEQ appeal to the 19th JDC (with the EDMS evidence of when LDEQ mailed the notice), the 60-day Title V petition to EPA (from EPA's Louisiana review timeline), coastal use permit reconsideration and review, Office of Conservation orders, Open Meetings, board of adjustment, public-trust bond and FERC clocks, and the citizen-enforcement clocks (60- and 30-day notice waiting periods printed as NOT BEFORE, the CWA 309(g)(6) 120-day window, the 45-day LDEQ settlement comment period, the five-year penalty limit), and the last day to reach an export-credit agency before it may act on a Category A project (ESIA date + 30). Gives a file-by date with its authority and trigger, the later dates counsel might argue as fallbacks, and says plainly when no period is established. Use the moment a final permit, order or vote is expected or has issued, when asked "how long do we have to appeal", to find which Louisiana Title V petition windows are open now, or to backtest a deadline on a past fight.
 allowed-tools: Bash, Read
+metadata:
+  freshness-cadence: "annual"
+  freshness-watch: "EPA Louisiana Title V timeline table; EDMS mailing-evidence document types; appeal and petition periods in statute and rule"
+  freshness-sources: "La. legal holidays (R.S. 1:55) | session | 2026 RS | 2027-08-01"
 ---
 
 # Decision clock
@@ -48,6 +52,21 @@ python3 $CLOCK titlev --upcoming                       # every Louisiana Title V
 | `ferc-rehearing` / `ferc-review` | 30 / 60 | order / order on rehearing | 15 U.S.C. 717r |
 | `rezoning`, `plat` | — | no statutory deadline found | see `postures/land-use.md` |
 | `usace-404`, `class-vi` | — | not researched / open (V32) | — |
+| `caa-304-notice` / `cwa-505-notice` | **not before** 60 | notice given (postmark date if mailed) | 42 U.S.C. 7604(b)(1)(A); 33 U.S.C. 1365(b)(1)(A); 40 C.F.R. 54.2(d), 135.2(c) |
+| `state-citizen-notice` | **not before** 30 | return-receipt date of the certified notice | R.S. 30:2026(B)(1) |
+| `caa-304-epa-duty` | **not before** 60 | notice to the Administrator | 42 U.S.C. 7604(a)(2), (b)(2) |
+| `cwa-309g6-120` | 119 | the CWA notice date: file "before the 120th day" | 33 U.S.C. 1319(g)(6)(B)(ii) |
+| `ldeq-settlement-comment` | 45 | "Date To AG" on LDEQ's settlements page | R.S. 30:2050.7(B) |
+| `doj-consent-decree` | — | Federal Register notice of lodging: take its date, don't compute | 28 C.F.R. 50.7 |
+| `penalty-limitations` | 5 years | the violation | 28 U.S.C. 2462 |
+| `eca-category-a-30` | 29 | the **ESIA availability date** on EXIM's pending table (not the posting date); the agency may act from day 30 | EXIM Procedures (rev. 2025-04-08) ¶9; OECD Common Approaches ¶38–39 |
+
+**Waiting periods are not deadlines.** The four "not before" rules give the earliest day a citizen suit
+may be filed. The tool prints `NOT BEFORE`, never `FILE BY`, and moves the date only *later*, to the next
+day that isn't a weekend (federal) or Louisiana legal holiday (state). Filing a day early means dismissal
+(*Hallstrom*, 493 U.S. at 31, 33). For a CWA notice, run both `cwa-505-notice` and `cwa-309g6-120` from
+the same notice date: the suit goes in after the first and on or before the second. The ledger and the
+notice draft come from `bayou:violation-ledger`.
 
 ## How dates are counted
 

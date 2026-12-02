@@ -3,6 +3,8 @@ name: ocr-validate
 description: Cheap, mechanical pre-pass over an OCRed permit package — flags unit-conversion mismatches, subtotal errors, implausible values, date inconsistencies, and cross-document identifier disagreements, each pointing at a ready-to-run bayou:ocr-verify command. Use once per package before bayou:permit-analysis's verify pass.
 argument-hint: <work-dir> [--doc <stem>...] [--out verification/OCR-FLAGS.md]
 allowed-tools: Bash, Read
+metadata:
+  freshness-cadence: "evergreen"
 ---
 
 # bayou:ocr-validate — find candidates cheaply, resolve them with ocr-verify

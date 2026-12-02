@@ -3,6 +3,9 @@ name: document-ocr
 description: OCR a folder (or single) scanned/image PDF into searchable .txt with per-line evidence (confidence, cross-reader agreement, table/checkbox structure), for any document source (LDEQ EDMS, USACE, FAA, or elsewhere). Flags the pages that look like tables and offers Azure Document Intelligence on just those pages (or the whole document), producing a readable <stem>.azure.txt with real table rows. Use between downloading raw permit PDFs and running /bayou:permit-analysis, which requires machine-readable text.
 argument-hint: <input-dir-or-pdf> <output-txt-dir> [work-dir] [--backend <name>] [--azure] [--rerender]
 allowed-tools: Bash, Read, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "Azure Document Intelligence API version and model names; Surya/olmOCR/Chandra/MinerU package versions and CLI flags"
 ---
 
 # bayou:document-ocr — bridge raw scanned PDFs to OCRed text + evidence
@@ -43,7 +46,7 @@ Each reader's own raw output also persists, but its location depends on which ba
 — there is no single normalized path for it (an earlier design sketch assumed one; the real layout
 diverged once each backend's actual output turned out to be several files, not one):
 
-- `remote` tier: `$WORK/remote-out/<stem>/` (rsynced down from `holos`, plus `manifest.tsv`
+- `remote` tier: `$WORK/remote-out/<stem>/` (rsynced down from the remote OCR box, plus `manifest.tsv`
   mapping each reader name to its file).
 - `local` tier: `$WORK/mineru/<stem>/<method>/<stem>_middle.json` (+ siblings).
 - `surya-only`: no reader output — the tier ran with none.
@@ -53,7 +56,7 @@ diverged once each backend's actual output turned out to be several files, not o
 
 | `OCR_BACKEND` | Geometry | Readers | `m` | When |
 |---|---|---|---|---|
-| `remote` *(default, via `auto`)* | Surya on `holos` | olmOCR 2 + Chandra 2 | 2 | box probes clean |
+| `remote` *(default, via `auto`)* | Surya on the remote OCR box | olmOCR 2 + Chandra 2 | 2 | box probes clean |
 | `local` | Surya | MinerU 2.5 | 1 | no box; laptop; single doc |
 | `surya-only` | Surya | none | 0 | degenerate — no MinerU installed |
 | `--azure` | *(additive at any tier — see below)* | Document Intelligence | +1 on pages it analyzed | offered for table pages; costs money |
@@ -62,7 +65,7 @@ diverged once each backend's actual output turned out to be several files, not o
 at all, and every contested value falls back to Surya confidence plus a rendered crop
 (`bayou:ocr-verify`). Don't treat it as equivalent to `remote`/`local` when reading its output.
 
-`OCR_BACKEND=auto` (the default) probes `holos` (`lib/probe.sh`) and falls back to `local` with a
+`OCR_BACKEND=auto` (the default) probes the remote OCR box (`lib/probe.sh`) and falls back to `local` with a
 one-line stderr notice if the probe fails. It never switches mid-batch; the chosen backend is
 stamped per-file in `canonical["backend"]`, so a mixed batch stays legible. Force a tier with
 either the `OCR_BACKEND` env var or the equivalent `--backend <name>` CLI flag (`remote` / `local`
@@ -93,10 +96,61 @@ Run the script directly under `run_in_background: true`. **Don't wrap it in `noh
 inside that call.** The Bash call then returns as soon as the wrapper backgrounds itself, and the
 pipeline was observed dying after its first file.
 
-Attach a `Monitor` to the background job's output, watching for `[OCR] done|FAIL|ALL DONE`,
+Attach a `Monitor` to the background job's output, watching for `[OCR] done|FAIL|ALL DONE|chunk|watchdog`,
 `[tables]`, `[maps]` and `Traceback|Error` — each is one stdout line, so Monitor surfaces progress and
 crashes without polling. Each done stem is followed by a `[tables]` line (see "Tables" below) and a `[maps]` line (see "Maps, drawings and graphs" below);
 collect those and act on them once the batch finishes, not one at a time.
+
+**Long documents and memory (`local`, `surya-only`).** `surya_ocr` holds every page it is given in
+memory, at two resolutions, until the run ends (Surya 0.6.13, checked 2026-11-24). Given a
+261-page scan on a 16 GB Mac, it swap-thrashed for hours with an empty log. So the pipeline runs
+Surya in chunks of pages, sized to this machine. At batch start it prints one line:
+
+```
+[OCR] machine: 16 GB RAM, 4.3 GB free, mps, 8 cores -> chunk 4 pp, mem cap 8.0 GB, recognition batch 8, mineru window 4
+```
+
+- **Chunk size and limits.** The chunk size, memory cap and timeouts come from total RAM, the
+  memory free right now, and the accelerator. Each finished chunk's measured peak memory and
+  speed then resize the next one. The measurements are kept in `$WORK/machine.json`, so a later
+  batch starts calibrated.
+- **Progress.** After each chunk the run prints `[OCR] chunk <stem> pages <a>-<b>/<n> (<secs>s)`.
+  A long document shows progress every few minutes instead of going silent.
+- **Watchdog.** Every Surya chunk and MinerU run is stopped if any of these happens:
+  - its whole process tree passes the memory cap;
+  - a Surya chunk prints nothing to its log for 10 minutes (`stalled`). Surya prints a progress
+    tick every few seconds while it works;
+  - it runs past its timeout, a loose backstop of at least 120 s a page, because dense pages
+    take about five times as long as sparse ones;
+  - the OS reports critical memory pressure for 60 s.
+
+  Memory is the tree's footprint as Activity Monitor counts it, which includes what PyTorch
+  holds on the GPU; `ps` RSS leaves that out. Surya's models alone take about 6 GB on an
+  Apple Silicon Mac, so the cap sits above that even when less is free.
+
+  The stop prints `[OCR] watchdog: …` to stderr. A chunk that PyTorch stops with "MPS backend
+  out of memory" (or CUDA's equivalent) counts as a memory stop too. A stopped chunk is retried
+  once at half size.
+  If that also fails, the file gets `[OCR] FAIL <stem>: surya_ocr chunk <a>-<b> (timeout|stalled|memory)`
+  and the batch moves on. Finished chunks are kept, so a re-run resumes mid-document.
+- **Free memory first.** On a 16 GB Mac, quit Docker/OrbStack, VMs and other memory-heavy apps
+  before a long local batch. When too little is free, the run warns and starts at 4-page chunks,
+  which is slow but finishes.
+- **Overrides** (env vars, all optional):
+  - `SURYA_CHUNK_PAGES`: pages per chunk.
+  - `OCR_MAX_MEM_MB`: memory cap.
+  - `SURYA_CHUNK_TIMEOUT` and `MINERU_TIMEOUT`: seconds.
+  - `SURYA_STALL_SECS`: seconds without log output before a chunk counts as stalled (600).
+  - `MINERU_PROCESSING_WINDOW_SIZE`: default 4 at 16 GB or less, 8 at 32 GB or less, 16 above.
+  - `RECOGNITION_BATCH_SIZE`: default 4 under 12 GB, 8 under 24 GB, 16 above, Surya's own on
+    cuda. 16 cost 3.4 GB more than 8 on a 16 GB Mac for 5% more speed.
+  - `OCR_DEVICE`: `cuda`, `mps` or `cpu`, which skips the torch device probe.
+
+**One batch per `WORK_DIR`.** Each batch locks its `WORK_DIR`. A second batch on the same one
+refuses to start with `[OCR] FAIL setup: another OCR batch (pid N) is already using <WORK>` and
+exits 3. Don't start another: check whether pid N is still making progress (its Monitor, `[OCR]
+chunk` lines). Either let it finish, or stop it (below) and re-run. A lock left by a batch that
+was killed with `-9` is detected and taken over automatically.
 
 **Stopping a run.** `ocr-pipeline.sh` `exec`s into `lib/backend-local.sh` (or `lib/backend-remote.sh`), so
 after startup the running process has the backend's name, not `ocr-pipeline.sh`. Send
@@ -107,13 +161,17 @@ pkill -TERM -f 'document-ocr/(ocr-pipeline|lib/backend-(local|remote))\.sh'
 ```
 
 Both scripts trap TERM, INT and HUP and kill their own `conda run` → surya/mineru children
-before exiting. They print `[OCR] stopped by signal` to stderr. Afterwards, confirm nothing
-is left (`pgrep -fl 'surya_ocr|mineru'`). Never use `kill -9` on the batch script: the
+before exiting. They print `[OCR] stopped by signal` to stderr and release the `WORK_DIR` lock.
+Surya chunks that have already finished are kept, so re-running the same command resumes
+mid-document. Afterwards, confirm nothing is left (`pgrep -fl 'surya_ocr|mineru'`). A python
+process swap-thrashing in uninterruptible page-in (state `U` in `ps`) can take minutes to act
+on TERM. The watchdog follows its own TERM with KILL after 10 s, but a stop by signal sends only
+TERM, so wait, then `pgrep` again. Never use `kill -9` on the batch script: the
 trap can't run, and its children are reparented to PID 1 and keep OCRing (and slowing the
-machine) until they finish. A remote-tier job on `holos` is detached on purpose so that it
+machine) until they finish. A remote-tier job on the OCR box is detached on purpose so that it
 can resume, so stopping the local script doesn't stop it.
 
-**Fallback cost.** With `OCR_BACKEND=auto`, an unreachable `holos` costs only one stderr line
+**Fallback cost.** With `OCR_BACKEND=auto`, an unreachable OCR box costs only one stderr line
 (`remote box not available -- falling back to OCR_BACKEND=local`). The run then switches to
 laptop speed. On Apple Silicon, Surya + MinerU took **several minutes per 4-page PDF**, so a
 batch of 18 short PDFs takes over an hour. Before you launch a batch with `auto` while the box
@@ -159,12 +217,10 @@ every intermediate per-file line in a large batch. Reserve an actual response fo
 finishing, a failure that needs a decision (skip vs. retry vs. accept degraded), or a pattern
 worth flagging (e.g. multiple stems failing the same way) — not a running commentary on each tick.
 
-**Remote (`holos`) probe failures.** `OCR_BACKEND=remote` (or `auto` falling through to it) fails
-with one of two distinguishable messages: the OCR box is VPN-gated (hostname doesn't resolve — the
-message tells you to connect the VPN, and separately warns that while that VPN is up,
-`huggingface.co` is unreachable, which only matters for `local`/`surya-only`), or the box is
-reachable but not provisioned (missing tools/weights/server, named explicitly). Neither is a
-reason to guess — follow the message.
+**Remote probe failures.** `OCR_BACKEND=remote` (or `auto` falling through to it) fails
+with one of two distinguishable messages: the OCR box isn't reachable from this network (its
+hostname doesn't resolve), or the box is reachable but not provisioned (missing tools, weights or
+server, named explicitly). Neither is a reason to guess — follow the message.
 
 ## `--rerender` (regenerate `.txt` without re-OCRing)
 

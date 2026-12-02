@@ -3,6 +3,10 @@ name: ldeq-eric-emissions
 description: Louisiana's own emissions inventory (LDEQ ERIC) by AI number — annual certified criteria pollutants (tons) and LAC 33:III Chapter 51 toxic air pollutants (lb) for every reporting facility from 1991 to the latest year, release-point actual emissions with stack parameters, current TEMPO permitted rates by statistical basis, parish totals, and same-NAICS Louisiana peer rankings. Use for a facility's emission history and trend, to rank it against Louisiana peers past NEI 2020, to reconcile state TAP figures against TRI, to cross-check a permit application's EIQ sheets, or to list what is emitted near a home or school.
 argument-hint: facility <AI> | peers <AI> | points <AI> [--permitted] | radius <lat> <lon> --radius-m N --pollutant X | sources <AI> [--receptor lat,lon] | parish "<name>" --pollutant X --year Y | reconcile <AI> --year Y --pollutant X | search "<name>"
 allowed-tools: Bash, Read, WebFetch, WebSearch
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "ERIC report URLs and xlsx layout; TEMPO permitted-rate pages"
+  freshness-sources: "LDEQ ERIC annual inventory | annual | RY2025 | 2027-07"
 ---
 
 # LDEQ ERIC emissions inventory
@@ -92,7 +96,7 @@ E pollutants lead                                      # name, ERIC code, CAS, L
      - 22 fired-heater stacks (F-37 and F-38 share one);
      - 2 incinerators.
 
-   For archived infrasound and seismic spectra near these sources, see `lf-acoustic-baselines`.
+   For archived infrasound and seismic spectra near these sources, see `bayou-lab:lf-acoustic-baselines` (bayou-lab plugin, if installed); its `lf-source-locate` ranks these release points against a bearing arc.
 
 ## What ERIC is, and what it is not
 

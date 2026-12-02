@@ -35,10 +35,28 @@ const path = require('path');
 
 const sessionProfile = require('./lib/session_profile');
 const stealth = require('./lib/stealth');
+const blocks = require('./lib/block');
+const pace = require('./lib/pace');
 
 const LOGIN_URL = 'https://sonlite.dnr.state.la.us/ords/f?p=129:101';
 const AUTH_PROFILE_FILE = path.join(__dirname, '.session', 'auth_profile.json');
 const INSTANCE_RE = /f\?p=\d+:\d+:(\d+):/;
+/** Counts one SONRIS hit against the shared cap, refusing it when the cap is reached. */
+function spend(url) {
+  pace.assertBudget(url);
+  pace.recordRequest(url);
+}
+
+/** Stops the run, and every later SONRIS run, on a block status. */
+function checkBlocked(resp, url) {
+  pace.markDone(url);
+  const status = resp ? resp.status() : 0;
+  if (!blocks.isBlockStatus(status)) return;
+  blocks.recordBlock({ url, status, transport: 'login' });
+  const e = new Error(`HTTP ${status} from ${url}. ${blocks.STOP_MESSAGE}`);
+  e.exitCode = blocks.EXIT_BLOCKED;
+  throw e;
+}
 
 function parseArgs(argv) {
   const args = { username: null, password: null, thenUrl: null, headless: false, timeout: 60 };
@@ -76,7 +94,8 @@ authenticated page after
                      the browser transport in lib/transports.js).
   --timeout <sec>   Max seconds to wait per step (default: 60).
 
-Exit codes: 0 ok, 1 script error, 2 login failed.
+Exit codes: 0 ok, 1 script error, 2 login failed, 5 IP blocked or rate-limited,
+6 shared SONRIS request cap reached (lib/pace.js).
 `);
 }
 
@@ -88,6 +107,8 @@ async function main() {
     process.exit(1);
   }
 
+  blocks.assertNotBlocked();
+  pace.assertBudget(LOGIN_URL);
   const { chromium } = require('playwright');
   const profileDir = path.join(__dirname, '.pw-profile');
   fs.mkdirSync(profileDir, { recursive: true });
@@ -111,7 +132,8 @@ async function main() {
 
     const page = context.pages()[0] || (await context.newPage());
     console.log('Navigating to login page...');
-    await page.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: args.timeout * 1000 });
+    spend(LOGIN_URL);
+    checkBlocked(await page.goto(LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: args.timeout * 1000 }), LOGIN_URL);
 
     if (/SHOW_CAPTCHA/i.test(page.url())) {
       console.error(
@@ -128,11 +150,12 @@ async function main() {
     await passField.fill(args.password);
 
     console.log('Submitting login form...');
+    spend(LOGIN_URL);
     const navPromise = page
       .waitForNavigation({ waitUntil: 'domcontentloaded', timeout: args.timeout * 1000 })
       .catch(() => null);
     await page.getByRole('button', { name: 'Log In' }).click();
-    await navPromise;
+    checkBlocked(await navPromise, LOGIN_URL);
     // A bad-credentials response sometimes reloads the same page with an
     // inline error region instead of a real navigation — give it a beat.
     await page.waitForTimeout(1500);
@@ -170,7 +193,9 @@ async function main() {
         targetUrl = targetUrl.replace('SESSION', instanceId);
       }
       console.log(`Navigating to ${targetUrl} in the authenticated session...`);
+      spend(targetUrl);
       const resp = await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: args.timeout * 1000 }).catch(() => null);
+      checkBlocked(resp, targetUrl);
       const body = await page.content();
       fetched = { url: targetUrl, finalUrl: page.url(), status: resp ? resp.status() : null, body };
     }
@@ -205,5 +230,5 @@ async function main() {
 
 main().catch((e) => {
   console.error(`\nerror: ${e.message}`);
-  process.exit(1);
+  process.exit(e.exitCode || 1);
 });

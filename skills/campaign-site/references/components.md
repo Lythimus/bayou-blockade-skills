@@ -21,6 +21,7 @@
 | `action` | | The primary action (below) |
 | `secondary_actions` | | More actions, rendered after the body (an email option for people who can't attend) |
 | `extra_scripts`, `extra_styles` | | Per-page assets, such as a Leaflet map. Pin exact versions |
+| `layered` | | `false` skips the layering warnings (ported pages) |
 | `hidden` | | `true` keeps a page built but out of the docket |
 
 ### action
@@ -67,6 +68,28 @@ because it's what's proposed:
 </section>
 ```
 
+**Short version** — the first section of a layered page: one spine sentence, then at most
+three reasons, then one figure. A numbered list is allowed because the reasons are read as a
+set; keep the numbers quiet.
+```html
+<h2>The short version</h2>
+<p class="spine">One sentence a neighbor could repeat.</p>
+<ol class="reasons">
+  <li><h3>Reason, as a claim.</h3><p>One or two sentences.</p>
+      <p class="source">Document, section</p></li>
+</ol>
+```
+
+**Evidence block** — every claim not needed to act goes in a closed `<details>`. The summary
+is the finding, a complete claim of four or more words. Never "Learn more" or "Technical
+details". `.claim` sidenotes work inside it.
+```html
+<details class="evidence">
+<summary>The developer's consultant mapped 65 acres of wetland inside the M-2</summary>
+<div class="claim"><p>…</p><p class="source">…</p></div>
+</details>
+```
+
 **Known / not answered**:
 ```html
 <div class="known-unknown">
@@ -89,6 +112,22 @@ because it's what's proposed:
 ```
 
 **Quote** — `<blockquote>` with the source in a following `<p class="source">`.
+
+**What to say** — for a comment or hearing action, two sections in SAFE order
+([lay-comment](../../../references/lay-comment.md)):
+- `<h2>What to say</h2>`: "Pick one point" with a `<ul>` of three to five plain-language points; put the rest in a closed evidence block titled "More points to make". Each
+  point has a bold label and a sentence a person could say, and each comes from the
+  fact base. Follow it with the simple version as a `<blockquote>` that matches
+  `comment.txt`.
+- `<h3>Keep it SAFE</h3>`: the top three overstatements to avoid, each with the accurate
+  version. The full list goes in an evidence block.
+
+```html
+<h2>What to say</h2>
+<p>Keep it SAFE: <strong>S</strong>ay who you are, <strong>A</strong>sk, one
+<strong>F</strong>act from below, and your own <strong>E</strong>xperience.</p>
+<ul><li><strong>The pond can't drain.</strong> "…"</li></ul>
+```
 
 Headings in the body start at `h2`. The build supplies the h1, notice, action panel,
 share block and docket; don't hand-write those.

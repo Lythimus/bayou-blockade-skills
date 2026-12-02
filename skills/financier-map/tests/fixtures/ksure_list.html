@@ -1,0 +1,1662 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en"><!-- 국문:ko, 영문:en, 중문:zh, 일문:ja -->
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+	<meta name="format-detection" content="telephone=no, address=no, email=no">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<link rel="shortcut icon" type="image/x-icon" href="/asset/rh-en/images/favicon.ico">
+	<!-- 서브만 사용 -->
+	<link rel="stylesheet" href="/asset/rh-en/css/style.css">
+	<link rel="stylesheet" type="text/css" href="/asset/_common/css/loding.css">
+	<script src="/asset/rh-en/js/jquery-3.6.0.min.js"></script>
+	<script src="/asset/rh-en/js/jquery-ui.js"></script>
+	<script src="/asset/rh-en/js/jQuery.print.js"></script>
+	<script src="/asset/rh-en/js/html2canvas.min.js"></script>
+	<script src="/asset/rh-en/js/jspdf.min.js"></script>
+	<script src="/asset/rh-en/js/ui.js"></script>
+	<script src="/asset/rh-en/js/miya_validator.js"></script>
+	<script src="/asset/rh-en/js/ajaxWrapper.js"></script>
+	
+	
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+<script type="text/javascript">
+//<![CDATA[
+//페이징
+$(document).on('click','#btnPageItm',function(){
+	$('form[name=frmBbs]').submit();
+//분류코드1	
+}).on('click','#btnSearchCl1',function(){
+	$('form[name=frmBbs]').submit();
+//초기화
+}).on('click','#btnReset',function(){
+	var add = $("form[name=frmBbs]");
+	add.find('input').val('');
+	$('form[name=frmBbs] select[name=searchMulti]').val('');
+	$('form[name=frmBbs] select[name=searchCl1]').val('');
+	$('form[name=frmBbs] select[name=searchCl2]').val('');
+	$('form[name=frmBbs] select[name=searchCondition]').val('0');
+	$('form[name=frmBbs] select[name=pageItm]').val('10');
+	return false;
+});
+
+$(document).on("click",".e-preview-pop",function(e){
+	console.log("오픈");
+	e.preventDefault();
+	var param = new Object();
+	
+	param.atfile_sn = $(this).data("file-sn");
+	param.data_ty_cd = $(this).data("file-ty");
+	param.ntt_sn = $(this).data("ntt-sn");
+	param.bbs_id = $(this).data("bbs-id");
+		Ajax.post("/rh-en/preview/file/preview-bbs.do",viewSuc,viewFail,{data : JSON.stringify(param)});
+});
+
+var viewSuc = function(data){
+	console.log(data);
+	var winpop = window.open("/streamdocs/view/sd;streamdocsId="+data.streamdocsId,"e-preview","width=700,height=1200");
+	//var winpop = window.open(data.alink,"e-preview","width=700,height=1200");
+	if(winpop != null){
+// 		setTimeout(function(){
+// 			Ajax.get("/rh-en/preview/file/preview-delete.do?streamdocsId="+data.streamdocsId,delAndViewSuc,delAndViewFail)
+// 		},10000);
+	}
+}
+
+var viewFail = function(xhr,status,error){
+	console.log(error);
+	var msg = "문서변환에 오류가 발생했습니다. 잠시 후 이용해주세요.";
+	if("/rh-en" == "ik-en"){
+		msg = "An error occurred in document conversion. Please check later.";
+	}else if("/rh-en" == "ik-ch"){
+		msg = "文件转换发生错误。 请稍后再检查。";
+	}else if("/rh-en" == "ik-jp"){
+		msg = "ドキュメントの変換中にエラーが発生しました。 後で確認してください。";
+	}
+	alert(msg);
+}
+
+var delAndViewSuc = function(){}
+
+var delAndViewFail = function(xhr,status,error){
+	console.log(error);
+}
+function moveDetail(nttSn,othbcYn,delEmail) {
+	if(othbcYn == 'Y'){
+		location.href = "./detail.do?ntt_sn="+nttSn;
+	}else{
+		if(delEmail){
+			$("#user_conn_id").removeClass("required");
+			$("#emailAndPwd").hide();
+			$("#onlyPwd").show();
+			$("#user_conn_id").hide();
+		}else{
+			$("#user_conn_id").addClass("required");
+			$("#emailAndPwd").show();
+			$("#onlyPwd").hide();
+			$("#user_conn_id").show();
+		}
+		$("#confirmFrm").find("#ntt_sn").val(nttSn);
+		fn_open_popup('popup1');
+		$("#confirmFrm")[0].reset();
+	}
+	
+}
+
+//]]>
+
+$(document).on("click","#confirmBtn", function() {
+	var value = new MiyaValidator(document.forms["confirmFrm"]);
+	$("#confirmFrm").find("input").each(function() {
+		if($(this).hasClass("required")){
+			value.add($(this).attr("id"),{required:true});		
+		}
+	});
+	var result = value.validate();
+	if (!result) {
+		alert(value.getErrorMessage()); //디폴트 label 메세지
+		value.getErrorElement().focus();
+		return false;
+	}
+	$("form[name=confirmFrm]").submit();
+}).on("keydown",".required",function(key) {
+	if(key.keyCode == 13){
+		$("#confirmBtn").trigger("click");
+	}
+}).on("click",".move-detail", function() {
+	if("1" == ""){
+		$("form[name=frmBbs]").prepend('<input type="hidden" name="pageIndex" id="pageIndex" value="1"/>');
+	}else{
+		$("form[name=frmBbs]").prepend('<input type="hidden" name="pageIndex" id="pageIndex" value="1"/>');
+	}
+	$("form[name=frmBbs]").find("#ntt_sn").val($(this).data("ntt-sn"));
+	$("form[name=frmBbs]").attr("action","./detail.do");
+	$("form[name=frmBbs]")[0].submit();
+	$("form[name=frmBbs]").attr("action","/rh-en/bbs/i-681/list.do");
+	$("form[name=frmBbs]").find("#pageIndex").remove();
+});
+</script>
+		
+		
+	<title>List | project | K-SURE(ENG)</title>
+</head>
+
+<body>
+
+	<div id="wrap" class="main">
+			
+		
+		<!-- [include] : _inc-skipnav.html  -->
+		<div class="accessibility">
+			<a href="#contents">Shortcut to Body</a>
+			<a href="#gnb">Shortcut to main menu</a>
+		</div>
+		<!-- // skipnav -->
+
+		<!-- [include] : _inc-header.html  -->
+		<header id="header" class="header">
+		
+		<div class="header_top">
+			<div class="inner">
+				<div class="l">
+					<dl class="header_link">
+						<dt><a href="/rh-kr/index.do">K-SURE KOREAN Website</a></dt>
+					</dl>
+				</div>
+			</div>
+		</div>
+		<div class="header_cont">
+			<div class="inner">
+				<h1 class="logo_wrap">
+					<a href="/rh-en/index.do" class="home">
+						<img src="/asset/rh-en/images/logo_en.png" alt="Ksure KOREA TRADE INSURANCE CORPORATION" class="logo">
+					</a>
+				</h1>
+		
+				<div class="gnb_wrap">
+					<div class="m_menu_top">
+						<img src="/asset/rh-en/images/logo_en.png" alt="Ksure KOREA TRADE INSURANCE CORPORATION" class="logo">
+						<button type="button" class="btn_menu_close"><span class="blind">메뉴닫기</span></button>
+					</div>
+					<div class="lang_select m">
+						<ul>
+							<li><a href="/rh-kr/index.do">KOR</a></li>
+							<li><span>ENG</span></li>
+						</ul>
+					</div>
+					<nav id="gnb" class="gnb">
+						<ul class="depth1">
+							
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li>
+	<a href="/rh-en/cntnts/i-607/dir.do" >About K-SURE</a>
+	<div class="depth_wrap">
+		<div class="l bg01">
+			<div class="depth_info">
+				<h2 class="depth_tit">About K-SURE</h2>
+				<p class="depth_cont"></p>
+			</div>
+		</div>
+		
+		<ul class="depth2">
+			<li>
+				<a href="/rh-en/cntnts/i-610/dir.do" >Introduction of  K-SURE</a>
+				
+				<ul class="depth3">
+					<li><a href="/rh-en/cntnts/i-615/web.do" >Profile</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-616/dir.do" >History</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-619/web.do" >Vision</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-621/web.do" >CI</a></li>
+				</ul>
+				
+			</li>
+		
+		
+		
+			<li>
+				<a href="/rh-en/cntnts/i-611/dir.do" >Chairman and President</a>
+				
+			</li>
+		
+		
+		
+			<li>
+				<a href="/rh-en/cntnts/i-612/web.do" >Major Business Achievements</a>
+				
+			</li>
+		
+		
+		
+			<li>
+				<a href="/rh-en/cntnts/i-613/dir.do" >Organization</a>
+				
+				<ul class="depth3">
+					<li><a href="/rh-en/cntnts/i-624/web.do" >Organization Chart</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-625/dir.do" >Senior Management</a></li>
+				</ul>
+				
+			</li>
+		
+		
+		
+			<li>
+				<a href="/rh-en/cntnts/i-614/dir.do" >Head & Branch Office</a>
+				
+				<ul class="depth3">
+					<li><a href="/rh-en/cntnts/i-628/web.do" >Head Office</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-629/web.do" >Maritime Industry Finance Department</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-630/web.do" >Domestic Branches</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-631/web.do" >Overseas Representative Offices</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-632/web.do" >Key Contact Information</a></li>
+				</ul>
+				
+			</li>
+		</ul>
+		
+	</div><!-- //depth_wrap End -->
+</li>
+
+<li>
+	<a href="/rh-en/cntnts/i-608/dir.do" >Our Products & Services</a>
+	<div class="depth_wrap">
+		<div class="l bg02">
+			<div class="depth_info">
+				<h2 class="depth_tit">Our Products & Services</h2>
+				<p class="depth_cont"></p>
+			</div>
+		</div>
+		
+		<ul class="depth2">
+			<li>
+				<a href="/rh-en/cntnts/i-633/dir.do" >Short-term Products</a>
+				
+				<ul class="depth3">
+					<li><a href="/rh-en/cntnts/i-642/web.do" >Short-term Export Credit Insurance (General)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-643/web.do" >Export Credit Guarantee (Pre-shipment)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-644/web.do" >Export Credit Guarantee (Post-shipment)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-757/web.do" >Export Credit Guarantee (Negotiation)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-758/web.do" >Export Credit Guarantee (Comprehensive Negotiation)</a></li>
+				</ul>
+				
+			</li>
+		
+		
+		
+			<li>
+				<a href="/rh-en/cntnts/i-770/dir.do" >Medium and Long-term Products(A~K)</a>
+				
+				<ul class="depth3">
+					<li><a href="/rh-en/cntnts/i-658/web.do" >Export Bond Insurance</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-660/web.do" >Export Infrastructure Insurance (Ship, Aircraft)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-661/web.do" >Export Infrastructure Insurance (Manufacturing Facility)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-659/web.do" >Interest Rate Risk Insurance</a></li>
+				</ul>
+				
+			</li>
+		
+		
+		
+			<li>
+				<a href="/rh-en/cntnts/i-771/dir.do" >Medium and Long-term Products(L~N)</a>
+				
+				<ul class="depth3">
+					<li><a href="/rh-en/cntnts/i-649/web.do" >Medium and Long-term Export Credit Insurance (Pre-shipment)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-650/web.do" >Medium and Long-term Export Credit Insurance (Supplier Credit)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-651/web.do" >Medium and Long-term Export Credit Insurance (Buyer Credit)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-652/web.do" >Medium and Long-term Export Credit Insurance (Buyer Credit · Bond)</a></li>
+				</ul>
+				
+			</li>
+		
+		
+		
+			<li>
+				<a href="/rh-en/cntnts/i-772/dir.do" >Medium and Long-term Products(O~Z)</a>
+				
+				<ul class="depth3">
+					<li><a href="/rh-en/cntnts/i-653/web.do" >Overseas Business Credit Insurance</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-654/web.do" >Overseas Investment Insurance</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-655/web.do" >Overseas Investment Insurance (Investment Financing)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-656/web.do" >Overseas Construction Works Insurance</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-662/web.do" >Overseas Natural Resources Development Fund Insurance</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-657/web.do" >Service Export Credit Insurance</a></li>
+				</ul>
+				
+			</li>
+		
+		
+		
+			<li>
+				<a href="/rh-en/cntnts/i-641/dir.do" >Environmental and Social Review</a>
+				
+			</li>
+		
+		
+		
+			<li>
+				<a href="/rh-en/cntnts/i-638/web.do" >Foreign Exchange Risk Insurance</a>
+				
+			</li>
+		
+		
+		
+			<li>
+				<a href="/rh-en/cntnts/i-640/web.do" >Overseas Debt Collection Support</a>
+				
+			</li>
+		
+		
+		
+			<li>
+				<a href="/rh-en/cntnts/i-773/web.do" >Importer Credit Search</a>
+				
+			</li>
+		</ul>
+		
+	</div><!-- //depth_wrap End -->
+</li>
+
+<li>
+	<a href="/rh-en/cntnts/i-609/dir.do" >Information Center</a>
+	<div class="depth_wrap">
+		<div class="l bg03">
+			<div class="depth_info">
+				<h2 class="depth_tit">Information Center</h2>
+				<p class="depth_cont"></p>
+			</div>
+		</div>
+		
+		<ul class="depth2">
+			<li>
+				<a href="/rh-en/pgm/i-666/ibs/minwon/save.do" >Q&A</a>
+				
+			</li>
+		
+		
+		
+			<li>
+				<a href="/rh-en/bbs/i-667/list.do" >K-SURE News</a>
+				
+			</li>
+		
+		
+		
+			<li>
+				<a href="/rh-en/bbs/i-668/list.do" >Publication</a>
+				
+			</li>
+		
+		
+		
+			<li>
+				<a href="/rh-en/bbs/i-669/list.do" >Events</a>
+				
+			</li>
+		
+		
+		
+			<li>
+				<a href="/rh-en/bbs/i-670/list.do" >Annual Report</a>
+				
+			</li>
+		
+		
+		
+			<li>
+				<a href="/rh-en/cntnts/i-788/web.do" >Human Rights Complaint</a>
+				
+			</li>
+		</ul>
+		
+	</div><!-- //depth_wrap End -->
+</li>
+<!-- //cmsGnb-n End -->
+
+						</ul>
+					</nav>
+				</div>
+		
+				<button type="button" class="btn_menu" onclick="allMenu();"><span class="blind">Open menu</span></button>
+			</div>
+		</div>
+		</header>
+		<!-- // header -->
+
+		<!-- [include] : _inc-allmenu.html  -->
+		<div class="all_menu">
+			<div class="all_menu_list">
+				
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="menu_section">
+	<h2 class="menu_tit">About K-SURE</h2>
+	<div class="menu_box">
+	
+	<ul>
+			<li>
+				<a href="/rh-en/cntnts/i-610/dir.do"  class="menu_dep1">Introduction of  K-SURE</a>
+				
+				<ul class="menu_dep2_list list shape_type1">
+					<li><a href="/rh-en/cntnts/i-615/web.do" >Profile</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-616/dir.do" >History</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-619/web.do" >Vision</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-621/web.do" >CI</a></li>
+				</ul>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	
+	
+	
+			<li>
+				<a href="/rh-en/cntnts/i-611/dir.do"  class="menu_dep1">Chairman and President</a>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	
+	
+	
+			<li>
+				<a href="/rh-en/cntnts/i-612/web.do"  class="menu_dep1">Major Business Achievements</a>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	
+	
+	
+			<li>
+				<a href="/rh-en/cntnts/i-613/dir.do"  class="menu_dep1">Organization</a>
+				
+				<ul class="menu_dep2_list list shape_type1">
+					<li><a href="/rh-en/cntnts/i-624/web.do" >Organization Chart</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-625/dir.do" >Senior Management</a></li>
+				</ul>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	
+	
+	
+			<li>
+				<a href="/rh-en/cntnts/i-614/dir.do"  class="menu_dep1">Head & Branch Office</a>
+				
+				<ul class="menu_dep2_list list shape_type1">
+					<li><a href="/rh-en/cntnts/i-628/web.do" >Head Office</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-629/web.do" >Maritime Industry Finance Department</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-630/web.do" >Domestic Branches</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-631/web.do" >Overseas Representative Offices</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-632/web.do" >Key Contact Information</a></li>
+				</ul>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	</ul>
+	<!-- //cmsAllMenu-a End -->
+	</div>
+</div>
+
+<div class="menu_section">
+	<h2 class="menu_tit">Our Products & Services</h2>
+	<div class="menu_box">
+	
+	<ul>
+			<li>
+				<a href="/rh-en/cntnts/i-633/dir.do"  class="menu_dep1">Short-term Products</a>
+				
+				<ul class="menu_dep2_list list shape_type1">
+					<li><a href="/rh-en/cntnts/i-642/web.do" >Short-term Export Credit Insurance (General)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-643/web.do" >Export Credit Guarantee (Pre-shipment)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-644/web.do" >Export Credit Guarantee (Post-shipment)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-757/web.do" >Export Credit Guarantee (Negotiation)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-758/web.do" >Export Credit Guarantee (Comprehensive Negotiation)</a></li>
+				</ul>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	
+	
+	
+			<li>
+				<a href="/rh-en/cntnts/i-770/dir.do"  class="menu_dep1">Medium and Long-term Products(A~K)</a>
+				
+				<ul class="menu_dep2_list list shape_type1">
+					<li><a href="/rh-en/cntnts/i-658/web.do" >Export Bond Insurance</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-660/web.do" >Export Infrastructure Insurance (Ship, Aircraft)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-661/web.do" >Export Infrastructure Insurance (Manufacturing Facility)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-659/web.do" >Interest Rate Risk Insurance</a></li>
+				</ul>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	
+	
+	
+			<li>
+				<a href="/rh-en/cntnts/i-771/dir.do"  class="menu_dep1">Medium and Long-term Products(L~N)</a>
+				
+				<ul class="menu_dep2_list list shape_type1">
+					<li><a href="/rh-en/cntnts/i-649/web.do" >Medium and Long-term Export Credit Insurance (Pre-shipment)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-650/web.do" >Medium and Long-term Export Credit Insurance (Supplier Credit)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-651/web.do" >Medium and Long-term Export Credit Insurance (Buyer Credit)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-652/web.do" >Medium and Long-term Export Credit Insurance (Buyer Credit · Bond)</a></li>
+				</ul>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	
+	
+	
+			<li>
+				<a href="/rh-en/cntnts/i-772/dir.do"  class="menu_dep1">Medium and Long-term Products(O~Z)</a>
+				
+				<ul class="menu_dep2_list list shape_type1">
+					<li><a href="/rh-en/cntnts/i-653/web.do" >Overseas Business Credit Insurance</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-654/web.do" >Overseas Investment Insurance</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-655/web.do" >Overseas Investment Insurance (Investment Financing)</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-656/web.do" >Overseas Construction Works Insurance</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-662/web.do" >Overseas Natural Resources Development Fund Insurance</a></li>
+				
+				
+				
+					<li><a href="/rh-en/cntnts/i-657/web.do" >Service Export Credit Insurance</a></li>
+				</ul>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	
+	
+	
+			<li>
+				<a href="/rh-en/cntnts/i-641/dir.do"  class="menu_dep1">Environmental and Social Review</a>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	
+	
+	
+			<li>
+				<a href="/rh-en/cntnts/i-638/web.do"  class="menu_dep1">Foreign Exchange Risk Insurance</a>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	
+	
+	
+			<li>
+				<a href="/rh-en/cntnts/i-640/web.do"  class="menu_dep1">Overseas Debt Collection Support</a>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	
+	
+	
+			<li>
+				<a href="/rh-en/cntnts/i-773/web.do"  class="menu_dep1">Importer Credit Search</a>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	</ul>
+	<!-- //cmsAllMenu-a End -->
+	</div>
+</div>
+
+<div class="menu_section">
+	<h2 class="menu_tit">Information Center</h2>
+	<div class="menu_box">
+	
+	<ul>
+			<li>
+				<a href="/rh-en/pgm/i-666/ibs/minwon/save.do"  class="menu_dep1">Q&A</a>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	
+	
+	
+			<li>
+				<a href="/rh-en/bbs/i-667/list.do"  class="menu_dep1">K-SURE News</a>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	
+	
+	
+			<li>
+				<a href="/rh-en/bbs/i-668/list.do"  class="menu_dep1">Publication</a>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	
+	
+	
+			<li>
+				<a href="/rh-en/bbs/i-669/list.do"  class="menu_dep1">Events</a>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	
+	
+	
+			<li>
+				<a href="/rh-en/bbs/i-670/list.do"  class="menu_dep1">Annual Report</a>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	
+	
+	
+			<li>
+				<a href="/rh-en/cntnts/i-788/web.do"  class="menu_dep1">Human Rights Complaint</a>
+				<!-- //cmsAllMenu-b End -->
+			</li>
+	</ul>
+	<!-- //cmsAllMenu-a End -->
+	</div>
+</div>
+<!-- //cmsAllMenu-n End -->
+
+				<button type="button" class="btn_allmenu_close" onclick="allMenuClose();"><span class="blind">닫기</span></button>
+			</div>
+		</div>
+		<!-- // 전체 메뉴 레이어 -->
+		
+<!-- 서브만 사용 -->
+		<!-- container -->
+		<main id="container" class="container">
+			<div class="inner">
+				<!-- [include] : _inc-sidebar.html -->
+				<aside class="aside">
+				<h2 class="depth_tit">Our Products & Services</h2>
+				<nav class="lnb">
+					<ul class="depth2">
+						
+						<li><a href="/rh-en/cntnts/i-633/dir.do"  >Short-term Products</a>
+							
+							<ul class="depth3">
+								<li><a href="/rh-en/cntnts/i-642/web.do"  >Short-term Export Credit Insurance (General)</a></li>
+							
+							
+							
+								<li><a href="/rh-en/cntnts/i-643/web.do"  >Export Credit Guarantee (Pre-shipment)</a></li>
+							
+							
+							
+								<li><a href="/rh-en/cntnts/i-644/web.do"  >Export Credit Guarantee (Post-shipment)</a></li>
+							
+							
+							
+								<li><a href="/rh-en/cntnts/i-757/web.do"  >Export Credit Guarantee (Negotiation)</a></li>
+							
+							
+							
+								<li><a href="/rh-en/cntnts/i-758/web.do"  >Export Credit Guarantee (Comprehensive Negotiation)</a></li>
+							</ul>
+							
+						</li>
+						
+						<li><a href="/rh-en/cntnts/i-770/dir.do"  >Medium and Long-term Products(A~K)</a>
+							
+							<ul class="depth3">
+								<li><a href="/rh-en/cntnts/i-658/web.do"  >Export Bond Insurance</a></li>
+							
+							
+							
+								<li><a href="/rh-en/cntnts/i-660/web.do"  >Export Infrastructure Insurance (Ship, Aircraft)</a></li>
+							
+							
+							
+								<li><a href="/rh-en/cntnts/i-661/web.do"  >Export Infrastructure Insurance (Manufacturing Facility)</a></li>
+							
+							
+							
+								<li><a href="/rh-en/cntnts/i-659/web.do"  >Interest Rate Risk Insurance</a></li>
+							</ul>
+							
+						</li>
+						
+						<li><a href="/rh-en/cntnts/i-771/dir.do"  >Medium and Long-term Products(L~N)</a>
+							
+							<ul class="depth3">
+								<li><a href="/rh-en/cntnts/i-649/web.do"  >Medium and Long-term Export Credit Insurance (Pre-shipment)</a></li>
+							
+							
+							
+								<li><a href="/rh-en/cntnts/i-650/web.do"  >Medium and Long-term Export Credit Insurance (Supplier Credit)</a></li>
+							
+							
+							
+								<li><a href="/rh-en/cntnts/i-651/web.do"  >Medium and Long-term Export Credit Insurance (Buyer Credit)</a></li>
+							
+							
+							
+								<li><a href="/rh-en/cntnts/i-652/web.do"  >Medium and Long-term Export Credit Insurance (Buyer Credit · Bond)</a></li>
+							</ul>
+							
+						</li>
+						
+						<li><a href="/rh-en/cntnts/i-772/dir.do"  >Medium and Long-term Products(O~Z)</a>
+							
+							<ul class="depth3">
+								<li><a href="/rh-en/cntnts/i-653/web.do"  >Overseas Business Credit Insurance</a></li>
+							
+							
+							
+								<li><a href="/rh-en/cntnts/i-654/web.do"  >Overseas Investment Insurance</a></li>
+							
+							
+							
+								<li><a href="/rh-en/cntnts/i-655/web.do"  >Overseas Investment Insurance (Investment Financing)</a></li>
+							
+							
+							
+								<li><a href="/rh-en/cntnts/i-656/web.do"  >Overseas Construction Works Insurance</a></li>
+							
+							
+							
+								<li><a href="/rh-en/cntnts/i-662/web.do"  >Overseas Natural Resources Development Fund Insurance</a></li>
+							
+							
+							
+								<li><a href="/rh-en/cntnts/i-657/web.do"  >Service Export Credit Insurance</a></li>
+							</ul>
+							
+						</li>
+						
+						<li><a href="/rh-en/cntnts/i-641/dir.do" class="active" >Environmental and Social Review</a>
+							
+						</li>
+						
+						<li><a href="/rh-en/cntnts/i-638/web.do"  >Foreign Exchange Risk Insurance</a>
+							
+						</li>
+						
+						<li><a href="/rh-en/cntnts/i-640/web.do"  >Overseas Debt Collection Support</a>
+							
+						</li>
+						
+						<li><a href="/rh-en/cntnts/i-773/web.do"  >Importer Credit Search</a>
+							
+						</li>
+						
+					</ul>
+				</nav>
+				</aside>
+				<!-- // sidebar -->
+
+				<!-- content -->
+				<div id="contents" class="contents">
+					<div class="content_top">
+						<h3 class="depth_tit">project</h3>
+
+						<!-- [include] : _inc-share.html -->
+						<ul class="share_wrap">
+							<li>
+								<button type="button" title="new window" class="btn_print" onclick="window.print();">
+									<span class="blind">print</span>
+								</button>
+							</li>
+							<li>
+								<button type="button" class="btn_pdf_download" onclick="contentPdf();">
+									<span class="blind">pdf Download</span>
+								</button>
+							</li>
+							<li>
+								<button type="button" class="btn_img_download" onclick="contentCapture();">
+									<span class="blind">img Download</span>
+								</button>
+							</li>
+							<li>
+								<button type="button" class="btn_copy_link" 
+								
+								
+								
+								
+								
+								onclick='url_copy("","");'
+								
+								>
+									<span class="blind">link copy</span>
+								</button>
+							</li>
+							<li>
+								<button type="button" class="btn_share"><span class="blind">SNS layer popup</span></button>
+								<ul class="share_sns_box">
+									<li><a href="#;" class="btn_share_facebook" title="new window"><span class="blind">share on facebook</span></a></li>
+									<li><a href="#;" class="btn_share_twitter" title="new window"><span class="blind">Share on Twitter</span></a></li>
+									<li><a href="#;" class="btn_share_kakaostory" title="new window"><span class="blind">Share Kakao Story</span></a></li>
+								</ul>
+							</li>
+						</ul>
+						<!-- // share -->
+
+						<!-- [include] : _inc-breadcrumb.html -->
+						<div class="location">
+						<ul>
+							<li class="home">HOME</li>
+							
+							
+								<li><a href="/rh-en/cntnts/i-608/dir.do">Our Products &amp; Services</a></li>
+								
+							
+							
+							
+							
+								
+								<li><a href="/rh-en/cntnts/i-641/dir.do">Environmental and Social Review</a></li>
+							
+							
+							
+							
+							<li>project</li>
+							
+						</ul>
+						</div>
+						<!-- // breadcrumb -->
+					</div>
+
+					<!-- depth3,4 탭 메뉴 설정 부문  -->
+					<ul class="tab">
+						
+						<li>
+							<a href="/rh-en/cntnts/i-680/web.do" >summary</a>
+						</li>
+						
+						<li>
+							<a href="/rh-en/bbs/i-681/list.do" class="active">project</a>
+						</li>
+						
+					</ul>
+					
+
+					<!-- ctn -->
+					<div class="ctn">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+		
+		
+
+		
+		
+		
+		
+		<div class="section">
+		<h4 class="tit">Environmental and Social Information Disclosure</h4>
+		<p>
+			In order to contribute to sustainable development, K-SURE discloses the information of environmental and social
+			reviews conducted in relation to the projects it is reviewing for support.
+			Should you require data on the environmental and social impact assessment of a project, please contact K-SURE using
+			the information below.
+		</p>
+		<ul class="contact_list sm-mt-15 lg-mt-20">
+			<li>
+				<span class="cont1">Department :</span>
+				K-SURE Environmental and Social Team
+			</li>
+			<li>
+				<span class="cont2">Address :</span>
+				14, Jong-ro, Jongno-gu, Seoul, Republic of Korea
+			</li>
+			<li>
+				<span class="cont3">E-mail :</span>
+				environment@ksure.or.kr
+			</li>
+		</ul>
+		<form name="frmBbs" id="frmBbs" action="/rh-en/bbs/i-681/list.do" method="post">
+			<div class="table sm-mt-25 lg-mt-40">
+				<table>
+					<caption>project List</caption>
+					<colgroup>
+						<col style="width:140px;" /><!-- 12.등록일시 -->
+						<col style="width:310px;">
+						<col style="width:300px;" /><!-- 18.기타1 -->
+						<col style="width:140px;" /><!-- 19.기타2 -->
+						
+						
+						
+						
+						
+						
+						<col style="width:100px;" /><!-- 14.첨부 -->
+					</colgroup>
+					<thead>
+						<tr>
+							<th scope="col">DATE</th><!-- 12.등록일시 -->
+							<th scope="col">Project</th><!-- 6.제목 -->
+							<th scope="col">Project location</th>
+							<th scope="col">Reference No</th>
+							
+							
+							
+							
+							
+							
+							<th scope="col">Attachments</th><!-- 14.첨부 -->
+						</tr>
+					</thead>
+					<tbody>
+						
+						<tr>
+							<th scope="row" class="txt_c">
+								
+								2026/11/03
+							</th>
+							<td class="txt_c">Rovuma LNG Project</td>
+							<td class="txt_c">Mozambique (Afungi, Cabo Del Gado Province)</td>
+							<td class="txt_c">PJ2026070003</td>
+							
+							
+							
+							
+							
+							
+							<td class="txt_c">
+								
+								
+								<a href="./down.do?bbs_id=1011&amp;ntt_sn=623840&amp;data_ty_cd=A&amp;atfile_sn=1" 
+									target="_self" title="Mozambique_Rovuma_LNG_Project.pdf Download">
+									<img src="/asset/rh-kr/images/ico_pdf.png" 
+										alt="PDF Download">
+								</a>
+								
+								
+							</td>
+						</tr>
+						
+						<tr>
+							<th scope="row" class="txt_c">
+								
+								2026/03/06
+							</th>
+							<td class="txt_c">Kinali-Malkara Motorway Project</td>
+							<td class="txt_c">Istanbul ~ Malkara</td>
+							<td class="txt_c">PJ2026020001</td>
+							
+							
+							
+							
+							
+							
+							<td class="txt_c">
+								
+								
+								<a href="./down.do?bbs_id=1011&amp;ntt_sn=623839&amp;data_ty_cd=A&amp;atfile_sn=1" 
+									target="_self" title="Kinali-Malkara Motorway Project.pdf Download">
+									<img src="/asset/rh-kr/images/ico_pdf.png" 
+										alt="PDF Download">
+								</a>
+								
+								
+							</td>
+						</tr>
+						
+						<tr>
+							<th scope="row" class="txt_c">
+								
+								2025/10/14
+							</th>
+							<td class="txt_c">Panama Metro Line 3 underground section</td>
+							<td class="txt_c">Panama City ~ Arraijan of Panama</td>
+							<td class="txt_c">PJ2025060006</td>
+							
+							
+							
+							
+							
+							
+							<td class="txt_c">
+								
+								
+								<a href="./down.do?bbs_id=1011&amp;ntt_sn=623838&amp;data_ty_cd=A&amp;atfile_sn=1" 
+									target="_self" title="Panama Metro Line 3 underground section.pdf Download">
+									<img src="/asset/rh-kr/images/ico_pdf.png" 
+										alt="PDF Download">
+								</a>
+								
+								
+							</td>
+						</tr>
+						
+						<tr>
+							<th scope="row" class="txt_c">
+								
+								2025/04/29
+							</th>
+							<td class="txt_c">New Chemistry Complex</td>
+							<td class="txt_c">Pɫock, Poland</td>
+							<td class="txt_c">PJ2025030002</td>
+							
+							
+							
+							
+							
+							
+							<td class="txt_c">
+								
+								
+								<a href="./down.do?bbs_id=1011&amp;ntt_sn=623837&amp;data_ty_cd=A&amp;atfile_sn=1" 
+									target="_self" title="New Chemistry Complex.pdf Download">
+									<img src="/asset/rh-kr/images/ico_pdf.png" 
+										alt="PDF Download">
+								</a>
+								
+								
+							</td>
+						</tr>
+						
+						<tr>
+							<th scope="row" class="txt_c">
+								
+								2024/12/05
+							</th>
+							<td class="txt_c">Coral North FLNG Project</td>
+							<td class="txt_c">Area 4 Rovuma Basin, Mozambique</td>
+							<td class="txt_c">PJ2024010001</td>
+							
+							
+							
+							
+							
+							
+							<td class="txt_c">
+								
+								
+								<a href="./down.do?bbs_id=1011&amp;ntt_sn=623836&amp;data_ty_cd=A&amp;atfile_sn=1" 
+									target="_self" title="Coral_North_FLNG_Project.pdf Download">
+									<img src="/asset/rh-kr/images/ico_pdf.png" 
+										alt="PDF Download">
+								</a>
+								
+								
+							</td>
+						</tr>
+						
+						<tr>
+							<th scope="row" class="txt_c">
+								
+								2024/01/19
+							</th>
+							<td class="txt_c">Nhon Trach 3 and Nhon Trach 4 Power Plants</td>
+							<td class="txt_c">Ong  Keo  Industrial  Park,  Phuoc  Khanh  Commune,  Nhon  Trach  District, Dong Nai Province, Vietnam</td>
+							<td class="txt_c">PJ0721070762</td>
+							
+							
+							
+							
+							
+							
+							<td class="txt_c">
+								
+								
+								<a href="./down.do?bbs_id=1011&amp;ntt_sn=623835&amp;data_ty_cd=A&amp;atfile_sn=1" 
+									target="_self" title="Nhon Trach 3 and Nhon Trach 4 Power Plants.pdf Download">
+									<img src="/asset/rh-kr/images/ico_pdf.png" 
+										alt="PDF Download">
+								</a>
+								
+								
+							</td>
+						</tr>
+						
+						<tr>
+							<th scope="row" class="txt_c">
+								
+								2023/12/26
+							</th>
+							<td class="txt_c">Sal de Oro Phase 2 Project</td>
+							<td class="txt_c">Salta and Catamarca, Argentina</td>
+							<td class="txt_c">PJ2022100003</td>
+							
+							
+							
+							
+							
+							
+							<td class="txt_c">
+								
+								
+								<a href="./down.do?bbs_id=1011&amp;ntt_sn=623834&amp;data_ty_cd=A&amp;atfile_sn=1" 
+									target="_self" title="Sal de Oro Phase 2 Project.pdf Download">
+									<img src="/asset/rh-kr/images/ico_pdf.png" 
+										alt="PDF Download">
+								</a>
+								
+								
+							</td>
+						</tr>
+						
+						<tr>
+							<th scope="row" class="txt_c">
+								
+								2023/12/04
+							</th>
+							<td class="txt_c">Project Northern Lights</td>
+							<td class="txt_c">Skellefteå, Sweden</td>
+							<td class="txt_c">PJ2023040001</td>
+							
+							
+							
+							
+							
+							
+							<td class="txt_c">
+								
+								
+								<a href="./down.do?bbs_id=1011&amp;ntt_sn=623833&amp;data_ty_cd=A&amp;atfile_sn=1" 
+									target="_self" title="Project Northern Lights.pdf Download">
+									<img src="/asset/rh-kr/images/ico_pdf.png" 
+										alt="PDF Download">
+								</a>
+								
+								
+							</td>
+						</tr>
+						
+						<tr>
+							<th scope="row" class="txt_c">
+								
+								2023/11/03
+							</th>
+							<td class="txt_c">Project Trinity</td>
+							<td class="txt_c">Located 56km from the shoreline of Changhua county, Taiwan</td>
+							<td class="txt_c">PJ2022110006</td>
+							
+							
+							
+							
+							
+							
+							<td class="txt_c">
+								
+								
+								<a href="./down.do?bbs_id=1011&amp;ntt_sn=623832&amp;data_ty_cd=A&amp;atfile_sn=1" 
+									target="_self" title="Project Trinity.pdf Download">
+									<img src="/asset/rh-kr/images/ico_pdf.png" 
+										alt="PDF Download">
+								</a>
+								
+								
+							</td>
+						</tr>
+						
+						<tr>
+							<th scope="row" class="txt_c">
+								
+								2023/09/14
+							</th>
+							<td class="txt_c">Amiral Project</td>
+							<td class="txt_c">Jubail Industrial City, Al Jubail, Kingdom of Saudi Arabia</td>
+							<td class="txt_c">PJ2023090004</td>
+							
+							
+							
+							
+							
+							
+							<td class="txt_c">
+								
+								
+								<a href="./down.do?bbs_id=1011&amp;ntt_sn=623831&amp;data_ty_cd=A&amp;atfile_sn=1" 
+									target="_self" title="Amiral Project.pdf Download">
+									<img src="/asset/rh-kr/images/ico_pdf.png" 
+										alt="PDF Download">
+								</a>
+								
+								
+							</td>
+						</tr>
+						
+					</tbody>
+				</table>
+			</div>
+			
+			<!-- 페이징타입 type: cms(CMS 관리자), krfront(사용자 국문), enfront(사용자 영문), chfront(사용자 중문), jpfront(사용자 일문)-->
+			<div class="pagination">
+				<ul class="page_num">
+					<li><a href="?pageIndex=1&amp;searchCondition=&amp;pageItm=10" class="first"><span class="blind">First</span></a></li> <li><a href="?pageIndex=1&amp;searchCondition=&amp;pageItm=10" class="prev"><span class="blind">Prev</span></a></li> <li class="active"><a href="#;" title="current page">1</a></li> <li><a href="?pageIndex=2&amp;searchCondition=&amp;pageItm=10">2</a></li> <li><a href="?pageIndex=3&amp;searchCondition=&amp;pageItm=10">3</a></li> <li><a href="?pageIndex=4&amp;searchCondition=&amp;pageItm=10">4</a></li> <li><a href="?pageIndex=5&amp;searchCondition=&amp;pageItm=10">5</a></li> <li><a href="?pageIndex=6&amp;searchCondition=&amp;pageItm=10" class="next"><span class="blind">Next</span></a></li> <li><a href="?pageIndex=7&amp;searchCondition=&amp;pageItm=10" class="last"><span class="blind">Last</span></a></li> 
+
+				</ul>
+			</div>
+			
+		</form>
+		</div>
+		
+		
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+<!-- 서브만 사용 -->
+					</div>
+					<!-- // ctn -->
+					<!-- 담당부서 / 담당자 표시 -->
+					<div class="research">
+						<div class="res_top">
+							<!-- 콘텐츠 담당자 -->
+							
+							
+							
+							
+							<div class="dep_charge">
+								<ul>
+								
+									<li>
+										<span>
+											<strong>Point of Contact :&nbsp;</strong>
+											Project Finance Coordination Department
+										</span>
+										
+									</li>
+								
+								</ul>
+							</div>
+							
+						</div>
+					</div>
+					
+				</div>
+				<!-- // content -->
+			</div>
+		</main>
+		<!-- // container -->
+
+<footer id="footer" class="footer">
+<div class="footer_btm">
+	<div class="inner">
+		<address class="address">
+			<p class="addr">14, Jong-ro, Jongno-gu, Seoul, 03187, Rep. of KOREA / Customer Center +82-2-399-6800</p>
+			<p class="copy">COPYRIGHT © KOREA TRADE INSURANCE CORPORATION. ALL RIGHTS RESERVED.</p>
+		</address>
+	</div>
+</div>
+</footer>
+<!-- 서브만 사용 -->
+<div class="section"><!-- [공통] 레이어팝업 모달 -->
+	<div class="layer_popup_box" data-popup="popup-alert" id="layer-alert"><!-- 공통 레이어팝업 모달  layer-alert-->
+		<div class="popup popup_size_600" tabindex="0">
+			<div class="popup_head">
+				<h4 class="popup_tit">notice</h4>
+			</div>
+			<div class="popup_content">
+				<p class="alert-message"></p>
+				<div class="btn_wrap txt_c">
+					<button type="button" class="btn md bg_red confirmBtn" onclick="fn_hide_popup('popup-alert');">확인</button>
+				</div>
+			</div>
+			<button type="button" class="btn_popup_close" onclick="fn_hide_popup('popup-alert');"><span
+					class="blind">닫기</span></button>
+		</div>
+	</div>
+	
+	<div class="layer_popup_box" data-popup="popup-confirm" id="layer-confirm"><!-- 공통 레이어팝업 모달  layer-confirm -->
+		<div class="popup popup_size_600" tabindex="0">
+			<div class="popup_head">
+				<h4 class="popup_tit">notice</h4>
+			</div>
+			<div class="popup_content">
+				<p class="alert-message"></p>
+				<div class="btn_wrap txt_c">
+					<button type="button" class="btn md bg_red confirmBtn" onclick="fn_hide_popup('popup-confirm');">확인</button>
+					<button type="button" class="btn md bg_lightgray" onclick="fn_hide_popup('popup-confirm');">취소</button>
+				</div>
+			</div>
+			<button type="button" class="btn_popup_close" onclick="fn_hide_popup('popup-confirm');"><span
+					class="blind">닫기</span></button>
+		</div>
+	</div>	
+</div><!-- // [공통] 레이어팝업 모달  -->
+
+
+
+<!-- 서브만 사용 -->
+<script>
+//메뉴명 lnb 클릭 정보를 Title 메뉴명으로 강제표현
+$(function(){
+	function activeTitle(){
+		if($(".tab>li>a.active").length > 0){
+			if($(".lnb>ul>li>ul>li>a.active").length > 0){
+				lnbTitle =$(".lnb>ul>li>ul>li>a.active").text();
+				$(".content_top>h3").text(lnbTitle);
+			}else if($(".lnb>ul>li>a.active").length > 0){
+				lnbTitle =$(".lnb>ul>li>a.active").text();
+				$(".content_top>h3").text(lnbTitle);
+			}
+		}
+	}
+	activeTitle();
+});
+</script>
+	<div class='loading' style="display: none;"><div class='txt'>Loading...</div></div>
+	
+	
+	
+	
+		
+
+</body>
+</html>

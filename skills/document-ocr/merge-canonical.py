@@ -35,6 +35,11 @@ try:
     def fuzzy_ratio(a, b):
         return _rapidfuzz_fuzz.partial_ratio(a, b)
 
+    def aligned_span(target, joined):
+        """(start, end) of the part of `joined` that partial_ratio aligned `target` against."""
+        alignment = _rapidfuzz_fuzz.partial_ratio_alignment(target, joined)
+        return (alignment.dest_start, alignment.dest_end) if alignment else None
+
     MATCH_METHOD = "rapidfuzz.partial_ratio"
 except ImportError:
     import difflib
@@ -43,6 +48,11 @@ except ImportError:
         if not a or not b:
             return 0.0
         return difflib.SequenceMatcher(None, a, b).ratio() * 100
+
+    def aligned_span(target, joined):
+        # ratio() scores the whole of `joined`, so extra units already lower the score and the
+        # winning window is the match itself.
+        return None
 
     MATCH_METHOD = "difflib"
     print(
@@ -303,6 +313,27 @@ def digit_run_score_cap(target_digits, candidate):
     return 100
 
 
+def units_in_alignment(target, window_units):
+    """[lo, hi) indices of the units in window_units (already normalized, joined with single
+    spaces when scored) that overlap the span target aligned to. The whole window if unknown."""
+    span = aligned_span(target, " ".join(window_units))
+    if span is None:
+        return 0, len(window_units)
+    lo_char, hi_char = span
+    first = last = None
+    offset = 0
+    for k, unit in enumerate(window_units):
+        end = offset + len(unit)
+        if offset < hi_char and end > lo_char:
+            if first is None:
+                first = k
+            last = k
+        offset = end + 1
+    if first is None:
+        return 0, len(window_units)
+    return first, last + 1
+
+
 def match_reader_to_page(surya_lines, reader_units, max_window=12):
     """Match Surya lines (longest-first) against a reader's page slice, windowing and consuming
     reader units so one reader region can't satisfy many Surya lines.
@@ -339,6 +370,7 @@ def match_reader_to_page(surya_lines, reader_units, max_window=12):
         norm_units = [normalize(u[1]) for u in remaining]
 
         best_score = -1
+        best_gap = None
         best_span = None
         best_text = None
         best_pos = None
@@ -349,11 +381,26 @@ def match_reader_to_page(surya_lines, reader_units, max_window=12):
                 if not joined:
                     continue
                 score = min(fuzzy_ratio(target, joined), digit_run_score_cap(target_digits, joined))
-                if score > best_score:
+                # partial_ratio gives 100 both to one unit that is part of the line and to a wide
+                # window that contains it, so among equal scores take the window closest to the
+                # line's own length.
+                gap = abs(len(joined) - len(target))
+                if score > best_score or (score == best_score and gap < best_gap):
+                    best_gap = gap
                     best_score = score
                     best_span = (start, start + width)
                     best_text = " ".join(u[1] for u in remaining[start : start + width])
                     best_pos = remaining[start][0]
+
+        # partial_ratio scores 100 for any window that contains the line, so the first such
+        # window can start several units before the line's text. Narrow it to the units the
+        # alignment actually covers; otherwise the line takes an earlier reading position and
+        # consumes its neighbours' units, which then come out absent.
+        if best_score >= 75 and best_span:
+            lo, hi = units_in_alignment(target, norm_units[best_span[0] : best_span[1]])
+            best_span = (best_span[0] + lo, best_span[0] + hi)
+            best_text = " ".join(u[1] for u in remaining[best_span[0] : best_span[1]])
+            best_pos = remaining[best_span[0]][0]
 
         if best_score >= 90:
             results[i] = ("agree", best_text, best_pos)
@@ -382,6 +429,14 @@ def match_reader_to_page(surya_lines, reader_units, max_window=12):
 # reorder the rendered .txt, moving every line number a citation already points at.
 READER_PRIORITY = ["olmocr", "chandra", "mineru"]
 
+# A reader's order is used for a page only when it matched at least this share of the page's
+# lines. On drawings, data sheets and log forms MinerU yields a few units in an order unrelated to
+# the page's layout; with sparse anchors, interpolating every other line between them interleaved
+# the page bottom with its header. Measured 2026-11-25 on a 284-page soil report: upward line
+# jumps in the rendered text were 9.9% with no threshold, 3.1% at 0.3 and 0.1% at 0.5, while a
+# 261-page prose report kept reader order on 152 of 223 matched pages at 0.5.
+MIN_READER_ORDER_COVERAGE = 0.5
+
 
 def assign_reading_order(lines, primary_matches):
     """Give every line on a page a reading_order float, derived from primary_matches:
@@ -395,11 +450,12 @@ def assign_reading_order(lines, primary_matches):
     than flinging it to the end, without claiming a reader position that was never observed.
 
     If primary_matches is empty (reader ran but matched nothing on this page, or no reader
-    present at all), leaves reading_order unset -- render-txt.py's fallback to Surya (y, x)
+    present at all) or covers fewer than MIN_READER_ORDER_COVERAGE of the lines, leaves
+    reading_order unset -- render-txt.py's fallback to Surya (y, x)
     bbox-sort then applies unchanged.
     """
-    if not primary_matches:
-        return
+    if not primary_matches or len(primary_matches) < MIN_READER_ORDER_COVERAGE * len(lines):
+        return False
     n = len(lines)
     anchor_idxs = sorted(primary_matches.keys())
     order_values = [None] * n
@@ -423,6 +479,7 @@ def assign_reading_order(lines, primary_matches):
 
     for i, line in enumerate(lines):
         line["reading_order"] = order_values[i]
+    return True
 
 
 def build_canonical(results_json_path, backend, readers, azure_path):
@@ -542,8 +599,8 @@ def build_canonical(results_json_path, backend, readers, azure_path):
                 if best:
                     line["selection_mark"] = {"state": best["state"], "confidence": best["confidence"]}
 
-        # Reading order: try each reader in READER_PRIORITY, first one with any match on this
-        # page wins -- see assign_reading_order for how unmatched lines get interpolated in.
+        # Reading order: try each reader in READER_PRIORITY; the first that matched enough of
+        # this page wins -- see assign_reading_order for how unmatched lines get interpolated in.
         for reader_name in READER_PRIORITY:
             if reader_name not in per_reader_verdicts:
                 continue
@@ -552,8 +609,7 @@ def build_canonical(results_json_path, backend, readers, azure_path):
                 for i, (verdict, _text, pos) in per_reader_verdicts[reader_name].items()
                 if pos is not None
             }
-            if primary_matches:
-                assign_reading_order(lines, primary_matches)
+            if assign_reading_order(lines, primary_matches):
                 break
 
         page["reader_pages"] = {name: page_num for name in all_reader_names}

@@ -30,10 +30,25 @@ deadline enter the administrative record. Late comments may not.
 Both are reasons to number comments and to ask for itemized response — a numbered comment that
 goes unanswered in the summary is visible on the face of the record.
 
-**Public hearings** are discretionary except where regulation requires one. The usual standard
-is that LDEQ finds "a significant degree of public interest," with no defined threshold. Argue
-the showing rather than merely requesting: population within the affected area, number of
-parishes, permit duration, hearing attendance, volume of correspondence. Note that LDEQ
+**Public hearings.** Which rule applies depends on the application:
+- **New permits and major modifications covered by R.S. 30:2018(A)** (major air sources, hazardous
+  waste TSD, solid waste disposal, major discharges): the department "may, and if requested shall
+  conduct a public hearing on the environmental assessment statement in the parish where the facility
+  is located" (2018(C)). A written request filed inside the comment period is enough; no showing is
+  required by the statute. How LDEQ applies (C) in practice wasn't found, so add the showing anyway.
+- **LPDES:** a hearing "whenever ... on the basis of requests, a significant degree of public
+  interest" (LAC 33:IX.3117.A.1). The request states the issues (3115.A). Argue the showing:
+  population within the affected area, number of parishes, permit duration, hearing attendance,
+  volume of correspondence.
+- **Solid waste:** request within 30 days of the draft decision's web publication (LAC 33:VII.513).
+- **Part 70:** the notice states the request procedure (LAC 33:III.531.A.3.b.vii). Follow it.
+- At a permit hearing, residents within two miles speak first after the applicant's presentation,
+  then workers within two miles (R.S. 30:2017(B)).
+- **Extensions:** LPDES commenters who show the need "shall be granted" more time (IX.3119,
+  3121.A.4). Elsewhere it is a request. File on the noticed date until LDEQ extends in writing.
+- **Early notice:** ask in writing under R.S. 30:2022(A) for notice of each application in the
+  parish, and subscribe to LDEQ's parish email list of public notices. `bayou:hearing-turnout`
+  drafts all of these. Note that LDEQ
 distinguishes public *hearings* (comments enter the record, formal rules, hearing officer)
 from public *meetings* (discussion format, comments do **not** enter the record). Only a
 hearing preserves anything.
@@ -72,6 +87,12 @@ number every issue so the petition can cite comment and response pages (40 C.F.R
 deadline (commonly 15–30 days, shorter than LDEQ's).
 
 Reference the **permit application number** from the notice in the first line.
+
+**Hearings and extensions** (`federal-hooks.md`): a written request inside the comment period,
+stating reasons "with particularity", "shall be granted" unless the issues are insubstantial; a
+denial comes in writing; "in case of doubt, a public hearing shall be held" (33 C.F.R. 327.4(b)–(c)).
+The district may extend the comment period "up to an additional 30 days if warranted"
+(325.2(d)(2)). A request extends nothing until the district says so.
 
 **Scope** — Section 404 (dredge/fill) and Section 10 (navigable waters). Section 408 covers
 alterations to federally authorized works such as levees, and is a **separate** permission from
@@ -219,6 +240,91 @@ requires none. Ask for:
 **Terminal clock:** La. R.S. 9:2347(G). The bonds become incontestable 30 days after
 publication of the **notice of sale**, which comes after SBC approval and at least 7 days before
 the sale. See `louisiana-hooks.md`.
+
+---
+
+## LED / Board of Commerce and Industry: ITEP, Quality Jobs, Enterprise Zone, RTA (`postures/financing.md`)
+
+The BCI approves incentive contracts. Louisiana Economic Development (LED) staffs it and holds the
+filings. Research the application first with `bayou:itep-lookup`. The FastLane public report has
+no attachments, so the application's asset list comes only from the board packet (below).
+Verified 2026-11-23.
+
+**Submission**
+- **A written comment filed with LED before the board meeting date.** LAC 13:I.555(A)(2) (2025
+  rules): "The board will receive all public comment given at the board meeting, or any written
+  comments filed with LED prior to the board meeting date." The rule names no address. Email the
+  comment to the board-packet address below, ask that it go to each board member, copy
+  LEDPublicRecords@la.gov, and phone LED (225-342-3000) to confirm which ITEP staff address should
+  receive it. Keep proof of delivery. There is no docket or tracking number.
+- **Speaking at the meeting.** The transcripts show the chair reading each program block
+  (Quality Jobs, RTA, EZ, then ITEP by rule set) and asking "Any comments from the public?" before
+  the vote (transcripts of 12/3/2025 and 6/24/2026). They don't show whether a sign-up sheet or
+  card is used, so phone LED before the meeting to ask how to sign up for a project ID. Items move
+  in batches; Titanium (20250139-ITE) was one of 11 applications approved in a single motion.
+- **Board packet:** LEDBoardPacketRequest@la.gov, printed on every agenda. Ask for the application
+  and attachments, the Local ITEP Committee recommendation or the company's evidence of 45 days'
+  notice (§549(C)(1)(b)), and LDR's letter under §551.
+- **Public records:** LEDPublicRecords@la.gov, or Custodian of Records, LED, P.O. Box 94185, Baton
+  Rouge, LA 70804-9185 (LED public-records page, checked 2026-11-23). LED's published street
+  addresses disagree (617 North Third Street on one page, 100 North Street, 7th Floor on others),
+  so use the P.O. box or email.
+- **Meetings:** 2026 meetings were held in February, April, June, September, October and
+  December (`bci_board.py meetings`). The September 2026 meeting was in the LaSalle Building,
+  617 North 3rd Street, LaBelle Room, Baton Rouge, at 9:30 a.m. Take the date, place and project ID
+  from the posted agenda. FastLane's board date for a project (`fastlane.py search`) is set before
+  the agenda posts.
+
+**Put in the RE line** the project ID, company as filed, project name, parish and board date
+("ITEP Project Application 20260133-ITE, Entergy Louisiana, LLC, …, Board meeting of December 2,
+2026").
+
+**What the board produces:** no response to comments. Minutes are court-reporter transcripts
+posted months later. Ask for written notice of the board's action.
+
+**Next venues:**
+- **The Local ITEP Committee** (2025 rules, §549) acts before the board. It has a 45-day window
+  from notice, need not meet, and its silence is "deemed accepted". Its recommendations "are not
+  dispositive and do not bind the governor or the board" (§549(E)). Its members can still write to
+  the board after the window. FastLane's `lic_due` gives the window's end.
+- **The Governor.** After the company and board sign, the contract goes to the Governor with any
+  committee recommendation attached. It is not effective until the Governor signs (§557(F)–(G)).
+- **Renewal is not a real second chance.** Contracts "shall be renewed unless the particular
+  circumstances indicate bad faith on the part of the company" (§561(B)).
+
+**Terminal clock:** the board vote, then the Governor's signature. No appeal statute attaches to a
+BCI incentive vote, so don't cite one.
+
+---
+
+## Lenders, export-credit agencies and the US NCP (`postures/private-finance.md`)
+
+`--agency lender|exim|jbic|ncp`. The facts come from `bayou:financier-map` (FINANCIERS.md, `finance.py
+eca`). Routes and windows were verified 2026-11-21; the posture file has the table.
+
+**Lenders (`lender`).** There is no portal and no record. The user sends the memo
+(`skills/financier-map/templates/lender-memo.md`), after counsel review, to a department mailbox or the
+address the institution publishes for environmental and social concerns, never to a named officer.
+Keep proof of delivery. Nothing is owed in response.
+
+**US EXIM (`exim`).** Comment through the Environmental and Social Project Information and Concerns
+page, citing the project's `AP…XX` reference. EXIM keeps a public registry of complaints. The Board
+agenda has no public-comment item. The comment must arrive before `not_before` (ESIA date + 30 days).
+
+**JBIC (`jbic`).**
+- **Before loan signing:** JBIC's inquiry form, citing the project reference number.
+- **After signing:** a formal objection to the Examiner for Environmental Guidelines, from two or more
+  host-country residents (or their agent with written authority).
+- Check the window in the posture file before filing.
+
+**K-SURE.** Email environment@ksure.or.kr to ask for the ESIA (`--agency other`). It has no
+environmental complaint route.
+
+**US NCP (`ncp`).** Email a specific-instance submission to USNCP@state.gov. The NCP sends a written
+response within two weeks. Explain the confidentiality trade-off first (posture file). From a 2025
+filing: attach the submission and every exhibit as PDFs (the NCP shares them with the
+company; links weren't enough); list the company contacts already tried; with a foreign parent, the
+US and home-state NCPs agree on a lead and ask the submitter's preference (`bayou:commitment-map`).
 
 ---
 

@@ -2,6 +2,10 @@
 name: ej-map
 description: Environmental-justice choropleth maps for a ZIP code, a radius around a point, or a buffer around a site footprint — census tracts (or block groups) shaded by CDC/ATSDR EJI 2024 (overall, social, environmental, health, climate modules or any domain), CDC SVI 2022, EJScreen low-income or demographic index, or CEJST 2.0 thresholds exceeded, with TRI and GHGRP facilities sized by emissions and the proposed site starred; outputs social (1080×1080, 1080×1350) and print (6.5 in, 300 dpi PNG + PDF) maps, a CSV of every shaded value, and a MAP.md source note
 allowed-tools: Bash, Read, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "CDC EJI/SVI ArcGIS services; National Map basemap; TIGERweb ZCTA layer"
+  freshness-sources: "CDC/ATSDR EJI | 2y | 2024 | 2027-01; CDC/ATSDR SVI | 2y | 2022 | 2026-12; Census tract boundaries | 10y | 2020 tracts | 2032-01"
 ---
 
 # EJ Map

@@ -2,6 +2,9 @@
 name: epa-frs-crosswalk
 description: Resolve a facility to its EPA Facility Registry Service (FRS) registry ID and list every environmental program ID (TRI, NPDES, RCRAInfo, AIRS/AFS, GHGRP, LA-TEMPO) held at that physical site — the crosswalk between federal program databases and LDEQ's state ID
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "Envirofacts FRS tables and program acronyms"
 ---
 
 # EPA Facility Registry Service (FRS) Crosswalk

@@ -1,3 +1,8 @@
+---
+metadata:
+  freshness-cadence: "evergreen"
+---
+
 # Community information in drafts
 
 Apply this reference when a draft uses privately supplied community information, personal

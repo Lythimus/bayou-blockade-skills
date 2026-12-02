@@ -2,6 +2,9 @@
 name: pacer-case-search
 description: Search federal court cases by party name, case title, or case number — tries free CourtListener/RECAP search first, only falls back to paid PACER (with cost confirmation) if the free source comes up short
 allowed-tools: Bash, Read, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "CourtListener API v4 and RECAP; PACER Case Locator login and token header"
 ---
 
 # Federal Court Case Search (free-first, PACER fallback)

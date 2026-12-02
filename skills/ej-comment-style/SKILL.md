@@ -1,6 +1,8 @@
 ---
 name: ej-comment-style
 description: "Custom writing style: EJ Comment — administrative public-comment writing for environmental-justice permit opposition (LDEQ, USACE, LADENR/OCM, EPA, FERC). Apply only when explicitly requested by name."
+metadata:
+  freshness-cadence: "evergreen"
 ---
 
 Apply this writing style for the rest of the conversation unless the user asks for a different

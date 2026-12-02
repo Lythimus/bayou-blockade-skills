@@ -2,6 +2,9 @@
 name: firms-active-fire
 description: Query NASA FIRMS for satellite active-fire detections (VIIRS 375 m / MODIS 1 km) over a location and date range, returning fire radiative power (FRP), brightness, confidence, and per-overpass UTC timestamps as a table plus a saved CSV
 allowed-tools: Bash, AskUserQuestion, Read
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "NASA FIRMS area API and MAP_KEY; sensor product names"
 ---
 
 # NASA FIRMS Active-Fire Lookup
@@ -237,7 +240,7 @@ Report to the user:
     elevated flares that FIRMS can miss. Downloads need a free EOG account, so this is a manual
     step for now. Have the user download the nightly VNF CSV for the date and area, and read it
     alongside the FIRMS rows. Even then, a VNF detection is a pixel, not an identified stack.
-    For low-frequency noise from the same flaring, see `lf-acoustic-baselines`.
+    For low-frequency noise from the same flaring, see `bayou-lab:lf-acoustic-baselines` (bayou-lab plugin, if installed).
 
 ## Step 5: Empty / error handling
 

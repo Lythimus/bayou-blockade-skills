@@ -19,7 +19,15 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const blocks = require('./block');
+const pace = require('./pace');
 const { spawnSync } = require('child_process');
+
+/** Document endpoints must return a file; an HTML body from one is a failure. */
+function isDocumentUrl(url) {
+  const params = new URL(url).searchParams;
+  return Boolean(params.get('dDocname') || params.get('dID'));
+}
 
 const IMPERSONATE_CANDIDATES = ['curl_chrome131', 'curl_chrome124', 'curl_chrome116', 'curl-impersonate-chrome'];
 const EXTRA_BIN_DIRS = ['/opt/homebrew/bin', '/usr/local/bin'];
@@ -47,6 +55,7 @@ const AJAX_PRESET = {
 // reverse (sec-fetch-user, upgrade-insecure-requests) is the same problem
 // for a captured navigation profile replayed as ajax.
 const NAVIGATE_ONLY_HEADERS = ['sec-fetch-user', 'upgrade-insecure-requests'];
+const FORM_CONTENT_TYPE = 'application/x-www-form-urlencoded; charset=UTF-8';
 const AJAX_ONLY_HEADERS = ['origin', 'content-type', 'x-requested-with'];
 
 function findBinary(name) {
@@ -85,12 +94,16 @@ function browserTransportAvailable() {
   return Boolean(stealth.findChromeExecutable() || stealth.findBraveExecutable() || stealth.hasBundledChromium());
 }
 
+// auto never lands on curl or node: a silent fallback is a transport switch nobody chose,
+// and those two are the fingerprint mismatch described at the top of this file.
 function resolveTransport(preferred) {
   if (preferred && preferred !== 'auto') return preferred;
   if (detectImpersonateBinary()) return 'impersonate';
   if (browserTransportAvailable()) return 'browser';
-  if (detectSystemCurl()) return 'curl';
-  return 'node';
+  throw new Error(
+    'no browser-grade transport available: install curl-impersonate, or run `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install` ' +
+      'in the sonris-session directory. Not falling back to curl or node on its own.'
+  );
 }
 
 function describeAvailability() {
@@ -103,12 +116,16 @@ function describeAvailability() {
 }
 
 /** Builds the final ordered [name, value] header list for a request. */
-function buildHeaderList(profile, { as = 'navigate', referer } = {}) {
+function buildHeaderList(profile, { as = 'navigate', referer, url, body } = {}) {
   const preset = as === 'ajax' ? AJAX_PRESET : NAVIGATE_PRESET;
   const headers = { ...profile.headers, ...preset };
   const stripList = as === 'ajax' ? NAVIGATE_ONLY_HEADERS : AJAX_ONLY_HEADERS;
   for (const name of stripList) delete headers[name];
   if (referer) headers.referer = referer;
+  if (body != null) {
+    headers['content-type'] = FORM_CONTENT_TYPE;
+    if (url) headers.origin = new URL(url).origin;
+  }
 
   const cookieValue = Object.entries(profile.cookies || {})
     .map(([k, v]) => `${k}=${v}`)
@@ -146,9 +163,11 @@ function redactCookieValue(cookieHeaderValue) {
     .join(';');
 }
 
-async function requestViaNode(url, headerList) {
+async function requestViaNode(url, headerList, postBody) {
   const headers = Object.fromEntries(headerList);
-  const response = await fetch(url, { redirect: 'follow', headers });
+  const init = { redirect: 'follow', headers };
+  if (postBody != null) Object.assign(init, { method: 'POST', body: postBody });
+  const response = await fetch(url, init);
   const body = Buffer.from(await response.arrayBuffer());
   return {
     status: response.status,
@@ -182,10 +201,11 @@ function parseHeaderBlockFile(headerFile) {
   return { headers, statusLine };
 }
 
-function requestViaCurlBinary(binPath, url, headerList) {
+function requestViaCurlBinary(binPath, url, headerList, postBody) {
   const headerFile = path.join(os.tmpdir(), `sonris-hdrs-${process.pid}-${Date.now()}.txt`);
   const args = ['-sS', '-L', '--compressed', '-D', headerFile, '-o', '-'];
   for (const [name, value] of headerList) args.push('-H', `${name}: ${value}`);
+  if (postBody != null) args.push('--data-raw', postBody);
   args.push('-w', '\n__SONRIS_EFFECTIVE_URL__%{url_effective}\n__SONRIS_HTTP_CODE__%{http_code}\n');
   args.push(url);
 
@@ -298,7 +318,7 @@ class BrowserSession {
     } catch (e) {
       // about:blank
     }
-    if (current === target) return;
+    if (current === target) return null;
     let landing = `${target}/`;
     const candidate = referer || this.profile.headers?.referer;
     try {
@@ -306,24 +326,50 @@ class BrowserSession {
     } catch (e) {
       // malformed captured referer — use the origin root
     }
-    await this.page.goto(landing, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    pace.assertBudget(landing);
+    pace.recordRequest(landing);
+    const response = await this.page.goto(landing, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    const status = response ? response.status() : 0;
+    const finalUrl = this.page.url();
+    // A failed landing load is returned as the result, so the caller classifies it (and
+    // stops) instead of sending the document request after a 504 or a CAPTCHA redirect.
+    if (!response || status >= 400 || /SHOW_CAPTCHA/i.test(finalUrl)) {
+      return {
+        status,
+        finalUrl,
+        headers: response ? response.headers() : {},
+        body: response ? await response.body().catch(() => Buffer.alloc(0)) : Buffer.alloc(0),
+        transport: 'browser',
+        stage: 'landing',
+        landingUrl: landing,
+      };
+    }
     // The landing load is a SONRIS hit of its own; don't follow it with the
     // document request in the same instant.
     await new Promise((r) => setTimeout(r, 2000 + Math.random() * 2000));
+    return null;
   }
 
-  async request(url, { as = 'navigate', referer, timeoutMs = 45000 } = {}) {
+  async request(url, { as = 'navigate', referer, body: postBody = null, timeoutMs = 45000 } = {}) {
     await this.open();
     this.assertAlive();
 
-    const isDocument = Boolean(new URL(url).searchParams.get('dDocname'));
+    const isDocument = isDocumentUrl(url);
     try {
-      if (isDocument || as === 'ajax') {
-        await this.ensureOrigin(url, referer, timeoutMs);
+      if (isDocument || as === 'ajax' || postBody != null) {
+        const landingFailure = await this.ensureOrigin(url, referer, timeoutMs);
+        if (landingFailure) return landingFailure;
+        pace.assertBudget(url);
+        pace.recordRequest(url);
         const result = await this.page.evaluate(
-          async ({ fetchUrl, ref }) => {
+          async ({ fetchUrl, ref, postBody, contentType }) => {
             const init = { credentials: 'include' };
             if (ref) init.referrer = ref;
+            if (postBody != null) {
+              init.method = 'POST';
+              init.body = postBody;
+              init.headers = { 'content-type': contentType, 'x-requested-with': 'XMLHttpRequest', accept: '*/*' };
+            }
             const res = await fetch(fetchUrl, init);
             const bytes = new Uint8Array(await res.arrayBuffer());
             let binary = '';
@@ -337,7 +383,7 @@ class BrowserSession {
               bodyBase64: btoa(binary),
             };
           },
-          { fetchUrl: url, ref: referer || null }
+          { fetchUrl: url, ref: referer || null, postBody, contentType: FORM_CONTENT_TYPE }
         );
         return {
           status: result.status,
@@ -350,6 +396,7 @@ class BrowserSession {
 
       const gotoOpts = { waitUntil: 'domcontentloaded', timeout: timeoutMs };
       if (referer) gotoOpts.referer = referer;
+      pace.recordRequest(url);
       const response = await this.page.goto(url, gotoOpts);
       if (!response) throw new Error('browser transport got no response before timeout');
       const body = await response.body().catch(() => Buffer.alloc(0));
@@ -373,24 +420,39 @@ class BrowserSession {
 }
 
 /**
- * Unified request entry point. opts: { transport, as, referer, dryRun,
- * browserSession }. Pass a BrowserSession to reuse one window across a run;
+ * Unified request entry point. opts: { transport, as, referer, body, dryRun,
+ * browserSession }. A non-null body sends a form-encoded POST. Pass a BrowserSession to reuse one window across a run;
  * without one, the browser transport opens and closes a window per call.
  * Returns { status, finalUrl, headers, body, transport } — or, for
  * dryRun, { dryRun: true, transport, headerList (redacted) }.
  */
 async function request(url, profile, opts = {}) {
+  if (!opts.dryRun) {
+    blocks.assertNotBlocked(url);
+    pace.assertBudget(url);
+  }
   const transport = resolveTransport(opts.transport);
-  const headerList = buildHeaderList(profile, { as: opts.as, referer: opts.referer });
+  if ((transport === 'curl' || transport === 'node') && blocks.isSonris(url) && isDocumentUrl(url)) {
+    const e = new Error(
+      `refusing --transport ${transport} for a SONRIS document: it puts Chrome headers on a non-browser TLS ` +
+        'fingerprint. If a download failed on the default transport, stop and tell the user; the next step is theirs.'
+    );
+    e.exitCode = 1;
+    e.beforeSend = true;
+    throw e;
+  }
+  const body = opts.body == null ? null : opts.body;
+  const headerList = buildHeaderList(profile, { as: opts.as, referer: opts.referer, url, body });
 
   if (opts.dryRun) {
-    return { dryRun: true, transport, url, headerList: redactedHeaderList(headerList) };
+    return { dryRun: true, transport, url, method: body == null ? 'GET' : 'POST', headerList: redactedHeaderList(headerList) };
   }
 
   if (transport === 'impersonate') {
     const bin = detectImpersonateBinary();
     if (!bin) throw new Error('--transport impersonate requested but no curl-impersonate binary was found');
-    return requestViaCurlBinary(bin, url, headerList);
+    pace.recordRequest(url);
+    return requestViaCurlBinary(bin, url, headerList, body);
   }
   if (transport === 'browser') {
     if (opts.browserSession) return opts.browserSession.request(url, opts);
@@ -404,12 +466,35 @@ async function request(url, profile, opts = {}) {
   if (transport === 'curl') {
     const bin = detectSystemCurl();
     if (!bin) throw new Error('--transport curl requested but no system curl binary was found');
-    return requestViaCurlBinary(bin, url, headerList);
+    pace.recordRequest(url);
+    return requestViaCurlBinary(bin, url, headerList, body);
   }
-  return requestViaNode(url, headerList);
+  if (transport !== 'node') throw new Error(`unknown transport "${transport}"`);
+  pace.recordRequest(url);
+  return requestViaNode(url, headerList, body);
 }
 
-const CLOUDFLARE_BODY_MARKERS = [/Just a moment/i, /Attention Required/i, /__cf_chl/i, /Sorry, you have been blocked/i];
+const CLOUDFLARE_BODY_MARKERS = [/Just a moment/i, /Attention Required/i, /__cf_chl/i];
+
+/**
+ * True when a body is an HTML page whatever its Content-Type says: on 2026-11-23 a
+ * batch of 601-byte HTML stubs came back as "documents" and were counted as downloads.
+ * Word-saved emails filed as documents are UTF-16 HTML, so a UTF-16 BOM is decoded first.
+ */
+function looksLikeHtml(body) {
+  if (!Buffer.isBuffer(body) || body.length === 0) return false;
+  let head;
+  if (body[0] === 0xff && body[1] === 0xfe) head = body.slice(2, 2050).toString('utf16le');
+  else if (body[0] === 0xfe && body[1] === 0xff) head = Buffer.from(body.slice(2, 2050)).swap16().toString('utf16le');
+  else {
+    const start = body[0] === 0xef && body[1] === 0xbb && body[2] === 0xbf ? 3 : 0;
+    head = body.slice(start, start + 2048).toString('utf8');
+  }
+  head = head.trimStart().toLowerCase();
+  if (!head.startsWith('<')) return false;
+  if (head.startsWith('<?xml')) return head.includes('<html');
+  return true;
+}
 
 /**
  * Classifies a completed response. Returns { ok, exitCode, reason }.
@@ -424,32 +509,43 @@ function classifyResponse(result, { expectBinary = false } = {}) {
     return { ok: false, exitCode: 2, reason: 'Redirected to the CAPTCHA gate — session needs a fresh manual capture.' };
   }
 
-  const cfMitigated = headers && (headers['cf-mitigated'] || headers['cf-ray']);
   const bodyText = Buffer.isBuffer(body) ? body.slice(0, 4096).toString('utf8') : '';
+  const hardBlock = /Sorry, you have been blocked/i.test(bodyText);
+  if (hardBlock || blocks.isBlockStatus(status)) {
+    return {
+      ok: false,
+      exitCode: blocks.EXIT_BLOCKED,
+      reason: `HTTP ${status}${status === 429 ? ' (rate limited)' : ''} on the "${transport}" transport. ${blocks.STOP_MESSAGE}`,
+    };
+  }
+
+  const cfMitigated = headers && (headers['cf-mitigated'] || headers['cf-ray']);
   const looksLikeCloudflareChallenge =
     (status === 403 || status === 503) && (cfMitigated || CLOUDFLARE_BODY_MARKERS.some((re) => re.test(bodyText)));
   if (looksLikeCloudflareChallenge) {
     return {
       ok: false,
       exitCode: 3,
-      reason: `Cloudflare challenged the "${transport}" transport (HTTP ${status}). Try a stronger --transport (browser, or install curl-impersonate) — this is not a session problem.`,
+      reason: `Cloudflare challenged the "${transport}" transport (HTTP ${status}). This is not a session problem. Stop and tell the user before sending anything else.`,
     };
   }
 
-  if (status === 502 || status === 504 || (status >= 520 && status <= 527)) {
+  if (!status || status >= 400) {
     return {
       ok: false,
       exitCode: 3,
-      reason: `Edge rejected the request (HTTP ${status}) on the "${transport}" transport. Try a stronger --transport, or retry after a longer pause — this is not a session problem.`,
+      reason: status
+        ? `HTTP ${status} on the "${transport}" transport. Stop and read the response before sending anything else.`
+        : `No HTTP response on the "${transport}" transport (connection failed). A block can look like this; stop and tell the user.`,
     };
   }
 
   const contentType = (headers && (headers['content-type'] || '')) || '';
-  if (expectBinary && contentType.includes('text/html')) {
+  if (expectBinary && (contentType.includes('text/html') || looksLikeHtml(body))) {
     return {
       ok: false,
       exitCode: 3,
-      reason: `Expected a document but got an HTML response on the "${transport}" transport — likely blocked, not delivered.`,
+      reason: `Expected a document but got an HTML body (${Buffer.isBuffer(body) ? body.length : 0} bytes, Content-Type "${contentType}") on the "${transport}" transport. Not saved. It may be a stub, a block page, or a document stored as HTML.`,
     };
   }
   if (!Buffer.isBuffer(body) || body.length === 0) {
@@ -460,6 +556,8 @@ function classifyResponse(result, { expectBinary = false } = {}) {
 }
 
 module.exports = {
+  isDocumentUrl,
+  looksLikeHtml,
   resolveTransport,
   describeAvailability,
   detectImpersonateBinary,

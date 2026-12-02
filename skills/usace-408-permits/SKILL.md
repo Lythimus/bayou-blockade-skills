@@ -2,6 +2,9 @@
 name: usace-408-permits
 description: Search USACE Section 408 permissions and Corps regulatory permits via the ORM-Public portal
 allowed-tools: WebFetch, Bash, AskUserQuestion, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__tabs_context_mcp
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "ORM-Public and MVN public-notice HTML (.adetail); RRS"
 ---
 
 # USACE Section 408 & Regulatory Permit Search
@@ -227,5 +230,10 @@ A typical Section 408 permission includes:
    water inside mapped EFH needs an NMFS EFH consultation, so check whether the public notice
    includes an EFH assessment. Compare the NWI codes, and the date of the imagery behind them,
    with the applicant's delineation.
+9. For a 404 or 408 application that places fill in a floodplain or beside a levee, and a HEC-RAS
+   2D model of the area is available, `bayou-lab:hecras-fill-scenario` (bayou-lab plugin, if
+   installed; needs Windows and an installed HEC-RAS) screens whether the fill raises peak water
+   levels on neighboring land. It is a screening estimate to set against the applicant's
+   hydraulic analysis, not a substitute for the Corps' review.
 
 $ARGUMENTS

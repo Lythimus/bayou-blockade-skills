@@ -2,6 +2,10 @@
 name: ejscreen-report
 description: Pull EPA EJScreen environmental-justice indicators (demographics, pollution burden, proximity scores) for a point or radius, from a live community-hosted mirror of the official dataset or a block-weighted EJAM buffer report (state and national percentiles, EJ indexes, RSEI), and corroborate a facility's demographics against EPA ECHO's official ACS profile; add CDC/ATSDR's Social Vulnerability Index 2022 for the tract (overall and four themes, national percentile ranks) as a second, federally hosted vulnerability index; CDC/ATSDR's Environmental Justice Index 2024 (overall, social, environmental, health and climate modules and their domains) and CEJST v2.0's disadvantaged designation and named burden thresholds (archived; offline since January 2025) for the tract at a point, every tract in a radius, a ZIP code with each tract's share of it, or a whole parish
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "third-party ArcGIS mirrors of archived EJScreen and CEJST can disappear; EJI and SVI service URLs"
+  freshness-sources: "EJScreen | final | v2.32 (archived) | -; CEJST | final | v2.0 (Dec 2024, archived) | -; CDC/ATSDR EJI | 2y | 2024 | 2027-01; CDC/ATSDR SVI | 2y | 2022 | 2026-12"
 ---
 
 # EJScreen Environmental Justice Report
@@ -358,6 +362,8 @@ Other prefixes present on the service, not requested by default above: `D2_`/`D5
 6. If a radius report came from Step 2b, disclose its whole-block-group approximation caveat. EJAM figures need no such caveat.
 7. **Splitting citations for a filed comment.** Cite demographic facts (population, people of color, low-income) to ECHO first, because ECHO is the EPA-hosted record. Cite percentile rankings, the ≥80th-percentile threshold, and environmental indicators to EJScreen, since ECHO has no equivalent. Both sources are cited openly. Never word an ECHO figure as though it confirms an EJScreen percentile.
 8. Cross-link: `bayou:epa-echo-search` for compliance history of specific facilities identified nearby, as well as the DFR demographics in Step 3. Use `bayou:epa-tri-search` for their actual reported releases (the `PNPL`/`PTSDF`/`PTRAF` proximity scores are generic distance-based scores, not facility-specific release data).
+
+   In St. Charles Parish, `scp-civics:scp-communities` (companion plugin) profiles the named communities rather than a point: exact 2020 census counts, ACS estimates with margins of error, council district, and where industrial rezonings and capital spending have landed by district and tract.
 
 9. If Step 4 ran, give the SVI tract's overall and theme ranks in their own table, labeled "CDC/ATSDR SVI 2022, national ranks, census tract [FIPS]". Never merge them into the EJScreen block-group table.
 

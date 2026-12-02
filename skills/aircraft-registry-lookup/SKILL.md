@@ -2,6 +2,9 @@
 name: aircraft-registry-lookup
 description: Resolve a company/owner name to candidate aircraft (tail number, ICAO24 hex, type, registered owner) via the FAA releasable aircraft registry and public registration databases; also handles foreign registries and owner-versus-operator gaps.
 allowed-tools: Bash, WebFetch, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "FAA releasable registry ZIP URL and column layout (MASTER/ACFTREF)"
 ---
 
 # Aircraft Registry Lookup

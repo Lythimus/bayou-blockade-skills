@@ -1,8 +1,11 @@
 ---
 name: campaign-site
-description: Build and maintain a small static campaign website (raw HTML plus a stdlib Python build, deployed by rsync to shared hosting) whose job is to get residents to act on a permit, rezoning or financing fight — file a comment, speak at a hearing, email a decision-maker. Features one active campaign on the homepage with a notice-style hero and an action panel (calendar file, directions, editable sample comment with mailto and copy), keeps a docket of every other campaign and its status, and has an About page. Use to start a site, add or feature a campaign, update campaign statuses, port an old hand-written campaign page into the template, or build, preview and deploy. Deploy is dry-run by default and always needs the user's confirmation.
-argument-hint: <new-campaign|feature|update-status|port|build|deploy> [slug] [--project <path>]
+description: Build and maintain a small static campaign website (raw HTML plus a stdlib Python build, deployed by rsync to shared hosting) whose job is to get residents to act on a permit, rezoning or financing fight — file a comment, speak at a hearing, email a decision-maker. Features one active campaign on the homepage with a notice-style hero and an action panel (calendar file, directions, editable sample comment with mailto and copy), keeps a docket of every other campaign and its status, and has an About page. Pages are layered: one spine and a few reasons visible, the technical evidence in closed expandable blocks. Use to start a site, add or feature a campaign, update campaign statuses, port an old hand-written campaign page into the template, or build, preview and deploy. Deploy is dry-run by default and always needs the user's confirmation.
+argument-hint: <new-campaign|tighten|feature|update-status|port|build|deploy> [slug] [--project <path>]
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion, Skill
+metadata:
+  freshness-cadence: "annual"
+  freshness-watch: "shared-host rsync/SSH behavior; pinned CDN asset versions; calendar-file and mailto conventions"
 ---
 
 # bayou:campaign-site — the campaign website
@@ -26,6 +29,8 @@ rebuild without a CMS:
 Templates for every file are in `templates/` beside this file. Read before working:
 - [references/design.md](references/design.md) — tokens, type, layout, and the
   anti-patterns that make a page read as generated. Extend the system; don't restyle it.
+- [references/narrative.md](references/narrative.md) — one spine, three layers, triage and
+  the tests a page must pass. Read before writing or tightening any body.
 - [references/components.md](references/components.md) — the HTML vocabulary for
   `body.html` and the `campaign.json` schema.
 - [references/content-guardrails.md](references/content-guardrails.md) — the
@@ -44,19 +49,35 @@ this skill (the bayou repo is public).
 ## Workflows
 
 ### new-campaign <slug> --project <path>
-1. Read the project's `PROJECT.md` and its vetted public fact base (for example
-   `campaign/fact-base.md`). If the project has no vetted fact base, stop and say so:
+1. Read the project's `PROJECT.md` and its vetted public fact base: the claim ledger its
+   `CLAUDE.md` names (for example `campaign/fact-base.md`; [project layout](../../references/project-layout.md)), using only entries cleared for public use. If the project has no vetted fact base, stop and say so:
    a public page needs one. Read any finished posts or emails for the campaign
    (`nextdoor-campaign`, `kit-dissemination` output) so the page uses the same framing
    and the same ask.
 2. Copy `templates/src/campaigns/_example/` to `src/campaigns/<slug>/` and fill
    `campaign.json` (schema in components.md). Choose one primary action. The action is
    the point of the page: date, place, the ask in one sentence, and steps.
-3. Write `body.html` from fact-base items cleared for public use, in the component
-   vocabulary, with a `source` sidenote on every factual claim.
-4. Write `comment.txt` when there's a comment or email action: short, with blanks for
-   name and address and a slot for a sentence of the reader's own.
-5. Build, preview, run the guardrails checklist, show the user.
+3. Write the spine sentence ([narrative.md](references/narrative.md)). Then draft a triage
+   table of fact-base items: visible (at most three reasons), evidence, or cut. Show it to
+   the user before writing the body.
+4. Write `body.html`: the visible layer first ("The short version", what to say, the top
+   don't-say rules), then each remaining claim in a closed `details.evidence` block whose
+   summary states the claim. Every factual claim keeps a `source` sidenote.
+5. Write `comment.txt` when there's a comment or email action. Write it short, in the SAFE
+   order from [lay-comment](../../references/lay-comment.md): blanks for name and address,
+   the ask, one fact from the record, and a slot for a sentence of the reader's own. Build
+   the page's "What to say" list (three to five visible points, the rest in a closed "More
+   points" block) and its "don't say" list (top three visible, full list in evidence) from the
+   same reference. Venue-specific content, such as LDEQ's mailing-address rule or a hearing
+   request, goes under the letters. The letters themselves don't change.
+6. Build, preview, run the guardrails checklist (including Editorial), show the user.
+
+### tighten <slug>
+Re-triage an existing page that has grown into a wall. Read the page and the fact base,
+write the spine, and show the user a table of every section: visible, evidence or cut, with
+the reason. Edit only after they approve it. Move claims into evidence blocks verbatim, then
+run `textdiff.py` against the live page and confirm every moved claim survived; wording
+changes should be limited to the short version, the lede and the comment text.
 
 ### feature <slug>
 Set `site.json` `active` to the slug. The previously featured campaign keeps its URL
@@ -72,7 +93,9 @@ stopped it") must come from the user or a document, not from inference. Set
 `status_checked` to today only for rows actually checked.
 
 ### port <old-page.html> <slug>
-Rebuild an old hand-written page in the template.
+Rebuild an old hand-written page in the template. Ports keep their word-for-word rule and
+are not layered: set `"layered": false` in `campaign.json` so the build skips the layering
+warnings.
 1. Copy the page's body copy into `body.html` word for word, mapping its layout to
    components. Drop inline styles, icon fonts, animations, and per-page CSS.
 2. Don't rewrite vetted copy. If the page's call to action has expired, leave it and
@@ -90,7 +113,8 @@ python3 -m http.server 8000 -d dist     # then open http://localhost:8000
 ```
 The build fails on: a non-https `og:image`/`og:url`, a link to a missing local file, an
 action whose deadline has passed, a missing required field, an unfilled placeholder.
-It warns on statuses not checked in 60 days and on missing font files. Fix the source
+It warns on statuses not checked in 60 days, on missing font files, on more than 900
+words outside `<details>`, and on a `<summary>` that is a generic label or under four words. Fix the source
 in `src/` or `site.json`; never edit `dist/`.
 
 For a visual check, take screenshots at 375 px and 1280 px wide (Chrome tools, or
@@ -114,5 +138,12 @@ only `dist/`, but a clean repo keeps petition lists and records out of history t
 ## Related skills
 - `bayou:nextdoor-campaign`, `bayou:kit-dissemination`: posts and emails should link
   to the campaign's permanent `/campaigns/<slug>/` URL, and share the page's ask.
+- `bayou:press-kit`: flyer, door hanger, church bulletin, radio, event post and press
+  release for the featured campaign, all read from its `action` block. `kit_lint.py`
+  checks them, and any Nextdoor series, against that block, so update campaign.json first
+  when a date or room changes.
+- `bayou:hearing-turnout`: the day-one hearing, extension and notice-list letters.
+- Copy that sends people somewhere follows [organizer-legal-risk](../../references/organizer-legal-risk.md)'s operating rules. The site is English;
+  translated flyers and posts follow `${CLAUDE_PLUGIN_ROOT}/references/translation.md`.
 - `bayou:public-comment`: a filed comment can be condensed into `comment.txt`.
 - `bayou:hearing-prep`: its `--questions` output can feed the "how to speak" steps.

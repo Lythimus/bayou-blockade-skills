@@ -1,6 +1,6 @@
 """Shape-gate a Surya results.json before accepting it as a witness artifact.
 
-Used before any results.json arriving from the remote box (holos) is trusted -- a truncated
+Used before any results.json arriving from the remote OCR box is trusted -- a truncated
 rsync, a version-mismatched surya_ocr, or a genuinely different JSON shape must fail loudly here
 rather than corrupt merge-canonical.py's output silently.
 

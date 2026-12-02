@@ -2,6 +2,9 @@
 name: public-air-monitors
 description: Pull historical particulate (PM1/2.5/10) readings from public community air sensors (PurpleAir, OpenAQ, AirNow) near a facility or receptor during an incident window, to help reconstruct a poorly-documented event — forensic/investigative use only, never as violation evidence (Louisiana CAMRA guardrails apply)
 allowed-tools: Bash, AskUserQuestion, Read
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "PurpleAir API points and keys; OpenAQ v3; AirNow API; CAMRA guidance"
 ---
 
 # Public Air Monitor Lookup (Forensic)

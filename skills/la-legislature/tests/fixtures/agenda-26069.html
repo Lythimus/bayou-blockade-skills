@@ -1,0 +1,296 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head><link href="App_Themes/Legis/jplayer_skin.css" type="text/css" rel="stylesheet" /><link href="App_Themes/Legis/Legis.css" type="text/css" rel="stylesheet" /><link href="App_Themes/Legis/nav.css" type="text/css" rel="stylesheet" /><link href="App_Themes/Legis/vertnav.css" type="text/css" rel="stylesheet" /><link href="App_Themes/Legis/video-js.css" type="text/css" rel="stylesheet" /><meta http-equiv="X-UA-Compatible" content="IE=edge" /><link rel="shortcut icon" href="App_Themes/Legis/Images/State.ico" /><title>
+	Agenda - Senate and Governmental Affairs
+</title>
+    <style type="text/css">
+        div.AgendaPrompt { position: absolute; top: 25%; left: 50%; transform: translate(-50%,-50%); width: 400px; background-color:ButtonFace; z-index: 20;
+                           border-style: outset; text-align:center; }
+        div.PublicComment { margin:0 3% 0 6.5%; }
+        span.ChkBoxPos { position: absolute; left: 67px; }
+        a.MoveLinkPos { position: absolute; left: 620px; }
+        td.FlashColor { font-weight:bold; color:#9A0000; }
+        td.StandardColor { font-weight:normal; color:Black;  }
+        td.CurrentItem { border-top:inset; border-top-width:thin; border-color: #D3D3D3; color:#9A0000; }
+        a.CurrentItem { color:#9A0000; }
+        td.PastItem { border-top:none; border-bottom:none; color:#0000F0; }
+        a.PastItem { color:#0000F0 }
+        td.FutureItem { border-top:none; border-bottom:none; color:Black }
+        a.FutureItem { color:Black }
+        td.DocumentsMenu { border-bottom:inset; border-bottom-width:thin; border-color: #D3D3D3; }
+        table.AgendaItems { border-collapse:collapse }
+    </style>
+    
+    <script type="text/javascript">
+       function GetWindowHeight() {
+       // NOTE 1:  This function is written to return the window's height, regardless of browser type.
+       // NOTE 2:  The "ScrollToCurrentItem()" function will use our return value to calculate a scroll
+       // amount that will position the current item in the middle of the window, regardless of the 
+       // window's size.
+        
+          if (self.innerHeight) {
+              return self.innerHeight;
+          }
+          else if (document.documentElement && document.documentElement.clientHeight) {
+              return document.documentElement.clientHeight;
+          }
+          else if (document.body) {
+              return document.body.clientHeight;
+          }
+          else {
+            return 0;
+          }
+       }
+       
+       function ResetCheckBoxColor() {
+         // This cancels the "flash" effect for the checkbox, which we started in ScrollToCurrentItem().  We're briefly "flashing" the
+         // checkbox, prior to auto-scrolling to the agenda's current item.
+         var chkBoxTableCell = document.getElementById('tcCheckBoxAutoScroll');
+         chkBoxTableCell.setAttribute('class','StandardColor');
+       }
+       
+       function ScrollToCurrentItem() {
+         // NOTE 1: This function is called by code written into this page thru a call to ScriptManager.RegisterStartupScript(), in the
+         // Page_PreRender() subroutine of our code-behind page.  It's necessary to do it that way, in order for the code to execute 
+         // when our "UpdatePanelAgenda" updates.
+         //
+         // NOTE 2: In our code below, we have to use the "window.setTimeout()" method, because the window will re-load after we've 
+         // already scrolled, which will effectively cancel our auto-scrolling efforts.  Setting the timeout delay allows the window 
+         // to completely render, before scrolling.  When the scrolling code executes after the short delay, the scrolling will stay in effect.
+         // We can't use "currentItem.ScrollIntoView() because unlike the "window" object, "currentItem" won't be in scope following the delay.
+             
+         var myCheckBox = document.getElementById('CheckBoxAutoScroll');
+              
+         if (myCheckBox != null && myCheckBox.getAttribute('checked') == 'checked') {
+            var currentItem = document.getElementById('tcCurrentItem');
+
+            if (currentItem != null){
+               var chkBoxTableCell = document.getElementById('tcCheckBoxAutoScroll');
+               chkBoxTableCell.setAttribute('class','FlashColor');
+               window.setTimeout('ResetCheckBoxColor()', 500);
+               
+               var currItemOT = currentItem.offsetTop;
+               var tableAgendaOT = document.getElementById('TableAgenda').offsetTop              
+               var scrollAmount = currItemOT + tableAgendaOT + 80 - GetWindowHeight() / 2;
+               window.setTimeout('window.scroll(0,' + scrollAmount + ')',1000);
+            } 
+         }
+       }
+       
+       function GoToCurrentItem(){
+         var currentItem = document.getElementById('tcCurrentItem');
+
+         if (currentItem != null){          
+            var currItemOT = currentItem.offsetTop;
+            var tableAgendaOT = document.getElementById('TableAgenda').offsetTop              
+            var scrollAmount = currItemOT + tableAgendaOT + 80 - GetWindowHeight() / 2;
+            window.scroll(0, scrollAmount );
+         }
+       }
+    </script>
+<link href="App_Themes/Legis/jplayer_skin.css" type="text/css" rel="stylesheet" /><link href="App_Themes/Legis/Legis.css" type="text/css" rel="stylesheet" /><link href="App_Themes/Legis/nav.css" type="text/css" rel="stylesheet" /><link href="App_Themes/Legis/vertnav.css" type="text/css" rel="stylesheet" /><link href="App_Themes/Legis/video-js.css" type="text/css" rel="stylesheet" /></head> 
+<body style="background:white; font-family:Palatino Linotype">
+    <main>
+    <form name="form1" method="post" action="./agenda.aspx?m=26069" onkeypress="javascript:return WebForm_FireDefaultButton(event, 'btnAutoScrollYes')" id="form1">
+<div>
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="TRIMMED" />
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['form1'];
+if (!theForm) {
+    theForm = document.form1;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="/Legis/WebResource.axd?d=5jDUB5FcgRu9gm4gBt1u1KsFLqzVpd0jMIO5iA68CJBuA_vcd-39cRr8vbawEAdmi5popG5R3ZBpCjX6-vmt2udWlEvp-Tm-y6Kw6RtbHZo1&amp;t=639190664600000000" type="text/javascript"></script>
+
+
+<script src="/Legis/ScriptResource.axd?d=diSgN70uE7PSlGIF-M7i9qiTH7Hn8WERt3qVXrpsChyhwSmuCy3EWh-YFo7L_cBuAJ4YcawKHSP-2pg2Kqh6WY2nOgnCNMJSxH3TREZxenLGzm7En73sqv0D_Q1S4z3wu1PKZ6PeIDSorVFZNOT0FsnVAyciY0uWz0iuvKDViUQkpXyAUPNiQ1YiucARyLuZ0&amp;t=ffffffffbec1863d" type="text/javascript"></script>
+<script type="text/javascript">
+//<![CDATA[
+if (typeof(Sys) === 'undefined') throw new Error('ASP.NET Ajax client-side framework failed to load.');
+//]]>
+</script>
+
+<script src="/Legis/ScriptResource.axd?d=aD-qBI-kRxqsdNU3xdB71n0pQQIe-BUCPRu-BOosiVY6rFHnCVhDb3R1W3ZHBv-NvpDQgfLzxPNUVAkEGUS1AM5RQE-pAco2Lkuwwrd0zW4fQxStpUhAKKKz8bohmqxcehxNzBIGQdOu2JpxtxMlrxqIIQaqhGP3rbwOPnzvxlqq1PTVN3tKZqLVL_irQfCz0&amp;t=ffffffffbec1863d" type="text/javascript"></script>
+<script src="/Legis/ScriptResource.axd?d=-q5El4UVvKJMUcO01BeJOzu_blcXRh3xt1hl7EQG6kUs3iGByCFM5xp_rdGVN9hjXITudqkQhWoAL-Bqwp6iQhQzHfKyxH7FvDEicLPwBDe2lYimrfmI6FrdQN1kaYYz8vDQlARgyKkzMTPe22eH6FgOT4VAddmZI61nPMPyLvePdh8pTbokIWM8XSuBEGiH0&amp;t=ffffffffbec1863d" type="text/javascript"></script>
+<script src="/Legis/WebResource.axd?d=ldl8T4tUYAiaEMUJC38vfFUY2CTNW0B4XPbye4Thi9T0QGDytwRLDyvOfP5GA67lCUlU6JhIWBi1nNSlAfi0WXm0ymct97GojM1nRV0UIxs1&amp;t=639190664600000000" type="text/javascript"></script>
+<div>
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="FB85917D" />
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="TRIMMED" />
+</div>
+        
+    <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ScriptManager1', 'form1', ['tUpdatePanelAgenda','','fUpdatePanelItems',''], [], [], 90, '');
+//]]>
+</script>
+     
+    
+    <div id="UpdatePanelAgenda">
+	
+            <input type="hidden" name="hidPageTitle" id="hidPageTitle" value="Agenda - Senate and Governmental Affairs" />
+            <input type="hidden" name="hidIsMember" id="hidIsMember" value="0" />
+    
+            <table border="0" style="width:100%;">
+		<tr>
+			<td valign="top" style="width:200px;">
+                        <!-- pic goes here (note: our code will set the image URL, based on the chamber ID): -->
+                        <img id="ImageSeal" src="App_Themes/Legis/Images/StateSeal.png" alt="" style="border-width:0px;" /></td><td><table id="tblHeader" cellpadding="0" border="0" style="border-width:0px;width:100%;">
+				<tr>
+					<td align="center" style="width:100%;"><a id="linkTitle" href="https://senate.la.gov/Sen_Committees/SenateGovAffairs" target="_blank" style="font-size:Large;font-weight:bold;">Senate Committee on Senate and Governmental Affairs</a></td>
+				</tr><tr valign="top">
+					<td align="center" style="width:100%;"><span id="lDate" style="font-weight:bold;">May 27, 2026</span><br />
+                                        <span id="lTime" style="font-weight:bold;">Upon Recess of the Senate</span><br />  
+                                        <span id="lLocation" style="font-weight:bold;">Room F</span><br />                           
+                                </td>
+				</tr><tr id="trStatus">
+					<td align="center">
+                                    <br />
+                                    <span id="lStatus" style="color:Black;font-size:Medium;font-weight:bold;">Adjourned</span></td><td>&nbsp;</td>
+				</tr>
+			</table></td><td align="right" valign="top" style="width:200px;">
+                        <br />
+                        <span>
+                            
+                            <br />
+                                            
+                            <br />
+                            
+
+                            <br />
+                             
+                            <!--
+                            <br />
+                            -->
+                            
+                        </span>
+                    </td>
+		</tr>
+	</table><input type="hidden" name="hideMeetingStatus" id="hideMeetingStatus" value="-2" />
+                 
+            <table cellpadding="2" border="0">
+		<tr id="trInfo">
+			<td style="width:8%;">&nbsp;</td><td style="border-color:#707070;border-width:1px;border-style:solid;">
+                        <span style="font-style:italic">
+                            <span id="Label3" style="color:#0000F0;font-weight:bold;font-style:normal;">BLUE</span> = already considered.&nbsp;&nbsp;
+                            <span id="Label4" style="color:#9A0000;font-weight:bold;font-style:normal;">RED</span> = currently being considered.&nbsp;&nbsp;
+                            <span id="Label5" style="color:Black;font-weight:bold;font-style:normal;">BLACK</span> = not yet considered.
+                             <br />&nbsp;**Click on an instrument for additional information.&nbsp;&nbsp;Click on an author for the author's home page.
+                        </span>
+                        <br />
+                    </td>
+		</tr>
+	</table><div style="text-align:left;display:inline-block; width:6%"> &nbsp; </div><div style="text-align:left;display:inline-block; width:93%">
+                
+                <!-- Agenda-level docs go here: -->
+                <table id="TableAgendaDocs" border="0" style="width:100%;">
+
+	</table>              
+            </div>
+            
+            <input type="hidden" name="hideMeetingId" id="hideMeetingId" value="26069" />
+            
+            
+ 
+            <div id="UpdatePanelItems">
+		                                      
+                    <span id="Timer1" style="visibility:hidden;display:none;"></span>
+    
+                    <table id="TableAgenda" border="0" style="width:100%;">
+			<tr>
+				<td style="width:6%;">&nbsp;</td><td id="tcCheckBoxAutoScroll" class="StandardColor" valign="top"></td>
+			</tr><tr>
+				<td style="width:6%;">&nbsp;</td><td><table id="TableAgendaItems" class="AgendaItems" cellpadding="3" border="0" style="width:100%;">
+					<tr>
+						<td align="left" colspan="5" style="font-weight:bold;"><br/>CALL TO ORDER</td>
+					</tr><tr>
+						<td align="left" colspan="5" style="font-weight:bold;"><br/>ROLL CALL</td>
+					</tr><tr>
+						<td align="left" colspan="5" style="font-weight:bold;"><br/>APPROVAL OF MINUTES</td>
+					</tr><tr valign="top">
+						<td class="PastItem" style="min-width:15px;">&nbsp;</td><td class="PastItem" align="left" colspan="4">May 20, 2026</td>
+					</tr><tr>
+						<td align="left" colspan="5" style="font-weight:bold;"><br/>LEGISLATION TO BE CONSIDERED</td>
+					</tr><tr valign="top">
+						<td class="PastItem" style="min-width:15px;">&nbsp;</td><td class="PastItem" align="right" style="min-width:100px;"></td><td class="PastItem" align="left" style="width:5%;"><a style="color:inherit" href="BillInfo.aspx?i=251872" target="_blank"><b>HCR95</b></a></td><td class="PastItem" align="left" style="width:15%;"><a style="color:inherit" target="_blank" href="https://house.louisiana.gov/H_Reps/members.aspx?ID=48"><b>BEAULLIEU</b></a></td><td class="PastItem" align="left" style="width:75%;"><a style="color:inherit" target="_blank" href="BillInfo.aspx?&i=251872"><b>TAX EXEMPTIONS</b> - Provides for the adoption of tax exemptions</a></td>
+					</tr><tr valign="top">
+						<td class="PastItem" style="min-width:15px;">&nbsp;</td><td class="PastItem" align="right" style="min-width:100px;"></td><td class="PastItem" align="left" style="width:5%;"><a style="color:inherit" href="BillInfo.aspx?i=249598" target="_blank"><b>HB4</b></a></td><td class="PastItem" align="left" style="width:15%;"><a style="color:inherit" target="_blank" href="https://house.louisiana.gov/H_Reps/members.aspx?ID=68"><b>MCMAKIN</b></a></td><td class="PastItem" align="left" style="width:75%;"><a style="color:inherit" target="_blank" href="BillInfo.aspx?&i=249598"><b>CONSTITUTION/CONVENTION</b> - Provides for calling a constitutional convention (RR INCREASE GF EX See Note)</a></td>
+					</tr><tr valign="top">
+						<td class="PastItem" style="min-width:15px;">&nbsp;</td><td class="PastItem" align="right" style="min-width:100px;"></td><td class="PastItem" align="left" style="width:5%;"><a style="color:inherit" href="BillInfo.aspx?i=249913" target="_blank"><b>HB244</b></a></td><td class="PastItem" align="left" style="width:15%;"><a style="color:inherit" target="_blank" href="https://house.louisiana.gov/H_Reps/members.aspx?ID=83"><b>GREEN</b></a></td><td class="PastItem" align="left" style="width:75%;"><a style="color:inherit" target="_blank" href="BillInfo.aspx?&i=249913"><b>CONSTITUTION/CONVENTION</b> - (Constitutional Amendment) Provides for the election of constitutional convention delegates and vote requirements necessary for the adoption of a new constitution (RR SEE FISC NOTE GF EX)</a></td>
+					</tr><tr valign="top">
+						<td class="PastItem" style="min-width:15px;">&nbsp;</td><td class="PastItem" align="right" style="min-width:100px;"></td><td class="PastItem" align="left" style="width:5%;"><a style="color:inherit" href="BillInfo.aspx?i=250477" target="_blank"><b>HB615</b></a></td><td class="PastItem" align="left" style="width:15%;"><a style="color:inherit" target="_blank" href="https://house.louisiana.gov/H_Reps/members.aspx?ID=27"><b>MIKE JOHNSON</b></a></td><td class="PastItem" align="left" style="width:75%;"><a style="color:inherit" target="_blank" href="BillInfo.aspx?&i=250477"><b>PUBLIC MEETINGS</b> - Requires certain public meetings to be broadcast live (RE INCREASE SG EX See Note)</a></td>
+					</tr><tr valign="top">
+						<td class="PastItem" style="min-width:15px;">&nbsp;</td><td class="PastItem" align="right" style="min-width:100px;"></td><td class="PastItem" align="left" style="width:5%;"><a style="color:inherit" href="BillInfo.aspx?i=250510" target="_blank"><b>HB648</b></a></td><td class="PastItem" align="left" style="width:15%;"><a style="color:inherit" target="_blank" href="https://house.louisiana.gov/H_Reps/members.aspx?ID=58"><b>BRASS</b></a></td><td class="PastItem" align="left" style="width:75%;"><a style="color:inherit" target="_blank" href="BillInfo.aspx?&i=250510"><b>PUBLIC MEETINGS</b> - Provides relative to attendance at meetings of public bodies</a></td>
+					</tr><tr valign="top">
+						<td class="PastItem" style="min-width:15px;">&nbsp;</td><td class="PastItem" align="right" style="min-width:100px;"></td><td class="PastItem" align="left" style="width:5%;"><a style="color:inherit" href="BillInfo.aspx?i=251253" target="_blank"><b>HB1049</b></a></td><td class="PastItem" align="left" style="width:15%;"><a style="color:inherit" target="_blank" href="https://house.louisiana.gov/H_Reps/members.aspx?ID=30"><b>CHARLES OWEN</b></a></td><td class="PastItem" align="left" style="width:75%;"><a style="color:inherit" target="_blank" href="BillInfo.aspx?&i=251253"><b>PUBLIC MEETINGS</b> - Provides relative to public meetings (EN NO IMPACT   See Note)</a></td>
+					</tr><tr valign="top">
+						<td class="PastItem" style="min-width:15px;">&nbsp;</td><td class="PastItem" align="right" style="min-width:100px;"></td><td class="PastItem" align="left" style="width:5%;"><a style="color:inherit" href="BillInfo.aspx?i=251534" target="_blank"><b>HB1201</b></a></td><td class="PastItem" align="left" style="width:15%;"><a style="color:inherit" target="_blank" href="https://house.louisiana.gov/H_Reps/members.aspx?ID=78"><b>ILLG</b></a></td><td class="PastItem" align="left" style="width:75%;"><a style="color:inherit" target="_blank" href="BillInfo.aspx?&i=251534"><b>ELECTED OFFICIALS/COMP</b> - Provides with respect to the compensation of statewide elected officials and legislators (EN INCREASE GF EX See Note)</a></td>
+					</tr><tr>
+						<td align="left" colspan="5" style="font-weight:bold;"><br/>CONFIRMATION HEARINGS</td>
+					</tr><tr valign="top">
+						<td class="PastItem" style="min-width:15px;">&nbsp;</td><td class="PastItem" align="left" colspan="4">Department of Children and Family Services</td>
+					</tr><tr valign="top">
+						<td class="PastItem" style="min-width:15px;">&nbsp;</td><td class="PastItem" align="left" colspan="4">Department of Environmental Quality</td>
+					</tr><tr valign="top">
+						<td class="PastItem" style="min-width:15px;">&nbsp;</td><td class="PastItem" align="left" colspan="4">Department of Public Safety and Corrections</td>
+					</tr><tr>
+						<td align="left" colspan="5" style="font-weight:bold;"><br/>CONSIDERATION OF ANY OTHER MATTERS THAT MAY COME BEFORE THE COMMITTEE</td>
+					</tr>
+				</table></td>
+			</tr>
+		</table>
+                    
+                    <input type="hidden" name="hideCurrentMtgOrderItemId" id="hideCurrentMtgOrderItemId" value="0" />
+                    <br />
+                 
+	</div>
+
+            
+            <div class="PublicComment">
+                <span id="LabelPublicComment">Persons who do not feel comfortable giving testimony in person may submit a prepared statement in accordance with Senate Rule 13.79, in lieu of appearing before the committee. Statements may be emailed to hunte@legis.la.gov and must be received by the committee secretary at least four hours prior to the meeting to be included in the record for this committee meeting.<br \><br \>Audio/visual presentations, such as PowerPoint, must be received by the committee secretary at hunte@legis.la at least twenty-four hours PRIOR to the scheduled start of the committee meeting for review and prior approval. Thumb drives will NOT be accepted.<br \><br \>Persons desiring to participate in the meeting should utilize appropriate protective health measures and observe the recommended and appropriate social distancing.</span>
+            </div>
+            
+                
+            
+
+            <br /><br />
+
+        
+</div>
+        
+    <br /><br /><br /><br />
+
+    
+
+<script type="text/javascript">
+//<![CDATA[
+ScrollToCurrentItem();WebForm_AutoFocus('btnAutoScrollYes');Sys.Application.add_init(function() {
+    $create(Sys.UI._Timer, {"enabled":false,"interval":10000,"uniqueID":"Timer1"}, null, null, $get("Timer1"));
+});
+//]]>
+</script>
+</form>
+
+    </main>
+</body>
+</html>
+
+

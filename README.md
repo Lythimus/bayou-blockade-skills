@@ -163,8 +163,11 @@ install them, is under [External skills and MCP servers](#external-skills-and-mc
 | `itep-lookup` | LED incentives (ITEP, Quality Jobs, Enterprise Zone, Restoration Tax Abatement) from the FastLane public report and Board of Commerce & Industry agendas and transcripts; promised against reported jobs, payroll and investment; compliance and board votes |
 | `led-project-signals` | LED's public footprint: Certified Sites by parish with availability and their due-diligence file lists (wetland delineation, Phase I cultural survey, SHPO/LDWF letters, deed report), documents on LEDC/BCI/FastSites/reports pages, news releases, LED contracts on LaTrac; R.S. 44:22 confidential-negotiation rules |
 | `campaign-watch` | Early-warning watch on companies, parishes and AIs: new EDMS documents by entry date, newly registered LDEQ AIs, FastLane ITEP applications and QJ/EZ advances with Local ITEP Committee due dates, SBC docket items, parish council/P&Z agenda items with hearing dates, OCM coastal use permit notices with comment deadlines, EPA Title V review and petition dates, an LDEQ appeal deadline on each final permit, MISO queue and ERAS requests by parish, LPFA TEFRA notices and LPFA/port/IDB agendas, and the LED sources; reports only what is new or changed, lists deadlines, replays past windows |
-| `decision-clock` | Deadlines after a decision: the 30-day LDEQ appeal to the 19th JDC with EDMS evidence of when LDEQ mailed the notice (earliest and likely windows; never "closed" on the permit date), Title V petition dates from EPA's Louisiana timeline (EPA's date and review end + 60, file by the earlier), coastal use permit, Conservation, Open Meetings, board of adjustment, bond and FERC clocks; Louisiana holiday counting (C.C.P. 5059, R.S. 1:55) with later fallbacks shown separately |
+| `decision-clock` | Deadlines after a decision: the 30-day LDEQ appeal to the 19th JDC with EDMS evidence of when LDEQ mailed the notice (earliest and likely windows; never "closed" on the permit date), Title V petition dates from EPA's Louisiana timeline (EPA's date and review end + 60, file by the earlier), coastal use permit, Conservation, Open Meetings, board of adjustment, bond and FERC clocks; citizen-enforcement clocks (CAA/CWA 60-day and R.S. 30:2026 30-day notice periods printed as NOT BEFORE and only ever moved later, the CWA 309(g)(6) day-119 filing limit, the 45-day LDEQ settlement comment period, the five-year penalty limit); Louisiana holiday counting (C.C.P. 5059, R.S. 1:55) with later fallbacks shown separately |
+| `violation-ledger` | Per-violation ledger for a CAA § 304, CWA § 505 or R.S. 30:2026 citizen-suit notice, or for a comment on a proposed LDEQ settlement or DOJ consent decree. Pulls the facility's DMR violations from ECHO (one missed sample is one row; an exceedance and a late report on one filing are two), ICIS-Air leads and EDMS deviation, emission-event and incident documents; records standard, dates, source and the Fifth Circuit traceability facts; screens each row against ECHO's per-violation enforcement link, LDEQ's monthly enforcement-action lists and settlements, and federal cases, flagging a "possible bar — for counsel" under each statute's different rule; lists open LDEQ settlements with their Date To AG + 45 comment deadline; summarizes the five-year window and the statutory per-day ceiling; drafts (never sends) the notice |
 | `la-bond-dockets` | State Bond Commission agenda dockets (docket, item, issuer, par, Volume Cap) and minutes outcomes; LPFA TEFRA notices and board agendas; Port of South Louisiana, Port NOLA, Port of Greater Baton Rouge, and Ascension Parish IDB agendas |
+| `financier-map` | The money behind a project: lenders, agents and arrangers in credit agreements and consent amendments on SEC EDGAR (`finance.py edgar`, `parties`), federal grants, loans and contracts on USAspending kept on exact legal name or UEI, and export-credit agency lists (US EXIM Category A/B with the ESIA date and the earliest day EXIM may act, JBIC, K-SURE). Writes a dated, sourced FINANCIERS.md and ENTITIES.md rows. EMMA, mortgage and UCC rows are hand-run (EMMA's terms bar automated access). Drafts, never sends, a diligence memo to lenders' credit and legal staff, which counsel reads first. Feeds the `private-finance` posture of `public-comment`. |
+| `commitment-map` | Companies tied to a project without lending to it: MoU and offtake buyers, JV and equity partners, fund LPs. Follows one research path: corporate connection → published obligation (sustainability report, human-rights policy, UNGP/OECD/Global Compact) → where the record contradicts it → which body hears it (the company's own channels, US or home-state OECD NCP, UN Special Procedures, the Global Compact integrity process). Checks whether a deal is still live. Writes COMMITMENTS.md and ENTITIES.md rows. Notes on each body and the risks; a guide, not a filing manual. Letters go through the `corporate-commitments` posture of `public-comment`. |
 | `la-court-opinions` | Louisiana Supreme Court and Court of Appeal opinions (First Circuit index for LDEQ permit appeals, CourtListener for the rest): search, decision date/disposition/rehearing actions from the PDF, pin-page lookup, citation verification with writ history and stated coverage gaps; DAL hearing docket (DEQ/DCE/DENR) and Ethics decisions |
 | `parish-assessor-gis` | Parish parcel at a point or address, owner of record with source vintage, zoning districts, merged project footprint (GeoJSON), and nearest homes and residentially zoned parcels measured from the fenceline (St. Charles, Ascension, St. James) |
 | `eclerks-land-index` | Parish Clerk of Court land and civil index (eClerks LA statewide portal) by party, parish, date and document type: options, sales, servitudes, utility rights of way, resubdivisions. Runs in the user's signed-in browser tab; acts need a paid parish subscription |
@@ -176,7 +179,7 @@ install them, is under [External skills and MCP servers](#external-skills-and-mc
 | `ldh-drinking-water` | Louisiana public drinking water near an injection well or outfall: public-supply wells near a point or inside a Class VI AoR with the LDEQ SWAP default protection radius (CVI-008); surface intakes downstream of a discharge by USGS NLDI flow trace, with flow km, the SWAP 5-mile critical area, the Mississippi corridor rule and the Bayou Lafourche diversion intakes, and population served including buyers; per-system LDH status (unresolved violations and deficiencies, next sanitary survey), federal SDWIS violations (both Envirofacts tables) and lead/copper 90th percentiles; LDH chemical/coliform/lead-copper results, state violations (boil advisories) and sanitary surveys captured from a visible browser after a user-solved reCAPTCHA, year by year to stay under LDH's 5,000-result cut-off (`dww_capture.js`) |
 | `cpra-master-plan` | CPRA 2023 Coastal Master Plan projects, land-change and flood-risk data |
 | `la-species-cultural-review` | LDWF rare/T&E species lists, project-review request, NMFS/FWS listed species at a point, coastal waterbird nesting colonies (nest counts, aerial imagery), Essential Fish Habitat and NWI wetlands at a point, NRHP and National Historic Landmark screen (`section106.py`: points and district polygons merged, edge distances, NHLs to 10 mi), tribes with a consultation interest in the parish, and the Section 106 route: lead agency, draft consulting-party request (36 CFR 800.2(c)(5)) in the requester's name, ACHP request, SHPO and Division of Archaeology records — the ESA/Section 106 bundle ² |
-| `tribal-context` | Which tribal governments should hear about a project and why each is listed: the 4 federally and 11 state-recognized tribes from the Governor's Office of Indian Affairs with contacts, Census reservations, trust land and State Designated Tribal Statistical Areas at, near or overlapping the parish, HUD TDAT tribes with THPO contacts, ACS American Indian population (parish, tracts, tribal areas, with MOE), and Native Land Digital names (working notes only). Drafts (never sends) a per-tribe notification packet so each government speaks for itself; routes the fish-consumption-rate argument to the triennial review and EPA. Native Land needs a free key |
+| `tribal-context` | Which tribal governments should hear about a project and why each is listed: the 4 federally and 11 state-recognized tribes from the Governor's Office of Indian Affairs with contacts, Census reservations, trust land and State Designated Tribal Statistical Areas at, near or overlapping the parish, HUD TDAT tribes with THPO contacts, ACS American Indian population (parish, tracts, tribal areas, with MOE), and Native Land Digital names (working notes only). Drafts (never sends) a per-tribe notification packet so each government speaks for itself; routes the fish-consumption-rate argument to the triennial review and EPA. Native Land needs a free key. Its ACS reader works keyless or with `CENSUS_API_KEY` (geography strings are translated for api.census.gov) |
 | `slfpaw-geotechnical` | SLFPA-W soil borings, piezometers, cross-sections via the USACE National Levee Database ² |
 | `sonris-session` | Establish/check the SONRIS CAPTCHA session cookie other sonris-* skills need (headful solve, ~7-day validity) |
 | `sonris-operator-lookup` | Company name → SONRIS operator code (wells, injection, coastal, mineral-lease filings — not just O&G) |
@@ -184,7 +187,8 @@ install them, is under [External skills and MCP servers](#external-skills-and-mc
 | `sonris-doc-search` | Search and bulk-download SONRIS documents (permits, orders, applications) by operator/well/parish/doctype |
 | `la-class-vi` | Louisiana Class VI/CCS program tracker — application status, issued permits, no CAPTCHA session needed |
 | `la-public-records-request` | Draft (never send) a Louisiana Public Records Act request to LDEQ, a parish, or another custodian, with deadlines and fee language quoted from the current statute |
-| `la-power-map` | Who lobbies for and gives money on behalf of an applicant — Louisiana Ethics lobbyist registrations and campaign contributions; OpenCorporates first pass on ownership, GLEIF and SEC Exhibit 21 parent/subsidiary resolution, then the manual path for Secretary of State filings; writes a sourced per-case `ENTITIES.md` ownership map |
+| `la-power-map` | Who lobbies for and gives money on behalf of an applicant — Louisiana Ethics lobbyist registrations and campaign contributions; OpenCorporates first pass on ownership, GLEIF and SEC Exhibit 21 parent/subsidiary resolution, then the manual path for Secretary of State filings; writes a sourced per-case `ENTITIES.md` ownership map; official conflict screen: the deciding officials' personal financial disclosures checked against those entities, reported as leads with report numbers |
+| `la-legislature` | Louisiana Legislature from legis.la.gov: keyword search of the current session's bills, any bill's status and history, committee votes with each member's vote, upcoming and past hearing agendas with their testimony instructions, member contacts, and districts at a point (coordinates only); rosters join to la-power-map contributions |
 | `web-history` | What a company or project website said, and when — every distinct Wayback Machine version of a page or site section, text extraction, diffs between versions, and a phrase or number (jobs, emissions, owner name) tracked across years. Read-only |
 | `la-coastal-use-permits` | Coastal use permits by parish/applicant from OCM status reports, current OCM notices (`ocm_notices.py --json`), and St. Charles LCP legals; CUP number → site via SONRIS |
 
@@ -198,6 +202,8 @@ install them, is under [External skills and MCP servers](#external-skills-and-mc
 | `tri-release-report` | TRI release reports and campaign charts — one facility's multi-year history (permit renewal), or every facility within a radius plus a proposed facility's permitted emissions; social (1080×1080, 1080×1350) and print PNG/PDF charts. Needs `uv` |
 | `comparable-facilities` | Peer benchmark for a repermit — finds active facilities with the same SIC/NAICS codes (state, then EPA region, then national), sizes them by GHGRP CO2e plus stated capacity, and compares NEI/GHGRP emissions and the proposed permit limits; REPORT.md, CSV, and social/print charts. Needs `uv` |
 | `household-exposure` | One Louisiana home's exposure to industrial air toxics — EPA RSEI modeled concentrations over each person's years at the address (screening cancer risk, hazard index by organ), plus what a proposed facility could add from an AERMOD run on the applicant's own modeling files; private and address-withheld public REPORT.md, CSV, charts and manifest. Needs `uv`; the proposed-facility tier needs `gfortran`. Large downloads (1–22 GB per year, streamed) are confirmed first. Also: CAA nonattainment/maintenance status at a point for every NAAQS, revoked standards included |
+| `health-damages` | Deaths, illnesses and dollars per year from a permit's proposed PM2.5, SO2, NOx, NH3 and VOC emissions, using EPA's sector benefit-per-ton values (2024 release, Louisiana or SOUTH-region values where EPA has them, all three discount rates, EPA's January 2026 retreat from monetizing quoted beside them), plus climate damages per gas from EPA's 2023 social cost of greenhouse gases (labeled withdrawn by EO 14154). Writes rows for the campaign's IT cost-benefit ledger (`references/it-ledger.md`, shared with the fisheries and tourism skills). Stdlib, offline |
+| `community-health-baseline` | Baseline health of the tracts around a facility: Louisiana Tumor Registry tract cancer incidence (Vol. 9, 2013–2022, 2010 tracts matched to 2020 tracts), CDC PLACES chronic-disease estimates against the parish and the Louisiana tract median, and EJI 2024 health-vulnerability and AirToxScreen percentiles. Cancer types are chosen from the facility's chemicals first (IARC cancer-site list); limits on causation, small numbers and unpublished tracts are stated beside the numbers. Stdlib |
 | `epa-frs-crosswalk` | Resolve a facility to its FRS registry ID and every program ID it holds (TRI, NPDES, RCRAInfo, AIRS/AFS, GHGRP, LA-TEMPO) |
 | `epa-webfire-reports` | NESHAP/NSPS compliance reports filed through CEDRI and published in WebFIRE — periodic/excess-emissions reports (flare root-cause analyses, LDAR, PRD releases), performance tests, NOCS |
 | `epa-ghgrp-search` | Greenhouse Gas Reporting Program — facility CO2e emissions by subpart and gas; every facility within a radius with its total |
@@ -225,11 +231,11 @@ install them, is under [External skills and MCP servers](#external-skills-and-mc
 | `firms-active-fire` | NASA FIRMS active-fire detections with fire radiative power and overpass timestamps ² |
 | `wind-history` | Forensic wind direction/speed — did the plume reach this receptor? Optional vertical profile (KSIL radiosonde, Open-Meteo levels) for a sound-refraction screen |
 | `incident-log` | Resident incident and evidence log: what was seen, smelled or heard, where and when, the observer's sharing scope, photo SHA-256 hashes with GPS-stripped share copies, and the station wind, FIRMS detections, AirNow and PurpleAir readings for the hour; routes each entry to LDEQ (SPOC phone for odor and anonymous reports, online form), NRC, the Corps, OCM, Conservation and Energy, EPA or the parish (`references/complaint-routing.md`) and writes DRAFT complaints with form-field maps; later finds LDEQ's own record in EDMS by T-number statewide and NRC reports in the parish; chain-of-custody sheet; exports filtered by audience. Never files |
-| `lf-acoustic-baselines` | Archived infrasound (BDF) and seismic spectra near a point from EarthScope: station epochs and instrument changes, MUSTANG and miniSEED PSDs, season-matched before/after peak comparison, infrasound↔seismic coherence, ComCat events |
-| `lf-source-locate` | Bearing inference for a low-frequency tonal at one infrasound site: wind-conditioned bearing posterior and arc with permutation test, ERIC release points ranked against it, hourly features CSV seam; 2011–12 TA arrival-time locator for impulsive events with picks CSV seam (cross-spectral bearing and `tdoa` failed validation, diagnostic only) |
 | `usgs-water-data` | Nearby gauges, discharge/gage-height/water-quality, NOAA flood forecast ² |
 | `dot-geo-search` | USDOT ArcGIS layers — pipelines, airports, railroads |
 | `dot-datahub-search` | USDOT Socrata catalog + SODA queries |
+
+Archived infrasound and seismic spectra (`lf-acoustic-baselines`) and low-frequency bearing inference (`lf-source-locate`) moved to the companion **bayou-lab** plugin, which holds skills that compute new estimates from raw sensor and satellite data rather than retrieve published records.
 
 **Aviation / accountability**
 | Skill | What it does |
@@ -242,8 +248,9 @@ install them, is under [External skills and MCP servers](#external-skills-and-mc
 | Skill | What it does |
 |---|---|
 | `permit-analysis` | The pipeline above |
+| `project` | One home for every fact and every unknown in a campaign folder. `init` scaffolds PROJECT.md (with a `tracks:` list, one per decision being fought), a project CLAUDE.md, a claim ledger, CHRONOLOGY.md, SOURCES.csv and OPEN.md, never overwriting a file. It seeds OPEN.md per track (land use, LDEQ air or water, coastal use permit, Corps, Class VI, bond financing, LPSC, federal NEPA, ITEP, corporate, pipeline) with what that kind of fight needs to find out and the skill that answers each item, so the register works as the project's roadmap. `next` ranks open items by track clock and by how many items each one unblocks. `audit` is a read-only drift check, safe on old projects. A SessionStart hook prints one status line in a project folder and nothing elsewhere |
 | [`environmental-data-audit`](skills/environmental-data-audit/SKILL.md) | Assess whether existing environmental data support a claim; cited limitations, defensible wording, targeted next steps, and proportional evidence retention. Runs on request or when a material limitation could change a finding; not a mandatory lookup or pipeline stage |
-| `public-comment` | Findings report or research memo + profile → a filed-ready public comment. Covers six postures: a permit or license, a rulemaking, a public financing approval such as a TEFRA bond hearing, a local land-use decision (rezoning, plat, variance or ordinance, in any parish), a Title V petition asking EPA to object, and Section 106 consultation on a federal undertaking (APE and Corps permit area, NHLs, anticipatory demolition, ACHP). After the decision, `--matrix` builds the issue-preservation matrix (40 C.F.R. 70.12 columns plus the state appeal) and `--handoff` drafts a packet for counsel (clocks, timeline, record index, declarants by role only; `references/legal-help.md` lists clinics). Includes standing/interest, numbered requests, a candor section, and an optional styled PDF. *Renamed from `permit-comment` in 1.9.0: use `/bayou:public-comment`.* |
+| `public-comment` | Findings report or research memo + profile → a filed-ready public comment. Covers eight postures: a permit or license, a rulemaking, a public financing approval such as a TEFRA bond hearing, private finance (a diligence memo to a project's lenders, a comment to an export-credit agency such as EXIM or JBIC, a JBIC objection or a US NCP submission), a local land-use decision (rezoning, plat, variance or ordinance, in any parish), a Title V petition asking EPA to object, Section 106 consultation on a federal undertaking (APE and Corps permit area, NHLs, anticipatory demolition, ACHP), and citizen enforcement (a comment on a proposed LDEQ settlement or DOJ consent decree, or a citizen-suit notice drafted for counsel from a violation-ledger ledger). After the decision, `--matrix` builds the issue-preservation matrix (40 C.F.R. 70.12 columns plus the state appeal) and `--handoff` drafts a packet for counsel (clocks, timeline, record index, declarants by role only; `references/legal-help.md` lists clinics). Includes standing/interest, numbered requests, a candor section, and an optional styled PDF. *Renamed from `permit-comment` in 1.9.0: use `/bayou:public-comment`.* |
 | `hearing-prep` | In-person engagements. Three modes: questions grouped by the staffer likely to field them, a 2–3 minute oral version of a filed comment, and a debrief of a meeting transcript against the written record |
 | `document-ocr` | Multi-backend OCR (Surya geometry + olmOCR/Chandra/MinerU readers, optional Azure) for a folder or single scanned PDF, with per-line confidence and cross-reader agreement |
 | `ocr-verify` | Resolve one OCR-contested value with evidence — every backend's opinion, a cross-package tally, a rendered crop when needed |
@@ -251,9 +258,12 @@ install them, is under [External skills and MCP servers](#external-skills-and-mc
 | `toxic-truth-teller-style` | Writing style for fenceline-community campaign material (invoke by name) |
 | `ej-comment-style` | Writing style for the filed administrative comment itself — register, structure, and the argumentative moves from four successful Louisiana permit comments, with verbatim samples (invoke by name) |
 | `kit-dissemination` | Draft (never auto-send) Kit.com email broadcasts — case updates, calls for community testimony |
-| `nextdoor-campaign` | Research + profile → dated Nextdoor post series, one audience archetype per post, paced to a comment/hearing deadline |
-| `campaign-site` | Static campaign website (raw HTML + stdlib Python build, rsync to shared hosting) built around one action per campaign: notice-style hero, hearing date with calendar file and directions, editable sample comment with mailto/copy, a docket of every campaign's status, and an About page. Dry-run deploy, explicit confirmation to upload |
+| `nextdoor-campaign` | Research + profile → dated Nextdoor post series, one audience archetype per post, paced to a comment/hearing deadline; can be cross-posted to Facebook groups. `--translate es,vi` drafts translated series under `references/translation.md`, and `press-kit`'s `kit_lint.py --nextdoor` checks each post against the campaign's date, time, place and ask |
+| `press-kit` | One event in every format from a `campaign-site` campaign.json `action` block and the fact base: flyer and door hanger laid out in the user's Canva account from their own templates and photos with **no generative AI assets** (or a plain PDF proof via headless Chrome: letter, 4.25 × 11 in with a knob-hole guide, half-letter), church-bulletin notice, 15/30/60-second radio spots and a community-calendar listing, one event post for a Facebook group or Nextdoor, press release and media advisory, each with a "Facts used" list. `kit_lint.py` checks that weekdays match dates, the date, time, place and ask are present, and numbers are sourced. It also flags over-budget copy, plain-language and acronym problems, threat, obstruction, trespass and drone wording, anything mistakable for an official notice, donation asks, the fact base's "Don't say" phrases, and translations whose numbers, months or address differ from the English. Drafts only; translations stay DRAFT until a fluent reader signs off |
+| `hearing-turnout` | Day-one letters when a permit notice drops: a public-hearing request, a comment-period extension request and a request to be put on LDEQ's notice lists (the per-parish email lists plus a written R.S. 30:2022(A) request). Each letter cites only the rule for that permit type: R.S. 30:2018(C) ("if requested shall" for covered LDEQ applications), the LPDES, solid-waste and Part 70/PSD hearing rules in LAC 33, or 33 C.F.R. 327.4 and 325.2(d)(2) for the Corps. Where no rule makes a hearing mandatory, it asks rather than claims a right, and every extension request warns that the noticed deadline stands until the agency extends it in writing. `turnout.py languages` reads ACS C16001 for the parish and its tracts to flag languages for a translated notice and an interpreter. The turnout plan uses R.S. 30:2017(B)'s speaking preference for people within two miles. Drafts only, never sent |
+| `campaign-site` | Static campaign website (raw HTML + stdlib Python build, rsync to shared hosting) built around one action per campaign: notice-style hero, hearing date with calendar file and directions, editable sample comment with mailto/copy, a docket of every campaign's status, and an About page. Pages are layered (one spine and three reasons visible, evidence in collapsed blocks) with a `tighten` workflow and build warnings for over-long pages. Dry-run deploy, explicit confirmation to upload |
 | `ej-meme` | Research → a few sourced, plain-language memes (one "bum deal" each), template picked by rhetorical move, with pre-render lint, a review pause, and phone-width legibility QA; also re-renders old meme CSVs |
+| `freshness-audit` | Maintainer check, invoked only as `/bayou:freshness-audit`. Reports which skills and shared references are due for re-verification, from each file's freshness metadata (see [Freshness](#freshness)), the expected next edition of each data source it depends on, and its oldest inline-dated claims, then walks through the re-check |
 
 ## External skills and MCP servers
 
@@ -358,8 +368,29 @@ EJScreen wrappers with one or two users each.
 ```
 .claude-plugin/plugin.json   plugin manifest
 agents/                      permit-extractor, permit-websearch (subagents)
+hooks/                       SessionStart status line, silent outside a project folder (bayou:project)
 skills/<name>/SKILL.md       one skill per directory; bundled data alongside
+references/                  shared guidance several skills link to
+CLAUDE.md                    rules for sessions that edit this plugin (freshness upkeep)
 ```
+
+Shared references:
+- `community-information.md`: private community material, personal accounts and claims to speak for
+  a community.
+- `complaint-routing.md`: which agency takes which incident.
+- `lay-comment.md`: SAFE (Say who you are, Ask, Facts, Experience), what a first-time
+  commenter puts in a short comment or says at the microphone, with sentence starters and what
+  changes for an LDEQ permit, a parish land-use case or a financing hearing.
+- `legal-help.md`: legal clinics and environmental law organizations.
+- `project-layout.md`: what a campaign's project folder holds and where each skill writes. It
+  defines the project root (the folder with `PROJECT.md`), OPEN.md (the append-only register of
+  unknowns), the claim ledger, CHRONOLOGY.md, SOURCES.csv and the shared ENTITIES/FINANCIERS/COMMITMENTS
+  files. Read it before writing into a project.
+- `organizer-legal-risk.md`: the Louisiana statutes that catch organizers near plants and construction
+  sites (critical infrastructure, drones, obstruction, recording), read on the dates shown, and the
+  plugin's operating rules. Read it before drafting anything that sends people somewhere.
+- `translation.md`: how outreach pieces are translated, why each translation stays a draft until a
+  fluent reader signs off, what stays in English, and the "Parish" pitfall.
 
 ## Conventions
 
@@ -373,3 +404,54 @@ skills/<name>/SKILL.md       one skill per directory; bundled data alongside
   `npx skills find <term>`.
 - Keep retrieval separate from judgment. Extractor agents cite; the orchestrator rules.
 - Never commit credentials, browser profiles, or bulk downloaded datasets.
+- Every `SKILL.md` and shared reference declares how it goes stale. See [Freshness](#freshness).
+- A skill that writes into a user's project resolves paths against the project root and follows
+  [`references/project-layout.md`](references/project-layout.md). Open questions go to the
+  project's `OPEN.md` through `bayou:project add`, and facts go to its claim ledger. Never write a
+  second list, and never write a script that regenerates or resets either file.
+
+### Freshness
+
+Skills go stale in two ways: the way in drifts (endpoints move, portals change their HTML, keys and
+rate limits change), and the data is reissued on its own cycle (a six-year master plan, an annual
+inventory, a legislative session, decennial census tracts). Each `skills/*/SKILL.md` and
+`references/*.md` records both as flat string keys under `metadata:` in its frontmatter:
+
+```yaml
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "Envirofacts GHGRP table names; whether EPA still runs GHGRP"
+  freshness-sources: "EPA GHGRP | annual | RY2023 | 2027-01; Census tract boundaries | 10y | 2020 tracts | 2032-01"
+  freshness-review-by: "2027-03-01"
+  freshness-verified: "2026-11-21"
+```
+
+| Key | Required | Meaning |
+|---|---|---|
+| `freshness-cadence` | yes | How often to re-check access. `quarterly` for scraped or undocumented portals and fragile APIs (EDMS, SONRIS, Legistar/CivicClerk, CivicPlus, eClerks, campaign-watch adapters). `semiannual` for documented public APIs and bulk downloads (ECHO, Envirofacts, ATTAINS, Federal Register, CourtListener). `annual` for skills whose sources rarely move: statute and rule guidance, drafting and orchestration skills that cite outside rules or platforms, and stable services such as Nominatim. **`evergreen`** for a skill whose correctness depends on no external endpoint, statute, dataset or portal: writing styles, pure computation over local files, internal procedures. Anything that fetches a URL or relies on what a law says is not evergreen, however stable the source. |
+| `freshness-watch` | unless evergreen | The specific things that break or go out of date, so a re-check knows where to look. |
+| `freshness-sources` | when the skill depends on an editioned source | `name \| cycle \| edition in use \| next expected`, entries separated by `;`. Cycle is `Ny`, `Nm`, or `annual`, `session`, `irregular`, `final` (and similar words). Next is `YYYY`, `YYYY-MM` or `YYYY-MM-DD` (the first day it could mean), or `-` when no new edition is expected, as for a withdrawn or archived dataset. These dates are estimates from the publisher's usual schedule. |
+| `freshness-review-by` | no | A one-off date to look again that isn't an edition, such as a ruling or a rule's effective date. |
+| `freshness-verified` | no | The date someone last re-checked the skill against its live sources. Never set it from an edit date or without a check. |
+
+The skill's due date is the earliest of three:
+
+- the basis date plus the cadence;
+- `freshness-review-by`;
+- each source's next expected edition.
+
+The basis date is `freshness-verified` when it is set. Otherwise it is the last commit that changed
+more than the freshness metadata, or the modification time when the file has uncommitted content
+changes. The report labels which basis it used.
+
+Inline dated claims stay the convention for individual facts ("verified 2026-10-08: `p_id` is
+ignored"). The frontmatter is the skill-level rollup, and the audit reports both.
+
+```bash
+python3 -I skills/freshness-audit/freshness.py                  # what is due, most overdue first
+python3 -I skills/freshness-audit/freshness.py --due-within 60
+python3 -I skills/freshness-audit/freshness.py --lint            # also enforced by the test below
+python3 -B -m unittest discover -s skills/freshness-audit/tests  # fails if any file lacks a valid block
+```
+
+`/bayou:freshness-audit` walks through re-checking whatever is due.

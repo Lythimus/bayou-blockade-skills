@@ -3,6 +3,9 @@ name: itep-lookup
 description: Louisiana economic-development incentives for a company or facility — Industrial Tax Exemption (ITEP), Quality Jobs (QJ), Enterprise Zone (EZ) and Restoration Tax Abatement (RTA) — from LED's FastLane public report and Board of Commerce & Industry (BCI) agendas and transcripts. Gives each project's rule set, status, board dates, promised investment, jobs and payroll, and what the company later reported (affidavit of final cost, renewal jobs, QJ compliance), plus the BCI renewal compliance codes (CP/NC/NCL), 2018-rules non-compliance tables (required against actual jobs, each local body's recommendation), Local ITEP Committee decisions, cancellations and "opt out" amendments, and verbatim board discussion and votes. Use for the incentive stack and the economic-benefit side of a comment, alongside la-bond-dockets for the financing.
 argument-hint: <company or facility> [parish] | <project ID, e.g. 20190099-ITE>
 allowed-tools: Bash, Read, WebFetch, WebSearch, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "FastLane public report API; BCI agenda and transcript URLs; ITEP rule set changes by executive order"
 ---
 
 # Louisiana incentives lookup (ITEP, QJ, EZ, RTA)
@@ -25,6 +28,7 @@ python3 "$S/fastlane.py" search --program QJ --approved-from 2026-01-01   # boar
 python3 "$S/fastlane.py" search --report application --received-from 2026-09-01 --parish Plaquemines  # new 2025-rules ITEP applications
 python3 "$S/fastlane.py" search --report advance --program QJ,EZ --received-from 2026-01-01           # advance notifications received
 python3 "$S/fastlane.py" project 20190099-ITE                             # promised vs actual, dates, history
+python3 "$S/fastlane.py" project 20260133-ITE                             # also finds 2025-rules applications not yet under contract
 python3 "$S/fastlane.py" compare Valero --parish "St. Charles"            # promised-vs-reported table
 
 # BCI agendas, approval lists and transcripts (cached under ~/.cache/bayou/itep-lookup/bci/)
@@ -46,7 +50,13 @@ python3 "$S/bci_board.py" minutes 06/24/2026 --grep Valero 20180370
 2. **Pull promised against reported.** Run `compare` on the company and `project` on the IDs that matter. Each record splits into two parts:
    - **Promised (as filed):** the application's estimated investment, existing, new and construction jobs, payroll, LED's estimated benefit, product and description. For QJ there is also the payroll schedule filed with the application.
    - **Actual (as reported by company):** the affidavit of final cost (`afc_investment`); for ITEP renewals, `prior_jobs`, `current_jobs` and `jobs_reduction_reason`; for QJ renewals, `qj_has_company_complied`; for RTA, the AFC's actual jobs and payroll.
-   It also gives board dates, contract and renewal dates, the status history, and external review (Revenue, the Workforce Commission and, under the 2025 rules, the Local ITEP Committee).
+   It also gives board dates, contract and renewal dates, the status history, and external review (Revenue, the Workforce Commission and, under the 2025 rules, the Local ITEP Committee, whose "Deemed Accepted" entry dates the committee's silence).
+   For ITEP, `promised` also carries the company's own figures and statements:
+   - the annual ad valorem estimate and millage (LED's estimated benefit is the exemption rate × that estimate × years exempt; check the arithmetic before quoting it);
+   - the split between buildings and machinery;
+   - the manufacturing-process and machinery descriptions the board reviews for eligibility (§555(A));
+   - under the 2025 rules, the construction narrative, the commencement-of-operations date, and the company's yes/no answer that it filed before construction. The rule's test (§§541, 547(A)(1)) is the first day foundations start; check the answer against the company's own construction reports.
+   Every value is self-reported.
 3. **Read the board record.** Run `bci_board.py search` on the company and on each project ID. Agenda rows give the BCI's own numbers for each meeting:
    - QJ: 10-year rebate, jobs and salaries;
    - EZ: state and local rebates, investment credit and jobs;
@@ -54,7 +64,7 @@ python3 "$S/bci_board.py" minutes 06/24/2026 --grep Valero 20180370
    The same search covers the special-request pages: contract terminations, cancellations ("did not meet the program requirements"), transfers and **"opt out" amendments**.
 4. **Check compliance.** `renewals --noncompliant` lists ITEP renewals whose four-year compliance summary includes NC or NCL, with jobs at the first year of exemption against current jobs. `noncompliance` lists 2018-rules contracts the board took up as non-compliant: required against actual jobs and salaries for the reporting year, and the recommendation from the parish, school board, sheriff and municipality.
 5. **Quote the discussion.** Use `minutes <date> --grep <company> <project number>`. Minutes are court-reporter transcripts; the script splits the two-column pages and returns line-numbered passages (page:line). Cite them that way. Read far enough to reach the motion and the vote.
-6. **Add the local layer.** For parcels, owner of record and assessed value, use `bayou:parish-assessor-gis` (St. Charles, Ascension, St. James). An exempt facility's assessed value shows what is still on the roll, and its parcel numbers are what an assessor records request should cite. Ascension values date from 2016. For local votes, run `bayou:parish-council-agendas alerts <parish> --category financing-incentive` (St. Charles, Ascension, St. James, East Baton Rouge, Plaquemines, St. Bernard, Assumption) for parish council ITEP, PILOT and cooperative endeavor items (East Baton Rouge also posts its Local ITEP Committee agendas), and search the web for school board and sheriff resolutions on the project. Under the 2018 rules those bodies approved or denied each exemption; under the 2025 rules they act through the Local ITEP Committee.
+6. **Add the local layer.** For parcels, owner of record and assessed value, use `bayou:parish-assessor-gis` (St. Charles, Ascension, St. James). An exempt facility's assessed value shows what is still on the roll, and its parcel numbers are what an assessor records request should cite. Ascension values date from 2016. For local votes, run `bayou:parish-council-agendas alerts <parish> --category financing-incentive` (St. Charles, Ascension, St. James, East Baton Rouge, Plaquemines, St. Bernard, Assumption) for parish council ITEP, PILOT and cooperative endeavor items (East Baton Rouge also posts its Local ITEP Committee agendas), and search the web for school board and sheriff resolutions on the project. Under the 2018 rules those bodies approved or denied each exemption; under the 2025 rules they act through the Local ITEP Committee. In St. Charles Parish, `scp-civics:scp-incentives` traces the local side (Industrial Development Board PILOT leases, Council consent, the taxing bodies affected), and `scp-civics:scp-budget` has the millage and audit figures.
 7. **Find audits and reports.** Run `bayou:la-legislative-auditor` for the auditor's reports: `search "Industrial Tax Exemption" --type Performance`, then `"Quality Jobs"` and `"Enterprise Zone"`. Its search reads report names only, so `ITEP` alone finds nothing, and if the site is down fall back to a web search limited to lla.la.gov. Also find LED's annual incentive reports, and Louisiana Budget Project or Together Louisiana analyses. Record what each covers (program, years, whether it names companies) rather than lifting single numbers out of context.
 
 ## Output
@@ -120,6 +130,7 @@ Confirm statute text with `bayou:la-rs-search` before quoting it; these cites we
 | Local ITEP Committee members for a parish | The "Local ITEP Committee Contact Info" PDF linked from LED's ITEP page |
 | Board action before the online agendas, or on confidential projects | `bayou:la-public-records-request` |
 | Statute text | `bayou:la-rs-search` |
+| Commenting to the BCI: where to send it, how the meeting takes comment, the Governor step | `bayou:public-comment` (`references/agencies.md`, LED / BCI section; `postures/financing.md`, "Incentive contracts before the BCI") |
 
 ## Sources
 

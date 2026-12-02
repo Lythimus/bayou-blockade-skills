@@ -2,6 +2,9 @@
 name: epa-echo-search
 description: Search EPA ECHO for facility compliance and enforcement history (recent five years via REST, decades of CAA/CWA/RCRA violations, inspections and enforcement cases via EPA's bulk downloads); also returns GPS coordinates (lat/lon) for regulated facilities
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "ECHO REST parameter names (p_frs vs p_id); rate limit 300/h and 1,500/day; bulk download file names"
 ---
 
 # EPA ECHO Facility Search

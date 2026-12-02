@@ -59,9 +59,21 @@ These mark a page as template-generated. Don't add them:
 - uppercase eyebrow labels above headings; "→" on buttons; one word in a headline
   colored or italicized for emphasis
 - big-number stat rows as decoration (a number belongs in a sentence with its source)
-- numbered markers on content that isn't a sequence
+- numbered markers on content that isn't a sequence (the short version's reasons are the one
+  exception: they're read as a set)
+- a wall of claims at one volume; a menu of more than five points to make
+- generic summary labels ("Learn more", "Technical details")
+- hiding the action or the date inside a collapsed block
 
 Motion: only the copy confirmation. `prefers-reduced-motion` is respected globally.
+
+## Layers
+
+The visible layer carries what a reader needs to act and remember; everything else sits in
+closed `details.evidence` blocks ([narrative.md](narrative.md)). The style is quiet: a top
+hairline (`--rule`), the summary in the sans face at body size and weight 600, a plain
+triangle marker, a tap target of at least 44 px, the violet focus ring. No card, shadow or
+background.
 
 ## Accessibility floor
 

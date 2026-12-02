@@ -3,6 +3,9 @@ name: ocr-verify
 description: Resolve a single OCR-contested value with evidence — every backend's opinion on a line, an optional cross-package tally, and a rendered crop when needed. Use before writing "blank," "empty," "illegible," "cannot be determined," or a cross-citation disagreement into any bayou:permit-analysis finding.
 argument-hint: <work-dir> <stem|file.txt> <"snippet"|file.txt:LINE|page:x0,y0,x1,y1> [--field "<label>"] [--tally] [--no-crop]
 allowed-tools: Bash, Read
+metadata:
+  freshness-cadence: "annual"
+  freshness-watch: "OCR backend CLIs and output formats shared with document-ocr"
 ---
 
 # bayou:ocr-verify — resolve one OCR-contested value with evidence

@@ -3,6 +3,9 @@ name: led-project-signals
 description: Louisiana Economic Development's public footprint, read for early signs of an industrial project before it is announced or permitted. Lists LED Certified Sites by parish with their availability, sale terms and the due-diligence files posted on each (wetland delineation, Phase I cultural resources survey, SHPO and LDWF letters, deed and title reports, utility letters, flood and soils maps) without downloading them; the documents LED links on its LEDC board, Board of Commerce & Industry, FastSites, Certified Sites, rules and reports pages (agendas, approved-application lists, FastSites notice-of-intent registers); LED news releases by date; and LED's cooperative agreements and contracts on the state's LaTrac contracts portal. Explains the R.S. 44:22 confidentiality rule and the official-journal notice LED must publish for each confidential negotiation. Use to find a site's environmental exhibits early, to see when a Certified Site goes off the market, or as the LED source for campaign-watch.
 argument-hint: "sites [--parish P] | site <id> | docs | news [--since D] | contracts"
 allowed-tools: Bash, Read, WebFetch, WebSearch, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "louisianasiteselection.com property API; LED/LEDC news pages; LaTrac contract search"
 ---
 
 # LED project signals
@@ -78,6 +81,7 @@ Confirm the text with `bayou:la-rs-search` before quoting it.
 - **Sites marketed outside LED's portal.** Port, utility and private industrial-park listings, such as Entergy's site program, GNO Inc., BRAC and SWLA Alliance, are not covered.
 - **The FastLane incentive filings themselves.** Those are in `bayou:itep-lookup`, which `campaign-watch` reads as its `itep` source.
 - **Pages LED posted and later pulled.** Use `bayou:web-history` on the page URL.
+- **What a parish government itself applied for, built or promised for a site** (its FastSites and EDA applications, cooperative endeavor agreements, roads and utilities toward a site, its economic development board). For St. Charles Parish this is `scp-civics:scp-economic-development` in the companion plugin; elsewhere, the parish's own agendas through `bayou:parish-council-agendas` and records requests.
 
 ## Records requests
 

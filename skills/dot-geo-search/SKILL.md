@@ -2,6 +2,10 @@
 name: dot-geo-search
 description: Query USDOT geo.dot.gov ArcGIS REST layers (pipelines, airports, railroads) near a facility or by attribute
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "geo.dot.gov ArcGIS REST layer names and IDs"
+  freshness-sources: "USDOT pipeline layer (EIA-compiled) | irregular | January 2020 | -"
 ---
 
 # USDOT geo.dot.gov Geospatial Search

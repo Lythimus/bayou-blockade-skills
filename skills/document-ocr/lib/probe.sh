@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Probe the remote OCR box for VPN reachability and provisioning state.
+# Probe the remote OCR box for network reachability and provisioning state.
 #
 # Usage: probe.sh
 # Reads OCR_SSH_HOST (required -- an ~/.ssh/config Host alias) and OCR_REMOTE_ROOT (default
@@ -7,8 +7,9 @@
 # ~/.claude/bayou-credentials.md (grep '^KEY:' | cut -d' ' -f2 -- the adsb-flight-search idiom).
 #
 # Exit 0 and print a one-line "[OCR] probe: ready ..." summary plus GPU occupancy on success.
-# Exit 1 and print one of two distinguishable "[OCR] FAIL setup:" messages otherwise: VPN-gated
-# (hostname doesn't resolve) vs. reachable-but-not-provisioned (missing tools/weights/server).
+# Exit 1 and print one of two distinguishable "[OCR] FAIL setup:" messages otherwise: not reachable
+# from this network (hostname doesn't resolve) vs. reachable-but-not-provisioned (missing
+# tools/weights/server).
 
 set -uo pipefail
 
@@ -34,10 +35,8 @@ trap 'rm -f "$SSH_ERR"' EXIT
 if ! ssh -o BatchMode=yes -o ConnectTimeout=10 "$OCR_SSH_HOST" true 2>"$SSH_ERR"; then
   rc=$?
   if [ "$rc" -eq 255 ] && grep -qi 'could not resolve hostname' "$SSH_ERR"; then
-    echo "[OCR] FAIL setup: OCR_SSH_HOST '$OCR_SSH_HOST' did not resolve -- the OCR box is VPN-gated." >&2
-    echo "[OCR]   Connect the VPN and re-run; already-finished files are skipped automatically." >&2
-    echo "[OCR]   Note: while that VPN is up, huggingface.co is unreachable from this Mac. That is expected" >&2
-    echo "[OCR]   and only affects the local tiers -- for local OCR, drop the VPN and use OCR_BACKEND=local." >&2
+    echo "[OCR] FAIL setup: OCR_SSH_HOST '$OCR_SSH_HOST' did not resolve -- the OCR box isn't reachable from this network." >&2
+    echo "[OCR]   Re-run from a network that can reach it, or use OCR_BACKEND=local; already-finished files are skipped automatically." >&2
     exit 1
   fi
   echo "[OCR] FAIL setup: ssh to '$OCR_SSH_HOST' failed (exit $rc):" >&2

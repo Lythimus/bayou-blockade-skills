@@ -2,6 +2,9 @@
 name: kit-dissemination
 description: Use only when explicitly asked to draft or manage a Kit.com (formerly ConvertKit) email broadcast for a campaign — pushing a case-status update, calling for community testimony/experience reports, or similar dissemination to an existing subscriber list. Always creates DRAFT broadcasts; sending is a separate, explicitly-confirmed action. Requires an API key.
 allowed-tools: Bash, Read, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "Kit API v4 broadcast endpoints and field limits"
 ---
 
 # Kit.com Email Dissemination
@@ -266,6 +269,11 @@ Only proceed if the user's request to send is unambiguous and given as its own a
 
 - `bayou:campaign-site` — link the campaign's permanent `/campaigns/<slug>/` page, not
   the homepage, and keep the email's ask and date the same as the page's `action` block.
+- `bayou:press-kit` — `kit_lint.py --campaign <campaign.json> email.md` checks an email
+  body saved with `piece: nextdoor-post` front matter (no length limit) for a weekday that
+  doesn't match its date, a stale event date, threat wording and acronyms. A Spanish or Vietnamese email follows
+  `${CLAUDE_PLUGIN_ROOT}/references/translation.md` (fluent reviewer before it goes to a
+  draft broadcast).
 - `bayou:toxic-truth-teller-style` — apply only if the user explicitly asks for that
   voice by name; don't assume it for every campaign.
 - Project-level `neighbor-impact-log.md`-style documents (where they exist) are a

@@ -106,8 +106,10 @@ the appeal.
 ### Tier 3: moves discretion
 
 - **Standing and affected-person narrative.**
-- **Hearing request with an actual showing.** Argue population, parishes, and permit duration;
-  do not just ask.
+- **Hearing request with an actual showing.** For an application covered by R.S. 30:2018(A), a
+  request alone triggers the EAS hearing (2018(C)); cite it and add the showing anyway. Elsewhere
+  (LPDES "significant degree of public interest", the Corps' "with particularity"), argue population,
+  parishes, and permit duration; do not just ask. See `agencies.md`.
 - **Health mechanism tied to the permit's named pollutants** (see below).
 - **Cumulative burden and environmental-justice data.** Strongest when a gap in the record makes
   the analysis impossible.

@@ -2,6 +2,9 @@
 name: dot-datahub-search
 description: Search and query USDOT datahub.transportation.gov (Socrata) datasets via the catalog + SODA APIs
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "Socrata catalog and SODA API versions on datahub.transportation.gov"
 ---
 
 # USDOT datahub.transportation.gov (Socrata) Search

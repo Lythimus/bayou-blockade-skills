@@ -164,6 +164,92 @@ RULES = {
         venue="",
         status="open (V32)",
         note="If R.S. 30:12 applies, 60 days; not established."),
+    # Citizen enforcement. kind="wait" is a waiting period: it gives the EARLIEST day a suit may be filed and
+    # is never moved earlier for a weekend or holiday, because filing a day early means dismissal
+    # (Hallstrom v. Tillamook County, 493 U.S. 20, 31, 33 (1989)).
+    "caa-304-notice": dict(
+        days=60, count="federal", kind="wait",
+        what="Earliest filing of a Clean Air Act citizen suit after notice",
+        trigger="notice given: the postmark date if mailed, the date of receipt if personally served (40 C.F.R. 54.2(d))",
+        authority="42 U.S.C. 7604(b)(1)(A); 40 C.F.R. Part 54",
+        venue="U.S. District Court for the district where the source is (7604(c)(1))",
+        status="text read 2026-11-20",
+        note="'Prior to 60 days after' notice: file later than day 60, never on or before it without counsel's count. "
+             "Hallstrom: notice is mandatory and a premature suit is dismissed."),
+    "cwa-505-notice": dict(
+        days=60, count="federal", kind="wait",
+        what="Earliest filing of a Clean Water Act citizen suit after notice",
+        trigger="notice given: postmark date if mailed, date of receipt if served (40 C.F.R. 135.2(c))",
+        authority="33 U.S.C. 1365(b)(1)(A); 40 C.F.R. Part 135, Subpart A",
+        venue="U.S. District Court for the district where the source is",
+        status="text read 2026-11-20",
+        note="Pair with cwa-309g6-120 from the same notice date: the window to file is after this date and before "
+             "that one."),
+    "state-citizen-notice": dict(
+        days=30, count="la", kind="wait",
+        what="Earliest filing of a La. R.S. 30:2026 citizen suit after notice",
+        trigger="return-receipt date of the certified-mail notice to the secretary and the violator ('given' is undefined)",
+        authority="La. R.S. 30:2026(B)(1)",
+        venue="district court of the parish where the violation occurs or of the violator's domicile (30:2026(A)(1))",
+        status="text read 2026-11-20",
+        note="Fees go to the prevailing party (30:2026(A)(3)): a citizen who loses can owe the facility's fees. Any "
+             "LDEQ order on the same violation bars the suit ((B)(4)(a))."),
+    "caa-304-epa-duty": dict(
+        days=60, count="federal", kind="wait",
+        what="Earliest filing of a suit to compel EPA to act (e.g., answer a Title V petition)",
+        trigger="notice given to the Administrator (postmark date)",
+        authority="42 U.S.C. 7604(a)(2), (b)(2); 40 C.F.R. 54.2",
+        venue="U.S. District Court (7604(a)(2))",
+        status="text read 2026-11-20",
+        note="Notice goes to the Administrator only."),
+    "cwa-309g6-120": dict(
+        days=119, count="federal",
+        what="Last day to file a CWA citizen suit that survives a later state administrative penalty action",
+        trigger="the date the CWA 60-day notice was given (postmark date)",
+        authority="33 U.S.C. 1319(g)(6)(B)(ii); Lockett v. EPA, 319 F.3d 678 (5th Cir. 2003)",
+        venue="U.S. District Court",
+        status="text read 2026-11-20",
+        note="The statute says 'before the 120th day after' notice, so day 119 is the last day. It protects the penalty "
+             "claim only if LDEQ commences its action after the notice; whether a CONOPP 'commences' one is open (V56)."),
+    "ldeq-settlement-comment": dict(
+        days=45, count="la",
+        what="Written comment on a proposed LDEQ penalty settlement",
+        trigger="'Date To AG' on LDEQ's Settlement Agreements page (notice to the attorney general)",
+        authority="La. R.S. 30:2050.7(B)",
+        venue="LDEQ (address in the settlement's public notice)",
+        status="text read 2026-11-20",
+        note="Also send a 2050.7(C) letter asking for notice of every proposed settlement for the AI. A hearing is "
+             "discretionary on a request by 25 persons, a governmental body or a 25-member association (D)."),
+    "doj-consent-decree": dict(
+        days=None, count=None,
+        what="Comment on a proposed federal consent decree",
+        trigger="Federal Register notice of lodging",
+        authority="28 C.F.R. 50.7",
+        venue="U.S. Department of Justice, ENRD (address in the notice)",
+        status="text read 2026-11-20: 30 days is a minimum, not the period",
+        note="Take the deadline from the Federal Register notice (bayou:federal-register-search). Do not compute it."),
+    "penalty-limitations": dict(
+        days=None, years=5, count="federal",
+        what="Last day to sue for civil penalties on a violation",
+        trigger="the date of the violation (the claim first accrued)",
+        authority="28 U.S.C. 2462",
+        venue="",
+        status="text read 2026-11-20; tolling during the notice period not researched (V57)",
+        note="Count back five years from the planned filing date when choosing ledger rows (violation-ledger summarize). "
+             "Not established for R.S. 30:2026 (V57)."),
+    # Export credit. Not kind="wait": day 30 is the earliest day the agency may act, so the useful comment
+    # deadline is the day before it, and nothing is dismissed for arriving early.
+    "eca-category-a-30": dict(
+        days=29, count="federal",
+        what="Last day to get a comment to US EXIM (or another OECD ECA) before it may act on a Category A project",
+        trigger="the date the ESIA became publicly available (EXIM's pending-transactions table), not the posting date",
+        authority="EXIM Environmental and Social Due Diligence Procedures (rev. 2025-04-08) para. 9; OECD Common "
+                  "Approaches (OECD/LEGAL/0393, rev. 2024) paras. 38-39",
+        venue="the ECA's environmental and social concerns contact (EXIM: Project Information and Concerns page)",
+        status="text read 2026-11-21",
+        note="The ESIA must be public 'in no case for fewer than 30 days prior to any Bank action', so day 30 is the "
+             "earliest action date (bayou:financier-map `eca` prints it as not_before). The agency may act any day "
+             "after, so this is the last safe day, not a closing date. Rerun `finance.py eca` the day before sending."),
 }
 
 
@@ -236,11 +322,27 @@ def compute(rule_id, trigger, as_of=None):
     out = {"rule": rule_id, "what": r["what"], "trigger_event": r["trigger"], "trigger_date": trigger.isoformat(),
            "days": r["days"], "authority": r["authority"], "venue": r["venue"], "status": r["status"],
            "note": r["note"], "alternatives": [], "warnings": []}
+    if r.get("years"):
+        try:
+            out["raw_last_day"] = trigger.replace(year=trigger.year + r["years"]).isoformat()
+        except ValueError:  # Feb 29 trigger, non-leap target year
+            out["raw_last_day"] = trigger.replace(year=trigger.year + r["years"], day=28).isoformat()
+        out["file_by"] = out["raw_last_day"]
+        out["days"] = None
+        out["years"] = r["years"]
+        if parse_date(out["file_by"]).weekday() >= 5:
+            out["warnings"].append("The last day is a %s. Federal rollover rules were not checked here; file by the "
+                                   "Friday before." % parse_date(out["file_by"]).strftime("%A"))
+        if as_of:
+            out["days_left"] = (parse_date(out["file_by"]) - as_of).days
+        return out
     if r["days"] is None:
         out.update(raw_last_day=None, file_by=None)
         out["warnings"].append("No period established: %s." % r["status"])
         return out
     br = r.get("baton_rouge", False)
+    if r.get("kind") == "wait":
+        return wait(out, r, trigger, br, as_of)
     raw = trigger + dt.timedelta(days=r["days"])
     out["raw_last_day"] = raw.isoformat()
     if r["count"] == "federal":
@@ -273,6 +375,25 @@ def compute(rule_id, trigger, as_of=None):
     if as_of:
         left = (file_by - as_of).days
         out["days_left"] = left
+    return out
+
+
+def wait(out, r, trigger, br, as_of):
+    """A waiting period: the earliest filing day moves only later, to the next day courts are open."""
+    nb = trigger + dt.timedelta(days=r["days"])
+    out.update(kind="wait", raw_last_day=None, file_by=None, not_before=nb.isoformat())
+    open_day = nb
+    closed = (lambda x: x.weekday() >= 5) if r["count"] == "federal" else (lambda x: is_holiday(x, br))
+    while closed(open_day):
+        open_day += dt.timedelta(days=1)
+    out["earliest_open_day"] = open_day.isoformat()
+    if open_day != nb:
+        why = nb.strftime("%A") if r["count"] == "federal" else is_holiday(nb, br)
+        out["warnings"].append("Day %d (%s) falls on %s; the next open day is %s. Never file earlier."
+                               % (r["days"], nb.isoformat(), why, open_day.isoformat()))
+    out["warnings"].append("This is a waiting period, not a deadline: filing before it means dismissal.")
+    if as_of:
+        out["days_until"] = (nb - as_of).days
     return out
 
 
@@ -504,7 +625,16 @@ def emit(obj, as_json, text):
 def text_compute(o):
     lines = ["%s (%s)" % (o["what"], o["rule"]),
              "  trigger: %s on %s" % (o["trigger_event"], o["trigger_date"])]
-    if o["file_by"]:
+    if o.get("not_before"):
+        lines.append("  NOT BEFORE: %s   (%d-day waiting period; earliest open day %s)"
+                     % (o["not_before"], o["days"], o["earliest_open_day"]))
+        if "days_until" in o:
+            lines.append("  days until: %d" % o["days_until"])
+    if o["file_by"] and o.get("years"):
+        lines.append("  FILE BY: %s   (%d years)" % (o["file_by"], o["years"]))
+        if "days_left" in o:
+            lines.append("  days left: %d" % o["days_left"])
+    elif o["file_by"]:
         lines.append("  FILE BY: %s   (%d days; raw last day %s)" % (o["file_by"], o["days"], o["raw_last_day"]))
         if "days_left" in o:
             lines.append("  days left: %d" % o["days_left"])
@@ -518,10 +648,18 @@ def text_compute(o):
     return "\n".join(lines)
 
 
+def period_label(r):
+    if r.get("years"):
+        return "%dy" % r["years"]
+    if not r["days"]:
+        return "—"
+    return ">%d" % r["days"] if r.get("kind") == "wait" else str(r["days"])
+
+
 def cmd_rules(a):
     rows = [dict(id=k, **{x: v for x, v in r.items()}) for k, r in RULES.items()]
     emit({"rules": rows}, a.json, lambda o: "\n".join(
-        "%-22s %-5s %s\n%24s trigger: %s\n%24s %s [%s]" % (r["id"], r["days"] if r["days"] else "—", r["what"], "",
+        "%-22s %-5s %s\n%24s trigger: %s\n%24s %s [%s]" % (r["id"], period_label(r), r["what"], "",
                                                           r["trigger"], "", r["authority"], r["status"])
         for r in o["rules"]))
 

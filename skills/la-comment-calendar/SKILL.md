@@ -2,6 +2,9 @@
 name: la-comment-calendar
 description: Find currently open Louisiana public comment periods on draft permits (LDEQ) and state agency rulemaking notices (Louisiana Register), with deadlines
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "LDEQ public-notice listing; Louisiana Register issue URLs"
 ---
 
 # Louisiana Public Comment Calendar

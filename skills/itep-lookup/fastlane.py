@@ -237,6 +237,13 @@ def detail(r):
         "product": g(form, "ite.productManufactured") if program == "ITE" else None,
         "millage_rate": g(form, "millageRate") or None,
         "annual_ad_valorem_estimate": (g(form, "ite.annualAdValorem") or None) if program == "ITE" else None,
+        "est_buildings_and_materials": num(g(form, "estimatedInvestments.buildingAndMaterials"), form, allow_zero=False),
+        "est_machinery_and_equipment": num(g(form, "estimatedInvestments.machineryAndEquipment"), form, allow_zero=False),
+        # The company's claim that the activity is manufacturing, which the board reviews (2025 rules §555(A)).
+        "manufacturing_process": (g(form, "ite.manufacturingProcess") or None) if program == "ITE" else None,
+        "machinery_examples": g(form, "projectDetails.machineryExamples") or None,
+        "taxes_paid_on_existing_structure": (num(g(form, "ite.propertyTax.taxesPaidOnExistingStructure"), form,
+                                                 allow_zero=False) if program == "ITE" else None),
     })
     if program == "QJ":
         sched = [{"year": p.get("year"), "annual_gross_payroll": p.get("annualGrossPayroll"),
@@ -248,6 +255,10 @@ def detail(r):
     if kind == "projectApplication":
         promised["calendar_years"] = g(form, "projectDetails.calendarYears")
         promised["construction_activities"] = g(form, "projectDetails.constructionActivities")
+        promised["commencement_of_operations"] = date(g(form, "projectDetails.commencementDate"))
+        # The company's yes/no answers; the rule's test is the start of foundations (2025 rules §§541, 547(A)(1)).
+        promised["filed_before_construction"] = g(form, "projectDetails.isFileBeforeConstruction")
+        promised["operational_before_completion"] = g(form, "projectDetails.isOperationalBeforeCompletion")
     review = {}
     for k, label in (("localITEPCommitteeContact", "local_itep_committee"),
                      ("revenueDepartment", "revenue_department"), ("workforceComission", "workforce_commission")):
@@ -317,7 +328,8 @@ def cmd_project(a):
         fail("expected an ID like 20190099-ITE or 20200068-QJ")
     a.program = m.group(1)
     hits = []
-    for rep in ("project", "advance"):
+    # 2025-rules ITEP applications sit in the application report until a contract issues.
+    for rep in ("project", "advance", "application"):
         a.report = rep
         hits = [r for r in query(a, pid) if (r.get("projectInfo") or {}).get("projectId", "").upper() == pid]
         if hits:
@@ -342,7 +354,7 @@ def cmd_project(a):
                 print("  %s:" % k)
                 for x in v:
                     print("    " + ", ".join("%s=%s" % (kk, show(vv)) for kk, vv in x.items()))
-            elif k == "description" or k == "construction_activities":
+            elif k in ("description", "construction_activities", "manufacturing_process", "machinery_examples"):
                 print("  %s: %s" % (k, c.norm(str(v))[:400]))
             else:
                 print("  %s: %s" % (k, show(v, k) if not isinstance(v, list) else ", ".join(map(str, v))))

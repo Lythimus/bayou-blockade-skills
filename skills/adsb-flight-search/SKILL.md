@@ -2,6 +2,9 @@
 name: adsb-flight-search
 description: Find historical flights of a known aircraft (ICAO24/tail) or arrivals/departures at an airport (e.g. KMSY) in a time window via OpenSky (free) with ADSB Exchange fallback — supports "did this jet fly into MSY" and geofenced arrival monitoring.
 allowed-tools: Bash, Read, WebFetch, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "OpenSky OAuth2 client-credential flow and history-depth limits; ADS-B Exchange RapidAPI plan and endpoint"
 ---
 
 # ADS-B Flight Search

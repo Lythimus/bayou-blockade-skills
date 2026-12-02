@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Remote OCR_BACKEND: Surya geometry + olmOCR/Chandra readers, run on holos via SSH, never
+# Remote OCR_BACKEND: Surya geometry + olmOCR/Chandra readers, run on the remote OCR box via SSH, never
 # locally. See remote/ocr-node.sh for what runs on the box and references/remote-setup.md for
 # how it gets provisioned. This script needs zero local model access -- no reportlab, no
 # poppler, no conda env -- only ssh/rsync and stdlib-only python3 (merge-canonical.py prefers
@@ -41,9 +41,18 @@ fi
 
 mkdir -p "$OUT_TXT" "$WORK/canonical" "$WORK/results" "$WORK/remote" "$WORK/remote-out"
 
+# shellcheck source=lock.sh
+. "$SCRIPT_DIR/lock.sh"
+FILELIST=""
+cleanup() {
+  [ -n "$FILELIST" ] && rm -f "$FILELIST"
+  release_work_lock
+}
+trap cleanup EXIT
+acquire_work_lock "$WORK"
+
 # --- Work list: skip a stem when .txt is non-empty AND canonical/<stem>.json parses -----------
 FILELIST="$(mktemp)"
-trap 'rm -f "$FILELIST"' EXIT
 if [ -f "$IN" ]; then
   printf '%s\0' "$IN" >"$FILELIST"
 else

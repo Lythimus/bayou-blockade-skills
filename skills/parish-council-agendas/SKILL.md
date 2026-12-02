@@ -3,6 +3,9 @@ name: parish-council-agendas
 description: Parish council and planning/zoning commission agendas, minutes and keyword alerts for St. Charles (Legistar), Ascension (CivicClerk), and East Baton Rouge (Metro Council), Plaquemines, St. Bernard, St. James and Assumption (CivicPlus AgendaCenter; St. James and Assumption are scanned PDFs read by OCR). Flags rezonings, special/conditional uses, variances, industrial uses (M-2, HIDF, data centers, pipelines, LNG and plant construction permits), road and servitude revocations and property transfers, financing and incentives (inducement, PILOT, cooperative endeavors, ITEP), and land-use code changes. Follows a case from the commission to the council ordinance and its hearing date. Use before a parish meeting, to find when a rezoning or servitude revocation for a project will be heard, or to track an ordinance through introduction, hearing and vote.
 argument-hint: alerts [parish ...] [--yes] | meetings|bodies <parish> | items <parish> <meeting-id> | track <parish> "<case, applicant or matter>" [--yes] | get <parish> <meeting-id>
 allowed-tools: Bash, Read, WebFetch, WebSearch
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "Legistar API; Ascension CivicClerk; CivicPlus AgendaCenter pages; St. James/Assumption scanned PDFs"
 ---
 
 # Parish council agendas
@@ -79,3 +82,4 @@ A CivicPlus parish needs only a registry entry. Run `items` on two or three agen
 - `permit-analysis`: local-approval questions (land use, letter of no objection) for a state or federal permit.
 - `la-class-vi`: the state Class VI record for a carbon storage project a parish is acting on.
 - `scp-civics:scp-master-drainage-plan` (companion plugin, St. Charles): whether a rezoned site touches a planned drainage improvement.
+- Companion plugin, St. Charles only: `scp-civics:scp-watch` (standing watch over the Herald Guide legal notices and the Legistar calendar for every parish body, including meetings before their agendas post), `scp-civics:scp-decisions` (how the Council has voted across meetings: every rezoning since 1999, a member's record, the closest past cases), `scp-civics:scp-case-check` (notice and procedure audit of one case), `scp-civics:scp-meeting-record` (a checked record from a meeting's video), `scp-civics:scp-government` (bodies, speaking rules, how an ordinance moves).

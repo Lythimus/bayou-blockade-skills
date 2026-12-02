@@ -3,6 +3,9 @@ name: sonris-well-lookup
 description: Find a Louisiana well by serial number, name, or field, or find wells within a parish/section-township-range/lat-lon area — surfaces well documents now, with a documented path to full well-metadata and GIS location search once that endpoint is confirmed live
 argument-hint: <well serial | well name | field name> or <parish | section-township-range | lat,lon>
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "SONRIS well search and lite reports"
 ---
 
 # SONRIS Well Lookup

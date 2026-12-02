@@ -2,6 +2,9 @@
 name: phmsa-npms-search
 description: Search PHMSA NPMS pipeline mapping for gas, hazardous liquid, and crude oil pipelines near a facility or by operator — supports geographic queries, incident/accident history (PHMSA bulk incident files, 1968 to date, by state, parish, operator or radius), and enforcement actions
 allowed-tools: Bash, WebFetch, AskUserQuestion, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__tabs_create_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__tabs_close_mcp
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "NPMS public viewer services; PHMSA incident flat-file URLs and layouts; enforcement pages"
 ---
 
 # PHMSA NPMS Pipeline Mapping Search
@@ -14,7 +17,7 @@ The NPMS restricts the full shapefile data (post-9/11 security), but the DOT Bur
 
 ## Access limits (read before fetching anything from PHMSA)
 
-- **www.phmsa.dot.gov answers 403 to every scripted client.** It sits behind Akamai bot management (`server: AkamaiGHost`), which rejects curl, urllib and WebFetch, even for the homepage. The same applies to www.transportation.gov. The VPN is not the cause: the site's TLS certificate is issued by DigiCert, not the VUMC inspection CA, and a real Chrome on the same VPN loads it. Do not retry with a browser User-Agent or other client spoofing. Fetch these files through the user's own browser instead (Source 2).
+- **www.phmsa.dot.gov answers 403 to every scripted client.** It sits behind Akamai bot management (`server: AkamaiGHost`), which rejects curl, urllib and WebFetch, even for the homepage. The same applies to www.transportation.gov. It is not a TLS-interception problem: the site's certificate chain is DigiCert's, and a real Chrome on the same network loads it. Do not retry with a browser User-Agent or other client spoofing. Fetch these files through the user's own browser instead (Source 2).
 - **The data.transportation.gov "PHMSA incident" datasets are only links** (`type: href`) back to the same phmsa.dot.gov zips, so they don't get around the block.
 - **The NPMS Public Viewer (pvnpms.phmsa.dot.gov) has a reCAPTCHA on its landing page.** That is intended access control, not a bug. Claude does not solve it. WebFetch can't get past it or drive the viewer's JavaScript menus. Use the viewer only when the user wants current NPMS mapping and solves the CAPTCHA in their own browser. For incidents, the bulk files below hold the same records the viewer's incident layer shows, and more.
 

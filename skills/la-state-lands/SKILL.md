@@ -3,6 +3,9 @@ name: la-state-lands
 description: Louisiana state lands and state mineral contracts from the public SONRIS GIS (no login). Covers State Land Office water-bottom claims (state claimed, dual claimed, judgment or compromise against the state, title-file index), state-owned and agency land, WMAs and refuges, and Office of State Resources (formerly OMR) mineral leases, operating agreements and State Agency Leases. It also covers the State Mineral and Energy Board's carbon dioxide storage (CCS) operating agreements, with operator, resolution and acreage for every CS number, the current SMEB agenda's acreage-under-contract and legal items, and nominated tracts and lease-sale history. Use when a Class VI area of review or pressure front may reach state water bottoms or land the operator does not control (la-class-vi question CVI-002), when asking who holds the state pore-space or mineral lease under a lake, bayou or WMA, whether a water body is state-claimed, what a CS/SL/A/SAL number is, or when the SMEB will take up a sequestration agreement and its parish hearing.
 argument-hint: at <lat> <lon> [--radius M] | overlap <aor.geojson> | overlap --point <lat> <lon> --radius M | ccs [--parish P] | lease <SL 344|CS05A|SAL 18542> | search "<name>" | smeb | get <CS05>
 allowed-tools: Bash, Read, WebFetch, WebSearch
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "SONRIS GIS layers for water-bottom claims, mineral leases and SMEB agreements"
 ---
 
 # Louisiana state lands and state mineral contracts

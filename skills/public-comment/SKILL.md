@@ -1,8 +1,12 @@
 ---
 name: public-comment
-description: Turn research findings plus the private Bayou Blockade profile into a filed-ready public comment for any decision-maker — a permit or license (LDEQ, USACE, OCM, FAA), a rulemaking, a public financing approval (TEFRA hearing, State Bond Commission), a parish or municipal land-use decision (rezoning, plat, variance, ordinance), a Title V petition asking EPA to object to an operating permit, or Section 106 consultation on a federal undertaking. Selects a posture that sets standing, what each numbered request ends in, the leverage tiers, and the terminal clock; produces a standing/interest statement, numbered requests, an enumerated relief list, and a candor section — then optionally renders a styled PDF. After the decision, `--matrix` builds the issue-preservation matrix and `--handoff` drafts a packet for counsel (clocks, timeline, record index). Use after /bayou:permit-analysis, or after any research memo, when it is time to write the actual comment.
-argument-hint: <findings-or-memo-path> [more paths...] [--posture <permit|rulemaking|financing|land-use|title-v-petition|section-106>] [--agency <ldeq|usace|ladenr|faa|lpfa|parish|other>] [--revise <existing-draft>] [--deadline <date>] [--slug <name>] [--render] [--no-profile] [--matrix <filed-comment>] [--handoff]
+description: Turn research findings plus the private Bayou Blockade profile into a filed-ready public comment for any decision-maker — a permit or license (LDEQ, USACE, OCM, FAA), a rulemaking, a public financing approval (TEFRA hearing, State Bond Commission), a parish or municipal land-use decision (rezoning, plat, variance, ordinance), a Title V petition asking EPA to object to an operating permit, Section 106 consultation on a federal undertaking, private finance (a diligence memo to a project's lenders, a comment to an export-credit agency such as US EXIM or JBIC on a Category A project, a JBIC objection or a US NCP submission, built from bayou:financier-map), corporate commitments (a letter to a project's buyer, partner, parent or fund LPs, or to an OECD NCP, UN Special Procedures, the UN Global Compact or investors about them, measured against the company's own human-rights and ESG commitments, built from bayou:commitment-map), or citizen enforcement (a comment on a proposed LDEQ penalty settlement or DOJ consent decree, or a CAA/CWA/state citizen-suit notice drafted for counsel from bayou:violation-ledger). Selects a posture that sets standing, what each numbered request ends in, the leverage tiers, and the terminal clock; produces a standing/interest statement, numbered requests, an enumerated relief list, and a candor section — then optionally renders a styled PDF. After the decision, `--matrix` builds the issue-preservation matrix and `--handoff` drafts a packet for counsel (clocks, timeline, record index). Use after /bayou:permit-analysis, or after any research memo, when it is time to write the actual comment.
+argument-hint: <findings-or-memo-path> [more paths...] [--posture <permit|rulemaking|financing|private-finance|corporate-commitments|land-use|title-v-petition|section-106|enforcement>] [--agency <ldeq|usace|ladenr|faa|lpfa|parish|lender|exim|jbic|ncp|other>] [--revise <existing-draft>] [--deadline <date>] [--slug <name>] [--render] [--no-profile] [--matrix <filed-comment>] [--handoff]
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, AskUserQuestion, Skill, WebSearch, WebFetch
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "posture files: federal and Louisiana legal hooks, ECA and NCP procedures, federal rollbacks and litigation status"
+  freshness-sources: "La. R.S. (acts of each regular session) | session | 2026 RS | 2027-08-01"
 ---
 
 # bayou:public-comment — findings to filed comment
@@ -27,12 +31,21 @@ Bundled in this skill's directory:
   - `postures/rulemaking.md` — rules of general applicability (APA NPRM, La. Register).
   - `postures/financing.md` — public financing approvals (TEFRA hearing, conduit issuer, State
     Bond Commission).
+  - `postures/private-finance.md` — private lenders and Equator Principles banks, export-credit
+    agencies (EXIM, JBIC, K-SURE), and grievance mechanisms (JBIC objection, US NCP). The lender
+    route uses `skills/financier-map/templates/lender-memo.md` instead of `templates/comment.md`.
+  - `postures/corporate-commitments.md` — a company tied to a project without being its applicant or
+    lender (MoU or offtake buyer, JV partner, group parent, fund LPs), measured against its own
+    human-rights and ESG commitments: letters to the company, an OECD NCP, UN Special Procedures, the
+    UN Global Compact, BHRRC or investors. Facts come from `bayou:commitment-map`.
   - `postures/land-use.md` — parish or municipal rezonings, plats, variances, and land-use
     ordinances, in any parish.
   - `postures/title-v-petition.md` — a petition asking EPA to object to a Title V permit, after
     the comment period.
   - `postures/section-106.md` — comments, objections and consulting-party letters in the NHPA
     Section 106 review of a federal undertaking (a Corps permit, FERC licence, federal funding).
+  - `postures/enforcement.md` — a comment on a proposed LDEQ penalty settlement or federal consent
+    decree, or a citizen-suit notice drafted for counsel, built on a `bayou:violation-ledger` ledger.
 - `references/leverage.md` — **what actually changes a decision**: the principle, the shared
   Tier 4 cut list, and the structural multipliers. The posture file carries Tiers 1–3.
 - `references/louisiana-hooks.md` — Louisiana authorities with current status and the trap
@@ -69,14 +82,24 @@ next to the notice, and ask before proceeding.
 
 Flags:
 
-- `--posture <permit|rulemaking|financing|land-use|title-v-petition|section-106>` — the kind of decision. **If absent,
+- `--posture <permit|rulemaking|financing|private-finance|corporate-commitments|land-use|title-v-petition|section-106|enforcement>` — the kind of decision. **If absent,
   infer it from the notice:**
+  - a proposed LDEQ settlement agreement (SA-…, "Date To AG"), a Federal Register notice of a lodged
+    consent decree, or a request to enforce a facility's past violations (a `violation-ledger` ledger,
+    "citizen suit", "60-day notice") → `enforcement`;
   - the comment period is over and the user wants EPA to object to a Title V (Part 70) permit, or
     the evidence is EPA's review timeline, a proposed permit sent to EPA, or a final Title V permit
     with the campaign's comment and LDEQ's response → `title-v-petition`;
   - the letter is about historic properties, an area of potential effects, consulting-party status,
     SHPO or ACHP review, or a National Historic Landmark, on a federal permit or federal funding →
     `section-106` (with a Corps notice, often alongside a separate `permit` comment);
+  - a project's lenders, a credit agreement or financial close, an Equator Principles bank, an
+    export-credit agency (EXIM, JBIC, K-SURE, an ECA reference such as `AP…XX`), a JBIC objection,
+    or the OECD National Contact Point about a lender → `private-finance`. If the same project also
+    has a TEFRA hearing or SBC docket, ask which letter comes first;
+  - a buyer, MoU or offtake partner, JV partner, group parent or fund LP; a company's sustainability
+    report or human-rights policy; UN Special Procedures, the UN Global Compact, BHRRC, or an NCP
+    about a non-lender company; a `commitment-map` COMMITMENTS.md → `corporate-commitments`;
   - a docket number, RIN, "proposed rule," or a La. Register notice of intent → `rulemaking`;
   - TEFRA, "public hearing" on bonds, a conduit issuer, or a State Bond Commission docket →
     `financing`;
@@ -94,7 +117,7 @@ Flags:
   the project `CLAUDE.md`; if still absent, **stop and ask.** Never guess a deadline. Under
   `title-v-petition` the deadline comes from `bayou:decision-clock titlev --ai <AI>`, run today;
   state both its dates and the state-appeal clock beside it.
-- `--agency <ldeq|usace|ladenr|faa|lpfa|parish|other>` — who receives the comment. It selects only the
+- `--agency <ldeq|usace|ladenr|faa|lpfa|parish|lender|exim|jbic|ncp|other>` — who receives the comment. It selects only the
   submission-mechanics block in `references/agencies.md`. Defaults to `ldeq` under the permit
   posture. Under any other posture there is no default: take it from the notice.
 - `--slug <name>` — output basename. Defaults to `PUBLIC-COMMENT`.
@@ -132,6 +155,7 @@ needs the whole corpus in view at once.
 |---|---|---|
 | `FINDINGS-FOR-REPORT.md` or a research memo | Evidentiary backbone: what is true, with citations | `bayou:permit-analysis`, or whoever wrote the memo |
 | `RESEARCH-TODO.md`, or the memo's own open-items / caveats section | Unresolved items. Feeds the candor section | `bayou:permit-analysis`, or the memo's author |
+| The project's `OPEN.md` and claim ledger, when it keeps them (`references/project-layout.md`) | Open `ask` items become questions to the agency; open or blocked `unknown` items feed the candor section; the ledger's record layer decides what may be presented as in the agency's record | `bayou:project` and every skill that appends to it |
 | The noticed document | The record the comment cites by its own printed page | the agency |
 | `--revise <draft>` | Prose synthesis: how it was argued | this skill |
 
@@ -153,8 +177,9 @@ Then do the thing this skill exists for:
 **Cross-check what the action reaches against the profile's parish-reach table.** For a
 permit, that is the covered parishes or the facility's location. For a rule, it is the
 provisions it changes and where they apply. For a financing, it is the host parish and the
-state fisc. That comparison produces the commenter section. **The posture file's "Standing /
-interest" section governs what the comparison must show and what the section is called.**
+state fisc. For private finance and corporate commitments, it is the project site and the host parish. That comparison
+produces the commenter section. **The posture file's "Standing / interest" section governs what
+the comparison must show and what the section is called.**
 
 - **Where the posture makes standing a gate** (permit decisions carrying an aggrieved-person
   appeal, such as La. R.S. 30:2050.21 for LDEQ), a comment with no stated interest can be
@@ -166,7 +191,10 @@ interest" section governs what the comparison must show and what the section is 
   aggrieved-person or Article III allegation.
 - **Under `title-v-petition` there is no standing section.** "Any person may petition"; name the
   petitioners and a contact address, and keep the interest statements for the record index.
-- **Where the posture makes interest the test, not a gate** (rulemaking, financing, land use), do not
+- **Under `private-finance`, a JBIC objection is a hard gate:** two or more host-country residents
+  with actual or likely damage, each consenting in writing. Lender memos and ECA comments are not.
+- **Where the posture makes interest the test, not a gate** (rulemaking, financing, private finance,
+  corporate commitments, land use), do not
   stop for lack of proximity. Concede distance plainly, then tie the interest to what the
   action actually does. The FAA letter is the model: "I don't live in Vermilion Parish…" and
   then the coastal-zone and general-conformity provisions that reach the commenter's own
@@ -208,9 +236,10 @@ finding using **the posture file's tier tables**. This governs the letter's arch
 - **Tier 4 material is cut**, even when true, because it costs more than it earns. Some posture
   files add to the shared list.
 
-Under the financing posture, a finding that cannot be translated into risk to the financed
-asset, or to the tax exemption, is Tier 4 for that letter, however strong it is in the permit
-fight.
+Under the financing and private-finance postures, a finding that cannot be translated into risk to
+the financed asset, the tax exemption, or (for an ECA) the ESIA's adequacy is Tier 4 for that
+letter, however strong it is in the permit fight. Under `corporate-commitments`, a finding that
+can't be tied to a commitment the company published is Tier 4 the same way.
 
 Report the ranking to the user before drafting if there are more than ~8 findings, so they can
 override. Their judgment on what matters locally beats the tier table.
@@ -238,7 +267,9 @@ Follow `templates/comment.md`. The order is deliberate:
 
 1. **Letterhead.** Date, RE line, and every identifier the posture file lists: AI, permit,
    and activity numbers for a permit; docket, RIN, and Fed. Reg. cite for a rule; bond series,
-   hearing date, and SBC docket for a financing; case and ordinance numbers, agenda item, and
+   hearing date, and SBC docket for a financing; the facility and document date, or the ECA
+   reference, for private finance; the company, the deal and the commitment pages, for corporate
+   commitments; case and ordinance numbers, agenda item, and
    hearing date for a land-use matter.
 2. **Statement of comment and relief requested.** What you want, in the first 150 words.
    Decision-makers triage by this paragraph. Under the financing posture this becomes a
@@ -305,8 +336,9 @@ Read the existing draft **in full, before** doing anything else, then:
 4. **Run every authority through the hooks files** (Step 4). Revise mode is where miscited case
    law and wrong clocks get caught, because the draft was written before the reference file
    existed. **Also grep for authorities imported from the wrong posture**, such as
-   `2050.21`, "aggrieved," "permit writer," or "Response Summary" in a rulemaking or financing
-   letter.
+   `2050.21`, "aggrieved," "permit writer," or "Response Summary" in a rulemaking, financing,
+   private-finance or corporate-commitments letter, any request that a private lender decline, exit or
+   breach a facility, and any request that a company breach a binding contract.
 5. **Re-order only on a material tier violation.** If a Tier 1 finding is buried behind Tier 3
    material, move it and say so. Otherwise leave the order alone — reshuffling a working
    argument to match a table is how a good draft gets worse.
@@ -463,7 +495,8 @@ public sources, stated as open questions rather than as facts, each framed as so
 agency is better positioned to answer than the public.
 
 Source it from `RESEARCH-TODO.md`: items still `🟡 PARTIAL`, `⛔ BLOCKED`, or `⬜ OPEN`, plus
-anything the findings doc flags as unverified. Where the evidence is a research memo, use its
+anything the findings doc flags as unverified. When the project keeps an `OPEN.md`, add its open and
+blocked `unknown` items on this track. Its `superseded` items are the honest negatives. Where the evidence is a research memo, use its
 open-items, caveats, or "could not verify" passages instead. A `bayou:hearing-prep --debrief`
 file's divergences and unanswered questions are also candidates. Include the honest negatives too: research that
 established a theory was *unavailable* belongs here, because it stops a later reader from
@@ -600,13 +633,23 @@ Then state the deadline and the submission address from `references/agencies.md`
 thing the user needs is the mechanics of actually filing. Finish with the posture's terminal
 clock and the event that starts it, so the user knows what to watch for after filing.
 
+Under `enforcement`, mode (a), lead the report with the three warnings in that posture's QA:
+fees under R.S. 30:2026 run against a citizen who loses; the CWA 120-day race (counsel ready to file
+between day 61 and day 119 before the notice goes out); serving is counsel's decision.
+
 If the user will also speak at a hearing, offer `bayou:hearing-prep --oral` on the finished
-letter.
+letter. If neighbors will file their own short comments, condense the letter for them using
+`references/lay-comment.md` (SAFE) and `bayou:campaign-site`'s `comment.txt`, not this skill's
+template.
 
 ## After the decision: `--matrix` and `--handoff`
 
 Both are drafting modes. They replace Steps 5–9 and use the same citation discipline (Step 4), the
 same reading rule (read every input in full) and Step 10's reporting.
+
+Under `private-finance`, `--matrix` doesn't apply, because no lender or ECA owes a response to
+comments. `--handoff` applies only to a JBIC objection or a US NCP submission that counsel will carry.
+The same holds under `corporate-commitments` (`--handoff` only for an NCP submission).
 
 ### `--matrix <filed-comment>` — issue-preservation matrix
 
@@ -644,7 +687,8 @@ Claude. Its reader is a lawyer or clinic deciding quickly whether they can take 
 1. Clocks from `bayou:decision-clock` (every forum that applies, with its trigger evidence), and the
    days left to the earliest. Lead with the earliest date.
 2. A timeline from the record (EDMS, the agency's notices, the campaign's own filings), each row with a
-   public link.
+   public link. When the project keeps a `CHRONOLOGY.md`, build the timeline from it and add any new rows
+   there too, so the two don't drift.
 3. The issue matrix, if built; otherwise each issue with the comment page and response page.
 4. A record index of public documents with dates and page counts.
 5. **Declarants by role only.** Describe what each could attest to and a general proximity. Never put a

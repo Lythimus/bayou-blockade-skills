@@ -2,6 +2,9 @@
 name: lpsc-dockets
 description: Louisiana Public Service Commission dockets. Gets docket metadata, lists every filing with its files, downloads public filings (testimony, briefs, orders) and greps their text, by docketId with no browser. Use for Entergy, Cleco or SWEPCO certification, rate, large-load and IRP dockets.
 allowed-tools: WebFetch, Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "LPSC Valence docket portal endpoints"
 ---
 
 # LPSC Docket Search
@@ -133,7 +136,7 @@ https://lpscpubvalence.lpsc.louisiana.gov/portal/PSC/DocketDetails?docketId=DOCK
 > ```
 >
 > - **Download guard.** `download` stops above 25 files or 100 MB unless given `--yes`. Testimony with exhibits runs 10–35 MB a file; all of U-37853's public files total 266 MB. Narrow with `--match` first.
-> - **What `--public` drops.** It drops files whose names say Confidential, Under Seal, Highly Sensitive or HSPM. Sealed testimony often has a "Public Version" filed separately, sometimes weeks later.
+> - **What `--public` drops.** It drops files whose names say Confidential, Under Seal, Highly Sensitive or HSPM. It keeps any file named as a public or redacted version, because those names usually mention the sealed version too ("Public Redacted Version of ... (Confidential Version Filed Under Seal)"). It also ignores a parenthetical about another document, such as "(Confidential Documents were Filed Previously on ...)" "(Attachment B Confidential Filed Under Seal)" on Attachment A's file, or a mark on one item of a list ("Exhibits CJL-1, CJL-2 (Confidential Filed Under Seal), CJL-3, and CJL-4"). Sealed testimony often has a "Public Version" filed separately, sometimes weeks later. A name the filter can't read either way, such as "Pre-Hearing Statement ... (Confidential Filed Under Seal)", is dropped; list without `--public` to see it.
 > - **What `grep` can't search.** It flags scanned PDFs with no text layer, which need `bayou:document-ocr` before a miss means anything.
 > - **Briefs map the docket.** Intervenor and Staff pre-hearing briefs are the quickest way to see the issues, and they cite related dockets by number (U-37853's briefs cite U-37425 and U-37882).
 >

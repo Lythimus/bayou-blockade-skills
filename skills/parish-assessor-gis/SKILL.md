@@ -3,6 +3,9 @@ name: parish-assessor-gis
 description: Parcel facts from Louisiana parish GIS — the parcel polygon at a point or address, owner of record (with the source's authority and vintage), every zoning district the parcel touches, a merged project footprint as GeoJSON, and the nearest occupied homes and residentially zoned parcels measured edge to edge from the fenceline. Registry of public ArcGIS REST layers for St. Charles, Ascension and St. James (others stubbed). Use to frame a site for unmarked-burial-screen, to confirm a home's parcel and fenceline distance for household-exposure, to measure parcel-boundary distances instead of point-to-point, or to find who owns the land next to a plant.
 argument-hint: at <lat> <lon> | address "<street, city, LA>" | footprint --owner "<NAME|ALIAS>" --near <lat> <lon> | receptors --footprint <file>
 allowed-tools: Bash, Read, WebFetch, WebSearch, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "parish ArcGIS REST layer URLs and owner fields; assessor portals (Ascension owner data dated 2016)"
 ---
 
 # Parish assessor and zoning GIS

@@ -2,6 +2,9 @@
 name: nrc-adams-search
 description: Use only when explicitly asked to search NRC ADAMS for nuclear regulatory documents (inspection reports, decommissioning, licenses).
 allowed-tools: Bash, Read, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "ADAMS API endpoints and subscription key"
 ---
 
 # NRC ADAMS Document Search

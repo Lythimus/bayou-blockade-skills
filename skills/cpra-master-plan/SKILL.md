@@ -2,6 +2,10 @@
 name: cpra-master-plan
 description: Search CPRA 2023 Coastal Master Plan for restoration/protection projects, land change projections, and flood risk data by parish, project name, or region
 allowed-tools: Bash, WebFetch, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "CPRA master plan data viewer and CIMS GIS endpoints"
+  freshness-sources: "CPRA Coastal Master Plan | 6y | 2023 | 2029-05"
 ---
 
 # CPRA Coastal Master Plan Search

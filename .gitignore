@@ -35,6 +35,9 @@ skills/aircraft-registry-lookup/cache/
 # out of the public snapshot.
 ROADMAP.md
 
+# In the event someone wants to have their own maintenance instructions
+CLAUDE.local.md
+
 # OS cruft
 .DS_Store
 

@@ -2,6 +2,9 @@
 name: ldeq-permit-status
 description: Check the current status and permit history of an LDEQ-regulated facility by AI number or company name — permit type, activity number, issued/effective/expiration dates
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "LDEQ permit-status pages and browser automation"
 ---
 
 # LDEQ Permit Status Check

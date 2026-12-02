@@ -1,8 +1,11 @@
 ---
 name: la-coastal-use-permits
-description: Find Louisiana coastal use permits (CUPs) by parish, applicant or period — OCM semi-monthly status reports, current OCM public notices, and St. Charles Parish local coastal program notices — then resolve a CUP number to its site location through SONRIS
+description: Find Louisiana coastal use permits (CUPs) by parish, applicant or period — OCM semi-monthly status reports, and current OCM public notices, with pointers to parish Local Coastal Programs (St. Charles through the scp-civics plugin) — then resolve a CUP number to its site location through SONRIS
 argument-hint: <parish | applicant | CUP number> [date range]
 allowed-tools: Bash, WebFetch, Read, AskUserQuestion, Skill
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "OCM semi-monthly status report URLs; public-notice page; agency name changes (DENR/DCE)"
 ---
 
 # Louisiana Coastal Use Permits
@@ -22,7 +25,7 @@ permits, but nearly every coastal-zone job still needs a CUP.
 |---|---|---|
 | OCM status reports (semi-monthly PDFs) | Every application acknowledged and every decision: applicant, parish, CUP number, and often the Corps number. **No site location.** | `curl`, no session |
 | OCM current public notices | Notices open for comment now, with a project description and location | WebFetch |
-| St. Charles Parish LCP notices | Parish-level CUPs (`SCP-yyyy-nn`) published as legal notices | Herald Guide legals PDF |
+| Parish Local Coastal Programs | Parish-level CUPs that never reach OCM's reports | Step 4 |
 | SONRIS document index | The CUP application and authorization, whose `LOCATION:` line gives the lat/long | `bayou:sonris-doc-search` (CAPTCHA session) |
 
 ## Step 1: Status reports — which CUPs exist
@@ -75,10 +78,11 @@ The status report does not say where the work is. For each candidate `P{yyyy}{nn
 SONRIS by `xRefNum`, downloads the newest AUTHORIZATIONS document (else APPLICATION), and greps
 its `LOCATION:` and `DESCRIPTION:` lines, which include lat/long.
 
-Batch the searches into one `sonris_get.js` run and the downloads into a second run. SONRIS
-blocks aggressive or machine-like traffic for about 48 hours. Don't loop over CUPs one call at
-a time, and never raise the throttle or `--max`. Before downloading, cut the candidates by
-parish and applicant type.
+Batch the searches into one `sonris_get.js` run. Download one document alone and check it with
+`file`, then the rest in a second run. SONRIS blocks machine-like traffic by IP address and
+describes the ban as 7 days. `sonris_get.js` also enforces a request cap shared across runs and
+sessions (exit 6). Don't loop over CUPs one call at a time, and never lower the throttle or raise
+`--max`. Before downloading, cut the candidates by parish and applicant type.
 
 ## Step 3: Current OCM public notices
 
@@ -99,22 +103,20 @@ permit record, the notice document and the comment form. Links are told apart by
 sometimes swaps them. `bayou:campaign-watch` reads this page weekly as its `ocm-notices` source. Only notices currently open for comment appear;
 past notices are not archived on this page.
 
-## Step 4: St. Charles Parish Local Coastal Program
+## Step 4: Parish Local Coastal Programs
 
-St. Charles Parish runs its own LCP, so some CUPs there never pass through OCM's reports.
-These notices are titled "Notice of Pending Application" and numbered `SCP-yyyy-nn`. They
-are published in the **Herald Guide** legal notices, which come out on Thursdays:
+Parishes that run their own LCP issue some CUPs that never pass through OCM's reports.
 
-```
-https://www.heraldguide.com/wp-content/uploads/{yyyy}/{mm}/HGLegals_{yyyymmdd}.pdf
-```
+**St. Charles Parish** is covered by `scp-civics:scp-coastal-zone` in the companion plugin: the
+Coastal Zone Advisory Committee's permit list (`SCP-yyyy-nn` with the state `P{yyyy}{nnnn}`), local
+or state concern, the "wholly" exemption test against the state's maps, the LCP text and the
+comment clocks. Its "Notice of Pending Application" notices are searched through
+`scp-civics:scp-watch` or `hg_legals.py` in `scp-civics:scp-land-use-process`. Without scp-civics,
+the notices are in the Herald Guide's Thursday legals,
+`https://www.heraldguide.com/wp-content/uploads/{yyyy}/{mm}/HGLegals_{yyyymmdd}.pdf`; download with
+`curl` and read with `pdftotext -layout`.
 
-The PDFs have a text layer, but WebFetch cannot parse them. Download each one with `curl` and
-read it with `pdftotext -layout`. The parish Coastal Zone Advisory Committee meets monthly at
-noon in Hahnville. The parish coastal contact named in the notices is Clay Ledet,
-985-783-5060.
-
-Other coastal parishes also run LCPs. Only St. Charles's publication channel is documented here.
+Other coastal parishes also run LCPs. Only St. Charles's is documented, in scp-civics.
 For another parish, find its legal-notice newspaper before assuming OCM's reports are complete.
 Parish bodies that act on coastal projects also post agendas, read with `bayou:parish-council-agendas`:
 the St. James Coastal Zone committee, and the Plaquemines and St. Bernard councils, which issue parish

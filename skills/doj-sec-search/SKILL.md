@@ -2,6 +2,9 @@
 name: doj-sec-search
 description: Search SEC EDGAR filings and DOJ ENRD press releases for criminal/civil enforcement actions and material environmental liabilities disclosed to investors
 allowed-tools: Bash, Read, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "EDGAR full-text search (efts) and submissions API; DOJ ENRD press-release pages (JSON API already dead)"
 ---
 
 # DOJ ENRD & SEC EDGAR Enforcement Search

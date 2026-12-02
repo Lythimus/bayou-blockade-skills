@@ -2,6 +2,9 @@
 name: geo-distance
 description: Measure the straight-line distance between two places, given as addresses, place names, GPS coordinates, or a mix of both
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "annual"
+  freshness-watch: "Nominatim geocoding usage policy and response format"
 ---
 
 # Geographic Distance Lookup

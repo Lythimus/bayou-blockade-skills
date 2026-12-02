@@ -3,6 +3,9 @@ name: eclerks-land-index
 description: Search Louisiana parish Clerk of Court indexes (land conveyances and mortgages, civil suits) through eClerks LA's statewide portal — every act naming a company, LLC or person, filtered by parish, date range and document type, as structured rows. Use to find options, sales, servitudes, utility rights of way, option terminations and resubdivisions on a site's lots, the hidden counterparty on an amendment or assignment, or a utility's right-of-way campaign in a parish. Runs inside the user's signed-in browser tab; reading the acts themselves needs a paid per-parish subscription.
 argument-hint: <party name> [--parish "St. Charles"] [--from YYYY-MM-DD --to YYYY-MM-DD] [land|civil]
 allowed-tools: Bash, Read, Write, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "eClerks LA portal login flow, parish coverage list and search form"
 ---
 
 # eClerks LA land index
@@ -103,7 +106,7 @@ Write the rows to a dated markdown table in the campaign folder (date | instrume
 
 Any act worth reading goes on a numbered list with its instrument number. The user can view it with a subscription, at the courthouse, or through a records request to the Clerk using `bayou:la-public-records-request`.
 
-Feed new parties into `bayou:la-power-map`'s `ENTITIES.md`. Feed lot numbers into `bayou:parish-assessor-gis` to get a parcel and map.
+Feed new parties into `bayou:la-power-map`'s `ENTITIES.md` at the project root ([project layout](../../references/project-layout.md)). Feed lot numbers into `bayou:parish-assessor-gis` to get a parcel and map.
 
 ## Fallback
 

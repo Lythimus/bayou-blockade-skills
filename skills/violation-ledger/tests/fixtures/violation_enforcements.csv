@@ -1,0 +1,17 @@
+NPDES_VIOLATION_ID,VIOLATION_CODE,VIOLATION_DESC,ACTIVITY_ID,ACTIVITY_TYPE_CODE,ACTIVITY_TYPE_DESC,ENF_IDENTIFIER
+3663572342,D90,"DMR, Limited - Overdue",3603164558,AIF,Administrative - Informal,LA-200210953
+3663572342,D90,"DMR, Limited - Overdue",3604521426,AFR,Administrative - Formal,LA-WECN2300770
+3663572346,D90,"DMR, Limited - Overdue",3603164558,AIF,Administrative - Informal,LA-200210953
+3663572346,D90,"DMR, Limited - Overdue",3604521426,AFR,Administrative - Formal,LA-WECN2300770
+3669899146,E90,"DMR, Limited - Numeric Violation",3604521426,AFR,Administrative - Formal,LA-WECN2300770
+3662244976,E90,"DMR, Limited - Numeric Violation",3602987962,AIF,Administrative - Informal,LA-200207043
+3662244976,E90,"DMR, Limited - Numeric Violation",3604521426,AFR,Administrative - Formal,LA-WECN2300770
+3667175038,E90,"DMR, Limited - Numeric Violation",3604521426,AFR,Administrative - Formal,LA-WECN2300770
+3668049814,E90,"DMR, Limited - Numeric Violation",3604521426,AFR,Administrative - Formal,LA-WECN2300770
+3666448616,D80,"DMR, Monitor Only - Overdue",3603421660,AIF,Administrative - Informal,LA-200217959
+3666448616,D80,"DMR, Monitor Only - Overdue",3604521426,AFR,Administrative - Formal,LA-WECN2300770
+3666448630,D80,"DMR, Monitor Only - Overdue",3603421660,AIF,Administrative - Informal,LA-200217959
+3666448630,D80,"DMR, Monitor Only - Overdue",3604521426,AFR,Administrative - Formal,LA-WECN2300770
+3673770792,E90,"DMR, Limited - Numeric Violation",3604521426,AFR,Administrative - Formal,LA-WECN2300770
+3668316796,E90,"DMR, Limited - Numeric Violation",3604521426,AFR,Administrative - Formal,LA-WECN2300770
+3685681472,E90,"DMR, Limited - Numeric Violation",3604521426,AFR,Administrative - Formal,LA-WECN2300770

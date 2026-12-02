@@ -2,6 +2,10 @@
 name: fema-flood
 description: Query FEMA openFEMA API for NFIP flood insurance claims, policies, and disaster declarations; look up the NFHL flood zone and FIRM panel at a point; and pull FEMA's National Risk Index for the census tract and parish at a point (composite risk, expected annual loss by hazard, social vulnerability, community resilience), to check an applicant's "highest risk" or hazard-rating claim
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "OpenFEMA dataset names and versions; NFHL MapServer layers; MSC panel URLs"
+  freshness-sources: "FEMA National Risk Index | irregular | current (march-2023 archived) | -"
 ---
 
 # FEMA openFEMA Data Search
@@ -233,5 +237,6 @@ Check `metadata.count` in the response to see total records available.
 - Flag anything in Zone A or AE (high-risk Special Flood Hazard Areas)
 - For NRI results, give the version, the level (tract or parish) and the measure (rating or EAL) beside every "highest risk" statement
 - Note Louisiana parish FIPS codes: St. Charles = 089, St. John = 095, St. James = 093, Orleans = 071
+- Zones, claims and NRI describe flooding as it is. To screen whether a proposed fill, building pad or development would raise flood levels on neighboring land, when a HEC-RAS 2D model of the area is available (from the parish, the applicant's engineer or a records request), use `bayou-lab:hecras-fill-scenario` (bayou-lab plugin, if installed; needs Windows and an installed HEC-RAS). Its output is a screening estimate, not a drainage study
 
 $ARGUMENTS

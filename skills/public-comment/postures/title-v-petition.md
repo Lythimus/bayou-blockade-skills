@@ -141,7 +141,8 @@ Relief in this order:
 ## Response owed and terminal clock
 
 - **EPA owes an order within 60 days of filing** (7661d(b)(2)). It is often late. The remedy is a
-  deadline suit, which needs its own notice (CAA § 304, not verified here).
+  deadline suit under CAA § 304(a)(2), which needs 60 days' notice to the Administrator first
+  (7604(b)(2); `references/federal-hooks.md`, "Citizen enforcement").
 - **Petition clock:** 60 days after EPA's 45-day review ends (7661d(b)(2); 70.8(d)). Use
   `decision-clock titlev`: EPA's listed date has been applied as the deadline (Nucor Convent, filed day
   63, timely), but **file by the earlier of it and review end + 60**. Proof of timely filing is the

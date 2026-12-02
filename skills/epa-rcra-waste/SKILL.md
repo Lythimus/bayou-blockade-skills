@@ -2,6 +2,10 @@
 name: epa-rcra-waste
 description: Query EPA's RCRA Hazardous Waste Biennial Report (Envirofacts BR_REPORTING) for a facility's self-reported hazardous waste generation tonnage by cycle, waste type, and management method
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "Envirofacts BR_REPORTING table and fields"
+  freshness-sources: "RCRA Biennial Report | 2y | 2023 | 2027-01"
 ---
 
 # EPA RCRA Hazardous Waste Biennial Report Search

@@ -23,7 +23,7 @@
       "how": "Online form; up to five attachments of 3 MB each.",
       "urls": ["https://internet.deq.louisiana.gov/portal/ONLINESERVICES/FORMS/FILE-A-CITIZEN-COMPLAINT"],
       "anonymous": "no (name, phone and email are required)",
-      "note": "Finalized investigation reports are stored in EDMS under the incident's T-number."
+      "note": "Finalized investigation reports are stored in EDMS under the incident's T-number. The posted file can show the filer's name, phone, mailing address and email unredacted; an anonymous SPOC call avoids that. The form returns an OC#### confirmation; ask for the T-number."
     },
     "ldeq-radiation": {
       "name": "LDEQ radiation hotline",

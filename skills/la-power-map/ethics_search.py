@@ -4,6 +4,7 @@
     ethics_search.py lobbyists [<company>] [--lobbyist <last name>] [--past]
     ethics_search.py contributions <contributor-name> [--from MM/DD/YYYY] [--to MM/DD/YYYY]
     ethics_search.py officials [--contributions FILE.csv] [--section REGEX] [--roster FILE.md]
+    ethics_search.py pfd --office TEXT [--match WORDS] [--last NAME] [--first NAME] [--reports] [--download DIR [--latest]]
 
 Output is CSV on stdout. Standard library only.
 """
@@ -236,10 +237,155 @@ def officials(args):
     generated, people = read_roster(path)
     if args.section:
         people = [p for p in people if re.search(args.section, p[1], re.I)]
-    print("St. Charles Parish roster generated %s, %d names. It lists current officials of one parish; "
-          "a name match is a lead, not an identification." % (generated or "on an unknown date", len(people)), file=sys.stderr)
+    what = ("Roster %s" % path) if args.roster else "St. Charles Parish roster (scp-civics)"
+    print("%s generated %s, %d names. It lists the officials it names as of that date; a name match is a lead, "
+          "not an identification." % (what, generated or "on an unknown date", len(people)), file=sys.stderr)
     rows = match_filers(args.contributions, people) if args.contributions else [["official", "section"]] + people
     csv.writer(sys.stdout).writerows(rows)
+    return 0
+
+
+PFD_SEARCH = "https://ethics.la.gov/PFDisclosure/SearchByOffice.aspx"
+PFD_BASE = "https://ethics.la.gov/PFDisclosure/"
+
+
+def pfd_search(office, last="", first=""):
+    """Filers whose office contains `office`. Returns (opener, results url, results page, rows)."""
+    opener = session()
+    form = fetch(opener, PFD_SEARCH)
+    data = hidden_fields(form)
+    data.update({
+        P + "TypeDropDownList": "Select one...", P + "ElectYearDropDownList": "2026",
+        P + "ElectionDateDropDownList": "Select One...", P + "CalendarDropDownList": "Select One...",
+        P + "ExtFiledDropDownList": "Select One...",
+        P + "OfficeDropDownList": "Contains", P + "OfficeTextBox": office,
+        P + "FirstNameDropDownList": "Contains", P + "FirstNameTextBox": first,
+        P + "LastNameDropDownList": "Contains", P + "LastNameTextBox": last,
+        P + "AndOrRadioButtonList": "AND", P + "OrderByDropDownList": "LastName,FirstName",
+        P + "PageSizeDropDownList": "100", P + "SearchButton": "Find Records",
+    })
+    resp = opener.open(urllib.request.Request(PFD_SEARCH, urllib.parse.urlencode(data).encode(),
+                                              dict(UA, Referer=PFD_SEARCH)), timeout=180)
+    url, page = resp.geturl(), resp.read().decode("utf-8", "replace")
+    if "SearchResultsByOffice" not in url:
+        sys.exit("disclosure search did not reach its results page; the form may have changed")
+    rows = parse_pfd_results(page)
+    if re.search(r"GridView1\$ctl\d+\$ctl\d+','Page\$", page):
+        print("more than 100 filers; only the first page was read. Narrow --office or add --last.", file=sys.stderr)
+    return opener, url, page, rows
+
+
+def parse_pfd_results(page):
+    rows = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S):
+        btn = re.search(r"__doPostBack\('([^']*LinkButton\d)'", tr)
+        cells = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", c))).strip()
+                 for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+        if btn and len(cells) >= 3:
+            rows.append({"name": cells[0], "office": cells[1], "tier": cells[2],
+                         "extension": cells[3] if len(cells) > 3 else "", "target": btn.group(1)})
+    return rows
+
+
+def pfd_reports(opener, results_url, results_page, target):
+    """The report list on a filer's Details page; reached only by the results page's postback,
+    because Details.aspx fetched directly comes back without rows."""
+    data = hidden_fields(results_page)
+    data.update({"__EVENTTARGET": target, "__EVENTARGUMENT": ""})
+    resp = opener.open(urllib.request.Request(results_url, urllib.parse.urlencode(data).encode(),
+                                              dict(UA, Referer=results_url)), timeout=180)
+    return resp.geturl(), parse_pfd_details(resp.read().decode("utf-8", "replace"))
+
+
+def parse_pfd_details(page):
+    out = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S):
+        link = re.search(r'href="(PFD\d+/[^"]+)"[^>]*>(.*?)</a>', tr, re.S)
+        cells = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", c))).strip()
+                 for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+        if link and len(cells) >= 5:
+            out.append({"report": re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", link.group(2)))).strip(),
+                        "report_id": link.group(1).split("/")[0], "type": cells[1], "tier": cells[2],
+                        "filed": cells[3], "offices": cells[4], "url": PFD_BASE + link.group(1)})
+    return out
+
+
+def report_sort_key(r):
+    year = re.match(r"(\d{4})", r["report"])
+    try:
+        filed = datetime.datetime.strptime(r["filed"], "%m/%d/%Y").date()
+    except ValueError:
+        filed = datetime.date.min
+    return (int(year.group(1)) if year else 0, filed)
+
+
+# Filers type their own office text on each report, so one seat appears as "St. Charles Parish
+# Council / District 6", "Councilman / District 2 / St. Charles" and "Council Member, at Large".
+OFFICE_FILLER = {"parish", "of", "the", "and", "member", "members"}
+
+
+def office_words(text):
+    plain = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode().lower()
+    return re.findall(r"[a-z0-9]+", plain)
+
+
+def office_matches(query, offices):
+    """Every non-filler query word starts some word of the report's office text."""
+    have = office_words(offices)
+    need = [w for w in office_words(query) if w not in OFFICE_FILLER]
+    return all(any(h.startswith(w) for h in have) for w in need)
+
+
+def pfd(args):
+    opener, url, page, filers = pfd_search(args.office, args.last or "", args.first or "")
+    print("%d filer rows for office containing %r. Search page: %s" % (len(filers), args.office, url), file=sys.stderr)
+    if not (args.reports or args.download):
+        out = [["name", "office", "tier", "extension"]] + [[f["name"], f["office"], f["tier"], f["extension"]] for f in filers]
+        csv.writer(sys.stdout).writerows(out)
+        return 0
+    header = ["name", "report", "report_id", "type", "tier", "filed", "offices", "url", "saved"]
+    out, seen, scans = [header], set(), []
+    for f in filers:
+        if f["name"] in seen:  # one Details page per person; the search lists a row per office held
+            continue
+        seen.add(f["name"])
+        try:
+            _, reports = pfd_reports(opener, url, page, f["target"])
+        except OSError as e:
+            print("reports not read for %s: %s" % (f["name"], e), file=sys.stderr)
+            continue
+        # Details is keyed by the name string alone, so a namesake's reports can sit on the same page.
+        want = args.match or args.office
+        mine = reports if args.all_offices else [r for r in reports if office_matches(want, r["offices"])]
+        if reports and not mine:
+            print("%s: no report's office matches %r (offices on file: %s); rerun with --last and --all-offices to see them"
+                  % (f["name"], want, "; ".join(sorted({r["offices"] for r in reports}))), file=sys.stderr)
+        if args.latest:
+            annual = [r for r in mine if r["type"].lower().startswith("annual")] or mine
+            mine = sorted(annual, key=report_sort_key)[-1:]
+        for r in mine:
+            saved = ""
+            if args.download:
+                os.makedirs(args.download, exist_ok=True)
+                safe = re.sub(r"[^A-Za-z0-9]+", "_", f["name"]).strip("_")
+                saved = os.path.join(args.download, "%s_%s_%s.pdf" % (safe, re.sub(r"\W+", "", r["report"])[:20], r["report_id"]))
+                if not os.path.exists(saved):
+                    body = opener.open(urllib.request.Request(r["url"], headers=UA), timeout=180).read()
+                    if not body.startswith(b"%PDF"):
+                        print("not a PDF: %s" % r["url"], file=sys.stderr)
+                        continue
+                    with open(saved, "wb") as fh:
+                        fh.write(body)
+                # E-filed reports carry a text layer; paper filings are page scans with no fonts at all.
+                with open(saved, "rb") as fh:
+                    if b"/Font" not in fh.read():
+                        scans.append(saved)
+            out.append([f["name"], r["report"], r["report_id"], r["type"], r["tier"], r["filed"], r["offices"], r["url"], saved])
+    csv.writer(sys.stdout).writerows(out)
+    if args.download:
+        print("Reports saved under %s." % args.download, file=sys.stderr)
+        for path in scans:
+            print("no text layer (paper filing): OCR with bayou:document-ocr: %s" % path, file=sys.stderr)
     return 0
 
 
@@ -258,7 +404,21 @@ def main():
     of.add_argument("--contributions", help="CSV saved from the contributions command")
     of.add_argument("--section", help="regex on the roster section, such as 'Parish Council|Planning'")
     of.add_argument("--roster", help="roster file; found automatically if scp-civics is installed")
+    pf = sub.add_parser("pfd", help="personal financial disclosure filers and reports, by office")
+    pf.add_argument("--office", required=True,
+                    help="text the Ethics site matches inside the filer's own office wording; the jurisdiction "
+                         "('St. Charles') is safest, since one seat is typed several ways")
+    pf.add_argument("--match", help="words every kept report's office must start, such as 'council' "
+                                    "(matches Councilman, Council Member); default: the --office words")
+    pf.add_argument("--last", help="filer last name (contains)")
+    pf.add_argument("--first", help="filer first name (contains)")
+    pf.add_argument("--reports", action="store_true", help="list each filer's reports")
+    pf.add_argument("--latest", action="store_true", help="keep only each filer's latest annual report")
+    pf.add_argument("--download", metavar="DIR", help="save the report PDFs here (implies --reports)")
+    pf.add_argument("--all-offices", action="store_true", help="keep reports filed for other offices too")
     args = ap.parse_args()
+    if args.cmd == "pfd":
+        sys.exit(pfd(args))
     if args.cmd == "officials":
         sys.exit(officials(args))
     if args.cmd == "lobbyists":

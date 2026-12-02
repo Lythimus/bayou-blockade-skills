@@ -3,6 +3,9 @@ name: web-history
 description: Reconstruct what a company's or project's website said, and when, from the Wayback Machine — list every distinct archived version of a page or a whole site section, extract the visible text of a version, diff two versions, and track a phrase or number (jobs, investment, emissions, "carbon capture", a project or owner name) across years. Use to date when a project page first appeared relative to an announcement or permit filing, to catch promises that changed, or to recover pages a company removed. Read-only; preserving a live page is a separate, outward-facing step.
 argument-hint: <url or domain> [phrase to track] [--from YYYY --to YYYY]
 allowed-tools: Bash, Read, WebSearch, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "Wayback CDX API and rate limits"
 ---
 
 # Web History

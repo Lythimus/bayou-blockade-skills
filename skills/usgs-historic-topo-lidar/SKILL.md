@@ -3,6 +3,9 @@ name: usgs-historic-topo-lidar
 description: Pull georeferenced historic USGS topographic quads and 3DEP 1-meter lidar for a site, crop to a footprint, and render visual-read images and a hillshade — for "what was here before" questions (burial grounds, wetlands loss, structure/community erasure, encroachment history)
 argument-hint: <lat,lon> [radius or bbox] [output-dir]
 allowed-tools: Bash
+metadata:
+  freshness-cadence: "annual"
+  freshness-watch: "TNM Access API product names (historical topo, 3DEP 1 m)"
 ---
 
 # USGS Historic Topo + Lidar Screen

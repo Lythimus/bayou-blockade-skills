@@ -3,6 +3,9 @@ name: historic-newspaper-search
 description: Search Library of Congress Chronicling America and Internet Archive fulltext for historic newspaper coverage of a place, person, plantation, or event — documentary research for chain-of-title, community history, and cultural-resource screens
 argument-hint: <search terms> [state/parish] [date range]
 allowed-tools: Bash
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "loc.gov Chronicling America API; Internet Archive full-text search"
 ---
 
 # Historic Newspaper & Archive Search

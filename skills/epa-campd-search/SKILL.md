@@ -2,6 +2,9 @@
 name: epa-campd-search
 description: Use only when explicitly asked to search EPA Clean Air Markets Program Data (CAMPD) for facility emissions, unit-level compliance history, excess emissions, and allowance accounts across CAA programs (ARP, CSAPR, NOx Budget) — requires an API key.
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "CAMPD API (api.epa.gov) endpoints and api.data.gov key"
 ---
 
 # EPA Clean Air Markets Program Data (CAMPD) Search
@@ -296,7 +299,7 @@ The output for July 2023 at Waterford (ORISPL 8056):
 
 A start-up hour reports heat input with zero gross load, because the unit is firing before it syncs to the grid.
 
-To set these hours against archived infrasound or seismic spectra, use `bayou:lf-acoustic-baselines` (`psd`/`compare` with matching `--hours`). Convert local standard time to the CDT/CST `--hours` it expects.
+To set these hours against archived infrasound or seismic spectra, use `bayou-lab:lf-acoustic-baselines` (bayou-lab plugin, if installed) (`psd`/`compare` with matching `--hours`). Convert local standard time to the CDT/CST `--hours` it expects.
 
 ---
 

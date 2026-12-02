@@ -2,6 +2,10 @@
 name: cwa-watershed-context
 description: Receiving-water context for an NPDES/LPDES discharge permit — the facility's HUC12/HUC8 watersheds, the 303(d)-listed assessment units it discharges to and their causes, TMDLs and whether the permit holds a wasteload allocation, every other discharger in the watershed ranked by EPA-calculated loads and effluent exceedances, and the applicant's own limits, exceedances and multi-year DMR vs TRI loads
 allowed-tools: Bash, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "ATTAINS and ECHO water endpoints; api.data.gov key handling; WBD/HUC services"
+  freshness-sources: "Louisiana Integrated Report (305(b)/303(d)) | 2y | 2026 cycle | 2028-04"
 ---
 
 # CWA Watershed Context

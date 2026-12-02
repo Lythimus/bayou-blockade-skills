@@ -3,6 +3,9 @@ name: la-bond-dockets
 description: Louisiana public-financing docket facts for a project — State Bond Commission agenda items (docket number, agenda item, conduit issuer, project caption, par amount, bond type, Volume Cap caption, meeting date) and what the SBC minutes record for each (approved, conditionally approved, deferred, withdrawn, motion, recusals, who spoke), plus LPFA TEFRA hearing notices and board agendas, Port of South Louisiana / Port of New Orleans / Port of Greater Baton Rouge commission agendas, and the Ascension Parish Industrial Development Board's agendas. Use to fill the SBC docket and the financing stack in a TEFRA/financing comment, to get the earliest notice that a bond is moving, or to find out how the SBC disposed of an item.
 argument-hint: <project, company, or issuer name> | --docket <S26-027> | --meeting <MM/DD/YYYY>
 allowed-tools: Bash, Read, WebFetch, WebSearch, AskUserQuestion
+metadata:
+  freshness-cadence: "quarterly"
+  freshness-watch: "State Bond Commission agenda and minutes URLs; LPFA notices; port and Ascension IDB agenda pages"
 ---
 
 # Louisiana bond dockets

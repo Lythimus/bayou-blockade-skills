@@ -2,6 +2,9 @@
 name: osha-inspections
 description: Use only when explicitly asked to search OSHA inspection records, violations, and citations via the DOL API.
 allowed-tools: Bash, Read, AskUserQuestion
+metadata:
+  freshness-cadence: "semiannual"
+  freshness-watch: "DOL API (apiprod.dol.gov) dataset names, filter syntax and key"
 ---
 
 # OSHA Inspection & Violation Search

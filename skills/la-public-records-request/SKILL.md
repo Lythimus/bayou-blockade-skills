@@ -2,6 +2,10 @@
 name: la-public-records-request
 description: Draft (never send) a Louisiana Public Records Act request under R.S. 44:1 et seq. to LDEQ, the Department of Conservation and Energy, a parish, or another state or local custodian — scoped to specific records, with the statutory response deadlines and fee provisions quoted from the current statute text
 allowed-tools: Bash, Read, Write, WebSearch, WebFetch, AskUserQuestion
+metadata:
+  freshness-cadence: "annual"
+  freshness-watch: "R.S. 44 deadlines and fee terms; custodian request portals and contacts"
+  freshness-sources: "La. R.S. (acts of each regular session) | session | 2026 RS | 2027-08-01"
 ---
 
 # Louisiana Public Records Request
@@ -104,6 +108,8 @@ Give the user:
 - Where and how to send it (form URL, email, or mail), and whether the address was confirmed today or left as a placeholder.
 - The date the five-day period runs, and a suggestion to put it on a calendar.
 - What to do if nothing arrives: a short follow-up citing the original date, then, if still nothing, the mandamus route in R.S. 44:35, which needs a lawyer. This skill does not draft pleadings.
+- For everything after sending (a request log, the R.S. 44 day counts, reading a reply, fee letter or redaction against the Act, reconciling a production against the numbered items, follow-up drafts, the 44:35 route), use `scp-civics:scp-prr --after` from the companion plugin. Its reply table, clock script and enforcement section are R.S. 44 and apply to any Louisiana custodian; its fee schedules and custodian files are St. Charles only, and its default holiday table is St. Charles's, so pass `--holiday` for the custodian's own declared days. Without scp-civics, use the short follow-up above.
+- For a St. Charles Parish custodian (parish government, Industrial Development Board, Sheriff, School Board, Assessor, Port, levee districts), draft with `scp-civics:scp-prr` instead; it holds each custodian's portal, address and fee schedule.
 
 ## Limits
 
