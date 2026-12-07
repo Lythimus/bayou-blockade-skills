@@ -119,8 +119,8 @@ Write `<slug>-turnout.md` with:
    minutes, the presiding officer gives the first hour to residents within two miles of the facility,
    then to people who work within two miles (R.S. 30:2017(B)). Recruit those people by name, and have
    them sign up to speak as soon as the sign-up opens. To see who is within two miles, use
-   `bayou:geo-distance` or `bayou:parish-assessor-gis`. Walk and mailing lists of named residents come
-   later (roadmap S13); don't build one here.
+   `bayou:geo-distance` or `bayou:parish-assessor-gis`. For walk sheets and mailing lists of the homes
+   within that distance, use `bayou:canvass-lists`; don't build one here.
 2. **What to ask for.** The same ask as the hearing request and the campaign page, in one sentence.
    `bayou:hearing-prep --oral` turns a filed comment into a three-minute version.
 3. **Logistics.** Date, time and room from the agency's own notice, never inferred. Transport, child
@@ -130,7 +130,9 @@ Write `<slug>-turnout.md` with:
    groups to ask. Draft the pieces with `bayou:press-kit` (flyer, door hanger, church bulletin, radio,
    event post, press release, media advisory) and the post series with `bayou:nextdoor-campaign`. If
    the campaign has a page built with `bayou:campaign-site`, its `action` block is the one source for
-   date, time, place and ask. Update it first, then draft from it.
+   date, time, place and ask. Update it first, then draft from it. To choose channels and budget
+   (doors, text, route mail, signs, the paper, paid social) and recruit earlier commenters, read
+   `${CLAUDE_PLUGIN_ROOT}/references/outreach-channels.md`.
 
 ## Step 5: Hand back
 

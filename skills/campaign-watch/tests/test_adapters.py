@@ -13,7 +13,7 @@ from unittest import mock
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[1] / "scripts"))
-from adapters import common as c, edms, issuers, legislature as leg, miso, ocm, parish_agendas as pa, titlev  # noqa: E402
+from adapters import common as c, edms, issuers, legislature as leg, lpsc, miso, negotiations as neg, ocm, ocm_status, parish_agendas as pa, titlev  # noqa: E402
 
 SKILLS = HERE.parents[2]
 spec = importlib.util.spec_from_file_location("ocm_notices", SKILLS / "la-coastal-use-permits" / "ocm_notices.py")
@@ -165,6 +165,57 @@ class OcmNotices(unittest.TestCase):
         self.assertTrue(any("1 small residential" in x for x in got["checked"]))
 
 
+class OcmStatus(unittest.TestCase):
+    """Rows shaped like ocm_status.py search --json; names of private individuals are made up."""
+
+    def row(self, cup, applicant, parish, section, report_date, **kw):
+        r = {"cup": cup, "applicant": applicant, "parish": parish, "section": section, "status": section,
+             "corps": "", "date": "", "report": "SR_x.pdf", "url": "https://example/SR_x.pdf", "method": "ocr",
+             "period_start": "2026-11-01", "period_end": "2026-11-15", "report_date": report_date}
+        r.update(kw)
+        return r
+
+    def fetch(self, rows, cfg, since, until, **extra):
+        out = {"source": "s", "scope": "scope text", "rows": rows, "gaps": [],
+               "coverage": {"reports": 2, "first_period_start": "2026-11-01", "last_period_end": "2026-11-30",
+                            "missing_periods": []}, "ocr_check": {"disagreements": []}}
+        out.update(extra)
+        with mock.patch.object(ocm_status.c, "run_json", return_value=out) as m:
+            got = ocm_status.fetch(cfg, since, until)
+        return got, m
+
+    def test_filters_privacy_window_and_latest_row(self):
+        rows = [self.row("P20260900", "HILCORP ENERGY COMPANY", "VERMILION", "issued", "2026-11-16"),
+                self.row("P20260901", "DOE, JANE", "VERMILION", "local-concern", "2026-11-16"),
+                self.row("P20260902", "ROE, JOHN", "CAMERON", "local-concern", "2026-11-16"),
+                self.row("P20260903", "TARGA RESOURCES", "CAMERON", "issued", "2026-11-16"),
+                self.row("P20260904", "OLD CO, LLC", "VERMILION", "issued", "2026-10-01"),
+                self.row("P20260900", "HILCORP ENERGY COMPANY", "VERMILION", "withdrawn", "2026-12-01",
+                         date="2026-11-20", period_start="2026-11-16", period_end="2026-11-30")]
+        got, m = self.fetch(rows, {"parishes": ["Vermillion Parish"], "terms": ["Roe, John"]},
+                            dt.date(2026, 11, 10), dt.date(2026, 12, 4))
+        args = m.call_args[0][1]
+        self.assertEqual(args[args.index("--from") + 1], "2026-10-21")  # reads periods before `since`
+        keys = [i["key"] for i in got["items"]]
+        self.assertEqual(sorted(keys), ["P20260900", "P20260902"])  # person in parish counted; term lists one
+        hil = next(i for i in got["items"] if i["key"] == "P20260900")
+        self.assertEqual(hil["track"]["status"], "withdrawn")  # the later report wins
+        self.assertEqual(hil["date"], "2026-11-20")
+        self.assertTrue(any("1 local-concern or decided row" in x for x in got["checked"]))
+        self.assertEqual(got["context"], ["scope text"])
+
+    def test_missing_periods_and_ocr_disagreements_are_gaps(self):
+        got, _ = self.fetch([], {"parishes": ["Cameron"]}, TODAY, TODAY,
+                            coverage={"reports": 1, "missing_periods": ["2026-06-16 to 2026-06-30"]},
+                            ocr_check={"disagreements": ["SR_x.pdf: only pass 1 [], only pass 2 ['P20250603']"]})
+        self.assertEqual(len(got["gaps"]), 2)
+
+    def test_private_person(self):
+        self.assertTrue(ocm_status.private_person("DOE, JANE & JOHN"))
+        self.assertFalse(ocm_status.private_person("CHAUVIN, JOHN - JP CHAUVIN HOLDINGS, LLC"))
+        self.assertFalse(ocm_status.private_person("ENTERGY LOUISIANA, LLC"))
+
+
 class Miso(unittest.TestCase):
     def test_unlocated_listed_once_and_eras_error_is_a_gap(self):
         unloc = {"projectNumber": "J4186", "applicationStatus": "Active", "summerNetMW": 1540.0, "queueDate": "2025-10-07",
@@ -292,6 +343,106 @@ class Legislature(unittest.TestCase):
         self.assertEqual(leg.history_date("05/19", leg.session_year("26RS")), "2026-05-19")
         self.assertEqual(leg.parse_bill_entry("27rs: sb 12"), ("27RS", "SB12"))
         self.assertEqual(leg.parse_bill_entry("HB5"), ("", "HB5"))
+
+
+class Negotiations(unittest.TestCase):
+    OUT = {"source": "https://louisianapublicnotice.com", "read": ["archived notices 2025-01-01 to 2025-12-31"],
+           "gaps": ["notices published 2026-11-02 to 2026-11-02 are in neither the current nor the archive search"],
+           "determinations": [
+               {"key": "44:22.1|port-of-south-louisiana|2025-09-05|project-lantern", "statute": "44:22.1",
+                "body": "Port of South Louisiana", "determined": "2025-09-05", "project": "Project Lantern",
+                "counterparty": "", "renewal": False, "summary": "the active negotiations ...",
+                "papers": ["LaPlace L'Observateur"], "notice_ids": [1], "first_published": "2025-10-22",
+                "url": "https://louisianapublicnotice.com/notices/1", "match": ["South Louisiana"], "notice_days": 10,
+                "days_to_first_seen": 47, "confidential_until_at_most": "2026-09-05"},
+               {"key": "44:22.1|port-of-south-louisiana|2024-12-20|the-active-negotiations-for-a-potential",
+                "statute": "44:22.1", "body": "Port of South Louisiana", "determined": "2024-12-20", "project": "",
+                "counterparty": "", "renewal": False, "summary": "the active negotiations for a potential project",
+                "papers": ["LaPlace L'Observateur"], "notice_ids": [2], "first_published": "2025-01-08",
+                "url": "https://louisianapublicnotice.com/notices/2", "match": [], "notice_days": 10,
+                "days_to_first_seen": 19, "confidential_until_at_most": "2025-12-20"}],
+           "mentions": [{"notice_id": 3, "published": "2025-02-12", "paper": "LaPlace L'Observateur", "statute": "44:22.1",
+                         "excerpt": "...EXECUTIVE SESSION ... R.S. 44:22.1...", "url": "https://louisianapublicnotice.com/notices/3",
+                         "match": []}]}
+
+    def test_fetch_marks_terms_and_parishes_keys_and_late_appearance(self):
+        def run(script, args, **kw):
+            self.assertEqual(script, "led-project-signals/negotiation_notices.py")
+            self.assertEqual(args[:5], ["search", "--since", "2025-01-01", "--until", "2025-12-31"])
+            self.assertEqual(args[6:], ["--match", "South Louisiana", "--match", "St. James"])
+            return self.OUT
+        with mock.patch.object(neg.c, "run_json", side_effect=run):
+            r = neg.fetch({"terms": ["South Louisiana"], "parishes": ["St. James"]}, dt.date(2025, 1, 1), dt.date(2025, 12, 31))
+        named, unnamed, mention = r["items"]
+        self.assertEqual(named["key"], "det|44:22.1|port-of-south-louisiana|2025-09-05|project-lantern")
+        self.assertIn("Project Lantern", named["title"])
+        self.assertEqual(named["fields"]["first seen on the site"], "47 days after the determination (statute: 10)")
+        self.assertEqual(named["match"], ["term or parish 'South Louisiana'"])
+        self.assertNotIn("deadline", named)  # a 12-month expiry would sit in every report for a year
+        self.assertIn("no code name", unnamed["title"])
+        self.assertEqual(mention["key"], "mention|3")
+        self.assertEqual(r["gaps"], self.OUT["gaps"])
+        # Another copy in another paper is not a change.
+        self.assertNotIn("papers", named["track"])
+
+    def test_runs_with_no_inputs(self):
+        self.assertEqual(neg.NEEDS, ())
+
+
+class Lpsc(unittest.TestCase):
+    INFO = {"docket_id": "32689", "url": "https://lpscpubvalence.lpsc.louisiana.gov/portal/PSC/DocketDetails?docketId=32689",
+            "docket_number": "U-37853", "date_opened": "02/24/2026", "status": "Open",
+            "description": "Entergy Louisiana, LLC, ex parte.", "synopsis": "Request for approval to construct ...",
+            "companies_involved": "LPSC Staff , Sierra Club , Entergy Louisiana, LLC"}
+    DOCS = {"filings": [
+        {"id": 1, "date": "2026-02-11", "type": "Filing", "description": "Entergy Louisiana, LLC, ex parte.",
+         "files": [{"name": "Application.pdf", "size": 2e6, "sealed": False},
+                   {"name": "Exhibit (Confidential Filed Under Seal).pdf", "size": 1e6, "sealed": True}]},
+        {"id": 2, "date": "2026-03-18", "type": "Filing", "description": "Notice of Opportunity to Comment Issued by Chief ALJ",
+         "files": [{"name": "n.pdf", "size": 3e6, "sealed": False}]},
+        {"id": 3, "date": "2026-10-27", "type": "Order", "description": "Utility Order", "files": []}],
+        "gaps": ["51 filings reported, 50 returned"]}
+
+    def run_fetch(self, cfg, since, until, side=None):
+        def run(script, args, **kw):
+            self.assertEqual(script, "lpsc-dockets/lpsc_docket.py")
+            return self.INFO if args[0] == "info" else self.DOCS
+        with mock.patch.object(lpsc.c, "run_json", side_effect=side or run):
+            return lpsc.fetch(cfg, since, until)
+
+    def test_window_flags_parties_and_sealed_count(self):
+        r = self.run_fetch({"dockets": ["32689"]}, dt.date(2026, 2, 1), dt.date(2026, 4, 30))
+        keys = [i["key"] for i in r["items"]]
+        self.assertEqual(keys, ["docket|32689", "filing|32689|1", "filing|32689|2"])
+        docket, app, notice = r["items"]
+        self.assertEqual(docket["track"]["parties"], ["Entergy Louisiana, LLC", "LPSC Staff", "Sierra Club"])
+        self.assertEqual(app["fields"]["sealed files"], 1)
+        self.assertEqual(notice["flag"], "comment opportunity")
+        self.assertEqual(r["gaps"], ["U-37853: 51 filings reported, 50 returned"])
+
+    def test_replay_before_the_docket_opened_has_no_docket_item(self):
+        r = self.run_fetch({"dockets": ["32689"]}, dt.date(2025, 1, 1), dt.date(2025, 12, 31))
+        self.assertEqual(r["items"], [])
+
+    def test_one_bad_docket_is_a_gap_all_bad_raises(self):
+        def run(script, args, **kw):
+            if args[1] == "1":
+                raise RuntimeError("lpsc_docket.py exited 1: docketId 1: DocketDetails returned HTTP 500")
+            return self.INFO if args[0] == "info" else self.DOCS
+        r = self.run_fetch({"dockets": ["1", "32689"]}, dt.date(2026, 2, 1), dt.date(2026, 4, 30), side=run)
+        self.assertTrue(any(g.startswith("docketId 1 not read") for g in r["gaps"]))
+        with self.assertRaises(RuntimeError):
+            self.run_fetch({"dockets": ["1"]}, dt.date(2026, 2, 1), dt.date(2026, 4, 30), side=run)
+
+    def test_flags(self):
+        self.assertEqual(lpsc.flag({"description": "Bulletin #1370"}), "official bulletin notice")
+        self.assertEqual(lpsc.flag({"description": "Ruling on Motion"}), "order or ruling")
+        self.assertEqual(lpsc.flag({"description": "Direct Testimony of X"}), "testimony")
+        self.assertEqual(lpsc.flag({"description": "Notice of Intervention for X"}), "")
+        self.assertEqual(lpsc.flag({"description": "Ruling on Unopposed Motion to Modify the Procedural Schedule Issued by Chief ALJ X"}), "order or ruling")
+        self.assertEqual(lpsc.flag({"description": "Notice Issued by Chief ALJ X"}), "order or ruling")
+        self.assertEqual(lpsc.flag({"description": "LPSC Staff's Unopposed Motion to Modify Procedural Schedule Issued by Staff Attorney X"}), "")
+        self.assertEqual(lpsc.flag({"description": "Motion for Leave to Accept Pre-Filed Testimony for Y"}), "")
 
 
 if __name__ == "__main__":

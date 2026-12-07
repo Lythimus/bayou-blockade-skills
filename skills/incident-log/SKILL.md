@@ -73,7 +73,7 @@ pipeline radiological other`.
 
 ## What each step does
 
-**new.** Geocodes an address (Nominatim) and finds the parish (FCC census API) unless `--offline`. The ID
+**new.** Geocodes an address (Nominatim) and finds the parish (Census geocoder) unless `--offline`. The ID
 is `YYYYMMDD-HHMM-type-N`.
 
 **photos.** Reads capture time and GPS (exiftool, else Spotlight `mdls`) and flags a photo taken more than

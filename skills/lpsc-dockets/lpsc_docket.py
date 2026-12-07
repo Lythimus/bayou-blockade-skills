@@ -4,15 +4,17 @@
 The DocketDetails page renders its Documents grid client-side, but the grid's data
 endpoint answers a plain POST, and ViewFile serves the PDFs directly.
 
-  lpsc_docket.py info 32689                       # docket number, dates, synopsis, parties
-  lpsc_docket.py docs 32689 [--grep REGEX] [--public]   # one row per filing, with its files
+  lpsc_docket.py info 32689 [--json]              # docket number, dates, synopsis, parties
+  lpsc_docket.py docs 32689 [--grep REGEX] [--public] [--json]   # one row per filing, with its files
   lpsc_docket.py download 32689 --out DIR [--match REGEX] [--public] [--yes]
   lpsc_docket.py grep DIR REGEX [REGEX ...]        # pdftotext each PDF once, print hits by file
 
 `--public` drops files whose names say confidential, under seal or highly sensitive, but keeps
 files named as a public or redacted version, which usually mention the sealed version too.
 `download` refuses more than 25 files or 100 MB without --yes; filings with exhibits run
-to tens of MB each, so narrow with --match first. Stdlib, plus pdftotext for `grep`.
+to tens of MB each, so narrow with --match first. `--json` (info, docs) is what campaign-watch's
+`lpsc` source reads; a filing count that disagrees with the portal's total is in its "gaps".
+Stdlib, plus pdftotext for `grep`.
 """
 import argparse, datetime as dt, glob, html, json, os, re, subprocess, sys, time
 import urllib.parse, urllib.request
@@ -47,7 +49,8 @@ def http(url, data=None, headers=None):
     return urllib.request.urlopen(urllib.request.Request(url, data, h), timeout=120).read()
 
 
-def documents(docket_id):
+def documents(docket_id, gaps=None):
+    """Every filing on a docket, oldest first. A short read goes to `gaps` if given, else stderr."""
     raw = http(f"{BASE}/Docket_Documents", {"docketId": docket_id, "sort": "", "page": 1,
                                             "pageSize": 2000, "group": "", "filter": ""})
     if not raw.lstrip().startswith(b"{"):
@@ -55,7 +58,11 @@ def documents(docket_id):
     d = json.loads(raw)
     rows = d.get("Data") or []
     if d.get("Total", len(rows)) != len(rows):
-        print(f"warning: {d.get('Total')} filings reported, {len(rows)} returned", file=sys.stderr)
+        msg = f"{d.get('Total')} filings reported, {len(rows)} returned"
+        if gaps is None:
+            print(f"warning: {msg}", file=sys.stderr)
+        else:
+            gaps.append(msg)
     for r in rows:
         m = re.search(r"/Date\((-?\d+)\)/", str(r.get("DateFiled")))
         r["date"] = dt.datetime.fromtimestamp(int(m.group(1)) / 1000, dt.timezone.utc).date().isoformat() if m else "?"
@@ -73,24 +80,59 @@ def files(rows, public=False, match=None):
             yield r, f
 
 
-def cmd_info(a):
-    t = http(f"{BASE}/DocketDetails?docketId={a.docket_id}").decode("utf-8", "replace")
+def details_url(docket_id):
+    return f"{BASE}/DocketDetails?docketId={docket_id}"
+
+
+def info(docket_id):
+    """Docket-level fields from the DocketDetails page, by their on-page labels."""
+    try:
+        t = http(details_url(docket_id)).decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        # The portal answers an unknown docketId with a 500, not a 404.
+        sys.exit(f"docketId {docket_id}: DocketDetails returned HTTP {e.code} (unknown docketId, or the portal is down)")
     t = re.sub(r"<script.*?</script>|<style.*?</style>", " ", t, flags=re.S)
     t = html.unescape(re.sub(r"<[^>]+>", "\n", t))
     lines = [l.strip() for l in t.splitlines() if l.strip()]
     keys = ["Docket Number", "Date Opened", "Status", "Date Published", "Description", "Synopsis",
             "Companies Involved"]
-    seen = set()
+    out = {}
     for i, l in enumerate(lines):
         # The grid headers further down reuse "Description"; keep the first block only.
-        if l in keys and l not in seen and i + 1 < len(lines):
-            seen.add(l)
-            print(f"{l}: {' '.join(lines[i+1].split())}")
+        if l in keys and l not in out and i + 1 < len(lines):
+            out[l] = " ".join(lines[i + 1].split())
+    return out
+
+
+def cmd_info(a):
+    d = info(a.docket_id)
+    if not d.get("Docket Number"):
+        sys.exit(f"docketId {a.docket_id}: no docket number on the DocketDetails page (unknown id, or the page changed)")
+    if a.json:
+        print(json.dumps({"docket_id": a.docket_id, "url": details_url(a.docket_id),
+                          **{k.lower().replace(" ", "_"): v for k, v in d.items()}}, indent=1))
+        return
+    for k, v in d.items():
+        print(f"{k}: {v}")
 
 
 def cmd_docs(a):
-    rows = documents(a.docket_id)
+    gaps = [] if a.json else None
+    rows = documents(a.docket_id, gaps)
     rx = re.compile(a.grep, re.I) if a.grep else None
+    if a.json:
+        out = []
+        for r in rows:
+            fl = [f for f in r.get("Files") or [] if not (a.public and sealed(f["FileName"]))]
+            if rx and not rx.search(f"{r.get('Description','')} {' '.join(f['FileName'] for f in fl)}"):
+                continue
+            out.append({"id": r.get("DocumentId"), "date": r["date"], "type": r.get("DocumentType") or "",
+                        "description": r.get("Description") or "",
+                        "files": [{"name": f["FileName"], "size": f.get("FileSize") or 0, "file_id": f["FileId"],
+                                   "sealed": sealed(f["FileName"])} for f in fl]})
+        print(json.dumps({"docket_id": a.docket_id, "url": details_url(a.docket_id), "filings": out,
+                          "file_url": f"{BASE}/ViewFile?fileId=<file_id, URL-encoded>", "gaps": gaps}, indent=1))
+        return
     n = 0
     for r in rows:
         fl = [f for f in r.get("Files") or [] if not (a.public and sealed(f["FileName"]))]
@@ -148,8 +190,9 @@ def cmd_grep(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
-    p = sp.add_parser("info"); p.add_argument("docket_id")
+    p = sp.add_parser("info"); p.add_argument("docket_id"); p.add_argument("--json", action="store_true")
     p = sp.add_parser("docs"); p.add_argument("docket_id"); p.add_argument("--grep"); p.add_argument("--public", action="store_true")
+    p.add_argument("--json", action="store_true")
     p = sp.add_parser("download"); p.add_argument("docket_id"); p.add_argument("--out", required=True)
     p.add_argument("--match"); p.add_argument("--public", action="store_true"); p.add_argument("--yes", action="store_true")
     p = sp.add_parser("grep"); p.add_argument("dir"); p.add_argument("patterns", nargs="+"); p.add_argument("--max", type=int, default=15)

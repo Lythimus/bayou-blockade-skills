@@ -13,6 +13,9 @@ personally comfortable putting in front of your community. Treat it with the sam
 as an API credential — it is more sensitive, not less, since it's about people, not a
 service account.
 
+`public-comment` and `hearing-prep` read it too, and `la-species-cultural-review` reads only the
+data-service contact line, and only if a data service refuses anonymous requests.
+
 Every section is optional. The skill uses only what's here; leave a section blank
 (or delete it) if it doesn't apply, rather than inventing something to fill it in.
 
@@ -23,6 +26,18 @@ Every section is optional. The skill uses only what's here; leave a section blan
 Where you live (town/parish — not a street address): <e.g. "Norco, St. Charles Parish">
 How long you/your family have lived here: <e.g. "three generations">
 Your relationship to the community (resident, parent, business owner, etc.): <placeholder>
+
+Name and contact for filings: <full name · email> — and whether you file as an individual or
+for an organization. If a campaign name is informal and not a legal entity, say so here, so
+filings are not signed as though it were one.
+
+Mailing address for filings: <street address — only because permit comments need one for notice
+of the final decision; skills leave it out of Nextdoor and other public posts>
+
+Data-service contact: <email · project label, e.g. "you@example.org · Bayou Blockade"> — what
+a skill may send to a public data service that asks callers to identify themselves (FWS IPaC
+asks for a `From` email and an `X-Project` label). Leave it blank to fall back to the filing
+email. A skill always shows you the exact values and asks before sending them.
 
 ---
 

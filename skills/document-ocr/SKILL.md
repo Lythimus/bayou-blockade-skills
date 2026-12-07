@@ -179,7 +179,8 @@ might be down, say what the fallback will cost, or pick a tier explicitly.
 
 **Quick path for clean typed tables: tesseract.** Some lookups don't need per-line evidence,
 such as finding one applicant or permit number in an image-only status report. For those,
-`tesseract` is fine, and it takes seconds per page:
+`tesseract` is fine, and it takes seconds per page. (For OCM status reports, use
+`la-coastal-use-permits/ocm_status.py`, which runs this pass and parses the rows.)
 
 ```bash
 pdftoppm -r 170 -png in.pdf page && for p in page-*.png; do tesseract "$p" "${p%.png}" --psm 6; done

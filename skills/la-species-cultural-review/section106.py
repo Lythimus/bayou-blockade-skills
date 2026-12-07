@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Section 106 screen at a point: National Register properties and National Historic
-Landmarks nearby (NPS), the parish (FCC Census area API), and the federally recognized
+Landmarks nearby (NPS), the parish (Census geocoder), and the federally recognized
 tribes HUD's TDAT lists for that parish with their Section 106 contacts. No key.
 
 Usage:
   section106.py --lat 30.03 --lon -90.67 [--radius-mi 3] [--nhl-radius-mi 10] [--json]
-  section106.py ... --parish-fips 22095        # skip the FCC lookup
+  section106.py ... --parish-fips 22095        # skip the geocoder lookup
   section106.py ... --only nrhp|tribes
 
 NRHP points (layer 0) and polygons (layer 1) are both queried and merged by NRIS
@@ -28,7 +28,8 @@ import urllib.request
 
 NRHP = "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer"
 TDAT = "https://egis.hud.gov/arcgis/rest/services/tdat/TDAT/MapServer/3"
-FCC = "https://geo.fcc.gov/api/census/area"
+# geo.fcc.gov/api/census/area refused scripted requests with 403 (checked 2026-12-06).
+GEOCODER = "https://geocoding.geo.census.gov/geocoder/geographies/coordinates"
 NRHP_FIELDS = "NRIS_Refnum,RESNAME,ResType,Address,City,County,State,CertDate,STATUS,Is_NHL,BND_TYPE,NARA_URL"
 UA = {"User-Agent": "bayou-section106"}
 
@@ -175,11 +176,12 @@ def nrhp_check(lat, lon, radius_mi, nhl_radius_mi):
 
 
 def parish_lookup(lat, lon):
-    body = get_json(FCC, {"lat": lat, "lon": lon, "censusYear": 2020, "format": "json"}, timeout=30)
-    res = body.get("results") or []
-    if not res:
-        raise SourceError(f"{FCC}: no county for {lat},{lon}")
-    return res[0]["county_fips"], res[0]["county_name"]
+    body = get_json(GEOCODER, {"x": lon, "y": lat, "benchmark": "Public_AR_Current",
+                               "vintage": "Census2020_Current", "layers": "Counties", "format": "json"}, timeout=30)
+    counties = ((body.get("result") or {}).get("geographies") or {}).get("Counties") or []
+    if not counties:
+        raise SourceError(f"{GEOCODER}: no county for {lat},{lon}")
+    return counties[0]["GEOID"], counties[0]["NAME"]
 
 
 def tribes_check(fips):
@@ -258,7 +260,7 @@ def main():
     ap.add_argument("--radius-mi", type=float, default=3.0, help="NRHP search radius (default 3)")
     ap.add_argument("--nhl-radius-mi", type=float, default=10.0,
                     help="wider radius searched for NHLs only (default 10)")
-    ap.add_argument("--parish-fips", help="5-digit county/parish FIPS; skips the FCC lookup")
+    ap.add_argument("--parish-fips", help="5-digit county/parish FIPS; skips the geocoder lookup")
     ap.add_argument("--only", choices=("nrhp", "tribes"))
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()

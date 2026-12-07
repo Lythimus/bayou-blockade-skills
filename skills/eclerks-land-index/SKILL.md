@@ -1,11 +1,11 @@
 ---
 name: eclerks-land-index
-description: Search Louisiana parish Clerk of Court indexes (land conveyances and mortgages, civil suits) through eClerks LA's statewide portal — every act naming a company, LLC or person, filtered by parish, date range and document type, as structured rows. Use to find options, sales, servitudes, utility rights of way, option terminations and resubdivisions on a site's lots, the hidden counterparty on an amendment or assignment, or a utility's right-of-way campaign in a parish. Runs inside the user's signed-in browser tab; reading the acts themselves needs a paid per-parish subscription.
+description: Search Louisiana parish Clerk of Court indexes (land conveyances and mortgages, civil suits) through eClerks LA's statewide portal — every act naming a company, LLC or person, filtered by parish, date range and document type, as structured rows. Use to find options, sales, servitudes, utility rights of way, option terminations and resubdivisions on a site's lots, the hidden counterparty on an amendment or assignment, a utility's right-of-way campaign in a parish, or the heir sales and successions behind an applicant's title. Runs inside the user's signed-in browser tab; reading the acts themselves needs a paid per-parish subscription.
 argument-hint: <party name> [--parish "St. Charles"] [--from YYYY-MM-DD --to YYYY-MM-DD] [land|civil]
 allowed-tools: Bash, Read, Write, AskUserQuestion
 metadata:
   freshness-cadence: "quarterly"
-  freshness-watch: "eClerks LA portal login flow, parish coverage list and search form"
+  freshness-watch: "eClerks LA portal login flow, parish coverage list and search form; succession and judgment document-type names per parish; La. C.C. art. 805 as summarized (read 2026-12-06)"
 ---
 
 # eClerks LA land index
@@ -24,9 +24,13 @@ It gives index rows, not the acts.
 
 ## Access rules
 
-- **Automation is refused (2026-11-17).** With the user signed in, a search call from the tab via `javascript_tool` returned `{"title": "Automated browser refused"}`: eClerks says requests from an automated browser or program are not allowed, and that the account stays active. Make one call to check. If it is refused, stop. Do not fall back to the form, which is still automation, and do not try to get around the check. Instead, give the user the search to run themselves (name, parish, dates, document type), and have them paste or export the results. Then work from those rows as described under Output. The endpoint notes below are kept in case the policy changes.
+- **Automation is refused.** With the user signed in, a search call from the tab via `javascript_tool` returned `{"title": "Automated browser refused"}`: ensure searches are done via a browser. Make one call to check. If it is refused, try to fall back to the form, if that's refused, notify the user and give the user the search to run themselves (name, parish, dates, document type), and have them paste or export the results. Then work from those rows as described under Output. The endpoint notes below are kept in case the policy changes.
 
-- **The user signs in, in their own browser tab.** Never type their password, and never store it outside `~/.claude/bayou-credentials.md` (the template has an `ECLERKS_*` entry). If the tab is signed out, ask the user to sign in.
+- **Rate limit lockout.** On 2026-12-05 the first `_ec` call of the session (one Exxon search, Vermilion, 2025-01-01 to today, land set) returned `{"title": "Too many requests", "message": "Your access is paused until 10:07 PM on Dec 6 Central..."}`: a lockout of about a day, apparently on the account rather than the call, and the user, signed in in their own browser, was locked out too. Earlier searches that day, by the user or another session, may have counted toward it, so the one call may not have caused it. On this response stop, do not retry or work around it, tell the user the `until` time, and either wait or have them run the search after it lifts. Keep calls few: profile with `limit: 1` and facets, and read `window._r` rather than re-querying. The portal's contact for a mistaken block is clerks@antaresnet.com, with the parish being searched.
+
+- **Terms-of-use dialog.** The Statewide Portal shows an LCRAA "Terms of Use" dialog (Decline / Accept) over the search form on load. Accepting terms is the user's decision: do not click it. Ask the user in chat whether they want to accept (or to click Accept themselves in the tab), and continue once they confirm.
+
+- **The user or agent signs in, in their own browser tab.** Never store their password outside `~/.claude/bayou-credentials.md` (the template has an `ECLERKS_*` entry). If the tab is signed out, try to sign in or ask the user to sign in.
 - **Images cost money.** As of 2026-11-01, St. Charles offers 24 hours for $20, 1 month for $50, 3 months for $150, 6 months for $300, and 1 year for $600. Never buy. Tell the user the item and the price. If they buy access, give them a reading list (instrument numbers) so the window is used fully. Purchasing and payment entry are theirs to do. Per-page downloads cost $1 a page plus a flat $1.50 fee per order (a 22-page act was $23.50; two items totalling 11 pages showed $12.50). Confirm item and total with the user before adding anything to the cart; checkout ("Buy now") is theirs.
 - **No script outside the browser.** The endpoint authenticates with the session cookie and an anti-forgery token. Do not copy either out of the page into curl. Call the endpoint from the page with `javascript_tool`.
 
@@ -99,6 +103,19 @@ Each document has these fields:
 - **Party order is not grantor/grantee.** The index often lists both parties on both sides of an act of the parish's Department of Planning & Zoning, such as a resubdivision. Read `docType` and the description.
 - **Each parish's index has its own start and end dates.** St. Charles conveyances ran through 2026-10-28 when checked on 11/1. A gap after the end date is indexing lag, not absence.
 - **Pattern-of-filings questions** (a right-of-way campaign, a buyout): count by quarter, and by township and range parsed from `description` (`/TWN: (\d+) SOUTH RANGE: (\d+)/`). Plot the sections with the BLM PLSS layer before claiming the filings reach a given site. A parish-wide spike can belong to a different project.
+
+## Reading heir sales
+
+Land sold by heirs is where a co-owner gets left out or a succession was never opened. Under La. C.C. art. 805 a co-owner can sell their own share, but selling the whole thing takes every co-owner. When an applicant's chain runs through heirs, use the index to find who sold, who never did, and which acts to read. The ownership check itself is in `bayou:parish-assessor-gis`, under "Co-ownership and title check".
+
+- **Search by both names.** Search the buyer to get every act into it, then each heir family's surname over the same years. Heirs often sell one at a time, over years, to the same buyer. Count the grantors against the heirship the acts recite.
+- **What the index shows:**
+  - an opened succession appears as "SUCC OF <name>" or "SUCCESSION OF" among the grantors, or as a judgment of possession (document type varies by parish: `JUDGMENT`, `JUDGMENT OF POSSESSION`, `SUCCESSION`);
+  - a partition appears as `PARTITION`, often with a plat in the same book;
+  - `description` gives subdivision and lot, which you can match to the roll with `parish-assessor-gis lots --subdivision`.
+- **What only the act shows** (needs a pass or a records request): whether the sale is of an "undivided interest" or "all of my right, title and interest", the heirship recital (who the vendor says the heirs are), the property description, and whether a judgment of possession is cited. Read pages 1–3 first; they usually hold the parties, the recital and the description.
+- **Absence proves little.** An heir who never appears as a grantor may have sold under a married or different name, may appear in a succession filed in another parish, or may sit after the index end date. Say "not found in the index" and list what was searched.
+- **Privacy.** Heirs are private individuals. Their names stay in the index table in the research notes. Memos and comments cite instrument numbers and "the heirs of the original purchasers" (see the privacy rule in `parish-assessor-gis`).
 
 ## Output
 

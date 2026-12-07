@@ -112,6 +112,8 @@ Other thermal/night layers: `MODIS_Combined_Thermal_Anomalies_All`, `VIIRS_NOAA2
 
 **Caveat to always state:** these detect a **thermal anomaly** at 375–750 m per pixel — a hot pixel, not a resolved flame. Absence of a detection does not prove the flare was cold (it may fall between overpasses or below the detection threshold); a detection is strong corroboration of a heat source at that time.
 
+For numbers rather than a picture (annual flared volume per flare site, 2012-2024, or a night-radiance series over a plant, a ring around it and a dark control), use `bayou:night-lights`. It reads the gap-filled Black Marble layer through the same GIBS WMS and decodes the grey levels to radiance bins.
+
 ## Step 3C: EOX Sentinel-2 cloudless backdrop (keyless, 10 m, not date-specific)
 
 A cloud-free annual mosaic — great clean basemap, but it is a **composite over a whole year**, not that day.
@@ -242,6 +244,8 @@ curl -s -o sat_naip_2023-05-03.png \
 ```
 
 For a change check, render the same bbox from two or three frames and compare them side by side.
+
+To date clearing over a parcel or a delineated wetland across many scenes, against permit dates, use `bayou:premature-construction`: it reads zonal statistics for every Sentinel-2 or Landsat scene, compares them with a control forest, and renders outlined before/after crops.
 
 - **Not AWS Earth Search for the pixels.** Earth Search's `naip` collection lists the same frames, but its assets are `s3://naip-analytic/...` in a requester-pays bucket, which needs AWS credentials and bills the caller. Use it only to list dates if Planetary Computer is down.
 - **USDA's own image service** (`gis.apfo.usda.gov/arcgis/rest/services/NAIP/...`) did not respond on 2026-11-01 (tested from one network only, so it may work elsewhere).

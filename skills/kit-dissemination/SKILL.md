@@ -4,7 +4,7 @@ description: Use only when explicitly asked to draft or manage a Kit.com (former
 allowed-tools: Bash, Read, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "Kit API v4 broadcast endpoints and field limits"
+  freshness-watch: "Kit API v4 broadcast endpoints and field limits; Kit Acceptable Use Policy permission and list-sourcing rules"
 ---
 
 # Kit.com Email Dissemination
@@ -266,6 +266,12 @@ Only proceed if the user's request to send is unambiguous and given as its own a
 ---
 
 ## Pairing with other bayou skills
+
+- Growing the list: Kit's Acceptable Use Policy requires direct permission and proof of it for every
+  subscriber, and bans scraped or purchased lists. Never import commenters, canvass lists or owner
+  lists. People join through a Kit form (double opt-in is proof). If sign-ups may later seed a Meta
+  audience, the form's consent text must say so. `${CLAUDE_PLUGIN_ROOT}/references/outreach-channels.md`
+  covers recruiting earlier commenters one at a time and the Meta rules.
 
 - `bayou:campaign-site` — link the campaign's permanent `/campaigns/<slug>/` page, not
   the homepage, and keep the email's ask and date the same as the page's `action` block.

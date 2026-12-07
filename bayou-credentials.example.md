@@ -171,6 +171,18 @@ ECMWF_CDS_API_KEY: <personal-access-token>
 
 ---
 
+## NASA Earthdata Login (urs.earthdata.nasa.gov)
+
+Free account. Needed to download TEMPO NO₂ from NASA; planned for `bayou-lab`, no skill uses it
+yet. Not the same as the FIRMS map key.
+
+Register at https://urs.earthdata.nasa.gov (user type: Public User).
+
+EARTHDATA_USERNAME: <username>
+EARTHDATA_PASSWORD: <password>
+
+---
+
 ## NASA FIRMS (firms.modaps.eosdis.nasa.gov)
 
 Used by `bayou:firms-active-fire` for satellite active-fire / thermal-anomaly detections
@@ -350,6 +362,36 @@ to data.census.gov's table endpoint. That endpoint is undocumented and may chang
 below, or the `CENSUS_API_KEY` environment variable.
 
 CENSUS_API_KEY: <key>
+
+---
+
+## YouTube Data API (console.cloud.google.com), optional
+
+Used by `bayou:meeting-clips` to upload a rendered clip to the user's own channel as **private or
+unlisted**. Without it the skill drafts the title and description and the user uploads in YouTube
+Studio. Free; uploads cost no money, only a daily quota (see `skills/meeting-clips/references/youtube.md`).
+
+The OAuth client file and the saved sign-in token are secrets, so they stay in their own folder
+outside the repo and this entry holds only their paths. Never paste their contents here.
+
+One-time setup (the full steps are in `skills/meeting-clips/references/youtube.md`):
+1. Google Cloud project with **YouTube Data API v3** enabled
+2. OAuth consent screen: External, with the channel owner's Google account as a test user. Leave it
+   in Testing only if a weekly re-sign-in is fine (Testing-mode refresh tokens expire after 7 days).
+   To stop that, set Branding's home page, a public privacy-policy URL on a domain you control
+   (the page can be unlinked) and that authorized domain, then Audience → Publish app. Unverified is
+   fine for one account: the consent screen shows an "unverified app" warning, and the cap is
+   100 users. Sign in once more after publishing, because a token issued in Testing keeps its
+   7-day expiry.
+3. OAuth client ID of type **Web application**, redirect URI `http://localhost:8080/oauth2callback`
+4. Download its JSON to the `YOUTUBE_CLIENT_SECRETS` path below
+
+Google account (channel owner): <email>
+Channel: <@handle or channel URL>
+Cloud project ID: <project-id>
+
+YOUTUBE_CLIENT_SECRETS: ~/.claude/bayou-youtube/client_secrets.json
+YOUTUBE_TOKEN_CACHE: ~/.claude/bayou-youtube/request.token
 
 ---
 

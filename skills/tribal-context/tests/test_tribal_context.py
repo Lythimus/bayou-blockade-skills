@@ -3,6 +3,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import tribal_context as tc  # noqa: E402
@@ -137,6 +138,28 @@ class GoiaCheck(unittest.TestCase):
     def test_layout_change_raises(self):
         with self.assertRaises(tc.SourceError):
             tc.goia_text("<html><body>nothing here</body></html>")
+
+
+class ParishLookup(unittest.TestCase):
+    # Shape of the Census geocoder's geographies/coordinates answer at Wallace (2026-12-06).
+    BODY = {"result": {"geographies": {
+        "Counties": [{"GEOID": "22095", "NAME": "St. John the Baptist Parish", "STATE": "22"}],
+        "Census Tracts": [{"GEOID": "22095071100", "NAME": "Census Tract 711", "STATE": "22"}]}}}
+
+    def test_parish_tract_state(self):
+        with mock.patch.object(tc, "http_json", return_value=self.BODY):
+            p = tc.parish_lookup(30.03, -90.67)
+        self.assertEqual(p, {"fips": "22095", "name": "St. John the Baptist Parish", "state": "LA",
+                             "tract": "22095071100"})
+
+    def test_out_of_state_and_open_water(self):
+        body = {"result": {"geographies": {"Counties": [{"GEOID": "28049", "NAME": "Hinds County", "STATE": "28"}]}}}
+        with mock.patch.object(tc, "http_json", return_value=body):
+            p = tc.parish_lookup(32.3, -90.2)
+        self.assertEqual((p["state"], p["tract"]), ("state FIPS 28", None))
+        with mock.patch.object(tc, "http_json", return_value={"result": {"geographies": {"Counties": []}}}):
+            with self.assertRaises(tc.SourceError):
+                tc.parish_lookup(25.0, -89.0)
 
 
 if __name__ == "__main__":

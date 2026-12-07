@@ -4,7 +4,7 @@ description: Louisiana Public Service Commission dockets. Gets docket metadata, 
 allowed-tools: WebFetch, Bash, AskUserQuestion
 metadata:
   freshness-cadence: "quarterly"
-  freshness-watch: "LPSC Valence docket portal endpoints"
+  freshness-watch: "LPSC Valence docket portal endpoints (DocketDetails, Docket_Documents, ViewFile)"
 ---
 
 # LPSC Docket Search
@@ -135,6 +135,8 @@ https://lpscpubvalence.lpsc.louisiana.gov/portal/PSC/DocketDetails?docketId=DOCK
 > python3 -I "$S" grep DIR "St\.? Charles|large load|data cent"  # pdftotext once, hits by page
 > ```
 >
+> - **`--json`.** `info` and `docs` print JSON with `--json` (docket fields; one record per filing with its files, a `sealed` mark per file, and a `gaps` list when the portal's filing count disagrees with what it returned). An unknown docketId makes the portal answer HTTP 500; the script exits 1 saying so.
+> - **Following a docket.** `bayou:campaign-watch` follows dockets by docketId (`watch.py add --docket 32689`) as its `lpsc` source: each new filing, flagged when it is a notice of opportunity to comment, a bulletin listing, an order or ruling, testimony or a brief, and any new intervenor or status change.
 > - **Download guard.** `download` stops above 25 files or 100 MB unless given `--yes`. Testimony with exhibits runs 10–35 MB a file; all of U-37853's public files total 266 MB. Narrow with `--match` first.
 > - **What `--public` drops.** It drops files whose names say Confidential, Under Seal, Highly Sensitive or HSPM. It keeps any file named as a public or redacted version, because those names usually mention the sealed version too ("Public Redacted Version of ... (Confidential Version Filed Under Seal)"). It also ignores a parenthetical about another document, such as "(Confidential Documents were Filed Previously on ...)" "(Attachment B Confidential Filed Under Seal)" on Attachment A's file, or a mark on one item of a list ("Exhibits CJL-1, CJL-2 (Confidential Filed Under Seal), CJL-3, and CJL-4"). Sealed testimony often has a "Public Version" filed separately, sometimes weeks later. A name the filter can't read either way, such as "Pre-Hearing Statement ... (Confidential Filed Under Seal)", is dropped; list without `--public` to see it.
 > - **What `grep` can't search.** It flags scanned PDFs with no text layer, which need `bayou:document-ocr` before a miss means anything.

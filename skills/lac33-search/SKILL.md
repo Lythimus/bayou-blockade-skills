@@ -1,21 +1,49 @@
 ---
 name: lac33-search
-description: Search Louisiana Administrative Code Title 33 (LDEQ environmental regulations) by section number (e.g., LAC 33:I.317) or keyword
+description: Look up Louisiana Administrative Code text by citation or keyword. Title 33 (LDEQ environmental regulations, e.g. LAC 33:I.317) and Title 43 (Natural Resources, including the coastal use permit rules in LAC 43:I Chapter 7, e.g. 43:I.723.C.6, plus Conservation, mineral resources, state lands and CPRA). Resolves subsection paths and keeps Parts that share section numbers apart.
 allowed-tools: Bash, WebFetch, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "doa.la.gov LAC Title 33 PDF URLs; Part numbering"
+  freshness-watch: "doa.la.gov Office of the State Register LAC page: DOCX media URLs (hashed, change on re-upload), the table's Title/Part labels and edition column; paragraph styles in the compilations (Part, Section, A, 1, a0, i0, AuthorityNote)"
+  freshness-sources: "LAC Title 43 Parts I, III, V, VI, VII compilation | irregular | July 2026 | 2027-01; LAC Title 33 Part I compilation | irregular | August 2026 | 2027-02"
 ---
 
-# Louisiana Administrative Code Title 33 Search
+# Louisiana Administrative Code search (Titles 33 and 43)
 
-Fetch current regulatory text directly from the Louisiana Division of Administration's official DOCX files. Title 33 contains all LDEQ environmental regulations — penalties, permit requirements, inspection procedures, financial assurance, hearing procedures, and emission limits.
+Fetches current rule text from the Office of the State Register's official DOCX compilations. Title 33 holds the LDEQ environmental regulations: penalties, permits, inspections, financial assurance, hearings and emission limits. Title 43 holds the Natural Resources rules, including the coastal use permit guidelines and procedures in Part I, Chapter 7.
 
-**Distinct from R.S. 30**: The LAC contains LDEQ's implementing regulations; R.S. 30 contains the enabling statutes. For the statute itself, use `bayou:la-rs-search`.
+**Distinct from the statutes.** The LAC holds the implementing regulations. R.S. 30 (environmental quality) and R.S. 49:214.21 et seq. (coastal management) are the enabling statutes; use `bayou:la-rs-search` for them.
+
+## Script
+
+Standard library only. It caches the State Register page for a day, and each compilation by URL, under `~/.cache/bayou/lac/`. Every command takes `--json`.
+
+```bash
+L="${CLAUDE_PLUGIN_ROOT}/skills/lac33-search/lac.py"
+
+python3 -I "$L" volumes 43                        # compilations, the Parts each holds, edition label, URL
+python3 -I "$L" section 43:I.723.C.6              # one subsection with its Authority and Historical notes
+python3 -I "$L" section 43:I.723.H.1.a.i          # deeper paths work, including (a) levels
+python3 -I "$L" section 43:I.701                  # a whole section
+python3 -I "$L" search 43:I "beneficial use"      # keyword hits across a Part, each with its full path
+python3 -I "$L" search 43:I.723 "public hearing"  # search inside one section
+python3 -I "$L" section 33:I.317                  # Title 33 works the same way
+```
+
+How it reads the compilations (checked 2026-12-05 against 43v01-06, July 2026, and 33v01, August 2026):
+- **Part scoping.** One Title 43 file bundles several Parts, and section numbers repeat across them: 43v01-06 has a §723 in Part I (coastal use permits) and another in Part V (state wind leases). The script keys each section by the most recent `Part` heading, so always give the Part.
+- **Paths come from the labels.** Paragraph styles set the depth: `A` is A., `1` is 1., `a0` is a., `i0` is i. The label is read from the text. A compound first item such as "a.i." opens both levels. "(a)" and "(i)" nest below i. Unlabelled continuation paragraphs keep the path above them.
+- The table of contents and Word index fields (`XE`, `PAGEREF`) are dropped.
+- A section ends at the next heading-styled paragraph (Part, Title, Chapter, Subchapter, Subpart, or another §). Every section in both checked files was indexed and ends at its Authority or Historical Note: 240 in 43v01-06 (one heading, §107, is mis-styled `Header`) and 243 in 33v01. The extracted LAC 43:I.723 equals an independently extracted copy of the same edition, letters and digits compared, start to end.
+- In 33v01 the penalty-table cells use the `Header` style, so they stay in the text.
+
+Cite the edition label from `volumes` ("July 2026"), not the file's Last-Modified date.
 
 ---
 
-## Title 33 Volume Map
+## Title 33 volume map
+
+Each Title 33 Part is its own compilation (33v01 is Part I, 33v03 Part III, and so on); `volumes 33` lists them with editions.
 
 | Part | Subject | Typical citations |
 |---|---|---|
@@ -28,9 +56,38 @@ Fetch current regulatory text directly from the Louisiana Division of Administra
 | **XI** | Underground Storage Tanks | LAC 33:XI.101 |
 | **XV** | Radiation Protection | LAC 33:XV.101 |
 
+
+## Title 43 volume map
+
+The State Register splits Title 43 into eight compilations. Resolve the current URLs with `volumes 43`; editions as of 2026-12-05:
+
+| File | Parts | Subject | Edition |
+|---|---|---|---|
+| 43v01-06 | I, III, V, VI, VII | Office of the Secretary (coastal management, Ch. 7), Management and Finance, Mineral Resources, Water Resources, Coastal Protection | July 2026 |
+| 43v09-13 | IX, XI, XIII | Conservation: Natural Gas Policy Act, Pipeline Division, Pipeline Safety | December 2025 |
+| 43v15 | XV | Conservation: Surface Mining | September 2011 |
+| 43v17 | XVII | Conservation: Injection and Mining (Class VI is here) | March 2025 |
+| 43v19 | XIX | Conservation: General Operations | November 2025 |
+| 43v27 | XXVII | State Lands | March 2020 |
+| 43v29 | XXIX | Oil Spill Prevention and Response | August 2020 |
+| 43v31 | XXXI | Coastal Protection and Restoration Authority | November 2019 |
+
+### LAC 43:I Chapter 7, coastal management
+
+| Section | Subject |
+|---|---|
+| §700 | Definitions (BUDM, "beneficial use of dredged material") |
+| §701 | Guidelines applicable to all uses: F (factors the permitting body weighs), G (impacts to avoid "to the maximum extent practicable"), H (the systematic-consideration exception) |
+| §703–719 | Use-specific guidelines: levees, linear facilities (705), dredged spoil (707), shoreline modification, surface alterations (711), hydrologic and sediment transport (713), wastes, drainage, oil and gas (719) |
+| §723 | Coastal use permit rules: A general, B exemptions, C application, notice, hearings (C.6), additional information (C.7), decisions; D modification; E general permits; F state or local concern; G permit-required determinations; H beneficial use of dredged material |
+| §724 | Mitigation (E.1 lists the compensatory mitigation options; see `bayou:ribits`) |
+| §725 | Local coastal programs |
+| §727–728 | Public hearings and public notice |
+| §729 | Special areas |
+
 ---
 
-## Step 1: Identify the correct volume
+## Picking the Part
 
 Parse the arguments to determine which Part:
 - If a specific section is given (e.g., `LAC 33:III.501`), the Roman numeral tells you the Part → **III → Air**
@@ -42,133 +99,28 @@ Parse the arguments to determine which Part:
   - "storage tank", "UST", "petroleum release" → **Part XI** (UST)
   - "solid waste", "landfill" → **Part VII** (Solid Waste)
 - If uncertain, ask the user which Part or start with Part I (most procedural citations).
+- Title 43: coastal use permits, BUDM, mitigation and local coastal programs → **43:I** (Chapter 7). Class VI and injection wells → **43:XVII**. Pipelines → **43:XI** or **XIII**. State water bottoms and leases → **43:V** (mineral leases) or **43:XXVII** (State Lands).
+
 
 ---
 
-## Step 2: Resolve the current DOCX URL
-
-DOCX URLs contain a hash that changes when files are re-uploaded. Resolve the current URL before downloading:
-
-```bash
-python3 -c "
-import urllib.request, re
-
-url = 'https://www.doa.la.gov/doa/osr/louisiana-administrative-code/'
-resp = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=15)
-html = resp.read().decode('utf-8', errors='replace')
-
-# Find all 33vXX.docx links
-volumes = re.findall(r'href=\"(/media/[a-z0-9]+/(33v\d+)\.docx)\"', html)
-for path, name in volumes:
-    print(name, 'https://www.doa.la.gov' + path)
-"
-```
-
-This prints a map like:
-```
-33v01  https://www.doa.la.gov/media/kxtnwnbr/33v01.docx
-33v03  https://www.doa.la.gov/media/q4eanemv/33v03.docx
-...
-```
-
-Volume-to-Part mapping (volume number = Part number in Roman numerals):
-- `33v01` → Part I (Office of Secretary)
-- `33v03` → Part III (Air)
-- `33v05` → Part V (Hazardous Waste)
-- `33v06` → Part VI (RECAP)
-- `33v07` → Part VII (Solid Waste)
-- `33v09` → Part IX (Water Quality)
-- `33v11` → Part XI (UST)
-- `33v15` → Part XV (Radiation)
-
----
-
-## Step 3: Download and extract the text
-
-```bash
-python3 - <<'PYEOF'
-import urllib.request, io, zipfile, re, sys
-
-DOCX_URL = "https://www.doa.la.gov/media/kxtnwnbr/33v01.docx"  # replace with target volume
-
-print(f"Downloading {DOCX_URL} ...", file=sys.stderr)
-req = urllib.request.Request(DOCX_URL, headers={'User-Agent': 'Mozilla/5.0'})
-data = urllib.request.urlopen(req, timeout=60).read()
-print(f"Downloaded {len(data):,} bytes", file=sys.stderr)
-
-z = zipfile.ZipFile(io.BytesIO(data))
-xml = z.read('word/document.xml').decode('utf-8', errors='replace')
-
-# Extract paragraphs
-paras = re.findall(r'<w:p[ >].*?</w:p>', xml, re.S)
-para_texts = []
-for p in paras:
-    t = re.sub(r'<[^>]+>', '', p)
-    t = re.sub(r'\s+', ' ', t).strip()
-    if t and not re.match(r'^PAGEREF|^TOC\\b|^\s*\\h\s', t):
-        para_texts.append(t)
-
-print(f"Extracted {len(para_texts)} paragraphs", file=sys.stderr)
-
-# ---- SEARCH LOGIC ---- #
-# Option A: find by section number
-SECTION = "317"  # e.g., "317" for §317, or "501" for §501
-# Option B: find by keyword
-KEYWORD = ""     # e.g., "financial assurance" or "penalty"
-
-TARGET = SECTION or KEYWORD
-results = []
-for i, pt in enumerate(para_texts):
-    if TARGET and TARGET.lower() in pt.lower():
-        # Skip TOC entries (contain PAGEREF)
-        if 'PAGEREF' not in pt and '\\h' not in pt:
-            results.append(i)
-
-if not results:
-    print(f"No matches for '{TARGET}' in {len(para_texts)} paragraphs")
-    sys.exit(0)
-
-print(f"\nFound {len(results)} matching paragraph(s):\n")
-
-for idx in results[:5]:  # show up to 5 hit locations
-    # Print the section header (look back for nearest §-prefixed paragraph)
-    header_idx = idx
-    for j in range(idx, max(0, idx-20), -1):
-        if para_texts[j].startswith('§') or re.match(r'^(Chapter|Part|Subpart)\s', para_texts[j]):
-            header_idx = j
-            break
-    print(f"--- Found near paragraph {idx} ---")
-    for k in range(header_idx, min(len(para_texts), idx + 15)):
-        print(para_texts[k])
-    print()
-PYEOF
-```
-
-### Adjusting the search
-
-- To search by **section number**: set `SECTION = "317"` (digits only, without §)
-- To search by **keyword**: set `SECTION = ""` and `KEYWORD = "financial assurance"`
-- For a **known LAC citation** like `LAC 33:I.317`, set the volume to `33v01` and `SECTION = "317"`
-- For subparts (e.g., `§317.A.1`), search for the parent section `"317"` and read the surrounding paragraphs
-
----
-
-## Step 4: Presenting the results
+## Presenting the results
 
 Present regulatory text verbatim. Structure:
 
 1. **Citation**: `LAC 33:I.317.A` (full citation including part, section, subsection)
-2. **Source**: DOCX URL + date of last update (from the volume map in Step 2)
+2. **Source**: the compilation's URL and edition label from `volumes`
 3. **Text**: verbatim regulatory language, preserving subsection lettering
 4. **Cross-references**: note any R.S. or other LAC sections cited in the text
 
 ### Citation format
 
-> **LAC 33:I.317.A** (current as of April 2026, [doa.la.gov](https://www.doa.la.gov/doa/osr/louisiana-administrative-code/)): [verbatim text]
+> **LAC 33:I.317.A** (August 2026 edition, [doa.la.gov](https://www.doa.la.gov/doa/osr/louisiana-administrative-code/)): [verbatim text]
 
 ### Common cross-reference pattern
 
-LAC 33:I frequently cross-references `R.S. 30:2024` (adjudicatory hearings) and `R.S. 30:2025` (penalties). When you see these in regulatory text, follow up with `bayou:la-rs-search` to fetch the corresponding statutory language. For scheduled adjudicatory hearings in DEQ matters, run `bayou:la-court-opinions dal-docket --agency DEQ`. DAL does not publish its decisions in those matters, so request them with `bayou:la-public-records-request`.
+LAC 33:I frequently cross-references `R.S. 30:2024` (adjudicatory hearings) and `R.S. 30:2025` (penalties). LAC 43:I Chapter 7 cites R.S. 49:214.21-41 (the State and Local Coastal Resources Management Act). When you see these in regulatory text, follow up with `bayou:la-rs-search` to fetch the corresponding statutory language. For scheduled adjudicatory hearings in DEQ matters, run `bayou:la-court-opinions dal-docket --agency DEQ`. DAL does not publish its decisions in those matters, so request them with `bayou:la-public-records-request`.
+
 
 ---
 
@@ -194,10 +146,9 @@ LAC 33:I frequently cross-references `R.S. 30:2024` (adjudicatory hearings) and 
 | §2160 | Financial assurance for closure |
 | §5120 | Reasonably Available Control Technology (RACT) |
 
----
 
-## File size guidance
+## Download sizes
 
-Large volumes (33v03 Air = ~5 MB; 33v05 HazWaste = ~2.4 MB) may take 15-30 seconds to download. For targeted lookups, it is faster to download just the volume you need rather than all 8.
+33v03 (Air) is about 5 MB and 33v05 (Hazardous Waste) about 2.4 MB; each takes 15–30 seconds the first time. 43v01-06 is 0.4 MB. Only the compilation that holds the requested Part is downloaded.
 
 $ARGUMENTS

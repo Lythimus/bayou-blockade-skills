@@ -208,5 +208,17 @@ class Ledger(unittest.TestCase):
         self.assertNotIn("net", out.lower().replace("never netted", "").replace("netted", ""))
 
 
+    def test_render_keeps_category_and_party_apart(self):
+        common = dict(side="cost", unit="USD/yr", dollar_year="2025", discount_rate="", period="annual",
+                      basis="reported-actual")
+        rows = [lrow(id="L001", category="tourism-recreation", party="regional-public:St. Charles",
+                     low="24000000", high="24000000", **common),
+                lrow(id="L002", category="tourism-recreation", party="regional-public:River Parishes",
+                     low="967151", high="967151", **common),
+                lrow(id="L003", category="fisheries", party="state-public", low="50000000", high="50000000",
+                     **common)]
+        out = IL.render(rows)
+        self.assertNotIn("group total", out)  # three groups of one row each
+
 if __name__ == "__main__":
     unittest.main()

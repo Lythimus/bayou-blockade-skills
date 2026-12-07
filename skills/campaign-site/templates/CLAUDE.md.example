@@ -7,6 +7,8 @@ before working here.
   uploaded).
 - `python3 build.py` builds and checks. `./deploy.sh` is a dry run; `./deploy.sh --go`
   uploads, and only after the user has seen the dry run in this conversation.
+- No third-party code: no analytics, ad pixels (Meta, Nextdoor, Google) or embedded trackers.
+  Fonts are self-hosted. Count channel results with distinct URL paths instead.
 
 ## Who runs this site
 <One paragraph: who the authors are, whether the campaign is an organization, what may

@@ -54,15 +54,16 @@ Stdlib only. `add` assigns `id` when blank and refuses a row whose `id` already 
 | `date` | yes | ISO date the row was written or the source retrieved |
 
 The header row is exactly those names in that order. A skill that has nothing to put in a column
-leaves it empty; it never adds a column. S11 (`la-fisheries`: landings value, oyster-lease area,
-licence counts) and S12 (`tourism-recreation-economy`: visitor spending, hotel-tax receipts) fit
-these columns as they stand: `category` `fisheries` or `tourism-recreation`, `party`
+leaves it empty; it never adds a column. `la-fisheries` (landings value, oyster-lease counts) and
+`tourism-recreation-economy` (visitor spending, travel jobs, hotel-tax receipts) fit these columns as they stand: `category` `fisheries` or `tourism-recreation`, `party`
 `regional-public:<parish>` or `parish-government`, `basis` `reported-actual` or `agency-estimate`.
 
 ## Rules the helper enforces
 
-1. **Never sum across groups.** `render` totals only rows that share `side`, `unit`,
-   `dollar_year`, `discount_rate`, `period` and `basis`. Everything else is listed, not added.
+1. **Never sum across groups.** `render` totals only rows that share `side`, `category`, `party`,
+   `unit`, `dollar_year`, `discount_rate`, `period` and `basis`. Everything else is listed, not added.
+   A parish's leisure and hospitality wages, a three-parish tourist commission's tax receipts and
+   statewide oyster landings can match on every other field; `category` and `party` keep them apart.
    2019 dollars do not add to 2024 dollars; a permitted maximum does not add to a reported actual;
    a 3% figure does not add to a 7% one.
 2. **Never net.** No row and no rendered line subtracts costs from benefits.
@@ -83,8 +84,9 @@ these columns as they stand: `category` `fisheries` or `tourism-recreation`, `pa
 | Quality Jobs and Enterprise Zone rebates | hand, from `bayou:itep-lookup` | cost, `tax-abatement`, `agency-estimate` | `party` `state-treasury`. |
 | Promised jobs, payroll, investment | hand, from `bayou:itep-lookup` or the EAS | benefit, `jobs`/`payroll`, `applicant-claim` | Split permanent from construction jobs (`unit` `jobs` vs. `construction-jobs`; EAS-009). |
 | Reported jobs at renewal | hand, from `bayou:itep-lookup` | benefit, `jobs`, `reported-actual` | "As reported by company". A migrated record's 0 is "not reported", so leave it blank. |
-| Fisheries values at risk | `la-fisheries` (S11) | cost, fisheries | Not built yet. |
-| Tourism and recreation at risk | `tourism-recreation-economy` (S12) | cost, tourism-recreation | Not built yet. |
+| Fisheries values at risk: oyster leases and acres, statewide landings by species, closures | hand, from `bayou:la-fisheries` | cost, fisheries, `reported-actual` | Statewide landings take `party` `state-public`, never `regional-public:<parish>`: NOAA publishes no parish figure. `item` says "value at risk", because neither a lease count nor a landings total is a loss. An unquantified loss (closure days, gear, lost season) is a blank-value row. |
+| Tourism and recreation at risk: parish visitor spending, direct travel jobs, leisure and hospitality jobs and wages | `bayou:tourism-recreation-economy` (`ledger`) | cost, tourism-recreation, `agency-estimate` (Office of Tourism tables) or `reported-actual` (BLS QCEW) | `party` `regional-public:<parish>` without "Parish" (`regional-public:St. Charles`); `item` says "Value at risk". No tax row: the Office's state and local taxes come out of visitor spending and would be added to it on render, so quote them in the text. QCEW counts restaurants serving residents too; the `limit` says so. |
+| Hotel-occupancy tax receipts | hand, from a tourist-commission audit (`bayou:la-legislative-auditor`) | cost, tourism-recreation, `reported-actual` | `party` names every parish the commission covers (`regional-public:River Parishes (St. Charles, St. James, St. John the Baptist)`), so it never totals with one parish's rows; it is the commission's receipts, not necessarily the whole tax. Cite the audit number and printed page. |
 | Costs with no number: property value, emergency response, drainage, road wear | hand | cost, blank `low`/`high` | Name the cost and cite where the EAS should have addressed it. |
 | The applicant's own claimed benefits | hand, from the EAS | benefit, `applicant-claim` | Cite the EAS page. |
 

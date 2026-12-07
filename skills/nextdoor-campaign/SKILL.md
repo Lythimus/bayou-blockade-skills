@@ -5,7 +5,7 @@ argument-hint: <research-doc-path> [more doc paths...] --deadline <date> [--post
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion, Skill, WebSearch
 metadata:
   freshness-cadence: "annual"
-  freshness-watch: "Nextdoor posting rules and length limits; archetype assumptions"
+  freshness-watch: "Nextdoor posting rules and length limits; Nextdoor Ads policy on political and local-issue ads; archetype assumptions"
 ---
 
 # bayou:nextdoor-campaign — local social media campaign generator
@@ -40,6 +40,11 @@ Before a post asks people to go somewhere, photograph something or collect anyth
 [organizer-legal-risk](../../references/organizer-legal-risk.md) (at
 `${CLAUDE_PLUGIN_ROOT}/references/organizer-legal-risk.md`). Posts follow its operating rules: observe
 from the public road, no drone requests, nothing that reads as blocking a road or entrance.
+
+Organic posts only. Nextdoor bans political ads on self-serve, and offers local-issue ads only to
+managed-service clients in some regions, never advocating for or against legislation such as a
+rezoning ordinance. A paid push isn't available
+(`${CLAUDE_PLUGIN_ROOT}/references/outreach-channels.md`).
 
 This skill writes a paced series. For one event in every format (flyer, door hanger, church
 bulletin, radio, a single event post, press release), use `bayou:press-kit`; its `kit_lint.py`
@@ -188,7 +193,9 @@ Each post gets:
   charts sized for social posts, see `bayou:tri-release-report`, and for a map of the
   zip or radius shaded by EJ index with the plants on it, `bayou:ej-map`; name the image file
   in the suggestion line; for a meme to run under the post, the user can run
-  `bayou:ej-meme --mode in-post --post <this post>` afterwards).
+  `bayou:ej-meme --mode in-post --post <this post>` afterwards; for a clip of what was said at
+  a meeting, name the 4:5 render from `bayou:meeting-clips` and upload it natively, not as a
+  YouTube link, with the same ask as its end card).
 - A CTA block — every post must end with a concrete call to action, never a vague
   "get involved." Decide which kind per the logic below.
 

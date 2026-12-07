@@ -5,7 +5,7 @@ argument-hint: <findings-or-memo-path> [more paths...] [--posture <permit|rulema
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, AskUserQuestion, Skill, WebSearch, WebFetch
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "posture files: federal and Louisiana legal hooks, ECA and NCP procedures, federal rollbacks and litigation status"
+  freshness-watch: "posture files: federal and Louisiana legal hooks, ECA and NCP procedures, federal rollbacks and litigation status; NOAA 91 FR 77445 (15 CFR 930.32, docket NOAA-NOS-2026-1718, comments close 2026-12-31); Commonwealth LNG CUP (38th JDC C-1021127 and C-1021318, any Third Circuit ruling); La. EO JML 26-078; suits over the ESA harm rescission (91 FR 43300) and a final 50 CFR Part 402 rule; 50 CFR Part 22 eagle permits (last amended 2024-12-31) and 17.71 threatened-plant cutoff"
   freshness-sources: "La. R.S. (acts of each regular session) | session | 2026 RS | 2027-08-01"
 ---
 
@@ -51,7 +51,8 @@ Bundled in this skill's directory:
 - `references/louisiana-hooks.md` — Louisiana authorities with current status and the trap
   attached to each. Contains at least one case that reads as helpful and is not.
 - `references/federal-hooks.md` — federal authorities outside a state permit (APA, enabling
-  statutes with conditions, tax-exempt bond law), same format.
+  statutes with conditions, tax-exempt bond law, Title V petitions, Section 106, Corps hearings, coastal
+  consistency, essential fish habitat, endangered species and migratory birds, citizen suits, export credit), same format.
 - `references/agencies.md` — per-agency submission mechanics, deadlines, what the agency
   produces in response.
 - `templates/comment.md` — the letter skeleton.

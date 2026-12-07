@@ -46,7 +46,8 @@ TIGER_COUNTY = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/St
 # Layers that hold Louisiana tribal areas; the other AIANNH layers (Alaska, Hawaii,
 # Oklahoma, state reservations, TDSAs) have no Louisiana features (checked 2026-11-19).
 AREA_LAYERS = {36: "reservation", 38: "off-reservation trust land", 48: "SDTSA"}
-FCC = "https://geo.fcc.gov/api/census/area"
+# geo.fcc.gov/api/census/area refused scripted requests with 403 (checked 2026-12-06).
+GEOCODER = "https://geocoding.geo.census.gov/geocoder/geographies/coordinates"
 DATA_CENSUS = "https://data.census.gov/api/access/data/table"
 CENSUS_API = "https://api.census.gov/data"
 ACS_YEAR = 2024
@@ -169,13 +170,19 @@ def registry_in_parish(reg, parish_name):
 # --- checks ---
 
 def parish_lookup(lat, lon):
-    body = http_json(FCC, {"lat": lat, "lon": lon, "censusYear": 2020, "format": "json"}, timeout=30)
-    res = body.get("results") or []
-    if not res:
-        raise SourceError(f"{FCC}: no county for {lat},{lon}")
-    r = res[0]
-    return {"fips": r["county_fips"], "name": r["county_name"], "state": r.get("state_code"),
-            "tract": (r.get("block_fips") or "")[:11] or None}
+    # Census2020 vintage: the ACS 5-year tables are tabulated on 2020 tracts.
+    body = http_json(GEOCODER, {"x": lon, "y": lat, "benchmark": "Public_AR_Current",
+                                "vintage": "Census2020_Current", "layers": "Counties,Census Tracts",
+                                "format": "json"}, timeout=30)
+    geo = (body.get("result") or {}).get("geographies") or {}
+    counties = geo.get("Counties") or []
+    if not counties:
+        raise SourceError(f"{GEOCODER}: no county for {lat},{lon}")
+    c = counties[0]
+    tracts = geo.get("Census Tracts") or []
+    st = c.get("STATE")
+    return {"fips": c["GEOID"], "name": c["NAME"], "state": "LA" if st == "22" else f"state FIPS {st}",
+            "tract": tracts[0].get("GEOID") if tracts else None}
 
 
 def merge_areas(lat, lon, feats, by_code):
@@ -581,7 +588,7 @@ def main():
     s.add_argument("--lat", type=float, required=True)
     s.add_argument("--lon", type=float, required=True)
     s.add_argument("--radius-mi", type=float, default=10.0, help="radius for Census tribal areas (default 10)")
-    s.add_argument("--parish-fips", help="5-digit parish FIPS; skips the FCC lookup (pass --parish-name too)")
+    s.add_argument("--parish-fips", help="5-digit parish FIPS; skips the Census geocoder lookup (pass --parish-name too)")
     s.add_argument("--parish-name", help="parish name for the GOIA match when --parish-fips is given")
     s.add_argument("--no-acs", action="store_true")
     s.add_argument("--no-tdat", action="store_true")

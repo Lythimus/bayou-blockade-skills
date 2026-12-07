@@ -1,0 +1,34 @@
+{
+ "s2": {
+  "id": "S2C_MSIL2A_20261110T164521_R126_T15RYP_20261110T201311",
+  "properties": {
+   "datetime": "2026-11-10T16:45:21.025000Z",
+   "platform": "Sentinel-2C",
+   "eo:cloud_cover": 0.973057,
+   "s2:processing_baseline": "05.13",
+   "s2:nodata_pixel_percentage": 0.696066
+  },
+  "assets": {}
+ },
+ "landsat": {
+  "id": "LT05_L2SP_022039_20050619_02_T1",
+  "properties": {
+   "datetime": "2005-06-19T16:19:40.464088Z",
+   "platform": "landsat-5",
+   "eo:cloud_cover": 5.0
+  },
+  "assets": {
+   "red": {
+    "raster:bands": [
+     {
+      "scale": 2.75e-05,
+      "nodata": 0,
+      "offset": -0.2,
+      "data_type": "uint16",
+      "spatial_resolution": 30
+     }
+    ]
+   }
+  }
+ }
+}

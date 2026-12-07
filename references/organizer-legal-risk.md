@@ -1,7 +1,7 @@
 ---
 metadata:
   freshness-cadence: "annual"
-  freshness-watch: "R.S. 14:61, 14:337, C.C.P. art. 971 and the other statutes quoted, read on the dates shown"
+  freshness-watch: "R.S. 14:61, 14:337, C.C.P. art. 971 and the other statutes quoted, read on the dates shown; Meta SIEP authorization and Ad Library disclaimer rules (rule 9)"
   freshness-sources: "La. R.S. (acts of each regular session) | session | 2026 RS | 2027-08-01"
 ---
 
@@ -14,7 +14,8 @@ construction sites, as read on the dates shown. It is reference text, not legal 
 say what a prosecutor or court will do in a given case. For that, use `references/legal-help.md`.
 
 Skills that link here: `commitment-map`, `hearing-turnout`, `press-kit`, `nextdoor-campaign`, `ej-meme`,
-`satellite-imagery`, `incident-log`, `campaign-site`.
+`satellite-imagery`, `incident-log`, `campaign-site`, `canvass-lists`. Channel choice and platform
+ad rules are in `references/outreach-channels.md`.
 
 ## The rules the plugin follows
 
@@ -23,7 +24,8 @@ test a statute.
 
 1. **Never direct anyone onto private property, a right-of-way, a levee, a plant or a construction
    site.** Observation, photos and counts happen from a public road, a public sidewalk or the
-   observer's own property. If told to leave, leave. Draft copy says "from the public road".
+   observer's own property. If told to leave, leave. Draft copy says "from the public road". The one
+   exception is a door-to-door canvass, under rule 8.
 2. **No drones at or over plants, pipelines, terminals or construction sites.** Use
    `bayou:satellite-imagery` for aerial views. A drafted post or flyer never invites drone footage.
 3. **Door hangers go on doors, never in or on mailboxes.**
@@ -34,6 +36,22 @@ test a statute.
 6. **Record public meetings openly.** Phone calls are recorded only by a participant.
 7. **When a draft would need any of the above to work, stop and say so** instead of softening the
    wording.
+8. **A canvass uses the front path and the door, nothing more.** Knock, wait briefly, and leave if
+   no one answers or when asked. Skip any home with a "no soliciting" or "no trespassing" sign,
+   purple paint (R.S. 14:63(J)), or a closed or locked gate, and record it so no one returns. Never go
+   around the side of a house, into a back yard or onto a plant, levee or construction site. R.S.
+   14:63 makes entry "without express, legal, or implied authorization" a trespass. The implied
+   license to approach a front door is the one the U.S. Supreme Court described in *Florida v.
+   Jardines*, 569 U.S. 1 (2013), a Fourth Amendment case: a visitor may "approach the home by the
+   front path, knock promptly, wait briefly to be received, and then (absent invitation to linger
+   longer) leave". The quotation was checked against secondary sources and court filings on
+   2026-12-06, not against the U.S. Reports page. No Louisiana case applying 14:63 to canvassers was
+   read.
+9. **A paid issue ad puts a name in a public archive.** Meta requires identity authorization and a
+   verified "Paid for by" disclaimer on ads about social issues, and lists the ads in its public Ad
+   Library. Choose deliberately which person and which organization are authorized before the first
+   ad, with the same care as a byline on a post naming a company. See
+   `references/outreach-channels.md`.
 
 ## Statutes
 

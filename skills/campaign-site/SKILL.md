@@ -1,6 +1,6 @@
 ---
 name: campaign-site
-description: Build and maintain a small static campaign website (raw HTML plus a stdlib Python build, deployed by rsync to shared hosting) whose job is to get residents to act on a permit, rezoning or financing fight — file a comment, speak at a hearing, email a decision-maker. Features one active campaign on the homepage with a notice-style hero and an action panel (calendar file, directions, editable sample comment with mailto and copy), keeps a docket of every other campaign and its status, and has an About page. Pages are layered: one spine and a few reasons visible, the technical evidence in closed expandable blocks. Use to start a site, add or feature a campaign, update campaign statuses, port an old hand-written campaign page into the template, or build, preview and deploy. Deploy is dry-run by default and always needs the user's confirmation.
+description: "Build and maintain a small static campaign website (raw HTML plus a stdlib Python build, deployed by rsync to shared hosting) whose job is to get residents to act on a permit, rezoning or financing fight — file a comment, speak at a hearing, email a decision-maker. Features one active campaign on the homepage with a notice-style hero and an action panel (calendar file, directions, editable sample comment with mailto and copy), keeps a docket of every other campaign and its status, and has an About page. Pages are layered: one spine and a few reasons visible, the technical evidence in closed expandable blocks. Use to start a site, add or feature a campaign, update campaign statuses, port an old hand-written campaign page into the template, or build, preview and deploy. Deploy is dry-run by default and always needs the user's confirmation."
 argument-hint: <new-campaign|tighten|feature|update-status|port|build|deploy> [slug] [--project <path>]
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion, Skill
 metadata:
@@ -132,8 +132,30 @@ First deploy to a host: run `./deploy.sh --backup` before anything else.
 Copy `templates/` to the site folder, rename `site.example.json` to `site.json` and
 `gitignore.example` to `.gitignore`, write a `CLAUDE.md` from `CLAUDE.md.example`,
 `git init`, run `fetch_fonts.sh`, and add the three `CAMPAIGN_SITE_*` lines to the
-credentials file. Keep the site folder separate from research folders: deploy uploads
+credentials file. Then apply the brand:
+
+1. Read `~/.claude/bayou-brand.md` with `Read`. If it doesn't exist, offer to copy
+   `${CLAUDE_PLUGIN_ROOT}/bayou-brand.example.md` there with the user's group name and domain;
+   its values are this template's, so nothing changes until they edit it.
+2. Write each `palette` entry into the `:root` block of `src/assets/site.css` as `--<name>`.
+   Keep each token's meaning from [references/design.md](references/design.md) when the hex
+   changes, and check AA contrast for any colour used as text.
+3. If `fonts` names other families than `overpass` and `source-serif-4`, change the slugs in
+   `fetch_fonts.sh` and the `@font-face` rules and `--sans`/`--serif` in `site.css` to match.
+
+The brand file is shared with `meeting-clips` (clip colours and fonts), so a colour or font
+changes there first, then in `site.css`. `build.py` warns when a `site.css` token and the
+brand palette disagree. Keep the site folder separate from research folders: deploy uploads
 only `dist/`, but a clean repo keeps petition lists and records out of history too.
+
+## No tracking
+The site loads no third-party code: fonts are self-hosted, and there are no analytics, ad pixels
+(Meta, Nextdoor, Google) or embedded trackers. A meeting clip uses the click-to-load facade in
+[components.md](references/components.md): until the reader clicks, the page requests nothing from YouTube. A pixel would tell an ad platform which residents read
+the health and exposure pages, and some readers work at the plant. Don't add one when asked to "grow
+the list" or "build an audience". Count each channel's results with a distinct URL path or QR target
+instead, and build ad audiences from consented sign-ups
+(`${CLAUDE_PLUGIN_ROOT}/references/outreach-channels.md`).
 
 ## Related skills
 - `bayou:nextdoor-campaign`, `bayou:kit-dissemination`: posts and emails should link

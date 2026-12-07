@@ -79,10 +79,10 @@ RULES = {
     "conservation-order": dict(
         days=60, count="la-d1", baton_rouge=True,
         what="Suit over an Office of Conservation order, rule or regulation",
-        trigger="mailing of notice of the final decision (adjudication), or the decision on a timely rehearing request",
-        authority="R.S. 30:12 (as amended by Acts 2025, No. 458)",
+        trigger="posting of the final decision on DCE's website (adjudication), or posting of the decision on a requested rehearing; otherwise the administrative action",
+        authority="R.S. 30:12(A)(2) (as amended by Acts 2026, No. 762)",
         venue="district court of the parish of the secretary's principal office",
-        status="text read 2026-11-17; whether Class VI decisions use this section is open (V32)",
+        status="text read 2026-12-02; whether Class VI decisions use this section is open (V32)",
         note="Administrative remedies must be exhausted first. Review is confined to the record."),
     "open-meetings": dict(
         days=60, count="la",

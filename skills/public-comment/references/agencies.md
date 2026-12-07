@@ -110,6 +110,17 @@ notice, copied to the SHPO (`section106@crt.la.gov`). Argue it under `postures/s
 as its own letter or its own headed section; `la-species-cultural-review` Step 5 drafts the
 request.
 
+**Species and fish habitat** (`federal-hooks.md`, "Endangered species and migratory birds" and
+"Essential fish habitat"). The Corps permit is the federal action that brings in ESA Section 7 and
+EFH consultation; a parish or state-only decision carries neither. Ask for the species list, the
+biological assessment, and the Service's concurrence letter or biological opinion with its
+incidental take statement; and for the EFH Assessment, NMFS's conservation recommendations and the
+Corps' written answer. Compare their dates with the decision. Section 7 has no public comment step
+of its own, so make these points in the comment on the Corps notice, and send the fish-habitat
+points to NMFS's Habitat Conservation Division during the comment period. Find the species and
+habitat with `la-species-cultural-review` Steps 2b–2d and the fishery with `bayou:la-fisheries`.
+Eagles have their own statute and permit program (`federal-hooks.md`, BGEPA entry).
+
 ---
 
 ## LADENR / Office of Coastal Management (LADENR-OCM)
@@ -118,6 +129,17 @@ Coastal Use Permits. The notice states the CUP number and deadline. Consistency 
 Louisiana Coastal Resources Program is the operative standard, and the coastal-use guidelines
 are the hook. Cross-reference CPRA Coastal Master Plan projects where a proposed activity
 conflicts with planned restoration or risk-reduction work.
+
+**Federal consistency** (`federal-hooks.md`, "Coastal Zone Management Act"). When the project also needs a
+Corps, FERC or other federal authorization, Louisiana's program treats the CUP as its consistency answer, so
+put the consistency grounds in the CUP comment, ask the state to say so in the decision, and copy the federal
+agency. A project exempt from a CUP needs a separate determination. Objections must cite specific guidelines
+(LAC 43:I.701–719). **Fishing** points use 701.F.17, 701.G and 707.E with numbers from `bayou:la-fisheries`;
+essential-fish-habitat duties bind federal agencies only.
+
+**Cumulative, climate and environmental-justice points on a CUP:** read the Commonwealth LNG, CP2 and
+Evangeline Pass entries in `louisiana-hooks.md` first. The 2025 ruling that vacated an LNG permit is a
+district court's, the permit was reissued, and both appellate decisions favored the agency.
 
 **After the decision** (R.S. 49:214.35, amended 2026): a written request for reconsideration to the
 secretary within **10 days** of the final permit's **posting on DCE's website**, and judicial review
@@ -132,7 +154,7 @@ commenter.
 
 Suits over a Conservation order, rule or regulation go to the district court of the parish of the
 secretary's principal office, within **60 days** of the action, or for an adjudication within 60
-days after mailing of notice of the final decision (R.S. 30:12, amended 2025), after exhausting
+days after the final decision is posted on the department's website (R.S. 30:12(A)(2), amended 2026), after exhausting
 administrative remedies; review is on the record. Whether Class VI permit decisions are reviewed
 under this section is not established (`louisiana-hooks.md`).
 
@@ -155,7 +177,9 @@ FAA acts in two postures, and each takes a different route.
 14 C.F.R. Parts 420/433/450. Public participation mostly runs through the NEPA document for the
 license (an EA or EIS comment period), not the license itself. The notice states the address.
 Airspace and obstruction matters (Form 7460-1, Notice of Proposed Construction) run through a
-separate aeronautical study process.
+separate aeronautical study process. A license is a federal action, so ESA Section 7 and EFH
+consultation attach to it; look for the biological assessment or opinion and the EFH Assessment in
+or beside the EA or EIS (`federal-hooks.md`).
 
 ---
 
@@ -182,6 +206,10 @@ not urged in the rehearing request, absent reasonable ground (717r(b)). If FERC 
 A petition for review is due within **60 days** of the order on rehearing, in the D.C. Circuit or
 the circuit where the natural-gas company is located or has its principal place of business
 (717r(b)).
+
+**Species and fish habitat.** A certificate is a federal action, so ESA Section 7 and EFH
+consultation attach to it (`federal-hooks.md`). NMFS's recommendations and FERC's answer are filed in
+the docket; the *Commonwealth LNG* entry there shows the four dates to line up.
 
 **CEII.** Alignment sheets and detailed design are often CEII. An intervenor can get them from the
 filer under a protective agreement (388.113(g)(4)); `bayou:ferc-elibrary get` lists the route.

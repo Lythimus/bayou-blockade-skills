@@ -128,6 +128,10 @@ Rules:
   violations page for the rest (V43).
 - **Record later.** No public enforcement index was found. A FOIA request to the district, or
   ORM-Public for any after-the-fact permit (`bayou:usace-408-permits`).
+- **The map it asks for.** For clearing seen from orbit, `bayou:premature-construction` gives dated
+  before/after crops with the area outlined and the window in which the change began. A change in
+  canopy is not proof of fill: 33 CFR 323.2(d)(2)(ii) excludes cutting above ground that does not
+  disturb roots or redeposit soil, so report it as possible unauthorized activity.
 
 ### Office of Coastal Management (OCM), Department of Conservation and Energy
 
@@ -142,8 +146,9 @@ Rules:
   and directions.
 - **Field enforcement.** DCE's Office of Enforcement now includes "coastal field services", phone
   225-342-5540 (<https://www.dce.louisiana.gov/page/OENF>, read 2026-11-19).
-- **Record later.** `bayou:la-coastal-use-permits` (status reports list after-the-fact permits) and a
-  public-records request to DCE.
+- **Record later.** `bayou:la-coastal-use-permits` (an after-the-fact CUP appears in the status
+  reports once issued, not marked as after-the-fact; enforcement cases never appear) and a public-records
+  request to DCE.
 
 ### DCE, oil and gas, pipelines, injection wells
 
@@ -179,7 +184,7 @@ Rules:
 | LDEQ | Online form: an `OC####` confirmation, not the T-number (V41); ask for the T-number by phone or reply | EDMS, under the incident's T-number, once the report is final | `incident-log followup --incident T-NNNNNN`; `ldeq-edms-search` |
 | NRC | Report number on the call | Yearly FOIA workbook | `csb-nrc-hazmat nrc`, `nrc-report` |
 | Corps MVN | RRS confirmation | FOIA; ORM-Public if an after-the-fact permit follows | `usace-408-permits` |
-| OCM | Follow-up if requested on the form | Status reports (after-the-fact CUPs); records request | `la-coastal-use-permits` |
+| OCM | Follow-up if requested on the form | Status reports (after-the-fact CUPs once issued); records request | `la-coastal-use-permits` |
 | EPA | Submission confirmation | None public; FOIA | — |
 | Parish | Varies | Records request | `la-public-records-request` |
 

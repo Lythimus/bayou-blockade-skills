@@ -44,7 +44,7 @@ python3 $CLOCK titlev --upcoming                       # every Louisiana Title V
 | `titlev-order-review` | 60 | **Federal Register notice** of EPA's order | 42 U.S.C. 7607(b)(1) |
 | `cup-reconsider` | 10 | final CUP **posted** on DCE's website | R.S. 49:214.35(B) |
 | `cup-review` | 30 | decision (or reconsideration) posted | R.S. 49:214.35(D)–(E); who may appeal, 214.30(D) |
-| `conservation-order` | 60 | mailing of notice of the final decision | R.S. 30:12 |
+| `conservation-order` | 60 | posting of the final decision on DCE's website | R.S. 30:12(A)(2) |
 | `open-meetings` | 60 | the action | R.S. 42:24 |
 | `boa-appeal` | 30 | decision filed in the board's office | R.S. 33:4780.47(A) |
 | `zoning-officer-appeal` | 30 | officer's decision, per board rules | R.S. 33:4780.46(B)(2) |

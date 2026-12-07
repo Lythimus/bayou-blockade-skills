@@ -227,12 +227,14 @@ six weeks. **That reading has not been tested against case law** (Verify registe
 file by the plain calendar count; treat the longer count as counsel's fallback, not a plan.
 
 ### La. R.S. 30:12 — Office of Conservation orders: 60 days
-**Read at legis.la.gov (d=86931), 2026-11-17; amended Acts 2025, No. 458, eff. Oct. 1, 2025.** A
+**Re-read at legis.la.gov (d=86931), 2026-12-02; amended Acts 2025, No. 458, and Acts 2026, No. 762.** A
 person "aggrieved by ... a rule, regulation, or order made by the secretary hereunder ... and who has
-exhausted his administrative remedy" may sue in the district court of the parish of the
-secretary's principal office, "within sixty days of the administrative action". For adjudications,
-the 60 days run "after mailing of notice of the final decision or order, or if a rehearing is
-requested within sixty days after the decision thereon." Review is confined to the record.
+exhausted his administrative remedy" may sue in the district court of the parish of the secretary's
+principal office, "within sixty days of the administrative action". For adjudications, the 60 days run
+after the final decision, or the decision on a requested rehearing, "is posted on the official website for
+the department" ((A)(2)(a)–(b)); before Act 762 the trigger was mailing. Review is "confined to the
+record" ((B)(4)). Act 762 also gives applicants, permittees and parties a right to intervene ((A)(3)), and
+enacted the same right in LDEQ appeals under R.S. 30:2050.21 (R.S. 30:2050.22(C)).
 **Open:** whether Class VI (carbon storage) permit decisions are reviewed under this section or
 under the carbon-storage statute (R.S. 30:1101 et seq.) hasn't been checked.
 
@@ -257,6 +259,147 @@ person, or any other person adversely affected by a coastal use permit decision 
 coastal use permit decision in accordance with R.S. 49:214.35." That is the "person authorized by
 this Subpart" in § 214.35(D). A commenter should state how the permitted use adversely affects
 them, in the comment, as in an LDEQ permit comment.
+
+**Also changed by Acts 2026, No. 762 (SB 379; enrolled act p. 22 read as a page image, 2026-12-02).** It strikes
+"Trial de novo shall be held upon request of any party" from what is now (G). Review under R.S. 49:978.1 is
+"confined to the record" (978.1(F)), and more evidence comes in only by leave, if material and with "good
+reasons for failure to present it" to the agency (978.1(E)). **Put the evidence in OPC's file before the
+decision.** New (F) lets applicants, permittees and parties to the proceeding intervene, with "prospective
+and retroactive application". Older petitions count from "mailing of notice" and cite trial de novo; don't
+copy either. The act's résumé digest says June 6, 2026, not June 2. Extracted text of an enrolled bill
+drops the strikethrough, so look at the page before reading an act as keeping a sentence.
+
+### R.S. 49:978.1(H) — courts may not defer to an agency's reading of the law
+**Read at legis.la.gov (d=1148681), 2026-12-02; history cites Acts 2025, No. 139, eff. June 8, 2025, and
+Acts 2026, No. 762, eff. June 2, 2026.** "In interpreting a state statute or rule, a court,
+administrative judge, or hearing officer ... shall not defer to the agency's interpretation of the
+statute or rule" and "shall interpret the meaning ... de novo." The Third Circuit applied it to a
+coastal use permit and called it a retroactive "procedural clarification" (*Healthy Gulf* (CP2), slip
+op. 4–5, below).
+
+**Use:** where the dispute is what a guideline **means** (is a pipeline "industrial", do 701.F and 701.G reach local climate effects), say the agency's reading gets no
+deference and argue the text.
+
+**The trap:** facts, weighing and the decision to issue still get arbitrary-and-capricious or
+preponderance review (978.1(G), re-read 2026-12-02). CP2 stated the no-deference rule and the permit was still affirmed. Frame a point
+as interpretation only if it is one.
+
+### *Sierra Club v. La. Dep't of Energy & Natural Resources* (Commonwealth LNG), No. 10-21127 (38th JDC, Cameron Parish, Oct. 10, 2025) — ⚠️ **READ THIS BEFORE CITING**
+**Status: district court, not precedent. Reasons for Judgment read in full, 2026-12-02 (Climate Policy
+Radar copy; clerk's stamp reads C-1021127; the Climate Litigation Database prints 10-21077, which is
+CP2's pipeline case, 1021077). The signed judgment was not seen.** Judge Penelope Q. Richard **vacated** Coastal Use Permit **P20190900** and **remanded** to OCM.
+Petitioners: Sierra Club, Louisiana Bucket Brigade, Turtle Island Restoration Network. 2026 press
+names Caturus as the developer; search both names.
+
+**The permit came back. Don't write that the project has no coastal use permit.**
+- **Nov. 18, 2025:** the agency issued a Revised Basis of Decision and "reissued" P20190900 (petition
+  below, ¶¶ 11, 16).
+- **Dec. 18, 2025:** the same petitioners sued again, *Sierra Club v. La. Dep't of Conservation &
+  Energy*, No. C-1021318 (38th JDC): no public notice or comment on the reissue, the vacated permit
+  can't be "reissued", and the revision adopts FERC's analysis. **No ruling found as of 2026-12-02**
+  (searched twice that day; the 38th JDC docket was not checked).
+- The Attorney General said the state would appeal the October ruling. **No appeal, writ or appellate
+  decision on it was found** (web search and `la-court-opinions`, which has no Third Circuit index).
+  Check the Third Circuit and the 38th JDC clerk before citing.
+- Construction has gone ahead: groundbreaking in May 2026 (The Center Square, in the American Press,
+  2026-07-08).
+
+**What it holds (Reasons at 4–6, 8–9).** The failures were "violations of the coastal use guidelines and
+of the public trust duties" under R.S. 49:978.1(G)(1):
+1. **Cumulative and secondary impacts.** Guidelines 701.F and 701.G and R.S. 49:214.27 required
+   considering "the totality of this project's secondary and cumulative impacts, including the potential
+   impacts on storm severity or sea level rise in the coastal zone together with two (2) other LNG
+   facilities". The issue was framed as **local**: how the facility "will exacerbate local impacts
+   within the Coastal Zone", not global climate change.
+2. **Environmental justice.** Pointing to LDEQ "does not alleviate OCM's duty". The impacts listed are
+   coastal: marsh loss and storm surge, people forced to move, other facilities in the area,
+   recreational and subsistence fishing, water quality. FERC's EIS had flagged them, so OCM had to weigh
+   them "in light of the IT factors".
+
+**What it rejected (at 7):** the Guideline 719.K safety-plan claim. Relying on PHMSA, Coast Guard and
+FERC safety rules was adequate.
+
+**How to use it:**
+- As a **model for the comment**, not as authority: ask for a finding on local storm severity, sea level
+  rise and marsh loss **together with each named nearby facility**, and on who fishes there. The agency
+  can't later say no one asked.
+- Quote the agency's own disclaimer. The ruling turned on a Basis of Decision that said it was "without
+  authority" and that LDEQ handles environmental justice. Look for the same sentence in the file.
+- On a remand or reissue, ask for notice, comment and a hearing (LAC 43:I.723.C.6), and file inside 30
+  days of the website posting.
+- If cited at all, give the whole history in the same sentence: vacated Oct. 10, 2025; reissued Nov. 18,
+  2025; reissue challenged Dec. 18, 2025; then the two appellate decisions below.
+
+**The trap:** this is the only ruling of its kind found, and the appellate decisions point the other
+way. The Third Circuit, which hears Cameron Parish appeals, affirmed the neighboring CP2 permits five
+months later and said the constitutional duty adds nothing to the guidelines. It did not address climate change or
+environmental justice as issues, and did not mention this ruling.
+
+### *Healthy Gulf v. Secretary, La. Dep't of Natural Resources* (CP2), 25-551 c/w 25-552 (La. App. 3 Cir. 3/4/26) — ⚠️ **adverse; Third Circuit**
+**Status: opinion read in full, 2026-12-02 (National Sea Grant Law Center copy). Date from
+CourtListener. Reporter cite 431 So.3d 388 unconfirmed: CourtListener assigns it to two cases. Leagle's
+listing shows rehearing denied May 6, 2026, not seen directly. No Supreme Court writ action found (web search,
+2026-12-02; clerk not checked). Press only (American Press, 2026-06-30): FISH and Sierra Club filed on June 26,
+2026, in the 38th JDC against the coastal use permit for the 44-mile Marais Pipeline that would feed CP2; petition not
+seen.** Affirms the CP2
+terminal and pipeline permits.
+- **Alternatives (slip op. 11–13):** a site mostly outside the coastal zone doesn't force denial. All
+  three alternatives hit more wetlands; costs are weighed against economic benefits.
+- **Fishing (14–16):** 701.G covers only "significant" impacts, avoided only to the maximum extent
+  practicable, and 724's mitigation duty is about "coastal resources ecological value", which "is
+  different from an adverse economic effect". FERC's "moderate, but not significant" finding carried it.
+- **FERC's EIS:** OCM could rely on it, and a compressor station analyzed there counted as considered
+  (8–11).
+- **Public trust (16–17):** the CP2 argument was "duplicative"; the guidelines aren't "any less
+  stringent or demanding" than art. IX, § 1.
+- **R.S. 49:214.27** "does not include any guidelines" (5). Cite 701.F, 701.G and 701.H, not 214.27(C)
+  alone.
+- **Interpretation (4–5):** no deference (978.1(H), above), overruling the deference passage in the
+  Fourth Circuit case below.
+
+**Use:** plead each impact as a **significant** one under a lettered 701.G item, with numbers, and a
+named feasible alternative (701.H). For fishing, put landings, seasons and displaced trips in the record
+before the decision. Then make the art. IX point **through** 701: if the guidelines are as demanding as
+the Constitution, the *Save Ourselves* findings are owed under them.
+
+**The trap:** an argument that OCM only relied on FERC loses without specifics. Show what the EIS left out for the
+coastal zone.
+
+### *Healthy Gulf v. Secretary, La. Dep't of Natural Resources* (Evangeline Pass), 2024-0286 (La. App. 4 Cir. 12/23/24) — ⚠️ **adverse; climate**
+**Status: climate pages read, 2026-12-02 (`la4th.org/opinion/2024/4932666.pdf`); reporter cite 407 So.3d
+705 as the CP2 opinion and the Commonwealth ruling give it. Writ history not checked.** Affirms a
+pipeline CUP: "there is no legal authority requiring the LDENR to consider global impacts on overall
+climate change when issuing a CUP" (slip op. 19). It noted the agency's own line that cumulative and
+secondary impacts "are limited to the localized effects in coastal Louisiana", and that a mitigation
+plan accounted for land loss (19–20).
+
+**How to use it:** disclose it in any climate paragraph and stay on its near side: **localized** coastal
+effects, which the agency conceded are in scope. Two grounds to distinguish: its result was "predicated
+on [the agency's] understanding and interpretation of its own rules" (20), a deference that 978.1(H) now
+bars; and it involved a pipeline, where the Commonwealth ruling (at 6) had three LNG plants within a few
+miles.
+
+### Executive Order JML 26-078 (Aug. 12, 2026), "Expedited Environmental Permitting Consistent with Federal and State Law"
+**Status: read in full at gov.louisiana.gov, 2026-12-02; effective until amended or rescinded. Check for
+a successor.** It covers LDEQ, Conservation and Energy and every executive permitting agency.
+- **§ 3:** no covered agency shall "impose or increase State review" to replace federal review lost to
+  *Sackett* or *Seven County*.
+- **§ 4:** no requirements "exceeding the minimum requirements of Louisiana law". § 2(3) defines those
+  to **include** the Constitution, the Environmental Quality Act, the coastal act and agency rules.
+- **§ 7:** where federal review applies, agencies give certifications "or other information" in "the
+  most timely manner feasible" and may "not request any extension of an existing regulatory timeline
+  without prior approval from the Governor".
+- **§ 10:** nothing relieves an agency of art. IX, § 1 or lets it "forgo any review or analysis
+  independently required by Louisiana law".
+
+**Use:** ground each request in a state statute, rule or art. IX, § 1, and cite §§ 2(3) and 10 when an
+agency says the order forbids it. An LDEQ or Conservation record-request under the 90-day report (§ 11,
+due about Nov. 10, 2026) shows which requirements each agency called excess
+(`la-public-records-request`).
+
+**The trap:** don't call it a repeal of *Save Ourselves* review. And don't ask for more time under a
+federal consistency or 401 clock without noting that § 7 sends the request to the Governor; a fuller
+first submission is the better ask.
 
 ### LAC 43:I.723.D.5 and E.1 — coastal use permit extensions and general permits
 **Read at Cornell LII (La-Admin-Code-tit-43-SS-I-723), 2026-11-17; history note ends LR 40:2595 (Dec. 2014).**
@@ -308,10 +451,19 @@ them, in the comment, as in an LDEQ permit comment.
   - F: restoration of temporary-use areas;
   - I: barrier islands, cheniers and natural ridges;
   - N: contaminant-free fill.
-- OPC's Basic Findings checklist (P20260831, 11/18/2026) prints the same guidelines as D, E, H and M. An applicant who cites the code's letters is right.
+- OPC's Basic Findings checklist (seen on a 2026 coastal use permit file) prints the same guidelines as D, E, H and M. An applicant who cites the code's letters is right.
 - Sections 701 and 705 match OPC's checklist numbering, so cite them by number (e.g. 705.J, inland movement of storm-generated surges).
 
 **The trap:** don't call an applicant's 711 citation wrong because it differs from OPC's checklist. Cite the subject, quote the wording, and use the code letter.
+
+### 15 CFR 930 Subpart D — OPC's CZMA consistency review of a Corps permit
+**Read at eCFR (api.ecfr.gov, version current as of 2026-12-01), 2026-12-05.** OPC reviews the Corps §404/§10 permit for consistency with the Louisiana Coastal Resources Program in parallel with the coastal use permit, and it writes to the Corps under this subpart.
+- 930.60(a): the six-month review "begins on the date the State agency receives the consistency certification ... and all the necessary data and information required by § 930.58(a)." (a)(2): if data are missing, the state must notify the applicant and the Corps within 30 days that the period "will commence on the date of receipt of the missing necessary data", unless it waives that. (a)(3): when the data arrive, the state must say so and give the date review commenced.
+- 930.61(b)(1): the public notice must "Specify that the proposed activity is subject to review for consistency under the policies of the management program". 930.61(c): web notice "shall not be the sole source"; the state may rely on the federal agency's notice if it meets (a) and (b).
+- 930.62(a): concurrence is "conclusively presumed" if the state has not responded within six months of commencement. 930.62(b): a status notice is due at three months if there is no decision.
+- 930.63(c): an objection may rest on the applicant's failure, after a written request, to supply information. It must describe the information and why it is needed. 930.63(e): every objection must tell the applicant it may, within 30 days, ask the Secretary of Commerce to override, which requires a finding that the activity is consistent with the CZMA's objectives or "necessary in the interest of national security". 930.64: after an objection, the Corps "shall not issue" the permit except under subpart H.
+
+**The trap:** OPC's "Letter of Inconsistency" for lack of information can read as an objection but lack the 930.63(e) statement, and can cite a "review commencement date" it never gives (P20260831, 11/23/2026). Don't call it an objection, and don't compute a six-month date from it. Ask OPC for the commencement date and whether the letter is a 930.60(a)(2) notice or a 930.63(c) objection. The answer decides whether presumed concurrence is possible. For a defense or space applicant, the national-security override is a real risk: raise it in candor, not as fact.
 
 ### La. R.S. 30:209(4)(e) — state CO2 storage agreements need a parish hearing
 **Verified against primary text at `legis.la.gov` (2026-10-17).** The State Mineral and Energy

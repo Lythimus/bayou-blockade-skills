@@ -113,6 +113,26 @@ details". `.claim` sidenotes work inside it.
 
 **Quote** — `<blockquote>` with the source in a following `<p class="source">`.
 
+**Meeting clip** (from `meeting-clips`): one per page, near the reason it supports. The poster is
+a frame from the render saved under `img/` (never YouTube's own thumbnail, which would be a
+request to Google on page load). Without JavaScript the poster is a link to the Short; with it,
+a click swaps in the youtube-nocookie player. The caption names the body and date and links the
+official recording at the moment shown, and a closed evidence block lists every line in the clip
+with its timestamped official link (`make_clip.py describe` drafts them).
+```html
+<figure class="clip">
+  <a class="clip-facade" href="https://www.youtube.com/shorts/VIDEO_ID" data-youtube="VIDEO_ID">
+    <img src="img/clip-vote.jpg" alt="Commission vote, with the vote count on screen" width="1080" height="1920" loading="lazy">
+    <span class="clip-play">Play the clip (opens YouTube)</span>
+  </a>
+  <figcaption>Planning Commission, Dec. 3. <a href="OFFICIAL_URL?t=2485">Full recording at 41:25</a>.</figcaption>
+</figure>
+<details class="evidence">
+<summary>What was said in the clip, with links to the official recording</summary>
+<ul><li><a href="OFFICIAL_URL?t=2485">41:25</a> Commission chair: "…"</li></ul>
+</details>
+```
+
 **What to say** — for a comment or hearing action, two sections in SAFE order
 ([lay-comment](../../../references/lay-comment.md)):
 - `<h2>What to say</h2>`: "Pick one point" with a `<ul>` of three to five plain-language points; put the rest in a closed evidence block titled "More points to make". Each

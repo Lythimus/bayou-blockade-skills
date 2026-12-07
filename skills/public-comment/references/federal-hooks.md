@@ -1,7 +1,8 @@
 # Federal legal hooks: status and traps
 
 Federal authorities used outside a state permit: rulemaking procedure, enabling statutes that
-carry conditions, and the tax law behind conduit bonds. The same rules apply as in
+carry conditions, the tax law behind conduit bonds, and federal review that runs beside a state permit
+(Section 106, coastal consistency, essential fish habitat, endangered species and migratory birds). The same rules apply as in
 `louisiana-hooks.md`:
 - check every entry here before citing it;
 - **never characterize an authority from memory**;
@@ -466,6 +467,570 @@ the (i)–(iv) of (d)(2) itself.)
 limited-English residents, the controversy on similar proposals, a site visit) and asks for a
 specific date no more than 30 days past the original deadline. The request doesn't extend anything.
 File on the noticed date unless the district says otherwise in writing.
+
+---
+
+## Coastal Zone Management Act federal consistency (`postures/permit.md`, OCM and Corps comments)
+
+Read 2026-12-02: 16 U.S.C. 1456 (OLRC, current through Pub. L. 119-149) and 1465 (Cornell LII); 15
+C.F.R. Part 930 (eCFR, current to 2026-11-30; no amendment since the 2017 version); 33 C.F.R. 325.2 and
+330.4 (same date); R.S. 49:214.32 (legis.la.gov d=103638, last amended Acts 2006, No. 548); LAC 43:I.701
+(official July 2026 edition).
+
+A state decides consistency, and the public comments to the state. In Louisiana that is the Department
+of Conservation and Energy's Office of Permitting and Compliance, coastal management (formerly OCM).
+Nothing here gives a resident a vote or an appeal. The use is to give the state a reason to object, or
+to show the Corps or FERC that the state's answer isn't in yet.
+
+| Federal action | Subpart | State's clock | Silence means | If the state objects |
+|---|---|---|---|---|
+| Federal license or permit to a private applicant (Corps 404/10, FERC certificate, DOE gas export) | D | 6 months from a complete certification | Concurrence "conclusively presumed" | The agency "shall not issue" (930.64) unless the Secretary of Commerce overrides |
+| The federal agency's own activity (civil works, dredging, rulemaking, a general permit) | C | 60 days, one extension of up to 15 days on request | Concurrence may be presumed | The agency may still proceed if it finds full consistency is legally prohibited, or finds the action fully consistent (930.43(d)) |
+| Federal assistance (grants, loans, guarantees, insurance: 930.91) to a state or local government or special-purpose district, not to a private company (930.92) | F | The intergovernmental-review period | Right to object waived | No approval (930.97) unless overridden |
+
+### 16 U.S.C. 1456(c)(3)(A) and 15 C.F.R. 930.57–930.64: an applicant's certification
+**Status: live.** The applicant certifies that the activity "complies with the enforceable policies of
+the state's approved program". The federal permit can't be granted "until the state ... has concurred"
+or its silence makes concurrence "conclusively presumed". Each state "shall establish procedures for
+public notice in the case of all such certifications".
+- **The clock (930.60).** Six months start when the state has both the certification and the 930.58(a)
+  data. The state has 30 days to say something is missing. Finding the package complete "is not a
+  substantive review of the adequacy of the information", and a request for more than 930.58 requires
+  doesn't restart the clock. Only a written agreement with the applicant, with an end date, stays it.
+- **The package (930.58(a)).** The federal application; "a detailed description of the proposed
+  activity, its associated facilities, the coastal effects"; and "an evaluation that includes a set of
+  findings relating the coastal effects ... to the relevant enforceable policies".
+- **Objections (930.63).** On the merits, the state must describe how the activity is inconsistent "with
+  specific enforceable policies". Or it may object for insufficient information, but only after "a
+  written State agency request" the applicant failed to answer (930.63(c)).
+- **Conditions (930.4).** A concurrence with conditions becomes an objection if the applicant or the
+  agency won't adopt them.
+- **Notice (930.61).** Notice must give enough information to comment on, a source for more, and a
+  contact. Electronic notice such as a website "shall not be the sole source of a public notification".
+
+**Use:**
+1. Ask for the certification and the 930.58 evaluation. A one-line "complies with and will be conducted
+   in a manner consistent" with no findings is the gap.
+2. Name each missing 930.58(a) item. Inside the first 30 days, ask the state to give notice that the
+   package is incomplete, which holds the six months (930.60(a)(2)). At any time, ask it to make the
+   **written request** that a later insufficient-information objection depends on (930.63(c)).
+3. Tie every objection ground to a numbered guideline: LAC 43:I.701.F (factors), 701.G (the impacts to
+   avoid), 703–719, or a local program's policies.
+4. Ask for conditions by guideline number, so a refusal becomes an objection under 930.4(b).
+5. Tell the Corps or FERC, in its own docket, that no concurrence is in the record.
+
+**The trap:**
+- An objection not grounded in enforceable policies is subject to override on procedure alone
+  (930.129(b)). NEPA points, emissions and policy statements outside the approved program don't count by
+  themselves.
+- 1456(f) leaves Clean Water Act and Clean Air Act requirements as they are, and LAC 43:I.701.B deems
+  conformance with water and air law conformance with the program "except to the extent that these
+  guidelines would impose additional requirements". Argue wetlands, hydrology, sediment, storm risk,
+  cumulative impacts, fishing and cultural resources, or name the additional requirement.
+- LAC 43:I.701.H lets a use that fails a "maximum extent practicable" guideline pass after "systematic
+  consideration" if benefits "clearly outweigh" the impacts **and** there are "no feasible and practical
+  alternative locations, methods, and practices". Ask for both findings in writing.
+- No private right of action is claimed here; whether anyone but the applicant can sue over a
+  concurrence, and where, hasn't been researched. Where the CUP is the concurrence, the CUP appeal in
+  `louisiana-hooks.md` reaches the same decision. **[verify] before advising on a challenge.**
+
+### 15 C.F.R. 930.11(d), (g): associated facilities and cumulative effects
+**Status: live.** "Associated facilities" are those "designed, located, constructed, operated, adapted,
+or otherwise used, in full or in major part, to meet the needs of a federal action" and "without which
+the federal action, as proposed, could not be conducted". Coastal effects include indirect effects
+"later in time or farther removed in distance, but ... still reasonably foreseeable", and "the
+incremental impact of the federal action when added to other past, present, and reasonably foreseeable
+actions". Effects reach uses: fishing, recreation, "historic or cultural preservation", public access,
+hazards management.
+
+**Use:** this reaches further than the Corps' Section 106 "permit area" (Appendix C, above). A pipeline
+lateral, dock, access road or dredge disposal site that exists only for the terminal belongs in the
+certification. Ask which associated facilities it covers, by name.
+
+**The trap:** both halves of the associated-facilities definition must hold. A pipeline that also serves
+others, or a project that could be built without it, may not qualify.
+
+### What Louisiana reviews: the listed federal actions
+**Status: NOAA's posted Louisiana list (`coast.noaa.gov/data/czm/consistency/media/la.pdf`, file dated
+2011-11-17) and NOAA's state-list page, read 2026-12-02.** NOAA says lists carry the language it last
+approved and may be out of date; the state has the current one. Listed licenses include Corps Sections
+9, 10, 11, 14, 103 and 404; FERC Natural Gas Act 7(c) certificates for pipelines "and terminal
+facilities" and 7(b) abandonment; "authorizations for the import or export natural gas"; Coast Guard
+deepwater ports and bridges; NRC siting, construction and operation; FAA airport location or alteration;
+EPA Clean Air Act, 402/404 and RCRA permits.
+- **Unlisted license, or a listed one outside the coastal zone** (the posted list gives no geographic
+  location description): the state must claim review and ask NOAA **within 30 days of notice of the
+  application** or it waives (930.54(a)(1)). Notice can be constructive, through the Federal Register or
+  an EIS. Write the state in the first week.
+- **Federal grants:** the posted list names no assistance programs, so the state must claim review as
+  for an unlisted one (930.95(d), 930.98).
+- **Another state's project:** Louisiana isn't among the five states on NOAA's page of approved
+  interstate lists (New York, Connecticut, Pennsylvania, New Jersey, Delaware), and a state with no
+  approved list "may not exercise its right to review activities occurring in other States"
+  (930.154(e)). That covers a Texas project across Sabine Lake.
+
+**Use:** DOE export authorizations and FERC 7(c) terminal certificates are on the list, so an LNG docket
+is a place to ask for the certification and the state's answer (`bayou:ferc-elibrary`).
+
+**The trap:**
+- The list names EPA's air, water and waste permits, but a "federal license or permit" is one a
+  **federal agency** issues (930.51(a), 930.11(j)). An LDEQ air or LPDES permit, or a state Class VI
+  permit, isn't one on that text. The Corps permit for the same project is. Don't ask LDEQ for a
+  consistency certification.
+- The list names 7(c) terminals. FERC authorizes LNG terminals under NGA Section 3, which the list
+  doesn't name. In practice FERC required a Section 3 terminal to file, before construction, "a copy of the
+  determination of consistency with the Coastal Zone Management Program" (181 FERC ¶ 61,143, condition 17).
+  That condition isn't a ruling that Section 3 is listed. Check which section the order uses. **[verify]**
+- Agency names on the list are obsolete (Economic Regulatory Administration, Materials Transportation
+  Bureau, USGS for OCS plans).
+
+### R.S. 49:214.32 and 15 C.F.R. 930.6(c): how the CUP and consistency fit together
+**Status: statute, rule and the 1980 program document read; later changes to the program not checked.**
+The approved program says the CUP is the consistency answer: "The issuance of a coastal use permit by DNR
+will indicate compliance with the program. If an applicant to a federal agency has a valid coastal use
+permit issued by DNR, it will also constitute consistency with the state program" (Louisiana Coastal
+Resources Program, Final EIS (1980), p. 139; the 930.58 information "shall not be needed if a coastal use
+permit is also required", p. 138). FERC treats it so (*Commonwealth LNG*, 181 FERC ¶ 61,143, PP 29–30 &
+condition 17, 2022). Under 930.6(c) that works only "[i]f described in a State's management program" and if
+public participation requirements are met. The secretary makes consistency
+determinations, except that the governor makes those for uses carried out under the secretary's own
+authority (214.32(C)(1)). Decisions are due "within three months of receipt", subject to 15 C.F.R.
+930.79 and 930.63 (214.32(C)(7); 930.79 today concerns OCS plans). Deep-water port commissions and port,
+harbor and terminal districts named in La. Const. art. VI, §§ 43–44 need **no** CUP, "[p]rovided,
+however, that their activities shall be consistent to the maximum extent practicable with the state
+program" and local programs (214.32(A)). A fee exemption covers "portions of federally permitted
+activities which are also subject to" a CUP ((C)(5)(d)).
+
+**Use:**
+1. **Where a CUP is required, treat the CUP comment as the consistency comment.** Put every consistency
+   ground in it, and add one request: "State whether this decision is also the State's consistency
+   concurrence for Corps file MVN-… and FERC docket CP…, and if not, when that decision will be noticed."
+   Then file the CUP comment in the federal docket too. No CUP means no consistency in the record yet.
+2. When a project is **exempt** from a CUP (fastlands, five feet, R.S. 49:214.34; a port district,
+   214.32(A)), the exemption alone doesn't settle consistency. The state's archived page
+   (`denr.louisiana.gov/page/about-consistency`) says federal activities "and certain types of private
+   projects are exempt from Coastal Use Permits, yet they still must be consistent". Ask for the
+   determination. For St. Charles's "wholly" exemption test, see `scp-civics:scp-coastal-zone`.
+3. `la-coastal-use-permits` reads the state's notice page, which has a Consistency section. It held no
+   items on 2026-12-02.
+
+**The trap:**
+- **The time limit.** The federal rule presumes concurrence only after six months (or 60 days). The 1980
+  program document (p. 138) promises more: a decision "normally" within three months, and, if none is given
+  "within four months and the Secretary of DNR has not notified the federal agency of a delay", federal
+  agencies and applicants "may consider the proposal activity as being consistent". R.S. 49:214.32(C)(7)
+  gives three months from receipt. Which controls isn't settled here, and the four months is written for
+  federal agencies to rely on. Comment early, and don't write that concurrence is presumed on any date.
+  **[verify]**
+- Executive Order JML 26-078, § 7 (Aug. 12, 2026; `louisiana-hooks.md`) bars state agencies from asking to
+  extend a federal-review timeline without the Governor's approval. It doesn't mention consistency by
+  name; "certification or other information" under "other federal law" appears to reach it. Don't build a
+  comment on a stay agreement (930.60(b)) or a 15-day extension (930.41(b)).
+- **Open:** later amendments to the program document, and whether the New Orleans District has an
+  agreement treating the state's silence during the Corps comment period as concurrence (33 C.F.R.
+  325.2(b)(2)(ii) tells districts to seek one; none found). **[verify]** Comment to both agencies inside the
+  Corps period either way.
+- If a court vacates the CUP, the consistency answer that rests on it goes too, on this reading. No ruling
+  saying so was found. After *Commonwealth* (`louisiana-hooks.md`) ask the federal agency what it now relies on.
+
+### 33 C.F.R. 325.2(b)(2) and 330.4(d): how the Corps applies it
+**Status: live.** For a private applicant the district "shall obtain from the applicant a certification"
+and forward the public notice with it to the state. If the state objects "or issues a decision
+indicating that the proposed activity requires further review, the district engineer shall not issue the
+permit" until the state concurs or the Secretary of Commerce acts. For nationwide permits, if the state
+disagreed with the Corps' determination, the authorization is "denied without prejudice" until the
+permittee has an individual concurrence or six months of state silence (330.4(d)(3), (6)); any state
+conditions become regional conditions unless the division engineer finds otherwise (d)(2).
+
+**Louisiana's 2026 NWPs: Regional Conditions (10 pp., read in full in a browser 2026-12-02;
+`mvn.usace.army.mil/Portals/56/docs/regulatory/permits/nationwidepermits/2026_Louisiana%20NWP%20RCs_final.pdf`,
+which refuses scripts).** The state disavowed coastal certification for most of them. NWPs 3, 6, 7, 12 (oil and gas
+pipelines), 13, 14, 18, 20, 22, 23, 29, 31, 33, 35, 36, 38, 39, 40, 41, 42, 43, 44, 45, 46, 51, 52, 53, 54, 55, 57, 58,
+59 and 60 each carry: "This NWP, via disavowal of Coastal Zone certification ..., is considered **denied**
+without prejudice within the Louisiana Coastal Zone. Individual requests for approval under this NWP will be
+conditioned to require the applicant to obtain a C&E determination/certification before the NWP is valid."
+- **Condition 5:** the district's Programmatic General Permit "generally supersedes the Nationwide Permits" in the
+  coastal zone inside the New Orleans District; joint applications go to the state first. A request without a CUP or
+  other consistency determination is still processed, but the authorization may be conditioned on one.
+- **Condition 6:** pre-construction notice for more than 1/10 acre of coastal-zone wetlands. NWPs 12 and 14 in tidal
+  waters need notice at any acreage, copied to EPA and NMFS (p. 3). An NWP absent from the list above has no coastal
+  denial in this document; Condition 5 still applies to it.
+- **NWP 27** may not convert tidal wetlands to another aquatic habitat type (p. 4). NWPs 29 (more than one residence)
+  and 39 are also denied without prejudice for want of LDEQ water-quality certification. NWPs 43 and 44 bar
+  work that resuspends dredged material in listed waters, including Bayou d'Inde, the Calcasieu at its mouth,
+  Capitol Lake and Devil's Swamp (pp. 6–7).
+
+**Use:** read the Corps notice for the certification statement. If it's absent, the notice doesn't carry
+what 325.2(b)(2)(ii) requires. For a lateral or utility line in the coastal zone said to be covered by
+NWP 12, 57 or 58, ask for the state's individual determination by number. Without it the NWP isn't valid there.
+
+**The trap:** "denied without prejudice" is a missing certification, not a Corps refusal; the applicant can cure it
+with a CUP. The Programmatic General Permit itself (issued 1998, expires 2027-06-01 on the district's list) wasn't
+read: don't describe its categories or thresholds. Its renewal in 2027 should be a Corps public notice. **[verify]**
+
+### 15 C.F.R. 930.65–930.66: after concurrence
+**Status: live.** Before work starts, an applicant "shall further coordinate" and prepare a
+**supplemental certification** if the activity will affect coastal uses or resources "substantially
+different than originally described": through substantial changes in the project, "significant new
+circumstances or information", or changes during review the state wasn't told about (930.66(a)). The
+state may notify the parties that it believes this applies (b). After work starts, the state may demand
+remedial action and then file an objection with NOAA's Director (930.65). Permit renewals and major
+amendments get a new review in the cases listed in 930.51(b); those terms "shall be construed broadly"
+(930.51(e)).
+
+**Use:** a stale concurrence with no construction yet. Put the new fact (a storm, a changed route or
+footprint, a new disposal site, a new neighboring project) beside the original certification's words,
+and ask the state to send the 930.66(b) notice. Same for an old CUP or Corps permit being extended.
+
+### 15 C.F.R. 930.120–930.131 and 16 U.S.C. 1465: the Secretary's override
+**Status: live.** The **applicant** has 30 days from receipt of the objection, with no extension
+(930.125(a), (e)). The Secretary overrides if the activity is necessary for national security, or meets
+all three tests of 930.121: it furthers the CZMA's national interest "in a significant or substantial
+manner"; that interest outweighs the adverse coastal effects, "separately or cumulatively"; and no
+reasonable consistent alternative is available. The record closes 160 days after the Federal Register
+notice (a stay may add up to 60), and a decision or an explanation is due 60 days after that closure is
+noticed, then 15 more. The public gets a 30-day comment period and may ask for a hearing, **"[e]xcept in
+the case of appeals involving energy projects"** (930.128(b), (d)).
+
+**Use:** the Secretary may not consider an alternative unless the state submits a statement that it
+"would permit the activity to be conducted in a manner consistent with the enforceable policies"
+(930.121(c)). Give the state named, specific alternatives at the comment stage, and ask it to put them
+in the objection letter (930.63(d)). For an LNG terminal that may be the only chance.
+
+**The trap:** only an objection can be appealed, and only by the applicant. 930.131 lets "interested
+parties" ask the Secretary to review, but that review asks whether to **allow** the activity. It isn't a
+citizen appeal of a concurrence. NOAA's appeals list (2026-04-22) has 154 appeals, 51 decided (17
+overrides, one vacated), states concurring about 95% of the time, and **no Louisiana entry** was found
+in its tables. A Louisiana objection has been made (P20070461, "lack of information";
+`sonris-doc-search`).
+
+### 91 FR 77445 (Dec. 1, 2026), proposed: "consistent to the maximum extent practicable" ⚠️
+**Status: PROPOSED; read in full text at federalregister.gov, 2026-12-02. Doc. 2026-24348, docket
+NOAA-NOS-2026-1718. Comments close 2026-12-31, through regulations.gov only. Check for a final rule
+before citing 930.32.** It would replace 930.32(a)(3), which now bars an agency from using "a general
+claim of a lack of funding", with: agencies "shall achieve consistency ... solely within the confines of
+available appropriations", "may, but [are] not required to" seek more funds, and "shall not be deemed
+inconsistent ... on the basis of exhaustion in available appropriations". It would also remove 923.134
+(public participation in NOAA's reviews of state programs), the three-year evaluation cycle in
+923.132(a), and parts of 923.133 and 923.135.
+
+**Use:** a Louisiana comment has a concrete interest where the federal agency is the actor: Corps
+dredging and beneficial use of the material, levees, diversions, federal disposal sites. Draft it under
+`postures/rulemaking.md`.
+
+**The trap:** the change is to Subpart C, **federal agency activities**. It does not change Subpart D.
+Don't write that NOAA proposes to weaken review of an LNG terminal's or a chemical plant's permit. Until
+it is final, 930.32(a)(3) as printed in eCFR is the law.
+
+---
+
+## Essential fish habitat (Magnuson-Stevens Act; `bayou:la-fisheries`)
+
+Read 2026-12-02: 16 U.S.C. 1855(b) (OLRC, current through Pub. L. 119-149); 50 C.F.R. Part 600, Subpart K,
+§§ 600.905–600.930 (eCFR, current to 2026-11-30; no amendment since the 2017 version). Find the habitat with
+`bayou:la-species-cultural-review` Step 2d and the fishery with `bayou:la-fisheries`.
+
+**Only federal agencies consult and answer.** "The Magnuson-Stevens Act does not require state agencies to
+consult with the Secretary regarding EFH" (600.925(c)(1)). Use this in a Corps, FERC, MARAD or federal-funding
+docket. In a coastal use permit the fishing argument is LAC 43:I.701 and 707 (below).
+
+### 16 U.S.C. 1855(b)(2)–(4) and 50 C.F.R. 600.920(e), (k): assessment, recommendations, written answer
+**Status: live.** "Each Federal agency shall consult ... with respect to any action authorized, funded, or
+undertaken ... that may adversely affect any essential fish habitat" (1855(b)(2)). NMFS "shall recommend"
+measures to conserve it (b)(4)(A). "Within 30 days after receiving a recommendation ... a Federal agency shall
+provide a detailed response in writing", describing measures "for avoiding, mitigating, or offsetting the
+impact", and if it disagrees "shall explain its reasons" (b)(4)(B).
+- **Adverse effect (600.910)** is "any impact that reduces quality and/or quantity of EFH", including actions
+  "occurring within EFH or outside of EFH" and "individual, cumulative, or synergistic consequences".
+- **EFH Assessment (600.920(e)(3)):** "must contain" the action, the potential adverse effects on EFH **and the
+  managed species**, the agency's conclusions, and "[p]roposed mitigation, if applicable". Inside an EIS or
+  public notice it "must ... be clearly identified as an EFH Assessment" (e)(1).
+- **Clocks.** Abbreviated consultation: assessment at least 60 days before the final decision, NMFS answers in
+  30 (h)(4). Expanded, which "must be used for Federal actions that would result in substantial adverse effects
+  to EFH": 90 and 60 (i)(1), (4). Either may be compressed by agreement. Within NEPA or a Corps notice, NMFS
+  "[w]henever possible" has 60 or 90 days (f)(1)(i), and the process must carry an NMFS finding that it qualifies.
+- **Answer (k)(1):** 30 days; "at least 10 days prior to final approval" if inconsistent, with "the scientific
+  justification for any disagreements". NMFS's Assistant Administrator may then seek a meeting with the agency
+  head, and a Council that was also disagreed with may ask for that review (k)(2).
+- **Again (l), (a)(1):** the agency "must reinitiate consultation" if it "substantially revises its plans" or new
+  information undercuts the recommendations. Renewals and substantial revisions need consultation if they may
+  adversely affect EFH.
+
+**Use:**
+1. Ask for the EFH Assessment by that name, and check it against the four contents. A wetlands table isn't one.
+2. Ask whether consultation was abbreviated or expanded, who decided, and why the effects aren't "substantial".
+3. Get NMFS's letter and the agency's answer (`bayou:ferc-elibrary`; a federal FOIA request for the Corps).
+   Compare dates with the decision. If the letter isn't public during comment, say so and ask for a supplemental
+   comment period on it.
+4. Write to NMFS's Habitat Conservation Division and the Gulf of Mexico Fishery Management Council **during** the
+   comment period. NMFS acts on what it learns "from other sources" (1855(b)(4)(A)) and may recommend where no one
+   consulted (600.925(b)); the Council "may comment on ... any Federal or State agency" action (1855(b)(3)(A)),
+   which includes OCM's.
+5. After a change of dredge volume, disposal site, route or water-control structure, ask for reinitiation under (l).
+
+**The trap:**
+- Recommendations bind no one. The agency must answer with reasons, and can refuse.
+- The Act gives the public no role, vote or right of action that is stated here. Only the answer goes to NMFS and a
+  commenting Council. Whether an inadequate answer is reviewable by a third party under the APA wasn't
+  researched, and no Fifth Circuit EFH case was found (CourtListener's API needs a token). **[verify]**
+- A state-issued LPDES permit isn't consulted on permit by permit: for a delegated program consultation is owed "at
+  the time of delegation, review, and renewal of the delegation" (600.920(a)(1)).
+- General Concurrence (g) and programmatic consultation (j) can leave nothing project-specific to ask for. Ask which applies.
+- "Map shows EFH" isn't "adverse effect". Give the mechanism (dredging, entrainment, salinity, blocked passage).
+
+### *Commonwealth LNG, LLC*, 181 FERC ¶ 61,143, PP 31–35 (Nov. 17, 2022): a worked example — ⚠️ adverse on the merits
+**Status: FERC order read (DOE's copy). Later history in court not traced for this issue.** FERC opened EFH consultation on
+Oct. 5, 2022; NMFS filed Conservation Recommendations on Oct. 26; FERC issued its order 22 days later. FERC
+declined the recommendation to require credits from tidal mitigation banks in the Chenier Plain because
+the Corps is "responsible for, and with special expertise in, ensuring no net loss of wetlands", and added
+"Our staff has not recommended any additional mitigation, nor does the record support doing so" (P 32). It found
+the intent of the water-control-structure recommendation met by later design consultation (P 33). Commenters objected
+that the draft EIS let no one review NMFS's measures (P 32). The dredge disposal site moved between the draft and final
+EIS, from open water to Calcasieu Lake marsh; FERC left NMFS's concerns about it to the Corps (P 34). NMFS had also asked
+the **Corps** for "a complete EFH assessment" quantifying impacts "by habitat type" (P 35).
+
+**Use:** line up the same four dates (consultation opened, recommendations filed, answer, decision) for the project at
+hand. If staff's "record" contains nothing from NMFS or fishers, that is the sentence to make false: put numbers, species
+and seasons in before the final EIS.
+
+**The trap:** it shows an agency pointing to another agency's permit. Ask the Corps the same thing in its own notice; don't
+accept either agency's deferral to the other without naming both.
+
+### LAC 43:I.701.F.17, 701.G, 707.D–E, 724.B.4: the fishing hooks in a coastal use permit
+**Status: official text, July 2026 edition, read 2026-12-02.** 701.F.17 requires information on "extent of impacts on
+navigation, fishing, public access, and recreational opportunities"; F.11 on "existing and traditional uses". 701.G avoids,
+to the maximum extent practicable, **significant** "adverse economic impacts on the locality" (2), salinity changes
+(8), turbidity from dredging (11), blocked circulation (12), "adverse alteration or destruction of ... important wildlife or
+fishery breeding or nursery areas" (16), "adverse disruptions of coastal wildlife and fishery migratory patterns" (18) and
+reduced long-term productivity (21). 707.D: spoil not "on marsh, known oyster or clam reefs" to the maximum extent
+practicable. 707.E: spoil "shall not be disposed of in such a manner as to create a hindrance to navigation or fishing",
+with **no** practicability qualifier. 724.B.4 lets LDWF ask for geologic review of oil and gas exploration within a quarter
+mile of a seed ground, reservation or public oyster area.
+
+**Use:** 707.E first where spoil is at issue, because it is unqualified. Then each 701.G item with a number from
+`la-fisheries` and the word "significant" argued, not assumed.
+
+**The trap:** CP2 (`louisiana-hooks.md`) reads 724's mitigation duty as ecological value, not lost income.
+
+---
+
+## Endangered species and migratory birds (ESA, MBTA, BGEPA; `bayou:la-species-cultural-review`)
+
+Read 2026-12-04:
+- the statutes: 16 U.S.C. 1532(19), 1536, 1538, 1539, 1540 and 703, in the U.S. Code 2024 edition on govinfo;
+- the rules: 91 FR 43300, 91 FR 45723, 90 FR 52600 and 90 FR 16664, through the Federal Register API, with the full text of 91 FR 43300;
+- Interior Solicitor's Opinion M-37085 and the *CITGO* slip opinion, both read in full.
+
+Added 2026-12-04: 16 U.S.C. 1538(a)(2) and 668–668d (U.S. Code 2024 edition, govinfo); 50 C.F.R. 17.71 and
+Part 22 (eCFR, current to 2026-10-19; Part 22 last amended 2024-12-31); 89 FR 9920 (eagle permits, Feb. 12, 2024,
+effective Apr. 12, 2024), with no later change to Part 22 found in the Federal Register through 2026-12-04; R.S.
+56:1901–1907 (legis.la.gov).
+
+Find the listed species at a point, from both FWS and NMFS, with `bayou:la-species-cultural-review` Step 2b. Find the
+waterbird colonies, most of them not ESA-listed, with Step 2c.
+
+**Which hook applies depends on whether there is a federal action.** Section 7 needs a federal permit, license,
+funding or project: a Corps 404/Section 10 permit, a FERC certificate, a federal loan or grant, an FAA approval. A
+rezoning, a parish permit or a state-only permit has no Section 7 hook of its own. Section 9 (take) applies to everyone, with or without one.
+
+### 16 U.S.C. 1536(a)(2), (b), (c), (d) (ESA § 7): consultation on a federal action
+**Status: live. Verified at govinfo, 2026-12-04.** Each federal agency "shall ... insure that any action authorized,
+funded, or carried out by such agency ... is not likely to jeopardize the continued existence of any endangered
+species or threatened species or result in the destruction or adverse modification of" critical habitat (a)(2).
+- **Biological assessment (c)(1):** the agency must ask the Secretary "whether any species which is listed or
+  proposed to be listed may be present". If one may be, it "shall conduct a biological assessment".
+- **Clock (b)(1):** formal consultation concludes within 90 days. With a permit or license applicant, it can run
+  longer only on a written statement to the applicant giving the reasons and an estimated date (b)(1)(B).
+- **Incidental take statement (b)(4):** a written statement that "specifies the impact of such incidental taking",
+  the "reasonable and prudent measures" and the "terms and conditions (including ... reporting requirements)".
+  Take that complies with it is not a prohibited taking (o)(2).
+- **No foreclosing (d):** after consultation begins, "the Federal agency and the permit or license applicant shall
+  not make any irreversible or irretrievable commitment of resources" that forecloses reasonable and prudent
+  alternatives.
+
+**Use:**
+1. Name the federal action first. For a rezoning on land that will need wetland fill, the hook is the Corps permit,
+   so make the Section 7 points in the comment on the Corps' public notice, not to the parish.
+2. Ask for the species-list request, the biological assessment, and the Service's concurrence letter or biological
+   opinion with its incidental take statement. Compare their dates with the decision.
+3. Ask whether clearing, fill or construction began after consultation started (d).
+4. Ask what "action area" the assessment covers. Does it include the site's power supply, water intake, pipeline or
+   road, or only the footprint? Read the Part 402 definitions in force on the date of the decision (see the trap).
+
+**The trap:**
+- Section 7 as quoted here has no public comment step. Get the documents from the agency or the docket, and comment on
+  the permit itself.
+- The consultation regulations (50 C.F.R. Part 402) are proposed for revision (90 FR 52600, Nov. 21, 2025; comments
+  closed Dec. 22, 2025). No final rule was found in the Federal Register as of 2026-12-04. Check before quoting a
+  Part 402 definition.
+- FWS and NMFS keep separate lists. A FWS IPaC list alone can miss species under NMFS jurisdiction; Step 2b
+  queries both.
+
+### 16 U.S.C. 1538(a)(1)(B), 1532(19), 1539(a) (ESA §§ 9, 10): take, and incidental take permits — ⚠️ "harm" rescinded
+**Status: statute live; the regulatory definition of "harm" was rescinded by 91 FR 43300 (July 14, 2026), effective
+Sept. 14, 2026, per the Federal Register. Several suits challenge the rescission (state attorneys general and environmental groups). No ruling was found as
+of 2026-12-04. [verify]** It is unlawful to "take any such species within the United States" (1538(a)(1)(B)),
+where "take" means "to harass, harm, pursue, hunt, shoot, wound, kill, trap, capture, or collect, or to attempt to
+engage in any such conduct" (1532(19)). For threatened species the prohibitions reach only as far as a regulation
+says (1538(a)(1)(G)). FWS removed the "blanket rule" option for newly listed threatened species (91 FR 45723, July
+21, 2026, effective Aug. 20, 2026), so read the species' own 4(d) rule.
+- **Incidental take permit (1539(a)(1)(B), (2)):** take "incidental to, and not the purpose of" a lawful activity
+  may be permitted only on a conservation plan that specifies the impact, the steps "to minimize and mitigate such
+  impacts, and the funding", and "what alternative actions to such taking the applicant considered and the reasons
+  why such alternatives are not being utilized". The Secretary decides "after opportunity for public comment".
+
+**Use:**
+1. A project with no federal permit is still bound by Section 9 for listed fish and wildlife (plants are narrower;
+   see "Listed plants" below). Ask whether the developer has sought an incidental
+   take permit. If it has, comment on the conservation plan's alternatives and funding during the public comment period.
+2. Put facts of death or injury in the record (nest trees cleared in season, roost removal, intake entrainment), not
+   habitat loss alone.
+
+**The trap:**
+- The rescission adopts Justice Scalia's *Sweet Home* dissent. Habitat modification that does not itself kill or
+  injure is now argued to fall outside "take". The *Sweet Home* majority (515 U.S. 687 (1995)) upheld the old
+  regulation under *Chevron*, and the Services cite *Loper Bright* to set that aside. Until the suits are decided,
+  argue habitat loss through Section 7 (jeopardy and critical habitat). The rule says Section 7 "remains fully
+  applicable".
+- The rule says earlier permits and incidental take statements need not be re-evaluated "solely because of this
+  final rule".
+
+### 16 U.S.C. 1538(a)(2) and R.S. 56:1904(H)–(I): listed plants — ⚠️ almost no take hook on private land
+**Status: live. Verified at govinfo, eCFR and legis.la.gov, 2026-12-04.** For endangered plants it is unlawful to
+"remove and reduce to possession any such species from areas under Federal jurisdiction; maliciously damage or destroy
+any such species on any such area; or remove, cut, dig up, or damage or destroy any such species on any other area in
+knowing violation of any law or regulation of any State or in the course of any violation of a State criminal trespass
+law" (1538(a)(2)(B)). Threatened plants are covered only as a regulation provides (a)(2)(E). The default rule, 50
+C.F.R. 17.71(a), reaches threatened plants "added to the List ... on or prior to August 20, 2026"; a plant listed later
+is protected only by its own species-specific rule (§§ 17.73–17.78), if it has one.
+
+Off federal land, the federal hook therefore depends on Louisiana law. R.S. 56:1904(H) makes it unlawful only to
+"[w]illfully destroy or harvest" a listed native plant "growing on the private land of another" without the owner's
+written permission, or on public land without an LDWF permit and the owning agency's permission. Subsection (I)(1)
+says the Part does not apply, for native plants, to:
+- clearing for agriculture or silviculture (a);
+- "[t]he clearing or removal of threatened or endangered plants by the landowner or his agent" (b);
+- clearing by a public agency or a public utility serving the public (c);
+- emissions, discharges and water intakes under an LDEQ permit (e).
+
+**Use:**
+1. When a developer or its agent clears land it owns, the state plant statute supplies no violation, so (a)(2)(B)
+   would need some other state law knowingly broken during the destruction (clearing without a required coastal use
+   permit, or against its conditions, for example). Whether that works is untested. **[verify]** Don't lead with plant
+   take on the developer's own land.
+   - Whether a developer that holds only an option or a lease is "the landowner or his agent" under (I)(1)(b) isn't
+     settled by the text. Ask who holds title on the clearing date.
+2. Argue listed plants through Section 7 instead. Jeopardy and critical habitat cover "any endangered species or
+   threatened species", plants included, whenever there is a federal action. NEPA's affected environment and the
+   coastal use guidelines are the other routes.
+3. The hook survives for plants on federal land (a refuge, a Corps easement) and on land the developer neither owns nor
+   controls: a pipeline or transmission corridor crossing a neighbor's tract, or public land without the LDWF permit.
+   Ask who owns each parcel the route crosses (`bayou:parish-assessor-gis`).
+
+**The trap:**
+- IPaC (`la-species-cultural-review` Step 2b) lists federally listed plants by group. Don't list Louisiana's listed
+  plants from memory.
+- Whether the Wildlife and Fisheries Commission has listed any plants of its own under 1904(D) was not checked.
+- The (I)(1)(e) exemption for LDEQ-permitted discharges and intakes applies to native plants only, not to listed
+  wildlife under this Part.
+
+### 16 U.S.C. 1540(g) (ESA § 11(g)): citizen suits
+**Status: live. Verified at govinfo, 2026-12-04.** "[A]ny person may commence a civil suit ... to enjoin any person,
+including the United States ... who is alleged to be in violation" of the Act or its regulations (g)(1)(A). No suit
+"prior to sixty days after written notice of the violation has been given to the Secretary, and to any alleged
+violator", nor if the Secretary has begun a penalty action or the United States "is diligently prosecuting a
+criminal action" (g)(2)(A).
+
+**Use:** the route against a private party's take or an agency's failure to consult. Draft the notice for counsel
+only. `postures/enforcement.md` covers the CAA and CWA, not the ESA, so start from the statute and give counsel
+the dates.
+
+**The trap:** the 60 days run from notice to both the Secretary and the violator. A defect in the notice is counsel's
+call, and the plugin does not decide it.
+
+### 16 U.S.C. 703(a) (MBTA) and *United States v. CITGO Petroleum Corp.*, 801 F.3d 477 (5th Cir. 2015) — ⚠️ **adverse in Louisiana**
+**Status:**
+- **Statute:** live. "[I]t shall be unlawful at any time, by any means or in any manner, to pursue, hunt, take,
+  capture, kill, attempt to take, capture, or kill ... any migratory bird" (703(a)).
+- **Fifth Circuit (governs Louisiana):** "the MBTA's ban on 'takings' only prohibits intentional acts (not omissions)
+  that directly (not indirectly or accidentally) kill migratory birds" (slip op., No. 14-40128, revised Sept. 9,
+  2015, read 2026-12-04). The reporter cite is from secondary sources. The indictment charged "taking". Footnote 10
+  says the case "does not present an opportunity to interpret 'kill'", then suggests that "kill" is likewise limited
+  to deliberate acts.
+- **Interior:** Solicitor's Opinion M-37085 (Apr. 11, 2025) repealed M-37065. It directs all bureaus to treat
+  M-37050 (2017: the MBTA does not prohibit incidental take) "as authoritative and binding". The one exception is
+  actions within the Southern District of New York, where *NRDC v. Department of the Interior*, 478 F. Supp. 3d 469
+  (S.D.N.Y. 2020), vacated M-37050. FWS withdrew its 2021 notice on permits for incidental take (90 FR 16664, Apr.
+  21, 2025).
+
+**Use:**
+- Don't argue that a power line, tower, flare, lit stack, open tank or cooling pond violates the MBTA by killing birds
+  incidentally. In Louisiana that argument fails under *CITGO*, and Interior agrees.
+- Use the birds as facts: colonies (Step 2c), flyway position, lighting and collision risk. Make the argument through:
+  - the Corps public-interest review (fish and wildlife values);
+  - NEPA's affected environment and cumulative effects;
+  - the coastal use guidelines;
+  - the LDWF review (Step 2).
+- Ask for enforceable conditions instead: clearing outside nesting season, buffers around active rookeries set with
+  LDWF, and bird-safe lighting.
+
+**The trap:**
+- Positions changed in 2017, 2021 and 2025. Recheck M-37085 before every use.
+- Whether a deliberate act aimed at birds or active nests during clearing is a "taking" under *CITGO* has not been
+  tested here. Frame it as a question for the agency, not as a violation.
+- Eagles fall under a separate statute; see the BGEPA entry below.
+
+### 16 U.S.C. 668–668d (BGEPA) and 50 C.F.R. Part 22: eagle disturbance and nest take
+**Status: live. Statute verified at govinfo; Part 22 at eCFR (current to 2026-10-19), 2026-12-04.** It is unlawful,
+"without being permitted to do so as provided in this subchapter", to "take ... any bald eagle ... or any golden eagle,
+alive or dead, or any part, nest, or egg thereof". The criminal offense needs a person who acts "knowingly, or with
+wanton disregard for the consequences of his act" (668(a)). The civil penalty in 668(b) has no such words. Its
+statutory amounts are adjusted for inflation, so don't quote them. "[T]ake" includes "pursue, shoot, shoot at, poison,
+wound, kill, capture, trap, collect, molest or disturb" (668c). Louisiana is in the Mississippi eagle management unit
+(22.6).
+- **"Disturb" by rule (22.6)** is narrower than the bare statutory word: "to agitate or bother a bald or golden eagle
+  to a degree that causes, or is likely to cause, based on the best scientific information available, (1) injury to an
+  eagle, (2) a decrease in its productivity, by substantially interfering with normal breeding, feeding, or sheltering
+  behavior, or (3) nest abandonment". FWS applies this definition.
+- **Distances that make a general disturbance permit available (22.280(b)).** For a bald eagle nest:
+  - 660 feet for building construction, linear infrastructure (roads, rail, power lines, utilities), alteration of
+    shorelines and water bodies (including wetlands), vegetation clearing, and prescribed burns;
+  - 1,000 feet of an in-use nest for aircraft;
+  - one-half mile of an in-use nest for "[l]oud, intermittent noises (e.g., blasting)".
+  General disturbance permits last up to 1 year and don't authorize "permanent loss of a territory"; for that "a
+  specific permit is recommended" (up to 5 years).
+- **Specific permit application (22.200(c)(2)).** It must include a "[j]ustification of why there is no practicable
+  alternative to take", an "eagle impacts assessment" with survey methods, avoidance, minimization, compensation and
+  monitoring steps, and "[a]lternative actions considered and the reasons why those alternatives are not practicable".
+  Issuance requires that the take "[c]annot practicably be avoided" (22.200(d)(2)(iii)).
+- **Nest take (22.300).** Removing or relocating a nest needs a permit. General permits cover only emergencies, health
+  and safety, and nests on human-engineered structures, and are not available "if removal may result in the complete
+  loss of a territory". A nest stays a nest until a Federal, Tribal or State eagle biologist finds it unusable (22.6).
+
+**Use:**
+1. Find out whether eagles nest near the site. IPaC (`la-species-cultural-review` Step 2b) gives Bald Eagle presence by
+   week and the breeding season, not nest locations. Ask LDWF in the Step 2 request and the FWS Louisiana field office
+   about known nests within one-half mile, and look for an eagle survey in the application.
+2. If a nest is within the 22.280(b) distances, ask whether the developer has applied for a Part 22 permit, general or
+   specific, and for the eagle impacts assessment and the alternatives it considered (22.200(c)(2)). Ask for those
+   records from FWS by FOIA.
+3. Put the eagle facts in the comment on whichever decision is open: the Corps public-interest review, NEPA, the
+   coastal use guidelines. Ask for permit conditions: no clearing, construction or blasting within the 22.280(b)
+   distances during the breeding season, and a pre-construction nest survey.
+
+**The trap:**
+- Part 22 as read has no public comment step. Specific permits go through NEPA review, and FWS sometimes publishes
+  issuance notices (for example FR Doc. 2025-17219), so the public route is the NEPA document or a FOIA request, not a
+  comment on the permit.
+- Sections 668–668d contain no citizen-suit provision. Enforcement is by Interior (668b). Don't carry over the ESA
+  §1540(g) route; frame missing permits as questions for FWS and the permitting agency.
+- *CITGO* construed the MBTA only. BGEPA's "take" expressly includes "molest or disturb", a textual difference, but no
+  Fifth Circuit decision applying BGEPA to incidental disturbance was checked. **[verify]**
+- "A permit is not required when an activity that may ordinarily disturb eagles is ongoing at the time an eagle pair
+  initiates nesting" (22.280(a)). The rule doesn't say whether building a new unit at an existing plant is the same
+  "ongoing" activity. Ask which activity the applicant says was ongoing, and since when.
+- At the Step 2b example point (St. Charles Parish) IPaC gave a Bald Eagle breeding season of Sept. 1 to July 31,
+  across the new year. Check the dates IPaC gives for the site before proposing a timing condition.
 
 ---
 

@@ -5,7 +5,7 @@ argument-hint: <parish | applicant | CUP number> [date range]
 allowed-tools: Bash, WebFetch, Read, AskUserQuestion, Skill
 metadata:
   freshness-cadence: "quarterly"
-  freshness-watch: "OCM semi-monthly status report URLs; public-notice page; agency name changes (DENR/DCE)"
+  freshness-watch: "OCM status-report index page (denr.louisiana.gov/page/status-report) and its filenames; report headings (which statuses are listed by name); public-notice page; agency name changes (DENR/DCE)"
 ---
 
 # Louisiana Coastal Use Permits
@@ -23,53 +23,71 @@ permits, but nearly every coastal-zone job still needs a CUP.
 
 | Source | What it has | Access |
 |---|---|---|
-| OCM status reports (semi-monthly PDFs) | Every application acknowledged and every decision: applicant, parish, CUP number, and often the Corps number. **No site location.** | `curl`, no session |
+| OCM status reports (semi-monthly PDFs) | Every decided state-concern CUP (issued, not required, withdrawn) and every local-concern application: applicant, parish, CUP number, often the Corps number. **Pending state-concern applications are not listed. No site location.** | `ocm_status.py`, no session |
 | OCM current public notices | Notices open for comment now, with a project description and location | WebFetch |
 | Parish Local Coastal Programs | Parish-level CUPs that never reach OCM's reports | Step 4 |
 | SONRIS document index | The CUP application and authorization, whose `LOCATION:` line gives the lat/long | `bayou:sonris-doc-search` (CAPTCHA session) |
 
-## Step 1: Status reports — which CUPs exist
-
-```
-https://www.denr.louisiana.gov/assets/OCM/PublicNotices/SR_{yyyy}/SR_{mm}_{01|16}_{yyyy}.pdf
-```
-
-Each file is named for the **start** of its period: `SR_01_16_2025.pdf` covers 16–31 January
-2025. Download them sequentially, not in parallel:
+## Step 1: Status reports — which CUPs were decided
 
 ```bash
-mkdir -p sr && cd sr
-for y in 2025 2026; do for m in 01 02 03 04 05 06 07 08 09 10 11 12; do for d in 01 16; do
-  f="SR_${m}_${d}_${y}.pdf"
-  curl -sf -o "$f" "https://www.denr.louisiana.gov/assets/OCM/PublicNotices/SR_${y}/$f" || rm -f "$f"
-  sleep 1
-done; done; done
+S="${CLAUDE_PLUGIN_ROOT}/skills/la-coastal-use-permits/ocm_status.py"
+python3 "$S" search --from 2025-01-01 --applicant "SPACE ?X" --applicant "SPACE EXPLORATION" --cup P20260831
+python3 "$S" search --from 2026-01-01 --parish Vermilion [--section issued] [--json]
+python3 "$S" index                      # every report on the index page, with its period
 ```
 
-A missing period returns an error and is skipped. Future periods simply don't exist yet.
+The script reads the index page `https://www.denr.louisiana.gov/page/status-report`, downloads the
+reports in the window one second apart, and caches them in `~/.cache/bayou/ocm-status/`. Filenames
+follow no rule (`SR_10_16_2026.pdf` covers 1-15 October, `SR_01_22_2024.pdf` covers 1-15 January,
+2021 uses two-digit years), so it never guesses a URL. A report's period comes from its own header.
+2025 and earlier have a text layer. 2026 reports are scans, so the script OCRs them with tesseract
+(170 dpi, `--psm 6`). It folds wrapped names, wrapped parishes and split Corps numbers back into
+their rows. It accepts a CUP number that OCR broke (`P2026081 1`) or read without its P. Every
+`--applicant` is a case-insensitive regex. Parish names match with or without "Parish", and
+Vermilion matches either spelling.
 
-**Getting text out:**
-- **2025 files have a text layer.** Use `pdftotext -layout SR_….pdf`.
-- **2026 files are image-only** (producer "Microsoft: Print To PDF"), so `pdftotext` returns
-  nothing. Use the tesseract quick path from `bayou:document-ocr`, which is enough for these
-  clean typed tables:
-  ```bash
-  pdftoppm -r 170 -png SR_01_16_2026.pdf SR_01_16_2026 \
-    && for p in SR_01_16_2026-*.png; do tesseract "$p" "${p%.png}" --psm 6; done
-  ```
-  The full `document-ocr` pipeline is far slower here and puts each table cell on its own line.
+**What the reports leave out.** Rows appear under four headings only:
 
-Rows look like this. Columns are applicant, parish, CUP number and Corps number, and decision
-sections add a date:
+- CUP not required (exempt, or covered by a Corps general permit)
+- permit issued with conditions
+- application withdrawn
+- local-concern application acknowledged
 
-```
-CHEVRON ENVIRONMENTAL MANAGEMENT COMPANY          ST. CHARLES         P20250035
-SHELL PIPELINE COMPANY LP                         IBERIA              P20250012    MVN 2025-00060 WB
-```
+A state-concern application that is under review, waiting for information or a fee, or changed to
+enforcement appears only as a count in the summary table. It is listed by name only once it is
+decided. Checked 2026-12-04: none of the 21 CUP numbers then open for comment on the OCM notices
+page appeared in any report from September through November 2026. So:
 
-Filter by parish or applicant with `rg -i "ST\.? CHARLES" *.txt`. OCR can misread a parish name,
-so for 2026 files also try a looser pattern such as `CHARL`. Each report starts with a summary
-table of status counts (under review, more information needed, no permit required, …).
+- A pending CUP is in no report. Don't read its absence as an OCR miss.
+- A search that finds nothing supports only this: no CUP was decided for those names, and none
+  was acknowledged as local concern, in the periods read. It doesn't show that no application
+  exists. Say so in any negative, and give the period range the script reports.
+- An after-the-fact permit appears once it is issued, and the report doesn't mark it as
+  after-the-fact. Enforcement cases never appear.
+- Search the application's agent and the listed landowners too, not just the applicant's own
+  name. A site's earlier permits may be under any of them.
+
+**Checking a negative.** `--verify-ocr` adds a second OCR pass (300 dpi, `--psm 4`) on scanned
+reports. It lists any CUP number that only one pass read, and a search also returns rows that only
+the second pass read. On 2026-12-04 both passes read the same numbers in all 24 scanned 2026
+reports. The comparison covers CUP numbers, not names. For a negative on a name, also grep a short
+fragment (`XPLOR`, `DUPLAN`) in both `.txt` and `.pass2.txt` under the cache, since OCR can garble
+a name that a regex then misses. Every result also reports:
+
+- half-months that have no report
+- index links that return an error page
+- any line holding a CUP number that didn't parse
+
+Quote that coverage with a negative. On 2026-12-04 the index's labels covered every half-month from
+January 2021 to November 2026 except 16-28 February 2022 and 16 March to 31 December 2024. A
+five-year search has those holes; ask OCM for the missing reports with
+`bayou:la-public-records-request`. A fetch of more than 60 new files stops (exit 3) until
+`--yes`; the whole archive is under 100 MB.
+
+The script needs `pdftotext`, `pdftoppm` (poppler) and `tesseract` for scanned years.
+`ocm_status.py parse FILE.txt` shows how one text file parses. `bayou:campaign-watch` reads these
+reports as its `ocm-status` source.
 
 ## Step 2: CUP number → site location
 
@@ -129,12 +147,14 @@ construction permits for terminals, LNG and pipelines.
    When the user gave a target point, add the distance to it (`bayou:geo-distance`).
 3. Say which sources were checked and which periods were missing.
 4. Status reports carry no location. A CUP that hasn't been resolved through SONRIS is a
-   candidate, not a match.
+   candidate, not a match. With a status-report negative, give the period range read and say
+   that pending state-concern applications are not listed (Step 1).
 5. For a resolved CUP that fills, dredges or builds near open water, run the surveyed
    waterbird-colony screen at its `LOCATION:` (`bayou:la-species-cultural-review` Step 2c).
    Run Step 2d (`wetlands_efh.py`) at the same point for the NWI wetland types and the Essential
    Fish Habitat the work would touch. Coastal NWI is often mapped from 1980s imagery, so give
-   the imagery year.
+   the imagery year. Run `bayou:la-fisheries` there too, for oyster leases, seed grounds, the shellfish harvest
+   area and advisories (LAC 43:I.701.F.17, 701.G, 707.D–E).
 6. When the applicant is an LNG terminal or an interstate gas pipeline, the federal record
    (EIS, certificate order, intervenors) is in its FERC docket: `bayou:ferc-elibrary search
    "<applicant>"`. CP2 LNG holds both a CUP (P20211131) and FERC docket CP22-21.
@@ -142,5 +162,11 @@ construction permits for terminals, LNG and pipelines.
    a state mineral lease or CCS operating agreement: `bayou:la-state-lands at <lat> <lon>
    --radius 100`. Work on state water bottoms needs a State Land Office right-of-way, and the
    State Land Office is one of the reviewers in the CUP comment log.
+8. Quote the rule from its primary text rather than from OPC's checklist or the applicant's
+   narrative: `bayou:lac33-search section 43:I.723.C.6` (hearings), `43:I.723.H` (beneficial
+   use of dredged material), `43:I.701.G` (guidelines). For an adjoining-landowner notice
+   question, list the owners around the site with `bayou:parish-assessor-gis adjoining`. Where
+   the application gives only section, township and range, build the footprint with its `plss`
+   command.
 
 $ARGUMENTS

@@ -4,7 +4,7 @@ description: Search USACE Section 408 permissions and Corps regulatory permits v
 allowed-tools: WebFetch, Bash, AskUserQuestion, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__tabs_context_mcp
 metadata:
   freshness-cadence: "quarterly"
-  freshness-watch: "ORM-Public and MVN public-notice HTML (.adetail); RRS"
+  freshness-watch: "ORM-Public and its orm-public-api permits/search JSON; MVN public-notice HTML (.adetail); RRS"
 ---
 
 # USACE Section 408 & Regulatory Permit Search
@@ -136,6 +136,27 @@ authorization. Jurisdictional determinations also get no notice, but they are li
 ORM-Public AJD tab (next section), so check it before sending a FOIA for a JD.
 
 ---
+
+## ORM-Public search API (no browser, no key; verified 2026-12-05)
+
+The ORM-Public page is a front end to a JSON API that `curl` reaches directly. It covers every
+tab: final and pending IPs, AJDs, 408 requests, NEPA EAs, emergency and WRDA actions.
+
+```bash
+curl -s 'https://permits.ops.usace.army.mil/orm-public-api/permits/search?da=false&max=500&start=0&q=org:MVN&bbox=-180,-90,180,90'
+curl -s 'https://permits.ops.usace.army.mil/orm-public-api/get_orm_as_of_date'   # data refresh time
+```
+
+- `q` takes the page's query syntax: `org:MVN`, `vtype:<issued|pending|jds|s408|nepa_ea|wrda|emergency|dwhs>`,
+  `AND`, and wildcards (`*St Charles*`, `*00642*`). A bare DA number with no wildcard returns nothing.
+- The reply is `{total, results: GeoJSON FeatureCollection}`. Page with `start` in steps of `max`
+  (500 works). In December 2026 all of MVN was about 6,260 records, so the whole district takes 13 requests.
+- **`bbox` is ignored.** A tight box still returns the whole district. To find everything near a
+  site, pull the district and filter on each feature's point. The point is the action's
+  stated center, so use a radius of a few kilometres, not the parcel.
+- AJD records (`vtype:jds`) carry `ajdUrl` (the basis form) and `jdType`. 408 records carry
+  `requestName`, `status` and `regulatoryPermitId`, but no `daNumber`.
+- Nationwide permit verifications are absent, except the regulator-funded WRDA 214 ones (`vtype:wrda`).
 
 ## Approved jurisdictional determinations (ORM-Public AJD tab)
 

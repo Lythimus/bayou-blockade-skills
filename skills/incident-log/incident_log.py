@@ -349,10 +349,14 @@ def share_copy(src, dest_dir, max_mb=None):
 
 # ---------------------------------------------------------------- enrichment sources
 
-def fcc_parish(lat, lon):
-    j = http_json("https://geo.fcc.gov/api/census/area", {"lat": lat, "lon": lon, "format": "json"})
-    r = (j.get("results") or [{}])[0]
-    return {"parish": r.get("county_name"), "fips": r.get("county_fips"), "state": r.get("state_code")}
+def census_parish(lat, lon):
+    # geo.fcc.gov/api/census/area refused scripted requests with 403 (checked 2026-12-06).
+    j = http_json("https://geocoding.geo.census.gov/geocoder/geographies/coordinates",
+                  {"x": lon, "y": lat, "benchmark": "Public_AR_Current", "vintage": "Current_Current",
+                   "layers": "Counties", "format": "json"})
+    counties = ((j.get("result") or {}).get("geographies") or {}).get("Counties") or [{}]
+    r = counties[0]
+    return {"parish": r.get("NAME"), "fips": r.get("GEOID"), "state": r.get("STATE")}
 
 
 def nominatim(address):
@@ -893,7 +897,7 @@ def cmd_new(a):
         die("give --lat/--lon or --address")
     if not a.offline:
         try:
-            p = fcc_parish(loc["lat"], loc["lon"])
+            p = census_parish(loc["lat"], loc["lon"])
             loc["parish"], loc["parish_fips"] = p["parish"], p["fips"]
         except SourceError as e:
             loc["parish_error"] = str(e)

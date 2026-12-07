@@ -512,6 +512,35 @@ def check_dist(site: dict) -> None:
         for font in re.findall(r'url\("?(fonts/[^")]+)"?\)', css.read_text()):
             if not (DIST / "assets" / font).exists():
                 warnings.append(f"assets/{font} missing; run fetch_fonts.sh (system fonts are used until then)")
+        check_brand(css.read_text())
+
+
+BRAND = Path.home() / ".claude" / "bayou-brand.md"
+
+
+def check_brand(css: str) -> None:
+    """Warn where site.css tokens differ from the palette in ~/.claude/bayou-brand.md.
+
+    The brand file is shared with other outreach (meeting clips, print), so a colour changed only
+    in site.css would leave the site and the clips out of step.
+    """
+    if not BRAND.is_file():
+        return
+    m = re.search(r"```json\s*\n(.*?)\n```", BRAND.read_text(), re.S)
+    if not m:
+        return
+    try:
+        palette = json.loads(m.group(1)).get("palette", {})
+    except json.JSONDecodeError as e:
+        warnings.append(f"{BRAND}: JSON block does not parse ({e})")
+        return
+    tokens = dict(re.findall(r"--([a-z0-9-]+):\s*(#[0-9A-Fa-f]{6})\s*;", css))
+    for name, hexval in palette.items():
+        if name not in tokens:
+            warnings.append(f"site.css has no --{name}, which {BRAND.name} defines as {hexval}")
+        elif tokens[name].upper() != hexval.upper():
+            warnings.append(f"site.css --{name} is {tokens[name]} but {BRAND.name} says {hexval}; "
+                            "change both together")
 
 
 def main() -> int:

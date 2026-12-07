@@ -44,3 +44,20 @@ document.querySelectorAll("[data-mailto-for]").forEach((link) => {
   };
   box.addEventListener("input", update);
 });
+
+// Meeting clips: the poster is a local image and a plain link to YouTube, so nothing loads from
+// Google until the reader asks. Clicking swaps in the youtube-nocookie player in place.
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[data-youtube]");
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  const id = encodeURIComponent(a.dataset.youtube);
+  const frame = Object.assign(document.createElement("iframe"), {
+    src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`,
+    title: a.querySelector("img")?.alt || "Meeting clip",
+    allow: "autoplay; encrypted-media; picture-in-picture; fullscreen",
+  });
+  frame.setAttribute("allowfullscreen", "");
+  a.replaceChildren(frame);
+  a.removeAttribute("href");
+});

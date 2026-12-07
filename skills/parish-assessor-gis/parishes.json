@@ -13,6 +13,7 @@
         "url": "https://maps.scpgis.com/geoserver/rest/services/Public/Planning/FeatureServer/0",
         "authority": "parish",
         "max_records": 2000,
+        "subdivision_field": "subdivision",
         "field_map": {
           "pin": "pi_code",
           "owner": ["owner", "owner_2"],
@@ -39,7 +40,9 @@
           "code_field": "zoning",
           "desc_field": null,
           "extra_fields": ["pzr", "oridnance"],
-          "residential_codes": ["R1A", "R1AM", "R1B", "R1M", "R2", "R3", "CR1"],
+          "residential_codes": ["R1A", "R1AM", "R-1AM", "R1B", "R1M", "R2", "R3", "CR1"],
+          "industrial_codes": ["M1", "M2", "M3"],
+          "commercial_codes": ["B1", "B2", "C1", "C2", "C3"],
           "note": "The parcel layer's own 'zoning' attribute is often blank or stale; this polygon layer is the zoning of record in the parish viewer."
         }
       ],
@@ -53,14 +56,26 @@
           "residential_where": "Shape__Area < 6000 AND (owner_name IS NULL OR NOT (owner_name LIKE '%EXEMP%' AND owner_name NOT LIKE '%HOUS%' AND (owner_name LIKE '%PORT OF%' OR owner_name LIKE '%SCHOOL%' OR owner_name LIKE '%FIRE DEP%' OR owner_name LIKE '%VOL. FIRE%' OR owner_name LIKE '%DRAINAGE%' OR owner_name LIKE '%WW DIST%' OR owner_name LIKE '%HWYS%' OR owner_name LIKE '%CEME%' OR owner_name LIKE '%PARISH LAW%' OR owner_name LIKE '%HOSP%' OR owner_name LIKE '%STATE OF LOUISIANA%' OR owner_name LIKE '%CITY OF NEW ORLEANS%' OR owner_name LIKE 'ST. CHARLES PARISH %')))",
           "owner_field": "owner_name",
           "residential_basis": "SCP publishes no building-use code. 'Likely dwelling' = a non-demolished footprint under 6,000 sq ft; industrial and commercial buildings above that size fall in 'other'. Tax-exempt public owners (parish government, school board, port, fire, drainage, highways, hospital, cemeteries) and the footprint's own owner are excluded; exempt housing authorities, churches (parsonages) and individuals stay in. Expect some sheds, garages and small commercial buildings in the likely-dwelling count.",
-          "private_fields": ["fulladdres", "owner_name"]
+          "private_fields": ["fulladdres", "owner_name"],
+          "address_field": "fulladdres",
+          "pin_field": "pi_code"
         }
       ],
       "addresses": {
         "url": "https://maps.scpgis.com/geoserver/rest/services/Public/GIS_Data/FeatureServer/0",
         "authority": "parish",
         "number_field": "addnum",
-        "full_field": "fulladdr"
+        "full_field": "fulladdr",
+        "doors": true,
+        "base_where": "status IS NULL OR status <> 'Retired'",
+        "unit_type_field": "unittype",
+        "res_unit_types": ["APT", "UNIT", "TRLR", "LOT", "REAR", "FRNT"],
+        "nonres_unit_types": ["STE", "STOR", "UTIL", "PS"],
+        "unit_field": "unitid1",
+        "city_field": "municipali",
+        "zip_field": "zip",
+        "pin_field": "pi_code",
+        "city_aliases": {"LUL": "LULING", "HNV": "HAHNVILLE", "MTZ": "MONTZ", "BYG": "BAYOU GAUCHE", "BTE": "BOUTTE", "STR": "ST ROSE", "TAF": "TAFT", "DHN": "DESTREHAN", "KIL": "KILLONA", "NOR": "NORCO", "DAL": "DES ALLEMANDS", "PAR": "PARADIS", "NSY": "NEW SARPY"}
       }
     },
 
@@ -117,6 +132,8 @@
           "desc_field": "ZONEDESC",
           "extra_fields": ["ORD_NO", "APP_DATE"],
           "residential_codes": ["R", "RM", "MU2", "MHRV", "PUD / SPUD", "SPUD"],
+          "industrial_codes": ["HI", "MI", "LI"],
+          "commercial_codes": ["CC", "C5"],
           "note": "'R' is Rural, which permits single-family homes; MU (mixed-use corridor) and A also permit dwellings but are not counted as residential here. CIT/CITY = incorporated territory (Gonzales, Donaldsonville, Sorrento), zoned by the municipality."
         },
         {
@@ -136,7 +153,10 @@
           "base_where": "1=1",
           "residential_where": "USETYPE IN ('R','Residential House','Residential MF Condo','Residential Mobile Home','Residential MF TH','Trailer /RV Park')",
           "residential_basis": "Address points with a residential USETYPE. About a quarter of points have no USETYPE; they are counted under 'other/unclassified', so the residential count is a floor.",
-          "private_fields": ["FULLADDR"]
+          "private_fields": ["FULLADDR"],
+          "address_field": "FULLADDR",
+          "city_field": "CITY",
+          "zip_field": "ZIP"
         }
       ],
       "addresses": {
@@ -183,6 +203,8 @@
           "code_field": "Type",
           "desc_field": null,
           "residential_codes": ["R-1", "R-2"],
+          "industrial_codes": ["M"],
+          "commercial_codes": ["C-1", "C-2"],
           "note": "Covers Gramercy only."
         },
         {
@@ -206,7 +228,8 @@
           "residential_where": "ClassCode IN ('4000','4010','4020','4030','4040','4060','4080','4090')",
           "owner_field": "TAXPAYER",
           "residential_basis": "Assessor ClassCode: 4000 single-family, 4010 manufactured, 4020 townhouse/duplex, 4030 row house, 4040 multi-family, 4060 cottage/cabin, 4080 camp, 4090 historic residence. Records with Status 3 (Delete) are dropped.",
-          "private_fields": ["TAXPAYER", "PIN"]
+          "private_fields": ["TAXPAYER", "PIN"],
+          "pin_field": "PIN"
         }
       ],
       "addresses": {
@@ -215,6 +238,41 @@
         "number_field": null,
         "full_field": null
       }
+    },
+
+    "vermilion": {
+      "name": "Vermilion Parish",
+      "fips": "22113",
+      "status": "verified-partial",
+      "viewer": "https://www.actdatascout.com/RealProperty/Louisiana/Vermilion (the Assessor's search, linked from vermilionassessor.org)",
+      "assessor_link": null,
+      "assessor_note": "The Assessor publishes through actDataScout, which returns 403 to scripts. Open it with anthropic-skills:chrome-browser to confirm the current owner of a parcel you will cite, or request the assessment roll through la-public-records-request.",
+      "parcels": {
+        "url": "https://services1.arcgis.com/Brg1qbmzmFn7JtpX/arcgis/rest/services/Parish_Parcels__All_/FeatureServer/0",
+        "authority": "consultant-copy",
+        "base_where": "county = 'vermilion'",
+        "max_records": 2000,
+        "field_map": {
+          "pin": "parcelnumb",
+          "owner": ["owner", "owner2"],
+          "owner_mail": ["mailadd", "mail_city", "mail_state2", "mail_zip"],
+          "situs": "address",
+          "market_value": "parval",
+          "last_transfer": "saledate",
+          "legal": "legaldesc",
+          "use_code": "usecode",
+          "tax_year": "taxyear",
+          "plss_centroid": ["plss_township", "plss_range", "plss_section"]
+        },
+        "note": "ArcGIS Online copy posted by an engineering consultant's account (es2.warren.kron), Regrid parcel schema joined to Vermilion assessor fields (rpid, gisid, td_*). Holds Lafayette too; base_where fences it to Vermilion (44,509 of 161,202 records on 2026-12-05). Parcel numbers are R-prefixed; Lafayette's are numeric, so they never collide. plss_* come from the parcel centroid, so they say which section a parcel's middle sits in, not every section it touches.",
+        "vintage_check": {"method": "max_date", "field": "saledate"},
+        "stale": "Owner of record as of the 2025 tax roll: Regrid refresh 2025-04-29, latest sale 2025-04-04 (checked 2026-12-05). Sales after April 2025 are missing. Confirm any owner you cite on actDataScout or at the Clerk."
+      },
+      "null_owner_note": "No parcel number or owner in the Vermilion copy (11,138 such polygons parish-wide on 2026-12-05, concentrated in the coastal marsh). That is not 'no owner': check bayou:la-state-lands for state water bottoms, then actDataScout or the Clerk's conveyance index.",
+      "zoning": [],
+      "zoning_gap": "No public zoning layer found for Vermilion Parish (ArcGIS Online search, 2026-12-05). Whether unincorporated Vermilion has zoning was not checked; ask the Police Jury. The copy's own zoning field is filled on 10 of 44,509 parcels and is not used.",
+      "structures": [],
+      "structures_gap": "No building-footprint or address layer is registered for Vermilion Parish, so list (a) is empty. That is not 'no homes': count homes from imagery (bayou:satellite-imagery) or the parcel use codes printed by `at`, and say which you used."
     },
 
     "st-john": {"name": "St. John the Baptist Parish", "fips": "22095", "status": "unprobed"},

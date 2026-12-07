@@ -34,6 +34,8 @@ skills/aircraft-registry-lookup/cache/
 # Gap analysis and build order. Holds unverified notes on law and endpoints, so it stays
 # out of the public snapshot.
 ROADMAP.md
+# Build specs that ROADMAP.md links to; same reason.
+roadmap/
 
 # In the event someone wants to have their own maintenance instructions
 CLAUDE.local.md

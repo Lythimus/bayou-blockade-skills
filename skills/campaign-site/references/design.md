@@ -23,6 +23,11 @@ by residents, not as a startup landing page.
 Color carries meaning. Don't use violet for decoration or red for emphasis that isn't a
 date.
 
+The hexes above are the template's. A site's own values live in `~/.claude/bayou-brand.md`
+(`palette`, keyed by these token names; template in `bayou-brand.example.md` at the plugin
+root), which meeting clips read too. The meanings in this table stay fixed when the hexes
+change.
+
 ## Type
 
 - **Overpass** (highway-sign lettering, OFL) for the notice, headings, navigation,

@@ -2,7 +2,7 @@
 """Standing early-warning watch across several Louisiana sources, reporting only what changed.
 
   watch.py add  --dir DIR [--name N] [--term T ...] [--parish P ...] [--ai N ...]
-                [--bill HB5 | 27RS:HB5 ...] [--source S ...] [--since YYYY-MM-DD]
+                [--bill HB5 | 27RS:HB5 ...] [--docket LPSC_DOCKET_ID ...] [--source S ...] [--since YYYY-MM-DD]
   watch.py run  --dir DIR [--source S ...] [--until YYYY-MM-DD] [--replay]
   watch.py show --dir DIR
   watch.py sources
@@ -33,7 +33,7 @@ DEFAULT_LOOKBACK = 90
 RERUN_OVERLAP = 30
 DEADLINE_SOON = 21
 BASELINE_LIST = 25  # a first run lists what it baselined when the source holds this few items
-CONFIG_LISTS = ("terms", "parishes", "ais", "bills", "sources")
+CONFIG_LISTS = ("terms", "parishes", "ais", "bills", "dockets", "sources")
 
 
 def state_path(d):
@@ -195,7 +195,8 @@ def render(state, results, until, replay):
            "", "Terms: %s" % (", ".join(state.get("terms", [])) or "none"),
            "Parishes: %s" % (", ".join(state.get("parishes", [])) or "none"),
            "AIs: %s" % (", ".join(state.get("ais", [])) or "none"),
-           "Bills: %s" % (", ".join(state.get("bills", [])) or "none"), ""]
+           "Bills: %s" % (", ".join(state.get("bills", [])) or "none"),
+           "LPSC dockets: %s" % (", ".join(state.get("dockets", [])) or "none"), ""]
 
     dl = deadlines(results, today, state.get("snapshots"))
     out.append("## Deadlines found: %d" % len(dl))
@@ -238,10 +239,13 @@ def render(state, results, until, replay):
 
     out += ["## What this watch can't see",
             "- Anything an agency hasn't published or indexed yet. No new item means no new item in that source and window.",
-            "- Confidential LED negotiations (R.S. 44:22), confidential FastLane records beyond parish and amount, "
+            "- What a confidential negotiation is about (R.S. 44:22, 44:22.1, 44:22.2): the `negotiations` source shows "
+            "only that one exists, its code name and date. Also confidential FastLane records beyond parish and amount, "
             "and bonds an issuer hasn't sent to the State Bond Commission.",
             "- Sources not in this watch (`watch.py sources` lists them), and sources no adapter reads: Corps New "
-            "Orleans District notices and eClerks land records (browser only), LPSC dockets, OCM status reports.", ""]
+            "Orleans District notices and eClerks land records (browser only), and new LPSC dockets (only dockets added "
+            "with --docket are followed). OCM status reports "
+            "(`ocm-status`) never list a state-concern CUP that is still under review.", ""]
     return "\n".join(out)
 
 
@@ -254,14 +258,21 @@ def cmd_add(a):
         state = load(a.dir)
     else:
         default = (dt.date.today() - dt.timedelta(days=DEFAULT_LOOKBACK)).isoformat()
-        state = {"version": 1, "name": "", "terms": [], "parishes": [], "ais": [], "bills": [], "sources": [],
+        state = {"version": 1, "name": "", "terms": [], "parishes": [], "ais": [], "bills": [], "dockets": [], "sources": [],
                  "since": default, "last_run": None, "last_ok": {}, "snapshots": {}}
     if a.name:
         state["name"] = a.name
     widened = set()
     # Bills are stored upper-case with no spaces ("HB5", "27RS:HB5") so one bill isn't watched twice.
     bills = [re.sub(r"\s+", "", b).upper() for b in (a.bill or [])]
-    for key, vals in (("terms", a.term), ("parishes", a.parish), ("ais", a.ai), ("bills", bills), ("sources", a.source)):
+    # LPSC docket search is broken, so a docket is followed by the portal's numeric docketId, not its U-number.
+    bad = [d for d in (a.docket or []) if not d.strip().isdigit()]
+    if bad:
+        sys.exit("--docket takes the LPSC portal's numeric docketId (DocketDetails?docketId=N), not %s. The portal's "
+                 "search is broken; find the id in a link to the docket (bayou:lpsc-dockets, 'Finding a docketId')."
+                 % ", ".join(bad))
+    for key, vals in (("terms", a.term), ("parishes", a.parish), ("ais", a.ai), ("bills", bills),
+                      ("dockets", a.docket), ("sources", a.source)):
         if vals:
             before = set(state.get(key, []))
             state[key] = sorted(before | {v.strip() for v in vals if v.strip()})
@@ -281,8 +292,9 @@ def cmd_add(a):
         print("Next run rebaselines: %s" % ", ".join(hit))
     save(a.dir, state)
     active = [m.NAME for m in adapters.active(state)]
-    print("Watch %r in %s\n  terms %s\n  parishes %s\n  AIs %s\n  bills %s\n  since %s\n  sources that will run: %s"
-          % (state["name"], a.dir, state["terms"], state["parishes"], state["ais"], state.get("bills", []), state["since"],
+    print("Watch %r in %s\n  terms %s\n  parishes %s\n  AIs %s\n  bills %s\n  LPSC dockets %s\n  since %s\n  sources that will run: %s"
+          % (state["name"], a.dir, state["terms"], state["parishes"], state["ais"], state.get("bills", []),
+             state.get("dockets", []), state["since"],
              ", ".join(active) or "none"))
 
 
@@ -292,7 +304,7 @@ def cmd_run(a):
     until = dt.date.fromisoformat(a.until) if a.until else dt.date.today()
     mods = adapters.active(state, only=a.source)
     if not mods:
-        sys.exit("No source has its inputs in this watch. Add --term, --parish or --ai; `watch.py sources` lists what each needs.")
+        sys.exit("No source has its inputs in this watch. Add --term, --parish, --ai, --bill or --docket; `watch.py sources` lists what each needs.")
     for name in state.pop("rebaseline", []):
         state.get("snapshots", {}).pop(name, None)
     results = []
@@ -312,8 +324,9 @@ def cmd_run(a):
 
 def cmd_show(a):
     state = load(a.dir)
-    print("Watch %r\n  terms %s\n  parishes %s\n  AIs %s\n  bills %s\n  since %s, last run %s"
-          % (state.get("name"), state["terms"], state["parishes"], state["ais"], state.get("bills", []), state["since"],
+    print("Watch %r\n  terms %s\n  parishes %s\n  AIs %s\n  bills %s\n  LPSC dockets %s\n  since %s, last run %s"
+          % (state.get("name"), state["terms"], state["parishes"], state["ais"], state.get("bills", []),
+             state.get("dockets", []), state["since"],
              state.get("last_run")))
     for name, snap in sorted(state.get("snapshots", {}).items()):
         print("  %-14s %5d items in snapshot, last read through %s" % (name, len(snap), state.get("last_ok", {}).get(name)))
@@ -321,7 +334,7 @@ def cmd_show(a):
 
 def cmd_sources(a):
     for m in adapters.ALL:
-        print("%-14s needs %-22s %s%s\n  %s" % (m.NAME, " or ".join(m.NEEDS), "whole list each run" if m.COMPLETE else "windowed",
+        print("%-14s needs %-22s %s%s\n  %s" % (m.NAME, " or ".join(m.NEEDS) or "nothing (always runs)", "whole list each run" if m.COMPLETE else "windowed",
                                              "" if m.REPLAYABLE else ", current state only", m.SUMMARY))
 
 
@@ -335,6 +348,7 @@ def main():
     p.add_argument("--parish", action="append")
     p.add_argument("--ai", action="append")
     p.add_argument("--bill", action="append", help="Louisiana bill to follow: HB5 (current session) or 27RS:HB5")
+    p.add_argument("--docket", action="append", help="LPSC docket to follow, by the portal's numeric docketId (32689 is U-37853)")
     p.add_argument("--source", action="append", help="limit the watch to these sources")
     p.add_argument("--since", help="YYYY-MM-DD; default %d days back" % DEFAULT_LOOKBACK)
     p.set_defaults(fn=cmd_add)

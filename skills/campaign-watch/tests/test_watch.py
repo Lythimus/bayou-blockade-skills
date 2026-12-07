@@ -2,7 +2,9 @@
 
 Run: python3 -B -m unittest discover -s skills/campaign-watch/tests
 """
+import contextlib
 import datetime as dt
+import io
 import sys
 import tempfile
 import unittest
@@ -112,6 +114,19 @@ class StateLocation(unittest.TestCase):
             watch.save(d, {"since": "2026-01-01"})
             self.assertEqual(watch.load(d)["since"], "2026-01-01")
             self.assertFalse((Path(d) / "watch.tmp").exists())
+
+
+class DocketKey(unittest.TestCase):
+    def test_docket_takes_numeric_id_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            a = SimpleNamespace(dir=d, name="t", term=None, parish=None, ai=None, bill=None, docket=["U-37853"],
+                                source=None, since=None)
+            with self.assertRaises(SystemExit) as e:
+                watch.cmd_add(a)
+            self.assertIn("numeric docketId", str(e.exception))
+            with contextlib.redirect_stdout(io.StringIO()):
+                watch.cmd_add(SimpleNamespace(**dict(vars(a), docket=["32689"])))
+            self.assertEqual(watch.load(d)["dockets"], ["32689"])
 
 
 if __name__ == "__main__":

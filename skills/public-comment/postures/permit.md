@@ -81,6 +81,7 @@ them, which is exactly why they work.
 | **A limit the agency relied on exists only in narrative** | If the tonnage basis, throughput, or control assumption appears in a briefing sheet or spreadsheet but not in enforceable conditions, the demonstration rests on nothing. |
 | **Internal contradiction that changes an applicability determination** | Examples: two throughput figures, two hours bases, a speciation that exceeds its own cap. This is especially potent where a number sits just under a major-source, MACT, or PSD trigger. |
 | **Monitoring cannot verify the limit it is attached to** | Opacity does not measure benzene. Annual averages cannot constrain hourly exposure. Name the limit, name the monitoring, and show the gap. |
+| **A federal authorization goes ahead without its consultation record** | For a Corps, FERC or FAA decision, first ask for the agency's effect determination. The defects are: no species-list request at all; no biological assessment after the answer said a listed or proposed species "may be present" (16 U.S.C. 1536(c)(1)); no concurrence letter or biological opinion where the agency's own record says the action may affect a listed species; and, for fish habitat, no EFH Assessment, or a decision dated before the agency's written answer to NMFS's recommendations (1855(b)(4)(B)). A "no effect" finding needs no Service letter, so attack its basis rather than the missing letter. These duties bind the federal agency itself (`federal-hooks.md`; `agencies.md`, USACE). End in a request to complete consultation before deciding. State-only permits carry neither duty. |
 | **The agency's own staff raised the problem in writing and it was not resolved** | An unresolved internal technical objection in the record is the strongest single item a comment can carry. Quote it exactly. |
 
 **Drafting rule:** each Tier 1 finding ends in the specific condition that cures it.
@@ -102,6 +103,11 @@ the appeal.
   a referenced worksheet that is not in the docket.
 - **Public-notice defects.** Misclassification, inconsistent permit numbers, the permit missing
   from the agency's own tracker.
+- **Wildlife and fishery facts, entered as facts.** Waterbird colonies (`la-species-cultural-review`
+  Step 2c), eagle nests, and landings, seasons and oyster grounds (`bayou:la-fisheries`) go in through
+  the Corps public-interest review, NEPA's affected environment, and the coastal use guidelines
+  (LAC 43:I.701.F.17, 701.G, 707.E), not as an MBTA incidental-take claim, which fails in Louisiana
+  (`federal-hooks.md`, "Endangered species and migratory birds").
 
 ### Tier 3: moves discretion
 
@@ -151,7 +157,8 @@ List the relief in this order:
   issue so the petition can cite comment and response pages. NSR/PSD issues can't go in the petition
   after 91 FR 61026; they need the state appeal.
 - **Other permit clocks:** coastal use permits, 10 days to seek reconsideration and 30 to sue, both
-  from posting on DCE's website (R.S. 49:214.35); Office of Conservation orders, 60 days (R.S. 30:12).
+  from posting on DCE's website (R.S. 49:214.35; review is on the record, so file the evidence first; the
+  CUP is usually the CZMA consistency answer too, and an exempt project needs its own, `federal-hooks.md`); Office of Conservation orders, 60 days (R.S. 30:12).
   USACE and Class VI challenge periods aren't established here. `decision-clock rules` lists them.
 
 ## Posture-specific QA

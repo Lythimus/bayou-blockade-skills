@@ -1,0 +1,48 @@
+{
+  "_doc": "Clip spec for make_clip.py. Paths are relative to this file. Every time is SOURCE seconds, so trimming a cut never shifts words, mutes, labels or panels. Keys starting with _ are ignored.",
+
+  "source": "../../meetings/2026-01-15-council/council-2026-01-15.mp4",
+  "_source_alt": "For a clip that joins two recordings, replace `source` with: \"sources\": {\"rz\": {\"path\": \"…/item-7.mp4\", \"show_offset\": 1985.0}, \"plat\": \"…/item-9.mp4\"}, then tag cuts [a, b, \"plat\"] and any word, mute, label, panel or shot with \"src\": \"plat\". Untagged items belong to the first source.",
+  "show_offset": 0.0,
+  "_show_offset": "Seconds to add to a source time to get the time in the official full recording. 0 if `source` is the full meeting; otherwise from locate_segment.py.",
+  "official_url": "https://example.gov/meetings/video/1234?t={t}",
+  "_official_url": "Used by `describe`. {t} becomes whole seconds of show time; leave it out for hosts with no time parameter (Cablecast).",
+  "out": "../out/vote",
+
+  "venue": "council-chamber",
+  "_venue": "A venue in the nearest venues.json (references/layouts.md); gives the named crops used in `shots`.",
+
+  "cuts": [[78.08, 83.48], [2485.3, 2494.8], [2497.42, 2502.08]],
+  "_cuts": "Kept stretches, in output order. A sub-second gap between cuts drops a stutter. Check each end with `envelope`: word end times run early.",
+
+  "words": "../words/vote.json",
+  "_words": "From `make_clip.py words`, then hand-corrected text: [{\"w\": \"Heavy\", \"s\": 612.5, \"e\": 612.8}, …]. A list of files is allowed.",
+
+  "mute": [[2490.1, 2491.6]],
+  "_mute": "Residents' spoken names and addresses. Silenced, and any word overlapping a span is never captioned. Cutting around a name reads better than silence when the sentence allows.",
+
+  "shots": [{"from": 78.08, "box": "wide"}, {"from": 2485.3, "box": "podium"}],
+  "_shots": "Hard cuts between crops. `box` is a preset name or [x, y, width] in source pixels; height follows at 16:9.",
+
+  "labels": [
+    {"from": 78.08, "to": 83.48, "text": "Parish planning staff"},
+    {"from": 2485.3, "to": 2490.5, "text": "Town resident"}
+  ],
+  "_labels": "Speaker roles. Officials, staff and the applicant by role or name; residents by town only.",
+
+  "hook": {"text": "The commission split 4–3.", "dur": 2.2},
+
+  "panels": [
+    {"from": 78.08, "label": "Staff's own finding", "image": "../../images/staff-finding.png", "crop": [40, 150, 1120, 270]},
+    {"from": 2485.3, "label": "A text-only panel is drawn large and centred in the accent colour."}
+  ],
+  "_panels": "In output order. `crop` is [x, y, width, height] in image pixels. Every line checked against the campaign fact base.",
+
+  "end": {
+    "title": ["The council decides next."],
+    "lines": ["Ask them to vote no."],
+    "url": "example.org/campaigns/example",
+    "dur": 4
+  },
+  "source_line": "Example Parish Council · Jan. 15, 2026 · Government channel"
+}

@@ -1,10 +1,10 @@
 ---
 name: la-species-cultural-review
-description: Check Louisiana rare/threatened/endangered species tracking lists, draft an LDWF Wildlife Diversity project-review request, list the federally listed species NMFS and FWS map at a point (Section 7 consultation areas, IPaC, critical habitat), find surveyed colonial waterbird nesting colonies near a coastal site with nest counts and aerial imagery (Gulfwide Avian Colony Monitoring), list the Essential Fish Habitat (species, life stage, fishery council) and National Wetlands Inventory wetlands (Cowardin codes, and the date of the imagery they were mapped from) at and around a point for Magnuson-Stevens EFH consultation and Section 404 or coastal use review, screen the National Register and National Historic Landmarks near a site, list the tribes with a Section 106 interest in the parish, and take the Section 106 route for a federal undertaking (lead agency, draft consulting-party and ACHP requests) — the NEPA/ESA/Section 106 review bundle
+description: Check Louisiana rare/threatened/endangered species tracking lists, draft an LDWF Wildlife Diversity project-review request, list the federally listed species NMFS and FWS map at a point (Section 7 consultation areas, IPaC, critical habitat) and IPaC's bald eagle and migratory-bird presence and breeding seasons, find surveyed colonial waterbird nesting colonies near a coastal site with nest counts and aerial imagery (Gulfwide Avian Colony Monitoring), list the Essential Fish Habitat (species, life stage, fishery council) and National Wetlands Inventory wetlands (Cowardin codes, and the date of the imagery they were mapped from) at and around a point for Magnuson-Stevens EFH consultation and Section 404 or coastal use review, screen the National Register and National Historic Landmarks near a site, list the tribes with a Section 106 interest in the parish, and take the Section 106 route for a federal undertaking (lead agency, draft consulting-party and ACHP requests) — the NEPA/ESA/Section 106 review bundle
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "LDWF tracking list and project-review contacts; NPS NRHP/NHL services; ACHP pages; heron-colony data"
+  freshness-watch: "LDWF tracking list and project-review contacts; IPaC location API (migbirds needs timeout 60; FWS says the API will require identifying headers or a key); NPS NRHP/NHL services; ACHP pages; heron-colony data"
   freshness-sources: "LDWF Rare Species and Natural Communities Tracking List | irregular | 2022 | -"
 ---
 
@@ -46,6 +46,7 @@ LDWF's Natural Heritage Program will check a project footprint against their occ
 - Detailed project description
 - Map of the exact project location and geographic extent — an Esri shapefile in NAD83 UTM Zone 15 is preferred; a Google Earth KMZ/KML or a USGS 7.5-minute quad map is also accepted
 - Latitude/longitude and township/range/section, if known
+- A question about known bald eagle nests within one-half mile of the footprint and any access road, line or pipeline (the 50 C.F.R. 22.280(b) distances; IPaC in Step 2b gives eagle presence, not nests)
 
 **Fee:** $30 per USGS quad reviewed. LDWF returns an invoice plus a response letter with findings — turnaround is not published; state that plainly rather than guessing a number.
 
@@ -147,6 +148,7 @@ IPaC is the system FWS's own official species lists come from. The API takes a p
 LAT=29.9395
 LON=-90.3105
 HALF_MI=1   # half-width of the query box
+IPAC_HDRS=()   # stays empty unless IPaC refuses anonymous requests; see "Identifying yourself to IPaC" below
 
 LAT=$LAT LON=$LON HALF_MI=$HALF_MI python3 -c "
 import json, math, os
@@ -158,7 +160,7 @@ print(json.dumps({
     'projectLocationWKT': 'POLYGON((%s))' % ','.join('%.5f %.5f' % p for p in ring),
     'timeout': 5, 'apiVersion': '1.0.0',
     'includeOtherFwsResources': False, 'includeCrithabGeometry': False}))
-" | curl -s -m 90 -X POST "https://ipac.ecosphere.fws.gov/location/api/resources" \
+" | curl -s -m 90 -X POST "https://ipac.ecosphere.fws.gov/location/api/resources" "${IPAC_HDRS[@]}" \
     -H "Content-Type: application/json" -d @- 2>/dev/null | python3 -c "
 import json, sys
 r = json.load(sys.stdin)['resources']
@@ -177,6 +179,60 @@ for o in r.get('fieldOffices', []):
 - **Proposed species count for less.** `Proposed Threatened`/`Proposed Endangered` species get a conference, not a consultation. Keep them in a separate line of the table.
 - **This is not an official species list.** That is a dated letter generated from a logged-in IPaC project, and it is the document to look for in the permit file or request from the applicant.
 - **Slow.** A response can take tens of seconds, so keep the box small and the curl timeout long. An empty reply is a timeout, not a null result.
+
+#### Identifying yourself to IPaC (only once it is required)
+
+Each IPaC reply carries a `warning` that requests "will soon" need a `From` header with an email address plus an `X-Organization` or `X-Project` header, and the API page says a key will follow (seen 2026-12-04). Until IPaC actually refuses a request, send no identifying headers: leave `IPAC_HDRS` empty.
+
+If a reply stops being the usual JSON (a parse error, an HTTP 4xx, or a message about identification or a key), that is IPaC refusing anonymous requests, not a null result. Then:
+
+1. Read `~/.claude/bayou-profile.md` with `Read`, and only that path. Take the "Data-service contact" email and project label from Core Identity; if there is no such line, fall back to the email in "Name and contact for filings". If the file or the email is missing, stop and say so.
+2. **Ask the user before sending anything.** Name the exact email and label that would go to FWS, and send them only on a yes in this session. On a no, report that IPaC refused the request and that Step 2b is incomplete.
+3. Use `X-Project`, never `X-Organization`, unless the profile names an organization the user files for. Never write the email into the skill, a script, a log or a report.
+
+```bash
+IPAC_FROM='<email from the profile>'      # set at run time only, after the user agrees
+IPAC_PROJECT='<project label from the profile>'
+IPAC_HDRS=(-H "From: $IPAC_FROM" -H "X-Project: $IPAC_PROJECT")
+```
+
+If IPaC moves to an API key, it goes in `~/.claude/bayou-credentials.md` like the plugin's other keys, not in the profile.
+
+#### Eagles and other migratory birds (same API)
+
+Bald eagles are not ESA-listed, so the call above (`includeOtherFwsResources: False`) leaves them out. Turning that flag on adds a `migbirds` list, but only if the request's own `timeout` (seconds IPaC waits on its other FWS services) is long enough: at `timeout: 5` the reply came back with `migbirdsQueried: false` and no birds; at 60 it returned 13 species at the example point (verified 2026-12-04). Even at 60 the bird service misses intermittently (2 of 4 runs that day): rerun up to twice, then report the migratory-bird check as unavailable, never as "no birds". The reply also grows from about 27 KB to about 140 KB.
+
+```bash
+[ -n "${IPAC_HDRS+set}" ] || IPAC_HDRS=()   # zsh turns an unset array into one empty argument
+LAT=$LAT LON=$LON HALF_MI=$HALF_MI python3 -c "
+import json, math, os
+lat, lon, half = (float(os.environ[k]) for k in ('LAT', 'LON', 'HALF_MI'))
+dy = half / 69.0
+dx = half / (69.0 * math.cos(math.radians(lat)))
+ring = [(lon - dx, lat - dy), (lon + dx, lat - dy), (lon + dx, lat + dy), (lon - dx, lat + dy), (lon - dx, lat - dy)]
+print(json.dumps({
+    'projectLocationWKT': 'POLYGON((%s))' % ','.join('%.5f %.5f' % p for p in ring),
+    'timeout': 60, 'apiVersion': '1.0.0',
+    'includeOtherFwsResources': True, 'includeCrithabGeometry': False}))
+" | curl -s -m 240 -X POST "https://ipac.ecosphere.fws.gov/location/api/resources" "${IPAC_HDRS[@]}" \
+    -H "Content-Type: application/json" -d @- 2>/dev/null | python3 -c "
+import json, sys
+r = json.load(sys.stdin)['resources']
+if not r.get('migbirdsQueried'):
+    sys.exit('migratory birds not queried: rerun (up to twice); this is not a null result')
+for m in r['migbirds'] or []:
+    s = m['phenologySpecies']
+    season = '%s to %s' % (m['optionalBreedsFrom'][5:10], m['optionalBreedsTo'][5:10]) if m.get('optionalBreedsFrom') else 'not breeding here'
+    peak = max((w['aggProbability'] for w in s['weeklyData']), default=0)
+    print('%s | %s | breeding (MM-DD) %s | peak weekly aggProbability %s' % (s['commonName'], m['level']['name'], season, peak))
+"
+```
+
+- **Bald Eagle appears as `NON_BCC_VULNERABLE`** (in the population table, "Resolved Taxon"). Keep it out of the ESA table; its hook is the eagle act (`public-comment/references/federal-hooks.md`, BGEPA entry).
+- **Breeding dates carry a placeholder year (1972).** Read month and day only. The eagle season can wrap the year (Sept. 1 to July 31 at the example point).
+- **Weekly `aggProbability` is presence in the area, not nesting.** The API doesn't document its scale (values seen run 5–10), so report it as IPaC's number, not a percentage. IPaC has no nest locations. Ask LDWF (Step 2) and the FWS field office.
+- **Don't print `optionalPopulationDescription` for the eagle.** It describes the Sonoran Desert population, not Louisiana's.
+- **Range and survey based, like the species list.** The other rows are Birds of Conservation Concern; they support MBTA-style facts (see Step 2c), not a take claim.
 
 ### What Step 2b does and does not establish
 
@@ -205,7 +261,7 @@ On first run it downloads five small source tables, about 2.5 MB in total, into 
 - **Coverage is the colonies the program flies, not every rookery.** All 190 Louisiana colonies lie between 28.94° and 30.15° N on the coast and barrier islands. Inland heronries and egret rookeries (swamp, chenier ridges, the river parishes) are not surveyed. Never report "no colonies nearby" from a null; report "no surveyed colony within N miles" and name the nearest one.
 - **Gaps between survey years.** Counts exist for 2010–2013, 2015, 2018, 2021 and (Louisiana only) 2022–2023. 2024 is imagery that has not been counted. Many colonies were flown only once (e.g. the "Louisiana West" sites, 2010 only). State the last year counted beside every number.
 - **A zero is a survey result for that date.** Colonies move between years, so a zero after nesting years is a finding about that year, not proof the site is abandoned.
-- **Most of these species are not ESA-listed.** The arguments run through the Migratory Bird Treaty Act, the NEPA affected-environment and cumulative-effects analysis, Louisiana coastal use guidelines, and the LDWF review in Step 2. Federal policy on MBTA incidental take has changed between administrations; check the current position before relying on it. Name the colonies found here in the Step 2 LDWF request.
+- **Most of these species are not ESA-listed.** The arguments run through the Migratory Bird Treaty Act, the NEPA affected-environment and cumulative-effects analysis, Louisiana coastal use guidelines, and the LDWF review in Step 2. In Louisiana the MBTA does not reach incidental take (*CITGO*, 5th Cir. 2015), and Interior's M-37085 (2025) agrees (verified 2026-12-04); see `public-comment/references/federal-hooks.md`, "Endangered species and migratory birds", and recheck it before relying on either. Name the colonies found here in the Step 2 LDWF request.
 - **Restoration conflict.** These colonies were monitored under Deepwater Horizon restoration, and several (for example Queen Bess Island) were rebuilt with restoration funds. Cross-check `bayou:cpra-master-plan` for restoration projects at or near a colony; "the permit degrades a publicly funded restoration" is often the stronger argument.
 
 ### Imagery (only when it goes in the report or gets analyzed)
@@ -272,6 +328,8 @@ Limits, to repeat in any write-up:
   river points (Baton Rouge) return nothing, which is the layer's upstream limit, not an NMFS determination.
   When the answer matters, ask the NMFS Habitat Conservation Division (Baton Rouge office) whether it treats
   the site as EFH.
+- **Who fishes there is a separate check.** `bayou:la-fisheries` gives oyster leases, seed grounds, harvest areas,
+  advisories and vessel counts. The consultation rules are in `skills/public-comment/references/federal-hooks.md`.
 - **HAPC is not checked.** The layer holds EFH extents only; Habitat Areas of Particular Concern are separate.
 - Exit 4 means a check was out of coverage: the point is outside U.S. waters, or no NWI mapping project covers it (offshore). Report that as "not mapped", never as "no wetlands".
 - Exit 2 means EFH or NWI failed and was not checked. A failed imagery-date lookup still prints the wetlands,
@@ -298,7 +356,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/la-species-cultural-review/section106.py" 
   There is no separate NPS NHL service (checked 2026-11-17: `cultural_resources` holds only `nrhp_locations`).
 - **Distances are from the point given.** For a site of any size they overstate separation; for a footprint,
   build it with `bayou:parish-assessor-gis` and measure edge to edge with `bayou:geo-distance`.
-- The parish comes from the FCC Census area API (`geo.fcc.gov/api/census/area`); pass `--parish-fips` to skip it.
+- The parish comes from the Census geocoder (`geocoding.geo.census.gov`); pass `--parish-fips` to skip it.
 - Exit 2 means a source failed and was not checked. Never report it as "no historic properties".
 
 The raw query, for a property-level look or another layer field:
@@ -463,6 +521,7 @@ returns 404); search savingplaces.org for the current call for nominations befor
 
 1. **Species check**: state plainly whether this was a tracking-list lookup (general listing status) or an actual site-specific LDWF review (Step 2, requires the formal request) — don't imply the tracking list alone confirms presence/absence at a site.
 2. **Federal ESA table** (Step 2b): Species | Status | Service (NMFS/FWS) | At the point, or nearest distance | Season / life stage | Critical habitat. State the coordinates queried, list proposed species separately, and never merge the two Services' results into one "none found".
+   **Eagles and migratory birds** (Step 2b, IPaC `migbirds`), a separate table, never merged into the ESA table: Species | IPaC level | Breeding season (month and day) | Peak weekly `aggProbability`. Put Bald Eagle first, and say that IPaC shows presence, not nests.
 3. **Waterbird colony table** (Step 2c): Colony | Distance (mi) | Last year counted | Nests that year | Peak nests (species, year). State the radius and coordinates, name the nearest surveyed colony when none is inside the radius, and repeat the coverage limit (surveyed coastal colonies only). Embed or link a photo only when it supports a specific point.
 4. **EFH and wetlands** (Step 2d): EFH table: FMP or species | Life stage | Council | At the point or within N mi. NWI table: Cowardin code | Wetland type | Polygons | Whole-polygon acres. Under the tables give the imagery year, and say that NWI is not a delineation and that HAPC was not checked.
 5. **NRHP table**: Property Name | Type | City | Parish | NRIS Ref # | Listed | Distance (mi, to edge) | NHL | Status | link. NHLs first, then the rest by distance. State both radii.
@@ -470,7 +529,7 @@ returns 404); search savingplaces.org for the current call for nominations befor
 6. If drafting the LDWF request letter: present it as ready-to-send text, and flag the $30/quad fee and the need for the user to actually send it (no auto-submission).
 7. **Tribal consultation list** (Step 4): Tribe | Section 106 contact | Email / phone | Contact last updated, followed by the three limits listed in that step. For state-recognized tribes and each tribe's basis, present `tribal-context`'s tribe table beside it.
 8. For a FERC-jurisdictional project (LNG terminal, interstate gas pipeline), FERC is the lead federal agency for ESA Section 7 and NHPA Section 106. Its EIS, biological assessment, the Services' opinions and the SHPO and tribal correspondence are in the FERC docket (`bayou:ferc-elibrary eis <docket>`; `search "Biological Opinion" --docket <docket>` and `search "Section 106" --docket <docket>` search descriptions). Compare them with what Steps 2b–4 find.
-9. State retrieval date for the LDWF PDF, the NMFS and IPaC queries, the avian colony tables, the EFH and NWI queries, the NPS query, and the TDAT query.
+9. State retrieval date for the LDWF PDF, the NMFS and IPaC queries (including the IPaC migratory-bird query), the avian colony tables, the EFH and NWI queries, the NPS query, and the TDAT query.
 
 ### Citation format
 

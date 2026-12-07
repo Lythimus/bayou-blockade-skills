@@ -1,10 +1,10 @@
 ---
 name: usgs-water-data
-description: Find USGS stream/groundwater gauges near a location, pull real-time or historical discharge/gage-height/water-quality data, and get NOAA flood-stage forecast context
+description: Find USGS stream/groundwater gauges near a location, pull real-time or historical discharge/gage-height/water-quality data, get NOAA flood-stage forecast context, and convert a depth or elevation between tidal datums (MLLW, MLW, MHW) and NAVD88 from NOAA tide-station datums, for example when a permit states one depth against several datums
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "quarterly"
-  freshness-watch: "USGS legacy waterservices retirement and the replacement water-data API; NOAA NWPS API"
+  freshness-watch: "USGS legacy waterservices retirement and the replacement water-data API; NOAA NWPS API; CO-OPS metadata API datums endpoint; whether VDatum's convert API works in western Louisiana again"
 ---
 
 # USGS/NOAA Water Data
@@ -69,6 +69,31 @@ curl -s "https://api.water.noaa.gov/nwps/v1/gauges/07374000/stageflow" 2>/dev/nu
 ```
 
 The first call returns `status.observed.primary` (current stage, ft) and flood categories; the second returns a time series (`data[]`, ~15-min interval) of `primary` (stage) / `secondary` (flow, kcfs). **The bbox-based gauge search on this API (`/gauges?bbox=...`) does not accept a working bbox parameter format as of this writing** (returns a parsing error regardless of format tried) — find gauges via the USGS NWIS site search (Step 1) instead, and only use NOAA's endpoint for the flood-stage/forecast layer on a gauge you already have the ID for. Not every USGS site has a NOAA NWPS counterpart (`lid`); a 404 means NOAA doesn't forecast that gauge.
+
+## Step 5 (optional): Tidal datums against NAVD88
+
+Permits mix vertical datums. A channel "dredged to −16" means a different depth in MLLW, MLW or NAVD88. Use the published datums of the nearest NOAA CO-OPS tide station:
+
+```bash
+# stations with published datums, nearest first (lat0/lon0 = the site)
+curl -s "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=datums" | python3 -c "
+import json,sys,math; lat0,lon0=29.5455,-92.3104
+s=json.load(sys.stdin)['stations']
+for d,x in sorted(((math.hypot((x['lat']-lat0)*69,(x['lng']-lon0)*60),x) for x in s if x.get('lat')),key=lambda t:t[0])[:5]: print(round(d,1),'mi',x['id'],x['name'])"
+curl -s "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8766072/datums.json?units=english"
+```
+
+Each datum is a height above the station datum (STND), so NAVD88 minus MLLW is the offset. At Freshwater Canal Locks (8766072), NAVD88 is 1.22 ft above MLLW and 0.72 ft above MLW (checked 2026-12-05). Report these with the result:
+- the station ID and distance from the site;
+- the tidal epoch (1983–2001 there);
+- `DatumAnalysisPeriod` and the control station.
+
+Rules:
+- **Use one station; never average across stations.** Short deployments give very different offsets: 8765969, 8 mi inland, ran four months in 2020 and gives 0.42 ft. Prefer a long-term NWLON station on the same side of any lock or control structure as the work.
+- **Datums drift in subsiding coastal Louisiana.** An offset from a 1983–2001 epoch understates today's relative sea level. Say so.
+- **Corps project datums are not convertible here.** "MLG" (mean low Gulf) is not a CO-OPS datum, and a Corps project's "MLW" may be an older project datum, not NOAA's current MLW. Ask the Corps for the conversion.
+
+NOAA's VDatum convert API (`https://vdatum.noaa.gov/vdatumweb/api/convert?s_x=<lon>&s_y=<lat>&t_v_frame=MLLW`) works in eastern Louisiana (Grand Isle). It returned error 412 at every point tried from −91.0° to −93.3° on 2026-12-05. VDatum itself warns of 20–50 cm errors in its eastern Louisiana model. Use station datums in Louisiana unless VDatum is confirmed working at the site.
 
 ---
 

@@ -31,7 +31,9 @@ BASES = {"permitted-maximum", "applicant-claim", "reported-actual", "agency-esti
 REQUIRED = ["side", "category", "item", "party", "unit", "period", "basis", "source", "pin",
             "method", "limit", "written_by", "date"]
 # Rows are added together only when every one of these matches; see rule 1 in it-ledger.md.
-GROUP_KEY = ("side", "unit", "dollar_year", "discount_rate", "period", "basis")
+# category and party are in the key so unlike things never total together: a parish's wages, a
+# tourist commission's tax receipts and statewide landings can share every other field.
+GROUP_KEY = ("side", "category", "party", "unit", "dollar_year", "discount_rate", "period", "basis")
 
 
 def _num(v):
@@ -164,8 +166,8 @@ def rng(r):
 
 
 def group_label(k):
-    side, unit, dy, dr, per, basis = k
-    bits = [unit]
+    side, category, party, unit, dy, dr, per, basis = k
+    bits = [category, party, unit]
     if dy:
         bits.append(f"{dy} dollars")
     if dr:
@@ -176,8 +178,8 @@ def group_label(k):
 
 def render(rows):
     out = ["# IT cost-benefit ledger", "",
-           "Rows are totaled only inside a group that shares side, unit, dollar year, discount "
-           "rate, period and basis. Costs are never netted against benefits. Each range is "
+           "Rows are totaled only inside a group that shares side, category, party, unit, dollar "
+           "year, discount rate, period and basis. Costs are never netted against benefits. Each range is "
            "low–high as the source gives it; no midpoint is implied.", ""]
     for side, title in (("cost", "Costs"), ("benefit", "Benefits")):
         mine = [r for r in rows if r["side"] == side]

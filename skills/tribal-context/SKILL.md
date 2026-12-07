@@ -25,7 +25,7 @@ Notice template: `skills/tribal-context/templates/notification.md`.
 TC=skills/tribal-context/tribal_context.py
 python3 $TC screen --lat 29.929654 --lon -90.414391            # parish, Census areas within 10 mi, GOIA, TDAT, ACS, Native Land
 python3 $TC screen --lat 29.39 --lon -90.48 --radius-mi 25     # wider Census-area radius
-python3 $TC screen --lat 30.03 --lon -90.67 --parish-fips 22095 --parish-name "St. John the Baptist"   # skip the FCC lookup
+python3 $TC screen --lat 30.03 --lon -90.67 --parish-fips 22095 --parish-name "St. John the Baptist"   # skip the geocoder lookup
 python3 $TC screen --lat 31.12 --lon -92.06 --no-acs --no-tdat --json
 python3 $TC registry                                           # summarize tribes.json
 python3 $TC registry --check                                   # compare tribes.json with the live GOIA page; exit 1 on differences
@@ -39,7 +39,7 @@ never a negative: say "not checked" for it, not "none". Tests: `python3 skills/t
 
 | Check | Source | What it establishes | What it does not |
 |---|---|---|---|
-| Parish and tract | FCC Census Area API (`geo.fcc.gov/api/census/area`) | the parish FIPS and the 2020 tract at the point | — |
+| Parish and tract | Census geocoder (`geocoding.geo.census.gov`, 2020 vintage) | the parish FIPS and the 2020 tract at the point | — |
 | GOIA parish match | `tribes.json`, from GOIA's contact page and regional list | the tribe is *located* in the parish, per GOIA | the reach of the tribe's interest, history or members; GOIA names one to six parishes per tribe |
 | Census tribal areas | TIGERweb `tigerWMS_Current` layers 36 (reservations), 38 (off-reservation trust land), 48 (SDTSAs) | a Census area contains the point, lies within the radius (edge distance), or overlaps the parish polygon | an SDTSA is a statistical area drawn for tabulation with the state's liaison, **not a territory, reservation or land claim** |
 | HUD TDAT | `section106.py --only tribes --json` (sibling skill) | the federally recognized tribes that told HUD they have a current or ancestral interest in the parish, with contacts | the lead agency's own list, which controls for a non-HUD undertaking; state-recognized tribes (absent by design) |
