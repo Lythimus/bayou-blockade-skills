@@ -55,6 +55,13 @@ face>
 Specific facilities, waterways, or hazards near your home that you can speak to
 firsthand (what you can see, smell, or hear from your property): <placeholder>
 
+Drinking water: the public water system that serves your home and where it draws its water
+<placeholder — PWSID, river intake or wells, treatment plant; `bayou:ldh-drinking-water` can
+look these up from the system name>. Note any permitted outfall upstream of that intake and
+its distance (`bayou:ldh-drinking-water downstream` on the outfall coordinates), any
+published sampling for the chemicals at issue (e.g. EPA UCMR results), and any home water
+test you have had done, with what it did and did not test for.
+
 ---
 
 ## Ancestral & Cultural Connection

@@ -1,12 +1,13 @@
 # Section {{NN}} — {{Section Title}}
-> Scope: {{one-line scope description}}
+> Scope: {{scope}}
 > Verification status: TODO
 > Verified by: Opus   Date: {{YYYY-MM-DD}}
 
 <!-- ROLES: Haiku (bayou:permit-extractor subagent) writes only under "Claimed references".
      Opus writes only under "Verified citations" and "SKILL findings".
      The bayou:permit-websearch subagent (dispatched by Opus) writes only under "Web research (WEBSEARCH)".
-     Never edit a block owned by another role.
+     Never edit a block owned by another role. The "> Test" lines under each heading are fixed by
+     the scaffold; nobody edits them.
 
      Each block carries a per-question anchor comment (HAIKU:Qn, OPUS-VERIFIED:Qn, OPUS-SKILL:Qn,
      WEBSEARCH:Qn). Anchors are unique file-wide so that subagents can make a surgical Edit against
@@ -14,7 +15,9 @@
      Subagents hold Edit, not Write, precisely so a whole-file overwrite cannot destroy another
      role's blocks. -->
 
-## Q{{n}}. {{question text}}
+<!-- QUESTION-BLOCK -->
+## Q{{n}}. [{{id}}] {{question}}
+{{test}}
 
 _Claimed references (Haiku — UNVERIFIED):_
 <!-- HAIKU:Q{{n}} -->
@@ -29,3 +32,4 @@ _Claimed references (Haiku — UNVERIFIED):_
 <!-- WEBSEARCH:Q{{n}} -->
 
 ---
+

@@ -40,7 +40,9 @@ name the line that fails.
       information about the site's authors or anyone else. Use only what the authors
       have already made public or have approved for this page.
 - [ ] Private individuals aren't named. Name companies and public officials by role.
-      Name a third party who raised an issue only with their permission.
+      Name a third party who raised an issue only with their permission, unless they said it
+      in an intentionally public place (a published book or archive, a public hearing, a filed
+      comment); `bayou:story-atlas` records which.
 - [ ] No images or copies from portals whose terms bar redistribution (some clerk of
       court portals). Cite instrument numbers instead.
 - [ ] If the campaign is not a registered organization, the page doesn't present it as

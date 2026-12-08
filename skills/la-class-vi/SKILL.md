@@ -93,6 +93,9 @@ Parish action on a project (a moratorium, zoning for injection wells or high-imp
 pore-space or surface lease of parish land, a cooperative endeavor) is on council and P&Z agendas:
 `bayou:parish-council-agendas alerts <parish> --term "class vi|carbon (capture|sequestration)|injection well|pore space" --category custom`.
 It covers seven parishes, so a project elsewhere needs the parish's own site.
+To get a police jury, council or school board on record, use `bayou:model-resolution`. It drafts a
+non-binding resolution and tracks the parishes that have passed one. It drafts no moratorium:
+Livingston's was enjoined as preempted by the state's injection-control program.
 
 Pore-space control on state land and water bottoms (question CVI-002) is in `bayou:la-state-lands`.
 `overlap <aor.geojson>` (or `--point <lat> <lon> --radius M`) gives the AoR or pressure-front

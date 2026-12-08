@@ -4,10 +4,10 @@
 
 **Accuracy:** ✅ VERIFIED | ⚠️ CORRECTED | ❌ UNVERIFIED | 🔍 TODO
 **Relevance:** 🔴 REPORT-RELEVANT | ⚪ PARKED
+**Defect:** established | partly | not established (first line of each Verified citations block)
 
 ## Section Checklist
 
 | # | Section | Status | Model | Date |
 |---|---------|--------|-------|------|
-{{#each sections}}| {{NN}} | [{{Section Title}}]({{NN}}-{{slug}}.md) ({{count}} Qs) | TODO | — | — |
-{{/each}}
+{{rows}}

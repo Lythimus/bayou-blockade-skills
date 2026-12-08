@@ -1,0 +1,33 @@
+code,label,implies
+Air,"Air permit of any class (minor, synthetic minor, regulatory permit, Part 70, PSD)",LDEQ
+Air-PSD,PSD (prevention of significant deterioration) air permit,Air
+Air-NNSR,Nonattainment new source review,Air
+Air-Part70,Part 70 (Title V) operating permit,Air
+Acid-Rain,Acid Rain permit,Air
+EAS,Action requiring an Environmental Assessment Statement (R.S. 30:2018),LDEQ
+Solid-Waste,LDEQ solid waste permit,LDEQ
+Hazardous-Waste,LDEQ hazardous waste permit,LDEQ
+LPDES,"LPDES individual discharge permit (process, cooling water)",LDEQ
+LPDES-Stormwater,LPDES construction or industrial stormwater coverage,LDEQ
+LPDES-Sanitary,LPDES sanitary wastewater discharge,LDEQ
+LPDES-Hydrotest,LPDES hydrostatic test water discharge,LDEQ
+Water-Withdrawal,Surface-water or groundwater withdrawal,
+401-WQC,Clean Water Act Section 401 water quality certification,LDEQ
+404-Sec10,Corps Section 404 or Section 10 permit,
+Sec408,Corps Section 408 permission,
+CUP,Coastal use permit,
+LNO,Letter of no objection,
+UIC,Underground injection control well permit,
+Class-VI,Class VI CO2 injection well permit,UIC
+RMP-PSM,Facility subject to a risk management plan or process safety management,
+Fire-Marshal,State Fire Marshal plan approval,
+LDOTD-Access,LDOTD access connection permit,
+LDOTD-Endorsement,LDOTD permit and letter of endorsement,
+FAA-7460,FAA notice of proposed construction (Form 7460-1),
+WSA,Coast Guard waterway suitability analysis,
+LNG,LNG terminal (FERC authorization),
+CWSRF,Clean Water State Revolving Fund financing,LDEQ
+TEFRA,TEFRA hearing on conduit bonds,
+Project-Finance,"Private lenders, export credit and federal awards",
+Land-Use,"Parish or municipal land-use decision (rezoning, conditional use, plat, variance, servitude)",
+LDEQ,Any LDEQ permit action (implied by the LDEQ permit codes; never given alone),

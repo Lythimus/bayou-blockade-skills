@@ -169,3 +169,6 @@ instead, and build ad audiences from consented sign-ups
   translated flyers and posts follow `${CLAUDE_PLUGIN_ROOT}/references/translation.md`.
 - `bayou:public-comment`: a filed comment can be condensed into `comment.txt`.
 - `bayou:hearing-prep`: its `--questions` output can feed the "how to speak" steps.
+- `bayou:story-atlas`: quotes about the place come only from its `STORIES-public.md`
+  (unpublished stories only with the teller's permission, burial places by parish), and still pass the fact checks
+  in `references/content-guardrails.md`.

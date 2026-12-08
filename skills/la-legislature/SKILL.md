@@ -29,6 +29,7 @@ Matches each term (case-insensitive, from the start of a word, so "pipeline" als
 - The list carries the author, current status, and the last agenda the bill was considered on.
 - Only subject and title are searched, not bill text. Try the statute's own words ("carbon dioxide", "Class VI", "local option", "coastal use", "ad valorem") and the R.S. title number in the subject ("Title 30").
 - Earlier sessions: the list ignores the session, so keyword search covers the current session only. Read an older bill by number with `bill --session`, or find its number with a web search first.
+- Local bodies often back or oppose a bill by resolution, and a local bill's recitals sometimes list the resolutions behind it. To draft one, naming the bill by number, or to record one in the tracker, use `bayou:model-resolution` (menu item R6).
 
 ### One bill: `bill`
 

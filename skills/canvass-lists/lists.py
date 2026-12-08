@@ -9,6 +9,8 @@ organizers' own use; summary.md alone has counts and no addresses.
                  --exclude-owner "APPLICANT LLC" --out ~/campaign/outreach/2026-12
   lists.py build --homes homes.json --out DIR          from a saved `parcels.py --json homes` run
   lists.py dnc --from DIR/walk-*.csv --file DIR/do-not-contact.txt
+  lists.py route --route line.geojson --width-ft 50 --exclude-owner "PIPELINE LLC" \\
+                 --servitudes index-rows.csv --company "PIPELINE LLC" --out ~/campaign/route-2026-12
 """
 import argparse
 import collections
@@ -17,6 +19,7 @@ import datetime
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -130,14 +133,7 @@ def run_homes(a):
 def cmd_build(a):
     if not a.homes and not a.footprint:
         die("give --footprint FILE (runs parcels.py homes) or --homes FILE (its saved --json output)")
-    out = os.path.abspath(os.path.expanduser(a.out))
-    probe = out
-    while not os.path.isdir(probe) and os.path.dirname(probe) != probe:
-        probe = os.path.dirname(probe)
-    if in_git(probe) and not a.allow_git:
-        die("%s is inside a git work tree; lists of home addresses stay out of git. Choose a private folder "
-            "(or pass --allow-git if the folder is git-ignored and never pushed)." % out)
-    os.makedirs(out, exist_ok=True)
+    out = private_out(a)
     if a.homes:
         with open(a.homes) as fh:
             res = json.load(fh)
@@ -302,6 +298,250 @@ def cmd_dnc(a):
     print("added %d address(es) to %s (%d total)" % (added, a.file, len(keys)))
 
 
+# ---------------------------------------------------------------- route landowners
+
+ROUTE_NOTE = """PRIVATE: owners of record of land on a proposed route, with mailing addresses from the assessment roll.
+
+- Keep this folder out of git, the campaign site, email and social tools, and shared drives.
+- Owners who are private people are named here only so a letter can reach them. Never name them in a
+  comment, post, press piece or hearing statement; write "N privately held tracts on the route".
+  Heirs and co-owners in particular stay out of anything public.
+- The letter informs; it never tells anyone to refuse, sign, or go onto or block the right of way.
+- A letter to a mail vendor discloses names and addresses to that vendor: send only the mailing file.
+- Honour do-not-contact.txt (one owner name or parish:parcel per line). Delete this folder when the campaign ends.
+- summary.md has counts and no names; it is the only file here that can be shared.
+"""
+SERVITUDE_TYPES = re.compile(r"SERVITUDE|RIGHT[ -]OF[ -]WAY|R/W|EASEMENT|OPTION", re.I)
+NOT_MAILED_KINDS = {"public body", "utility, railroad or pipeline"}
+INDEX_COLS = {"date": ("date", "recorded", "recordeddate"), "instrument": ("instrument", "registry", "registrynumber"),
+              "type": ("type", "doctype"), "party1": ("party 1", "party1", "grantor"),
+              "party2": ("party 2", "party2", "grantee"), "description": ("description", "desc")}
+
+
+def read_index_rows(path):
+    """Clerk index rows exported by hand: a CSV, or the markdown table eclerks-land-index writes."""
+    with open(path, newline="") as fh:
+        text = fh.read()
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    if lines and lines[0].lstrip().startswith("|"):
+        cells = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in lines
+                 if not re.match(r"^\s*\|?\s*:?-{2,}", ln)]
+        header, body = [h.lower() for h in cells[0]], cells[1:]
+    else:
+        rows = list(csv.reader(lines))
+        header, body = [h.strip().lower() for h in rows[0]], rows[1:]
+    col = {}
+    for k, names in INDEX_COLS.items():
+        for i, h in enumerate(header):
+            if h in names or h.replace("_", " ") in names:
+                col[k] = i
+                break
+    if "party1" not in col and "party2" not in col:
+        die("%s: no party columns (want 'party 1'/'party 2', as eclerks-land-index writes them)" % path)
+    out = []
+    for r in body:
+        out.append({k: (r[i].strip() if i < len(r) else "") for k, i in col.items()})
+    return out
+
+
+def owner_keys(owner):
+    """Search keys for an owner line: the surname for a person ("LANDRY, KEVIN" -> LANDRY), the first two words otherwise."""
+    if not owner:
+        return []
+    keys = []
+    for part in re.split(r";| & ", owner):
+        part = part.strip().upper()
+        if not part:
+            continue
+        if "," in part:
+            keys.append(part.split(",", 1)[0].strip())
+        else:
+            keys.append(" ".join(part.split()[:2]))
+    return [k for k in keys if len(k) >= 3]
+
+
+def index_hits(owner, rows, company):
+    """Index rows naming the company on one side and the owner's key on the other. Leads, not findings."""
+    cre = re.compile(company, re.I) if company else None
+    keys = owner_keys(owner)
+    hits = []
+    for r in rows:
+        p1, p2 = r.get("party1", "").upper(), r.get("party2", "").upper()
+        for a, b in ((p1, p2), (p2, p1)):
+            if cre and not cre.search(a):
+                continue
+            if any(re.search(r"\b%s\b" % re.escape(k), b) for k in keys):
+                hits.append(r)
+                break
+    return hits
+
+
+def read_owner_dnc(path):
+    keys = set()
+    if path and os.path.exists(path):
+        with open(path) as fh:
+            for line in fh:
+                line = line.split("#", 1)[0].strip()
+                if line:
+                    keys.add(" ".join(line.upper().split()))
+    return keys
+
+
+def private_out(a):
+    out = os.path.abspath(os.path.expanduser(a.out))
+    probe = out
+    while not os.path.isdir(probe) and os.path.dirname(probe) != probe:
+        probe = os.path.dirname(probe)
+    if in_git(probe) and not a.allow_git:
+        die("%s is inside a git work tree; lists of homes, owners and addresses stay out of git. Choose a private folder "
+            "(or pass --allow-git if the folder is git-ignored and never pushed)." % out)
+    os.makedirs(out, exist_ok=True)
+    return out
+
+
+def run_route(a):
+    cmd = [sys.executable, PARCELS, "--json", "route", "--route", a.route, "--width-ft", str(a.width_ft), "--mail"]
+    for flag, val in (("--within-ft", a.within_ft), ("--exclude-owner", a.exclude_owner), ("--parish", a.parish),
+                      ("--parcels-file", a.parcels_file)):
+        if val is not None:
+            cmd += [flag, str(val)]
+    for flag, on in (("--coarse", a.coarse), ("--trust-line", a.trust_line)):
+        if on:
+            cmd.append(flag)
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode:
+        die("parcels.py route failed:\n" + r.stderr.strip(), r.returncode)
+    return json.loads(r.stdout)
+
+
+def cmd_route(a):
+    if not a.route and not a.saved:
+        die("give --route FILE (runs parcels.py route) or --saved FILE (its saved --json output)")
+    out = private_out(a)
+    if a.saved:
+        with open(a.saved) as fh:
+            res = json.load(fh)
+    else:
+        res = run_route(a)
+    stamp = a.date or datetime.date.today().isoformat()
+    written = []
+
+    def path(name):
+        p = os.path.join(out, name)
+        written.append(p)
+        return p
+
+    with open(path("README-PRIVATE.txt"), "w") as fh:
+        fh.write(ROUTE_NOTE)
+    with open(path("route-%s.json" % stamp), "w") as fh:
+        json.dump(res, fh, indent=1)
+    if a.servitudes and not a.company:
+        die("--servitudes needs --company (the line owner's names): matching on surnames alone turns every act "
+            "by a Landry or a Hebert into a lead")
+    index = read_index_rows(a.servitudes) if a.servitudes else None
+    if index and any(r.get("type") for r in index):
+        index = [r for r in index if SERVITUDE_TYPES.search(r.get("type") or "")]
+    dnc = read_owner_dnc(a.suppress or os.path.join(out, "do-not-contact.txt"))
+    rows = [r for r in res.get("parcels") or [] if a.include_near or r["crossing_ft"] > 0]
+
+    def dnc_hit(r):
+        return (" ".join((r.get("owner") or "").upper().split()) in dnc
+                or ("%s:%s" % (r.get("parish"), r.get("pin"))).upper() in dnc)
+
+    suppressed = [r for r in rows if dnc_hit(r)]
+    rows = [r for r in rows if not dnc_hit(r)]
+    with open(path("parcels-%s.csv" % stamp), "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["station_ft", "parish", "parcel", "owner_of_record", "kind", "flags", "crossing_ft", "acres_in_corridor",
+                    "dist_ft", "parcel_acres", "last_transfer", "owner_source", "stale", "legal"])
+        for r in rows:
+            w.writerow([r.get("along_ft"), r.get("parish"), r.get("pin"), r.get("owner") or "", r["kind"], "; ".join(r["flags"]),
+                        r["crossing_ft"], r["acres_in_corridor"], r["dist_ft"], r.get("parcel_acres"), r.get("last_transfer") or "",
+                        r.get("owner_authority") or "", "yes" if r.get("stale") else "", r.get("legal") or ""])
+
+    letters = collections.OrderedDict()
+    for r in rows:
+        key = (r.get("owner") or "(no owner in source)", P.norm_addr(r.get("mail") or ""))
+        e = letters.setdefault(key, {"owner": r.get("owner"), "mail": r.get("mail"), "kind": r["kind"], "parcels": [],
+                                     "crossing_ft": 0, "acres": 0.0, "flags": set(), "stale": False, "parishes": set()})
+        e["parcels"].append("%s:%s" % (r.get("parish"), r.get("pin")))
+        e["crossing_ft"] += r["crossing_ft"]
+        e["acres"] += r["acres_in_corridor"]
+        e["flags"] |= set(r["flags"])
+        e["stale"] = e["stale"] or bool(r.get("stale"))
+        e["parishes"].add(r.get("parish"))
+    mailable = 0
+    if res.get("coarse"):
+        print("COARSE route: no landowner file written. The line is from a small-scale layer, so this is a search "
+              "area; trace the alignment from the applicant's plats or alignment sheets and rerun.", file=sys.stderr)
+    else:
+        with open(path("landowners-%s.csv" % stamp), "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["owner_of_record", "mailing_address_as_on_roll", "kind", "mail_by_default", "parcels", "crossing_ft",
+                        "acres_in_corridor", "co_ownership_flags", "owner_roll_stale", "clerk_index_rows", "notes"])
+            for e in letters.values():
+                send = e["kind"] not in NOT_MAILED_KINDS and bool(e["mail"]) and bool(e["owner"])
+                mailable += send
+                notes = []
+                if e["stale"]:
+                    notes.append("owner roll is a dated copy: confirm the owner before mailing")
+                if set(e["flags"]) & {"ET ALS", "heirs/succession"}:
+                    notes.append("possibly held in indivision: co-owners not on the roll need the Clerk's record")
+                if not e["mail"]:
+                    notes.append("no mailing address on the roll")
+                hits = ""
+                if index is not None:
+                    hs = index_hits(e["owner"], index, a.company)
+                    hits = "; ".join("%s %s %s" % (h.get("date", ""), h.get("type", ""), h.get("instrument", "")) for h in hs) \
+                        or "none in the rows supplied"
+                w.writerow([e["owner"] or "", e["mail"] or "", e["kind"], "yes" if send else "no", " ".join(e["parcels"]),
+                            e["crossing_ft"], round(e["acres"], 2), "; ".join(sorted(e["flags"])),
+                            "yes" if e["stale"] else "", hits, "; ".join(notes)])
+        tpl = os.path.join(HERE, "templates", "landowner-letter.md")
+        with open(tpl) as fh, open(path("letter-draft-%s.md" % stamp), "w") as dst:
+            dst.write(fh.read().replace("{{label}}", a.label or "[project]").replace("{{date}}", stamp))
+
+    counts = res.get("counts") or {}
+    with open(path("summary-%s.md" % stamp), "w") as fh:
+        fh.write("# Land on the route: counts%s (%s)\n\n" % (" - " + a.label if a.label else "", stamp))
+        fh.write("No names or addresses in this file. Public wording: \"the route as drawn crosses about N privately "
+                 "held tracts (parish assessor GIS, our count)\".\n\n")
+        if res.get("coarse"):
+            fh.write("**COARSE ROUTE.** The line came from a small-scale national layer. These are tracts within a "
+                     "search area %s ft wide, not the tracts on the route.\n\n" % res.get("width_ft"))
+        fh.write("- Route: %s mi (%s); corridor %s ft wide\n" % (res.get("route_mi"), res.get("route_source") or res.get("route"),
+                                                               res.get("width_ft")))
+        fh.write("- Tracts crossed: %s; owners: %s; flagged as possibly co-owned (ET ALS, heirs or succession): %s\n"
+                 % (counts.get("parcels_crossed"), counts.get("owners_crossed"), counts.get("co_owned_crossed")))
+        fh.write("- Near the corridor, not crossed: %s%s\n" % (counts.get("parcels_near"),
+                                                           " (included in the private files)" if a.include_near else ""))
+        if not res.get("coarse"):
+            fh.write("- Letters by default: %d (public bodies, utilities and owners with no mailing address left out); "
+                     "on do-not-contact: %d tract(s)\n" % (mailable, len(suppressed)))
+        fh.write("\n## Crossed tracts by owner kind\n\n")
+        for k, v in sorted((counts.get("by_kind") or {}).items()):
+            fh.write("- %s: %d\n" % (k, v))
+        fh.write("\n## Route length by parish\n\n")
+        for n, c in (res.get("coverage") or {}).items():
+            fh.write("- %s: %s ft, %s\n" % (n, c.get("route_ft"), c.get("status") or "parcels read"))
+        fh.write("- On no parcel where parcels were read: %s ft\n" % res.get("on_no_parcel_ft"))
+        if res.get("unnumbered_polygons"):
+            fh.write("- Polygons with no parcel number on the route: %d (not unowned; check la-state-lands)\n"
+                     % len(res["unnumbered_polygons"]))
+        if index is not None:
+            fh.write("\nClerk index rows used (servitude, right-of-way and option acts naming the company): %d. A landowner with no matching row is \"none in the rows supplied\", "
+                     "never \"has not signed\": servitudes go unrecorded for months, and names in the index vary.\n" % len(index))
+        fh.write("\n## Method and limits\n\n%s.\n\n" % res.get("method", ""))
+        for h in res.get("honesty") or []:
+            fh.write("- %s\n" % h)
+
+    print("wrote %d files to %s" % (len(written), out))
+    for p in written:
+        print("  " + os.path.basename(p))
+    print("%s tracts crossed, %s owners; %d letters by default" % (counts.get("parcels_crossed"), counts.get("owners_crossed"), mailable))
+    print("PRIVATE: see README-PRIVATE.txt. summary-%s.md is the only shareable file." % stamp)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -326,11 +566,29 @@ def main():
     b.add_argument("--bands", default="0.25,0.5,1", help="distance bands in miles")
     b.add_argument("--label", help="title for the sheets, e.g. 'Council hearing 12/21'")
     b.add_argument("--date", help="date stamp for file names (default today)")
+    r = sub.add_parser("route", help="landowners on a pipeline or line route: private owner list, letter draft, count summary")
+    r.add_argument("--route", help="centreline GeoJSON (lon/lat); runs parcels.py route")
+    r.add_argument("--saved", help="saved `parcels.py --json route --mail` output instead of a live run")
+    r.add_argument("--width-ft", type=float, default=50, help="corridor width (the applicant's servitude width)")
+    r.add_argument("--within-ft", type=float)
+    r.add_argument("--coarse", action="store_true", help="line from a small-scale layer: counts only, no owner list")
+    r.add_argument("--trust-line", action="store_true", help="accept a line with long straight segments (your own trace)")
+    r.add_argument("--exclude-owner", help="'|'-separated owner substrings to leave out (the pipeline company)")
+    r.add_argument("--parish")
+    r.add_argument("--parcels-file", help="GeoJSON of parcels with pin and owner, instead of the parish layers")
+    r.add_argument("--servitudes", help="Clerk index rows exported by hand (CSV, or eclerks-land-index's markdown table)")
+    r.add_argument("--company", help="regex for the company's names in those rows, e.g. 'BAYOU BRIDGE|ENERGY TRANSFER'")
+    r.add_argument("--include-near", action="store_true", help="also list tracts near the corridor that it does not cross")
+    r.add_argument("--out", required=True)
+    r.add_argument("--allow-git", action="store_true")
+    r.add_argument("--suppress", help="do-not-contact file (default: OUT/do-not-contact.txt)")
+    r.add_argument("--label", help="project name for the letter and summary")
+    r.add_argument("--date")
     d = sub.add_parser("dnc", help="copy DNC/NS/POSTED results from walk CSVs into the do-not-contact file")
     d.add_argument("--from", dest="src", nargs="+", required=True)
     d.add_argument("--file", required=True)
     a = ap.parse_args()
-    {"build": cmd_build, "dnc": cmd_dnc}[a.cmd](a)
+    {"build": cmd_build, "dnc": cmd_dnc, "route": cmd_route}[a.cmd](a)
 
 
 if __name__ == "__main__":

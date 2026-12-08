@@ -242,6 +242,17 @@ the financed asset, the tax exemption, or (for an ECA) the ESIA's adequacy is Ti
 letter, however strong it is in the permit fight. Under `corporate-commitments`, a finding that
 can't be tied to a commitment the company published is Tier 4 the same way.
 
+**When the findings come from `bayou:permit-analysis`,** start from its tags rather than from
+scratch:
+- Each bullet carries a defect type, a tier hint (`T1`–`T3`), `record` or `outside`, an authority and
+  a cure. The file opens with **Core of the case** and **Tier 1 candidates**.
+- The tier hint is permit-analysis's proposal from `questions/defect-types.csv`. Confirm each one
+  against this posture's tier table, and say where you move one.
+- The core of the case is the first candidate for the letter's summary of the argument.
+- The cure seeds the ending of each numbered request.
+- The `record`/`outside` tag is what the letter's visible separation of record facts from outside
+  facts (structural multiplier 3) is built from.
+
 Report the ranking to the user before drafting if there are more than ~8 findings, so they can
 override. Their judgment on what matters locally beats the tier table.
 

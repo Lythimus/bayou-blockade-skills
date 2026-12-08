@@ -50,7 +50,7 @@ The **project root** is the folder that holds `PROJECT.md`. Where a skill says "
 | `ISSUE-MATRIX.md`, `HANDOFF.md` | Issue preservation and the packet for counsel | `public-comment --matrix`, `--handoff` |
 
 These folders keep their own internal formats: `verification/` (from `permit-analysis`),
-`campaign-watch/`, `incidents/`, `memes/`.
+`campaign-watch/`, `incidents/`, `memes/`, `stories/` (from `story-atlas`).
 
 ## PROJECT.md
 

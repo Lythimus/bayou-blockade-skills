@@ -1,8 +1,13 @@
 # Outstanding SKILL/WEBSEARCH follow-ups
 
-> Populated per section. Each entry: **Q#**, skill or WEBSEARCH query, status, result.
-> Status values: `✅ RESOLVED` (folded into the section + FINDINGS-FOR-REPORT if 🔴), `🟡 PARTIAL` (some signal, gaps remain), `⛔ BLOCKED` (tool/API failure, needs a different approach or manual follow-up), or open (not yet attempted).
+> Each entry: **Q#** (every question the call serves), skill or WEBSEARCH query, status, result.
+> Status values: `✅ RESOLVED` (folded into the section + FINDINGS-FOR-REPORT if 🔴), `🟡 PARTIAL` (some signal, gaps remain), `⛔ BLOCKED` (tool/API failure, needs a different approach or manual follow-up), or `⬜ OPEN` (not yet attempted).
+> One call that answers several questions is one entry: write its result under each listed question's `OPUS-SKILL:Qn` anchor.
 
-## Section {{NN}} — {{Section Title}}
+## Seeded from the bank
 
-- **Q{{n}}** `{{status}}` — {{SKILL bayou:xxx or WEBSEARCH}}: {{query}}. {{result summary, or blocker description + suggested next step}}
+{{seeded}}
+
+## Proposed during extraction
+
+<!-- 5b appends one entry per follow-up Haiku proposed that the seeded list does not already cover, under a "### Section NN — Title" heading. -->

@@ -27,7 +27,17 @@ experiences, sensitive locations, or claims to represent a community's position.
   they do not establish broader community agreement. Existing protections for burial
   locations remain applicable, including when a source is public.
 
-This guidance adds no governance questionnaire, consent registry, outreach process, or
-community-history workflow. Incident intake is `bayou:incident-log`, under these same rules: each
-entry's sharing scope is the observer's, and an unresolved scope is flagged, not assumed. Existing
+- Stories about a place (oral histories, folklife essays, earlier hearing testimony) tie the story
+  to the place and state the project's effect about the place, never in the narrator's mouth. A
+  story told in an intentionally findable public place (a printed book, a newspaper, a searchable
+  online archive, a public hearing, a letter filed with an agency) may be quoted and its teller
+  named without asking. A story not meant for wider spreading (a zine, an unpublished diary or
+  letter, a family recording, something told to the campaign) goes public only with the teller's
+  permission; if they agree to be quoted but not named, attribute by role ("a Hahnville
+  resident"). Quote briefly and link; never republish a work.
+
+This guidance adds no governance questionnaire, consent registry, or outreach process. Community
+history is `bayou:story-atlas`, under these same rules: each row records whether the story was
+published, its sharing scope and the teller's own answer where one is needed, and an unresolved scope is flagged, not assumed. Incident
+intake is `bayou:incident-log`, likewise: each entry's sharing scope is the observer's. Existing
 drafting, review, and sending rules still apply.

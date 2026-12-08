@@ -172,7 +172,9 @@ Open the PNGs and look at them before handing them over: check that labels are r
    top of the next page when the current one lacks room (verified with the filing style: it
    embeds as vector, with the caption, on page 2 of a one-paragraph letter). `bayou:nextdoor-campaign`, `bayou:kit-dissemination` and
    `bayou:ej-meme` can reference the social PNGs in their image-suggestion lines; the user
-   uploads them by hand.
+   uploads them by hand. This script draws no point overlay; to show places from
+   `bayou:story-atlas`, name the nearest ones and their distances (from `STORIES-public.md`) in
+   the caption, or load `stories-public.geojson` in another map tool.
 
 ### Caption format
 

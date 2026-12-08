@@ -2018,13 +2018,7 @@ def cmd_lots(args):
             by_pin[pin]["polygons"] += 1
             continue
         own = a.get("owner") or ""
-        flags = []
-        if re.search(r"\bET\s*AL", own, re.I):
-            flags.append("ET ALS")
-        if ";" in own or " & " in own:
-            flags.append("2nd owner line")
-        if re.search(r"\b(HEIRS?|SUCC(ESSION)?|ESTATE)\b", own, re.I):
-            flags.append("heirs/succession")
+        flags = coown_flags(own)
         by_pin[pin] = {"pin": pin, "owner": own or None, "legal": a.get("legal"), "acres": round(ac, 1),
                        "last_transfer": a.get("last_transfer"), "polygons": 1, "flags": flags}
     rows = sorted(by_pin.values(), key=lambda r: (str(r["legal"] or ""), r["pin"]))
@@ -2037,6 +2031,401 @@ def cmd_lots(args):
                           "not a finding."),
             "roll_note": ("owner and last transfer are the assessment roll's, which can trail the conveyance record "
                           "by months; check recent acts in eclerks-land-index before relying on who owns a lot now")}
+
+
+# ---------------------------------------------------------------- route (parcels along a line)
+
+# Small-scale national layers (EIA/BTS pipelines) draw a 160-mile line with a couple of dozen
+# vertices; a corridor drawn from them can sit hundreds of feet to miles off the real alignment.
+COARSE_MIN_WIDTH_FT = 2000
+COARSE_SOURCE = re.compile(r"\b(BTS|EIA|NPMS)\b|CrudeOil_Pipelines|NaturalGas_Pipelines|HGL_Pipelines", re.I)
+# Bayou Bridge in the BTS layer averages ~36,000 ft per segment; an imagery-traced HIFLD line ~680 ft.
+COARSE_MEAN_SEGMENT_FT = 5000
+PUBLIC_BODY = re.compile(r"\b(DOTD|DEPT\.? OF|DEPARTMENT OF|STATE OF LOUISIANA|UNITED STATES|U\.? ?S\.? ?A|SCHOOL BOARD|"
+                         r"PARISH|POLICE JURY|LEVEE|DRAINAGE|DISTRICT|AUTHORITY|COUNCIL|CITY OF|TOWN OF|VILLAGE OF|"
+                         r"PORT OF|COMMISSION)\b", re.I)
+
+
+def coown_flags(owner):
+    """Marks on an owner-of-record line that the land may be held in indivision (La. C.C. arts. 797-818)."""
+    own = owner or ""
+    flags = []
+    if re.search(r"\bET\s*AL", own, re.I):
+        flags.append("ET ALS")
+    if ";" in own or " & " in own:
+        flags.append("2nd owner line")
+    if re.search(r"\b(HEIRS?|SUCC(ESSION)?|ESTATE)\b", own, re.I):
+        flags.append("heirs/succession")
+    return flags
+
+
+def owner_kind(owner):
+    if not owner:
+        return "unknown"
+    if UTILITY_OWNER.search(owner):
+        return "utility, railroad or pipeline"
+    if PUBLIC_BODY.search(owner):
+        return "public body"
+    if BUSINESS_OWNER.search(owner) or OTHER_NONPERSON.search(owner):
+        return "company or other entity"
+    return "person or family"
+
+
+def geojson_lines(path):
+    """Every LineString part in a GeoJSON file (lon/lat), plus the first feature's properties.
+
+    Polygons are refused rather than read as lines: a corridor already drawn as a polygon is a
+    footprint, and `adjoining --footprint` is the command for it.
+    """
+    with open(path) as fh:
+        g = json.load(fh)
+    feats = g["features"] if g.get("type") == "FeatureCollection" else [g if g.get("type") == "Feature" else {"geometry": g}]
+    lines, kinds = [], set()
+    for f in feats:
+        geom = f.get("geometry") or {}
+        kinds.add(geom.get("type"))
+        if geom.get("type") == "LineString":
+            lines.append(geom["coordinates"])
+        elif geom.get("type") == "MultiLineString":
+            lines.extend(geom["coordinates"])
+    if not lines:
+        die("%s holds no LineString (found %s). Draw the route's centreline as a line; for a corridor "
+            "already drawn as a polygon use `adjoining --footprint`." % (path, ", ".join(sorted(map(str, kinds)))))
+    for ln in lines:
+        for pt in ln:
+            if not (-180 <= pt[0] <= 180 and -90 <= pt[1] <= 90):
+                die("%s has coordinates like %s, which are not longitude/latitude; reproject it to EPSG:4326"
+                    % (path, pt[:2]))
+    return lines, (feats[0].get("properties") or {}) if feats else {}
+
+
+def densify(lines_xy, step_m):
+    """Points every ~step_m along each line: (x, y, nx, ny, weight_m), weight being the length each stands for."""
+    pts = []
+    for ln in lines_xy:
+        for a, b in zip(ln, ln[1:]):
+            L = math.hypot(b[0] - a[0], b[1] - a[1])
+            if L == 0:
+                continue
+            n = max(1, int(math.ceil(L / step_m)))
+            ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+            for k in range(n):
+                t = (k + 0.5) / n
+                pts.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, -uy, ux, L / n))
+    return pts
+
+
+class PointIndex:
+    def __init__(self, pts, cs=50.0):
+        self.cs, self.pts, self.grid = cs, pts, collections.defaultdict(list)
+        for i, p in enumerate(pts):
+            self.grid[(int(p[0] // cs), int(p[1] // cs))].append(i)
+
+    def within_bbox(self, bb):
+        cs = self.cs
+        for i in range(int(bb[0] // cs), int(bb[2] // cs) + 1):
+            for j in range(int(bb[1] // cs), int(bb[3] // cs) + 1):
+                for k in self.grid.get((i, j), ()):
+                    p = self.pts[k]
+                    if bb[0] <= p[0] <= bb[2] and bb[1] <= p[1] <= bb[3]:
+                        yield k
+
+
+def route_core(pts, parcels, half_m, within_m, across_step_m=1.5):
+    """Measure each parcel against a densified centreline.
+
+    parcels: {pin: [xy polygon ring lists]}. Returns ({pin: {crossing_m, corridor_m2, dist_m, along_m}}, covered).
+    A parcel is measured by points, not vertex-to-edge distance, because one long route segment can cross
+    a narrow lot with no route vertex anywhere near it. Also returns the indices of points inside any parcel.
+    """
+    idx = PointIndex(pts)
+    reach = max(half_m, within_m)
+    n_x = min(40, max(2, int(math.ceil(2 * half_m / across_step_m)))) if half_m > 0 else 0
+    offs = [(-half_m + 2 * half_m * (j + 0.5) / n_x) for j in range(n_x)]
+    covered = set()
+    out = {}
+    for pin, polys in parcels.items():
+        crossing = area = 0.0
+        best, first = math.inf, None
+        for rs in polys:
+            if not rs or not any(rs):
+                continue
+            bb = bbox_of(rs)
+            cand = list(idx.within_bbox((bb[0] - reach, bb[1] - reach, bb[2] + reach, bb[3] + reach)))
+            if not cand:
+                continue
+            shp = Shape([rs])
+            for k in cand:
+                x, y, nx, ny, w = pts[k]
+                if inside((x, y), rs):
+                    crossing += w
+                    covered.add(k)
+                    d = 0.0
+                else:
+                    d = shp.nearest_edge((x, y), reach)
+                if d <= reach and (first is None or k < first):
+                    first = k
+                best = min(best, d)
+                if d <= half_m and n_x:
+                    hits = sum(1 for o in offs if inside((x + nx * o, y + ny * o), rs))
+                    area += hits * w * (2 * half_m / n_x)
+        if best <= within_m or crossing > 0 or area > 0:
+            out[pin] = {"crossing_m": crossing, "corridor_m2": area, "dist_m": best,
+                        "along_m": sum(p[4] for p in pts[:first]) if first is not None else None}
+    return out, covered
+
+
+def corridor_polys(lines_xy, half_m, sides=12):
+    """The corridor as overlapping per-segment rectangles plus a polygon at each joint (xy rings).
+
+    Overlap is harmless to edge-to-edge distance from outside: an inner edge is never nearer than the boundary.
+    """
+    polys = []
+    for ln in lines_xy:
+        for a, b in zip(ln, ln[1:]):
+            L = math.hypot(b[0] - a[0], b[1] - a[1])
+            if L == 0:
+                continue
+            nx, ny = -(b[1] - a[1]) / L * half_m, (b[0] - a[0]) / L * half_m
+            r = [(a[0] + nx, a[1] + ny), (b[0] + nx, b[1] + ny), (b[0] - nx, b[1] - ny), (a[0] - nx, a[1] - ny)]
+            polys.append([r + [r[0]]])
+        for v in ln[1:-1]:
+            r = [(v[0] + half_m * math.cos(2 * math.pi * k / sides), v[1] + half_m * math.sin(2 * math.pi * k / sides))
+                 for k in range(sides)]
+            polys.append([r + [r[0]]])
+    return polys
+
+
+def county_shapes(bb):
+    """TIGERweb counties meeting a lon/lat bbox, as (geoid, name, lon/lat rings), generalized to ~20 m."""
+    feats = get_json(TIGER_COUNTIES + "/query", dict(envelope_filter(bb), outFields="GEOID,NAME", returnGeometry="true",
+                                                     outSR=4326, maxAllowableOffset=0.0002)).get("features") or []
+    return [(f["attributes"]["GEOID"], f["attributes"]["NAME"], (f.get("geometry") or {}).get("rings") or [])
+            for f in feats]
+
+
+def parishes_in_reach(tile_pts, county_shapes_xy, own, reach_m, every=5):
+    """Other counties whose boundary lies within reach of a tile's centreline points.
+
+    Rivers and bayous are parish lines and routes follow them, so a corridor whose centreline stays in
+    one parish can still cover tracts in the next. Returns [(geoid, name)] excluding `own`.
+    """
+    out = []
+    sample = tile_pts[::every] + tile_pts[-1:]
+    for g, n, shp in county_shapes_xy:
+        if shp is None or (g, n) == own:
+            continue
+        if any(shp.contains(p) or shp.nearest_edge(p, reach_m) <= reach_m for p in sample):
+            out.append((g, n))
+    return out
+
+
+def registry_by_fips():
+    return {p.get("fips"): k for k, p in REG["parishes"].items() if p.get("fips")}
+
+
+def cmd_route(args):
+    """Owners of record of every parcel a route centreline crosses or passes within reach of."""
+    lines_ll, props = geojson_lines(args.route)
+    if args.width_ft <= 0:
+        die("--width-ft must be positive")
+    coarse = bool(args.coarse)
+    if coarse and args.width_ft < COARSE_MIN_WIDTH_FT:
+        die("--coarse marks a line from a small-scale national layer (EIA/BTS, 'not intended to be viewed beyond "
+            "1:1,000,000'); its true alignment can be hundreds of feet to miles away. Use --width-ft %d or more, and "
+            "treat the result as a search area, not a landowner list." % COARSE_MIN_WIDTH_FT)
+    half_m = args.width_ft / 2 / FT_PER_M
+    within_m = max(half_m, args.within_ft / FT_PER_M) if args.within_ft is not None else half_m + 50 / FT_PER_M
+    bb = bbox_union([bbox_of([ln]) for ln in lines_ll])
+    proj = Proj((bb[1] + bb[3]) / 2, (bb[0] + bb[2]) / 2)
+    lines_xy = [[proj.xy(p[0], p[1]) for p in ln] for ln in lines_ll]
+    if args.step_ft is None:
+        args.step_ft = max(10.0, args.width_ft / 20)
+    pts = densify(lines_xy, args.step_ft / FT_PER_M)
+    total_m = sum(p[4] for p in pts)
+    segs = sum(max(0, len(ln) - 1) for ln in lines_xy) or 1
+    mean_seg_ft = total_m * FT_PER_M / segs
+    src = " ".join(str(props.get(k) or "") for k in ("source", "name"))
+    if not coarse and not args.trust_line and (COARSE_SOURCE.search(src) or mean_seg_ft > COARSE_MEAN_SEGMENT_FT):
+        die("this line looks too coarse for a landowner list (%s; mean segment %.0f ft). Lines from the national "
+            "pipeline layers are drawn for 1:1,000,000. Trace the alignment from the applicant's plats or alignment "
+            "sheets; or rerun with --coarse --width-ft %d for a search area; or pass --trust-line if you drew it "
+            "yourself and its long straight runs are real."
+            % ("source: " + src.strip() if COARSE_SOURCE.search(src) else "sparse vertices", mean_seg_ft, COARSE_MIN_WIDTH_FT))
+    exclude = [s.strip().upper() for s in (args.exclude_owner or "").split("|") if s.strip()]
+
+    def unproj(x, y):
+        return (proj.lon0 + x / proj.kx, proj.lat0 + y / proj.ky)
+
+    parcels_xy, meta, coverage, gaps = {}, {}, collections.OrderedDict(), []
+    read = set(range(len(pts)))  # points in a stretch whose parcels were read
+    if args.parcels_file:
+        for pin, e in parcels_file(args.parcels_file).items():
+            lonlat_check(e["polys"], args.parcels_file)
+            parcels_xy[pin] = [proj.rings(rs) for rs in e["polys"]]
+            meta[pin] = {"parish": args.parish or props.get("parish"), "owner": e["owner"], "authority": "user file",
+                         "source_url": args.parcels_file}
+        coverage["parcels file"] = {"route_ft": round(total_m * FT_PER_M)}
+    else:
+        counties = county_shapes(proj.pad(bb, within_m))
+        reg = registry_by_fips()
+        cxy = [(g, n, Shape([proj.rings(rs)]) if rs else None) for g, n, rs in counties]
+
+        def county_at(k):
+            x, y = pts[k][0], pts[k][1]
+            return next(((g, n) for g, n, s in cxy if s and s.contains((x, y))), (None, "outside every parish"))
+
+        # County polygons have thousands of vertices, so test every 20th point and fill in point by
+        # point only where two samples disagree; a boundary still lands on the exact point.
+        S = 20
+        samples = {k: county_at(k) for k in list(range(0, len(pts), S)) + [len(pts) - 1]}
+        where = [None] * len(pts)
+        keys = sorted(samples)
+        for a, b in zip(keys, keys[1:] + [None]):
+            if b is None:
+                where[a] = samples[a]
+                continue
+            same = samples[a] == samples[b]
+            for k in range(a, b):
+                where[k] = samples[a] if same else (samples[k] if k in samples else county_at(k))
+        runs = []  # consecutive points in one parish, cut into ~2 km tiles for envelope queries
+        for k, (g, n) in enumerate(where):
+            if runs and runs[-1][0] == g and runs[-1][3] < 2000:
+                runs[-1][2].append(k)
+                runs[-1] = (g, n, runs[-1][2], runs[-1][3] + pts[k][4])
+            else:
+                runs.append((g, n, [k], pts[k][4]))
+        seen, spill = {}, collections.OrderedDict()
+
+        def usable(g):
+            key = reg.get(g)
+            p = REG["parishes"].get(key) if key else None
+            if not p or p.get("status") == "unprobed":
+                return None, ("registry stub, not probed" if p else ("not in the registry" if g else "no parish"))
+            return key, None
+
+        for g, n, ks, length in runs:
+            key, why = usable(g)
+            c = coverage.setdefault(n, {"fips": g, "registry": reg.get(g), "route_m": 0.0})
+            c["route_m"] += length
+            if why:
+                c["status"] = why
+                read.difference_update(ks)
+            xs = [pts[k][0] for k in ks]
+            ys = [pts[k][1] for k in ks]
+            lo, hi = unproj(min(xs) - within_m - 30, min(ys) - within_m - 30), unproj(max(xs) + within_m + 30, max(ys) + within_m + 30)
+            # The ~20 m allows for the generalized county lines.
+            near = parishes_in_reach([pts[k][:2] for k in ks], cxy, (g, n), within_m + 20)
+            for g2, n2 in near:
+                k2, why2 = usable(g2)
+                spill.setdefault(n2, {"fips": g2, "registry": reg.get(g2), "status": why2 or "corridor reaches it; parcels read"})
+            for qkey in ([key] if key else []) + [usable(g2)[0] for g2, _ in near if usable(g2)[0]]:
+                pl = parish(qkey)["parcels"]
+                types = seen.setdefault(qkey, (field_types(pl["url"]), {}))
+                for f in query(pl["url"], scoped(pl), envelope_filter((lo[0], lo[1], hi[0], hi[1])), max_records=pl["max_records"]):
+                    oid = f["attributes"].get(oid_field_of(pl["url"]))
+                    if oid not in types[1]:
+                        types[1][oid] = f
+        for key, (types, feats) in seen.items():
+            p = parish(key)
+            pl = p["parcels"]
+            for oid, f in feats.items():
+                rings = (f.get("geometry") or {}).get("rings")
+                if not rings:
+                    continue
+                a = canon(f["attributes"], pl["field_map"], types)
+                pin = a.get("pin")
+                pk = "%s:%s" % (key, pin if pin not in (None, "") else "oid%s" % oid)
+                parcels_xy.setdefault(pk, []).append(proj.rings(rings))
+                meta.setdefault(pk, {"parish": key, "pin": pin, "attrs": a, "rings": rings, "unnumbered": pin in (None, "")})
+        for n, c in coverage.items():
+            c["route_ft"] = round(c.pop("route_m") * FT_PER_M)
+            if c.get("status"):
+                gaps.append({"parish": n, "route_ft": c["route_ft"], "status": c["status"]})
+        for n, c in spill.items():
+            if n in coverage:
+                continue
+            coverage[n] = dict(c, route_ft=0)
+            if c["status"] != "corridor reaches it; parcels read":
+                gaps.append({"parish": n, "route_ft": 0, "status": "corridor reaches it, but " + c["status"]})
+
+    measured, covered = route_core(pts, parcels_xy, half_m, within_m)
+    on_none = sum(pts[k][4] for k in read - covered)
+    rows, unnumbered = [], []
+    for pk, mres in measured.items():
+        m = meta[pk]
+        if args.parcels_file:
+            owner = {"name": m["owner"], "authority": m["authority"], "source_url": m["source_url"]}
+            pin, legal = pk, None
+        elif m.get("unnumbered"):
+            unnumbered.append({"parish": m["parish"], "crossing_ft": round(mres["crossing_m"] * FT_PER_M),
+                               "dist_ft": round(mres["dist_m"] * FT_PER_M)})
+            continue
+        else:
+            p = parish(m["parish"])
+            owner = owner_for(p, m["attrs"], m["rings"], interior_point(m["rings"]))
+            pin, legal = m["pin"], m["attrs"].get("legal")
+        name = owner.get("name")
+        if name and any(s in name.upper() for s in exclude):
+            continue
+        ac = sum(area_m2(rs) for rs in parcels_xy[pk]) / SQM_PER_ACRE
+        r = {"parish": m["parish"], "pin": pin, "owner": name, "kind": owner_kind(name), "flags": coown_flags(name),
+             "crossing_ft": round(mres["crossing_m"] * FT_PER_M), "acres_in_corridor": round(mres["corridor_m2"] / SQM_PER_ACRE, 2),
+             "dist_ft": round(mres["dist_m"] * FT_PER_M),
+             "along_ft": round(mres["along_m"] * FT_PER_M) if mres["along_m"] is not None else None,
+             "parcel_acres": round(ac, 1), "legal": legal,
+             "owner_authority": owner.get("authority"), "owner_source": owner.get("source_url")}
+        if owner.get("stale"):
+            r["stale"] = owner["stale"]
+        if args.mail:
+            r["mail"] = owner.get("mail")
+        if not args.parcels_file:
+            r["last_transfer"] = m["attrs"].get("last_transfer")
+        rows.append(r)
+    # Station order: where each parcel first comes within reach of the line, so the list reads like alignment sheets.
+    rows.sort(key=lambda r: (r["along_ft"] if r["along_ft"] is not None else math.inf, r["dist_ft"]))
+    owners = collections.OrderedDict()
+    for r in rows:
+        o = owners.setdefault((r["owner"] or "(no owner in source)"), {"owner": r["owner"], "kind": r["kind"],
+                                                                     "pins": [], "crossing_ft": 0, "acres_in_corridor": 0.0,
+                                                                     "flags": []})
+        o["pins"].append(r["pin"])
+        o["crossing_ft"] += r["crossing_ft"]
+        o["acres_in_corridor"] = round(o["acres_in_corridor"] + r["acres_in_corridor"], 2)
+        o["flags"] = sorted(set(o["flags"]) | set(r["flags"]))
+    crossed = [r for r in rows if r["crossing_ft"] > 0]
+    res = {"route": args.route, "route_ft": round(total_m * FT_PER_M), "route_mi": round(total_m / M_PER_MI, 2),
+           "width_ft": args.width_ft, "within_ft": round(within_m * FT_PER_M), "coarse": coarse,
+           "route_source": props.get("source") or props.get("name"), "coverage": coverage, "gaps": gaps,
+           "on_no_parcel_ft": round(on_none * FT_PER_M), "parcels": rows,
+           "owners": list(owners.values()),
+           "counts": {"parcels_crossed": len(crossed), "parcels_near": len(rows) - len(crossed),
+                      "owners_crossed": len({r["owner"] for r in crossed}),
+                      "co_owned_crossed": sum(1 for r in crossed if set(r["flags"]) & {"ET ALS", "heirs/succession"}),
+                      "by_kind": dict(collections.Counter(r["kind"] for r in crossed))},
+           "unnumbered_polygons": unnumbered,
+           "method": ("centreline densified every %s ft; a parcel is crossed when a point lies inside it, crossing_ft "
+                      "sums those points' spacing; acres_in_corridor samples transects %s ft wide at each point within "
+                      "half the width of the parcel; dist_ft is the nearest centreline point to the parcel edge"
+                      % (args.step_ft, args.width_ft)),
+           "honesty": ["a parcel layer is not a survey: tax-map lines are off by tens of feet, so parcels within that of "
+                       "the corridor edge are listed as near, not crossed",
+                       "the corridor width is yours; the applicant's permanent servitude and temporary workspace widths "
+                       "come from its plats (R.S. 19:2.2(C)(5)) or alignment sheets",
+                       "owners are the assessment roll's, not title; co-owners in indivision are usually not all on the roll"]}
+    if coarse:
+        res["honesty"].insert(0, "COARSE ROUTE: the line came from a small-scale layer; this is a search area, not a list "
+                                 "of the landowners on the route. Do not mail anyone from it")
+    if args.out:
+        polys = corridor_polys(lines_xy, half_m)
+        ll = [[[list(unproj(x, y)) for x, y in r] for r in rs] for rs in polys]
+        with open(args.out, "w") as fh:
+            json.dump({"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {
+                "kind": "route corridor", "width_ft": args.width_ft, "route": args.route,
+                "acres": round(total_m * 2 * half_m / SQM_PER_ACRE, 1),
+                "owners": [s for s in exclude]}, "geometry": {"type": "MultiPolygon", "coordinates": ll}}]}, fh)
+        res["corridor_file"] = args.out
+    return res
 
 
 def cmd_health(args):
@@ -2129,7 +2518,38 @@ def show_parcel(r):
             print("    note: %s" % n)
 
 
+def show_route(res, top):
+    print("route %s: %.2f mi; corridor %s ft wide; listing parcels within %s ft of the centreline"
+          % (res["route"], res["route_mi"], res["width_ft"], res["within_ft"]))
+    for h in res["honesty"][:1] if res["coarse"] else []:
+        print("!! " + h)
+    for n, c in res["coverage"].items():
+        print("  %-28s %8s ft  %s" % (n, c["route_ft"], c.get("status") or "parcels read"))
+    print("  on no parcel where parcels were read (roads, water, gaps in the layer): %s ft" % res["on_no_parcel_ft"])
+    k = res["counts"]
+    print("crossed: %d parcels, %d owners, %d flagged as possibly co-owned; near: %d"
+          % (k["parcels_crossed"], k["owners_crossed"], k["co_owned_crossed"], k["parcels_near"]))
+    print("crossed by kind: %s" % "; ".join("%s %d" % kv for kv in sorted(k["by_kind"].items())))
+    print("\n  %-9s %-14s %7s %7s %6s  %-34s %s" % ("station", "parcel", "cross", "dist", "ac", "owner of record", "flags"))
+    for r in res["parcels"][:top]:
+        print("  %9s %-14s %7s %7s %6.2f  %-34.34s %s%s" % (r["along_ft"], r["pin"], r["crossing_ft"], r["dist_ft"],
+              r["acres_in_corridor"], r["owner"] or "", ", ".join(r["flags"]), "  STALE" if r.get("stale") else ""))
+    if len(res["parcels"]) > top:
+        print("  ... %d more (--top, or --json)" % (len(res["parcels"]) - top))
+    if res["unnumbered_polygons"]:
+        print("polygons with no parcel number on the route: %d (not unowned; check la-state-lands, then the assessor)"
+              % len(res["unnumbered_polygons"]))
+    for g in res["gaps"]:
+        print("GAP: %s, %s ft of route: %s" % (g["parish"], g["route_ft"], g["status"]))
+    for h in res["honesty"]:
+        print("note: " + h)
+    if res.get("corridor_file"):
+        print("wrote corridor: %s" % res["corridor_file"])
+
+
 def show(cmd, res):
+    if cmd == "route":
+        return show_route(res, 25)
     if cmd in ("at", "address", "parcel"):
         print("%s  %s" % (res["parish_name"], res.get("point") or res.get("pin")))
         g = res.get("geocode")
@@ -2381,6 +2801,18 @@ def main():
     s = sub.add_parser("lots", help="every parcel in a subdivision or old plantation, with co-ownership flags")
     s.add_argument("--subdivision", required=True, help="substring of the subdivision name, e.g. 'ESPERANZA PLTN'")
 
+    s = sub.add_parser("route", help="owners of every parcel a pipeline or line route crosses (landowner outreach)")
+    s.add_argument("--route", required=True, help="GeoJSON (lon/lat) LineString or MultiLineString of the centreline")
+    s.add_argument("--width-ft", type=float, default=50, help="corridor width, centred on the line (the applicant's servitude width)")
+    s.add_argument("--within-ft", type=float, help="also list parcels this far from the centreline (default half the width + 50)")
+    s.add_argument("--step-ft", type=float, help="spacing of points along the centreline (default 10, or width/20 if larger)")
+    s.add_argument("--coarse", action="store_true", help="the line is from a small-scale layer (EIA/BTS); needs --width-ft 2000+")
+    s.add_argument("--trust-line", action="store_true", help="accept a line with long straight segments as drawn (your own trace)")
+    s.add_argument("--exclude-owner", help="owner substring(s), '|' separated, to leave out (the pipeline company itself)")
+    s.add_argument("--parcels-file", help="GeoJSON of parcels with pin and owner properties, instead of the parish layers")
+    s.add_argument("--mail", action="store_true", help="include owner mailing addresses (private output)")
+    s.add_argument("--out", help="write the corridor as a GeoJSON footprint (for canvass-lists or receptors)")
+
     s = sub.add_parser("health", help="reachability, counts and currency of every registered layer")
     s.add_argument("which", nargs="?", metavar="parish")
 
@@ -2389,7 +2821,7 @@ def main():
         args.parish = args.which
     fn = {"at": cmd_at, "address": cmd_address, "parcel": cmd_parcel, "owner": cmd_owner,
           "footprint": cmd_footprint, "receptors": cmd_receptors, "adjoining": cmd_adjoining,
-          "plss": cmd_plss, "overlap": cmd_overlap, "lots": cmd_lots, "health": cmd_health, "homes": cmd_homes}[args.cmd]
+          "plss": cmd_plss, "overlap": cmd_overlap, "lots": cmd_lots, "health": cmd_health, "homes": cmd_homes, "route": cmd_route}[args.cmd]
     if args.cmd == "parcel" and not args.parish:
         die("parcel needs --parish")
     try:

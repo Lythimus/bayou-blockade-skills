@@ -81,5 +81,6 @@ A CivicPlus parish needs only a registry entry. Run `items` on two or three agen
 - `public-comment`: a written comment on a rezoning or land-use ordinance this skill tracks.
 - `permit-analysis`: local-approval questions (land use, letter of no objection) for a state or federal permit.
 - `la-class-vi`: the state Class VI record for a carbon storage project a parish is acting on.
+- `model-resolution`: draft a non-binding resolution for the body and a member's sponsor ask. It also tracks which bodies have passed one (find new ones with `alerts --term "resolution"`).
 - `scp-civics:scp-master-drainage-plan` (companion plugin, St. Charles): whether a rezoned site touches a planned drainage improvement.
 - Companion plugin, St. Charles only: `scp-civics:scp-watch` (standing watch over the Herald Guide legal notices and the Legistar calendar for every parish body, including meetings before their agendas post), `scp-civics:scp-decisions` (how the Council has voted across meetings: every rezoning since 1999, a member's record, the closest past cases), `scp-civics:scp-case-check` (notice and procedure audit of one case), `scp-civics:scp-meeting-record` (a checked record from a meeting's video), `scp-civics:scp-government` (bodies, speaking rules, how an ordinance moves).

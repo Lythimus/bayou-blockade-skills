@@ -179,7 +179,9 @@ better to compress the arc than to invent a claim to fit an audience slot.
 Across the series, at least one post before the final push must show what neighbors are
 already doing or asking for (who is organizing, what they have won or measured, the specific
 condition they want), drawn from the research doc. A series that only catalogs harm reads as
-a list of things done to a helpless place, and gives a reader no one to join.
+a list of things done to a helpless place, and gives a reader no one to join. If the campaign
+has a `bayou:story-atlas` index, its `STORIES-public.md` supplies what residents said about this
+place at earlier hearings and in oral histories; unpublished stories appear only as the teller allowed.
 
 ## Step 7: Draft each post
 

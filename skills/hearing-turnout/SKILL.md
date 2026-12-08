@@ -52,6 +52,7 @@ asks and never says "required", "entitled" or "shall".
 | — | LDEQ hazardous waste program rules (LAC 33:V), OCM coastal use permits (LAC 43:I), Office of Conservation, FERC | Not read for this skill. Follow the notice; ask, don't claim | Ask | none |
 | — | Parish P&Z, council, board of adjustment | Hearings are set by charter or ordinance and noticed already. A deferral request is a comment: use `bayou:public-comment` (land-use posture) and, in St. Charles, `scp-civics:scp-case-check` | — | — |
 | — | Bond, TEFRA, Bond Commission | Use `bayou:public-comment` (financing posture) | — | — |
+| — | Getting a parish or town body on record about a state or federal permit | A resolution asking the agency for a hearing or delay: `bayou:model-resolution` | — | — |
 
 If the program can't be told from the notice, ask the user. Don't guess a row: L1 and "no rule found"
 produce opposite letters.
