@@ -1,6 +1,6 @@
 ---
 name: permit-analysis
-description: Analyze 1-4 OCRed permit application documents (LDEQ, USACE, LADENR/OCM, LDOTD, FAA, etc.) against the Bayou Blockade question bank. Selects applicable question groups by permit type and process, drafts bespoke project-specific questions modeled on prior campaigns, pauses for user review, then produces a provenance-cited findings report for public-comment work.
+description: "Use to analyze 1-4 OCRed permit application documents (LDEQ, USACE, OCM, LDOTD, FAA) against the Bayou Blockade question bank, producing a cited findings report for a public comment."
 argument-hint: <permit-doc-path> [more doc paths, up to 4] [--project-info <path>] [--skip-bespoke] [--no-review] [--single-pass]
 allowed-tools: Read, Bash, Grep, Glob, Write, Edit, AskUserQuestion, Skill, WebSearch, WebFetch, Agent
 metadata:
@@ -22,7 +22,7 @@ Bundled data (in this skill's directory):
   - `authority`: the rule whose failure is the defect. It is copied from the row's own text or the public-comment hooks files, never added from memory. `per-finding` means the finding must name it.
   - `cure`: blank means the defect type's default cure.
   - `followups`: `;`-separated skill calls; see `routing.md`.
-- `questions/defect-types.csv` — the defect vocabulary: what each finding must show (`test`), whether it needs an authority, the default cure, and a tier hint per posture (permit, land-use, financing, private-finance, section-106). The hints mirror the tier tables in `../public-comment/postures/`; the posture file governs.
+- `questions/defect-types.csv` — the defect vocabulary: what each finding must show (`test`), whether it needs an authority, the default cure, and a tier hint per posture (permit, land-use, financing, private-finance, section-106, federal-review, title-v-petition). The hints mirror the tier tables in `../public-comment/postures/`; the posture file governs.
 - `questions/permit-types.csv` — permit-type codes, with `implies` (`Air-PSD` brings `Air`, and every LDEQ permit code brings the meta-code `LDEQ`, which tags rows whose statutes or records only an LDEQ action has).
 - `questions/sections.csv` — per group: section title, scope, reading `order`, `include_when` (`always`, `match`, `permit:<codes>`, `process:<name>` or `condition`), `include_note`, and `default_followups`.
 - `questions/exemplars.csv` — real project-specific questions from prior campaigns (River Birch, Waterford 5 & 6). These are **style exemplars** for Step 3, not questions to ask of new projects.
@@ -48,7 +48,7 @@ Skim the opening pages of each document (`Read` with `limit`, don't read whole f
 1. **Permit types**, as codes from `questions/permit-types.csv`, for each document. Examples: `Air` plus `Air-PSD` or `Air-Part70`, `Solid-Waste`, `LPDES`, `404-Sec10`, `CUP`, `401-WQC`, `EAS`, `TEFRA`, `Land-Use`. Add `EAS` only when R.S. 30:2018(A) covers the action: a new permit or major modification at major-source levels, for hazardous waste, for solid waste disposal or for a major discharge. A minor air source is exempt (2018(E)(2)).
 2. **Process types**: `landfill`, `CCS`, `gas-power`, `portable-source`, `class-vi-uic`, `data-center`, or none. `python3 -I bank.py conditions` prints when to select each process, including the two that are easy to miss: `portable-source` for any source with no fixed location, and `data-center` for a land-use decision where the developer's filings point to one. For a process not yet in the bank (LNG, ammonia, …), note it. Bespoke questions in Step 3 will have to carry that weight, and it is a candidate for a new process group later. For an LNG terminal, an interstate gas pipeline, or a compressor station on one, the FERC certificate docket holds the EIS, the conditions and the intervenors; pull it with `bayou:ferc-elibrary` and treat it as a source for the research sweep (Step 5c).
 3. **Applicant identity** (legal entity, parent company) and **facility location** (parish, nearby communities).
-4. **Posture**: the kind of decision the comment will go to (`permit`, `land-use`, `financing`, `private-finance`, `section-106`). It sets the tier hints. When unsure, use `permit`.
+4. **Posture**: the kind of decision the comment will go to (`permit`, `land-use`, `financing`, `private-finance`, `section-106`, `federal-review`, `title-v-petition`). It sets the tier hints. Under `title-v-petition`, the hints follow what EPA objects to: missing applicable requirements, limits only in narrative and monitoring that can't show compliance are Tier 1; alternatives, BACT and benefits carry no tier (NSR terms go to the state appeal); health and cumulative findings are Tier 3 setting. A statement of basis that is silent on a term, or a term changed after the comment period, is Tier 1 in the posture but hinted 2 by type: raise it when the finding is confirmed. Under `federal-review`, Tier 1 is reserved for findings that change the level or scope of Corps review (NWP limits, 333.18(c) scope factors, whole-project benefits), so a missing consultation is Tier 2 there. When unsure, use `permit`.
 
 State the classification to the user in one short paragraph before continuing.
 

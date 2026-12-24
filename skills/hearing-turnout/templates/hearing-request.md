@@ -56,5 +56,5 @@ I also ask to be notified of the hearing date and of the final decision at the a
 
 [Name]
 [Mailing address]
-[Email] · [Phone]
+[Email. No phone: this request is filed in the public docket]
 [Affiliation, only if the sender wants one named]

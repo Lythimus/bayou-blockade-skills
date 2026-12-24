@@ -1,6 +1,6 @@
 ---
 name: meeting-clips
-description: Short captioned clips from a public meeting recording (parish council, planning and zoning, zoning board, industrial development board, a state agency hearing) for a YouTube Short, a campaign-site embed and native Nextdoor or Facebook upload. Two or three clips per meeting, chosen by bearing on the campaign goal (staff stating what a district allows, a criterion found not met, an applicant's admission, the vote, our own remarks, a resident's line that carries an argument), each rendered at 9:16 and 4:5 with word-focus captions, speaker labels, evidence panels, an end card and a sidecar .srt. Residents' spoken names and addresses are muted and never captioned. Includes locating a cut-out segment in the full recording by audio, word extraction and correction, spec checks, a YouTube description with timestamped official links, and upload through the YouTube Data API as private or unlisted. Use when the user wants to clip, caption or post part of a meeting recording, or to put a meeting moment on the campaign site.
+description: "Use to clip, caption or post part of a public meeting recording: 9:16 and 4:5 captioned clips chosen for the campaign, with residents' names muted, a YouTube description and private or unlisted upload."
 argument-hint: "<recording or meeting> [campaign folder]"
 allowed-tools: Bash, Read, Write, Edit, Glob, Grep, AskUserQuestion, Skill
 metadata:

@@ -1,13 +1,13 @@
 ---
 name: doj-sec-search
-description: Search SEC EDGAR filings and DOJ ENRD press releases for criminal/civil enforcement actions and material environmental liabilities disclosed to investors
-allowed-tools: Bash, Read, AskUserQuestion
+description: "Use for a company's DOJ ENRD enforcement cases and SEC EDGAR filings: environmental liabilities, and what a project's parent tells investors (capex, FID, 45Q/45V credits, offtake, permits, opposition) to set against the permit application."
+allowed-tools: Bash, Read, WebSearch, WebFetch, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "EDGAR full-text search (efts) and submissions API; DOJ ENRD press-release pages (JSON API already dead)"
+  freshness-watch: "EDGAR full-text search (efts) and submissions API (items field, recent-row cap); edgartools API (Company, get_filings amendments flag, TenK item keys, Python floor 3.11); DOJ ENRD press-release pages (JSON API already dead); SET, EDINET and TDnet disclosure portals"
 ---
 
-# DOJ ENRD & SEC EDGAR Enforcement Search
+# DOJ ENRD & SEC EDGAR: enforcement and investor disclosures
 
 Surface criminal and civil enforcement history and investor-disclosed environmental liabilities by searching:
 
@@ -28,6 +28,8 @@ The user may provide:
 - **Search terms** (e.g., "environmental liability", "consent decree", "Superfund", "NRC fine")
 - A **form type** preference (e.g., "8-K only", "annual reports"); default to 8-K + 10-K + 10-Q
 - A **source filter** (EDGAR only, DOJ only, or both); default both
+- A **project question** ("what has Dow told investors about Plaquemine", "BKV's Class VI plans"):
+  go to "A parent company's investor filings: project facts"
 
 If no company or facility name is provided, ask for one before proceeding.
 
@@ -240,6 +242,125 @@ To find which public parent lists an LLC as a subsidiary (Exhibit 21), use `enti
 
 ---
 
+## A parent company's investor filings: project facts
+
+A project LLC rarely files with the SEC, but its parent tells investors what the project costs, when
+it will be decided, what it depends on and what could stop it. Those statements carry securities-law
+liability, so they are often franker than the permit application. Use this section when the
+question is "what has the company told investors about this project?", not only "what enforcement
+has it disclosed?"
+
+### 1. Find the filer
+
+- Resolve the LLC to its parent first: `bayou:shell-llc-unmask`, or `entity_search.py ex21` in
+  `bayou:la-power-map` (which public parent lists it in Exhibit 21, and in which years).
+- An EFTS hit's `display_names` gives every registrant's CIK. Use the CIK: edgartools' name search
+  only covers companies with a ticker (it can't find Union Carbide, which still files its own 10-K
+  as CIK 100790 alongside Dow Inc., CIK 1751788; checked 2026-12-22).
+- No SEC filer? Go to "Parents that file nothing with the SEC" below.
+
+### 2. Pull the passages (`investor_filings.py`)
+
+```bash
+S=~/.claude/plugins/bayou/skills/doj-sec-search
+RUN="uv run --no-project --python 3.12 --with edgartools python -I $S/investor_filings.py"
+
+$RUN sections DOW Louisiana Plaquemine                  # newest 10-K: Items 1, 1A, 3, 7
+$RUN sections 1838406 "Class VI" Louisiana --form 10-Q --n 3
+$RUN sections 1838406 "Class VI" Louisiana --form 424B4 # IPO prospectus, full text
+$RUN sections 1751788 "Glycol-2" --items ""             # full text only
+python3 -I $S/investor_filings.py eightk 1838406 --items 1.01,2.03,2.06 --since 2025-01-01
+python3 -I $S/investor_filings.py letters 1838406       # SEC staff letters and replies
+```
+
+`sections` prints the form, filing date, accession and URL, then each term passage by item, with
+nearby hits folded into one excerpt. `eightk` and `letters` need only the standard library.
+
+- **Python.** edgartools needs Python 3.11 or later; macOS's `python3` is 3.9, and pip there
+  silently installs an old edgartools. `uv run --python 3.12` avoids both. The first run downloads
+  about 70 MB of packages (pyarrow alone is 37 MB).
+- **Amendments are excluded.** edgartools' `form="10-K"` includes 10-K/A, and a 10-K/A carries
+  only the parts it amends. On 2026-12-22 BKV's newest "10-K" was a 10-K/A (filed 2026-08-19)
+  with no Item 1A or Item 3. The script passes `amendments=False`. Read a 10-K/A separately: a
+  restatement is itself a finding.
+- **"The parser did not find this item"** is not proof the item is absent. The script then
+  searches the full text; check the filing itself before saying a disclosure is missing.
+- **An IPO's S-1 can be years old** (BKV filed its first S-1 on 2022-11-18 and priced in 2024).
+  The final prospectus, form 424B4, is the version investors bought on.
+- **Pick distinctive terms.** "Class VI" also matches mutual-fund share classes in comment letters.
+  Add the parish, the site name, the LLC name or "Class VI permit".
+- **10-Q Part II, Item 1A** usually says only "no material changes" from the 10-K. Read the 10-Q
+  MD&A (Part I, Item 2) for schedule and spending updates.
+- The submissions API's `recent` block holds about the newest 1,000 filings; older ones are in the
+  files the script names on stderr.
+
+For the wider edgartools API (XBRL statements, segment notes), Anthropic's `edgartools-sec-data`
+skill is a guide: `npx skills add anthropics/cwc-workshops@edgartools-sec-data`. Bayou does not
+depend on it.
+
+### 3. What to read
+
+| Filing | Where | What it can show |
+|---|---|---|
+| **10-K** | Item 1 Business | the project's capacity, site, partners, status |
+| | Item 1A Risk Factors | dependence on permits, tax credits (45Q, 45V, 48E), offtake; named opposition, environmental-justice and litigation risk |
+| | Item 3 Legal Proceedings | environmental sanctions above the company's disclosure threshold (Reg. S-K Item 103) |
+| | Item 7 MD&A | capital spending guidance, final investment decision timing, delays, credits earned |
+| | Notes | commitments and contingencies, asset retirement obligations, impairments |
+| | Exhibits 10 and 21 | material contracts (`bayou:financier-map`), subsidiaries (`la-power-map ex21`) |
+| **10-Q** | Part I, Item 2 | quarter-by-quarter changes in schedule and spending |
+| **8-K** | 1.01 / 1.02 | an offtake, partnership or construction agreement signed or ended |
+| | 2.01 / 2.03 | acquisition or sale of the project; new debt |
+| | 2.05 / 2.06 | exit costs, impairment: the project is in trouble |
+| | 7.01 / 8.01 + EX-99 | press releases and investor-day or earnings slides (often the only filed copy) |
+| **S-1, 424B4** | Business, Risk Factors | the fullest project description a company writes; BKV's 2024 prospectus names High West Sequestration, LLC, its Louisiana subsidiary, and a Louisiana Class VI application (checked 2026-12-22) |
+| **DEF 14A** | proposals, pay | shareholder climate or EJ proposals and the board's answer; pay tied to project milestones |
+| **UPLOAD / CORRESP** | whole letter | SEC staff questions about the company's disclosures (climate, reserves, risk factors) and its replies, posted on EDGAR no earlier than 20 business days after the review closes |
+| **Form D** | issuer, related persons | a private raise by a project company or fund, with its officers and promoters; EFTS `forms=D` with the company name |
+| **20-F, 6-K, 40-F** | as 10-K / 8-K | foreign private issuers that list in the US |
+
+Earnings-call audio and transcripts are not on EDGAR. The company's investor-relations page usually
+keeps the webcast and slides. Cite a transcript as the company's own words only if it is the
+company's posting, or say who transcribed it.
+
+### 4. Record it
+
+Write each statement as one ledger row before using it:
+
+| Quote | Company (CIK) | Form | Item | Filed | Accession | URL | Retrieved |
+|---|---|---|---|---|---|---|---|
+
+Then set the ledger against the permit record:
+
+| Permit record says | Investor filing says | Source (form, item, accession) | Why it matters |
+|---|---|---|---|
+
+Typical rows include:
+- an application that calls the site the only feasible one while a 10-K is "evaluating several locations";
+- a promised in-service date against a 10-Q delay;
+- a jobs or tax-base figure against the capital spending actually guided;
+- a project the company calls viable only with a credit that has since changed.
+
+Add each company to the case's ENTITIES.md with its CIK. A risk factor is the company's statement of
+what could happen. Quote it as the company's own admission of a risk, not as a finding that the
+risk happened.
+
+### Parents that file nothing with the SEC
+
+| Owner type | Where to look | Access (checked 2026-12-22) |
+|---|---|---|
+| Private-equity owner (IMTT after its 2020 sale) | the sponsor's press releases; any listed vehicle of the sponsor; the target's last years in its former public parent's 10-Ks | WebSearch |
+| Thai parent (Banpu, BKV's ultimate parent: 67.6% per BKV's 2025 10-K) | Stock Exchange of Thailand company news and the yearly Form 56-1 One Report; Banpu's IR site | SET returns 403 to scripts: browser or WebSearch |
+| Japanese partner or buyer | EDINET (FSA filings, yearly securities reports) and TDnet (exchange timely disclosures) | both answer scripted requests |
+| 144A bond issuer | offering memoranda are private. Use rating-agency press releases and the trustee's notices | WebSearch |
+| Conduit or municipal bonds | MSRB EMMA official statements (`bayou:financier-map`, `bayou:la-bond-dockets`) | EMMA returns 403 to scripts: hand-run |
+| Sustainability and human-rights reports | `bayou:commitment-map` | |
+
+If none of these turns up a statement, say "the owner publishes no investor disclosure found for
+<project>", naming the sources checked. Do not leave it blank.
+
+---
+
 ## DOJ ENRD Press Releases
 
 > **⚠️ The DOJ public JSON API is dead (verified 2026-06-08).** `https://www.justice.gov/api/v1/pressreleases.json` no longer returns JSON — it serves the site's HTML shell regardless of query params. Do not rely on it. Use the WebSearch / WebFetch paths below instead.
@@ -321,7 +442,9 @@ Consent decrees are filed as federal court documents. The best paths:
 2. **Run EDGAR EFTS** — search for company name + facility name + relevant legal terms; capture hits by year
 3. **Pull 10-K contingency notes** — for any year where a DOJ action occurred, retrieve that year's 10-K and search Note sections for dollar amounts disclosed
 4. **Look for gaps** — if DOJ shows a penalty in year X but the permit application omits it, that's a contradiction to flag
-5. **Check XBRL quantitative data** (optional) — for structured environmental liability figures from XBRL-tagged filings:
+5. **Read the parent's project statements** — run the investor-filings section above for the
+   project, site and parish terms, and add its contradiction rows to the summary
+6. **Check XBRL quantitative data** (optional) — for structured environmental liability figures from XBRL-tagged filings:
    ```bash
    CIK="0000065984"
    curl -s "https://data.sec.gov/api/xbrl/companyfacts/CIK${CIK}.json" \

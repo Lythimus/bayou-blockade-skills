@@ -1,11 +1,11 @@
 ---
 name: premature-construction
-description: Check whether land was cleared before its permits — a Sentinel-2 (10 m, 2017 on) or Landsat (30 m, 1982 on) vegetation time series over named zones (a delineated wetland, a wooded tract, a parcel), compared against a nearby control forest on the same scenes so leaf-off and storms cancel out, with the window in which any canopy loss began placed among the permit dates (Corps jurisdictional determination, Section 404 permit or its absence, LDEQ construction stormwater NOI and its 48-hour authorization, coastal use permit). Renders dated before/after true-color crops with the zones outlined for a complaint. Use when a site has a stormwater NOI, a wetland determination or a rezoning but no fill permit, to watch forested wetlands during buildout, or to date past clearing; then route through complaint-routing (Corps unauthorized activity, OCM, LDEQ). Shows canopy loss and bare ground, not fill, and does not decide whether a permit was needed.
-argument-hint: make --add NAME=FILE ... --control NAME | series --zones FILE --from DATE | check --series CSV --event DATE:LABEL | pair --before ID --after ID
+description: "Use when a site may have been cleared or marsh filled before its permits (a stormwater NOI, wetland determination or pending CUP but no fill permit): satellite time series against a control, dated among the permit dates."
+argument-hint: make --add NAME=FILE ... --control NAME [--marsh NAME --corridor NAME=WIDTH_M] | series --zones FILE --from DATE | check --series CSV --event DATE:LABEL | pair --before ID --after ID
 allowed-tools: Bash, Read, AskUserQuestion, Skill
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "Planetary Computer STAC search and data API (item/statistics with expression, categorical, histogram_bins; item/bbox PNG); sentinel-2-l2a s2:processing_baseline and the -1000 offset; landsat-c2-l2 raster:bands scale/offset and asset keys (red, nir08, swir22, qa_pixel); 33 CFR 323.2(d) and 323.4 text; LDEQ LAR100000 Part I.B.3 48-hour authorization"
+  freshness-watch: "Planetary Computer STAC search and data API (item/statistics with expression, categorical, histogram_bins; item/bbox PNG); sentinel-2-l2a s2:processing_baseline and the -1000 offset; landsat-c2-l2 raster:bands scale/offset and asset keys (red, nir08, swir22, qa_pixel); marsh mode: sentinel-2-l2a B03, B11, B12 and SCL class 2, ';'-joined multi-expression item/statistics calls with where() and abs() and their 384-character expression limit; 33 CFR 323.2(d) and 323.4 text; LDEQ LAR100000 Part I.B.3 48-hour authorization"
   freshness-sources: "LDEQ LAR100000 construction stormwater general permit | 5y | 2024 reissue (old coverage carried to 2025-03-28) | 2029-10; 33 CFR Parts 323, 326, 331 | irregular | eCFR current 2026-12-03 | -"
   freshness-verified: "2026-12-05"
 ---
@@ -37,6 +37,11 @@ python3 -I "$C" make --add W1=review-area.json#w1_lonlat --add woods=traced.geoj
 python3 -I "$C" zones zones.geojson
 python3 -I "$C" render --zones zones.geojson --item <a clear scene id> --out zones.png   # check placement
 
+# 1b. Marsh: --marsh marks a zone (target or control) as marsh; --corridor buffers a centreline into a strip of at
+#     least 60 m. The control must be marsh too.
+python3 -I "$C" make --add tract=tract.geojson --add road=centreline.geojson --add ctl=marsh-control.geojson \
+    --control ctl --marsh tract --marsh road --marsh ctl --corridor road=60 --out marsh-zones.geojson
+
 # 2. Series: per scene and zone, the clear/vegetation/bare/water mix, NDVI, NBR and fixed NDVI bins.
 python3 -I "$C" series --zones zones.geojson --from 2024-01-01 --out series.csv
 python3 -I "$C" series --zones zones.geojson --collection landsat --from 2002-01-01 --to 2008-12-31 --out ls.csv
@@ -56,7 +61,8 @@ what it read; rerun to retry only the failures), 3 bad input.
 
 ## Workflow
 
-1. **Frame the zones, forest only.** Use the delineated wetland outline from the JD file if one exists
+1. **Frame the zones.** Marsh and marsh corridors follow [Marsh mode](#marsh-mode); the rest of this
+   step is for forest. Use the delineated wetland outline from the JD file if one exists
    (trace it from the figure and say so), wooded parcels or parts of them, and the stormwater footprint
    if the NOI or SWPPP has a site map. **Never use a zone that holds cropland:** sugarcane is cut
    October to January and a harvested field reads exactly like a clearing. Trace woods from a leaf-on
@@ -100,6 +106,96 @@ what it read; rerun to retry only the failures), 3 bad input.
      controls.
    Draft only; the user files. Never name a private individual (see `parish-assessor-gis` privacy
    rule); a company owner of record is a public-interest fact.
+
+## Marsh mode
+
+Coastal marsh has no canopy to lose. Filling it leaves a dry, bright mineral surface (shell, limestone,
+sand); dredging it leaves new open water; placing sediment in open water or a pond turns water into land.
+Marsh mode reads those three signals from Sentinel-2 L2A and compares each marsh zone with a control marsh
+on the same scenes. It is exploratory, and all three flags are unvalidated (see
+[Validation status](#validation-status)).
+
+**What `series` reads for a marsh zone** (one SCL histogram call and one multi-expression call per scene):
+
+- `water_share`: share of pixels with MNDWI = (B03 − B11)/(B03 + B11) above 0.
+- `fill_share`: share of pixels with NDTI = (B11 − B12)/(B11 + B12) below 0.10, red (B04) above 0.10 and
+  SWIR1 (B11) above 0.20. Dead marsh grass keeps NDTI high (quiet Vermilion marsh: median about 0.21 in
+  winter, 0.26-0.28 in the growing season), while shell and limestone pads read 0.04-0.08. The 0.10 cut is
+  the general threshold of Dai et al. (2018), not a value fitted here. A bare-soil index was tried first
+  and failed: dormant tan marsh reads as bare soil every December to March, and bright pads score low on it.
+  The red floor drops burn char; the SWIR1 floor drops turbid water and wet mud.
+- `water` and `bare_class`: the SCL water (6) and not-vegetated (5) shares.
+- `nbr_mean` and `ndvi_mean`, as guarded ratios (below).
+
+**Usable scenes** need 90 % coverage and 90 % clear, as in forest mode, but for marsh zones SCL class 2
+("dark area") counts as clear. On clear days 15-23 % of marsh pixels fall in it. Without it, some marsh
+controls never had a usable scene. The Sen2Cor algorithm description says the classifier was not designed
+for coastal and water areas, and Zekoll et al. (2021) found its dark class mixed with very dark water.
+Cloud shadow (3) and unclassified (7) still count as not clear.
+
+**Flags.** Each scene's zone-minus-control difference is compared with the baseline band of that
+difference. A metric departs when it moves more than 3 × max(band spread, floor):
+
+- **FILL-LIKE CHANGE**: `fill_share` and `bare_class` both rise, on at least 3 scenes spanning at least 15
+  days. Winter marsh burns (routine on managed Chenier Plain tracts, December to March) are dark and green
+  up within weeks; with the red floor in place, three dated burns raised no fill signal at all.
+- **NEW OPEN WATER**: `water_share` and the SCL water share both rise, on at least 2 scenes over 10 days.
+- **NEW LAND (water loss)**: `water_share` and the SCL water share both fall, on at least 3 scenes spanning
+  at least 15 days. This catches sediment placed in open water (beach nourishment, marsh creation) and fill
+  pushed into ponds and canals, which stays wet and dark in SWIR and so never reads as fill.
+- **The zone itself must move.** For new open water and new land, the zone's own `water_share` must also
+  rise (or fall) past its own baseline median by more than the water-share threshold. A control that is
+  flooded or drained on its own schedule moves the zone-minus-control difference while the zone stands still.
+  In tuning, a west Vermilion control marsh went from about 0 to 0.6-0.9 water share after the 2020
+  hurricanes and through the next winter, while the zones beside it stayed dry; without this test that read
+  as five land events. Managed Chenier Plain marsh is flooded and drained on purpose, so choose a control
+  outside any impoundment if you can.
+- **burn-like departure**: NBR drops without the fill test passing. Printed with its dates and never
+  flagged. With the frozen NBR floor it needs a drop of about 0.28 against the control, and in tuning it did
+  not fire on three FIRMS-dated burns, so it is a pointer at most. Take burn dates from
+  `bayou:firms-active-fire`.
+
+**Zones.**
+
+- **Type.** `make --marsh NAME` marks a zone as marsh, target or control. A marsh zone is compared only
+  with a marsh control, and a forest zone only with a forest control. `check` uses one control per type: a
+  `--control` name serves its own type, and the other type takes its first control in the zones file. The
+  header line says which: `Controls: forest X, marsh Y.`
+- **Control.** A marsh of the same type (fresh, brackish or saline, same plant cover), at a similar
+  distance from open water, at least as large, and with no permit or right of way over it. Tide flips
+  brackish marsh between SCL water and vegetation from one day to the next. The same-scene control removes
+  most of that, so `--no-control` is refused for marsh zones (exit 3).
+- **Corridors.** A marsh polygon narrower than 60 m (as an equivalent rectangle) is refused. Draw a road,
+  canal or access route as a centreline, and use `--corridor NAME=WIDTH_M` to buffer it to a strip of at
+  least 60 m. Thin polygons count pixels they only touch. On 2 km test strips the statistics service
+  counted 1,309 10 m pixels for a 60 m strip (1,200 by area) and 1,501 with the strip turned 45°. For a
+  60 m corridor, up to about 20 % of the 10 m pixels and 33 % of the 20 m SCL pixels can lie outside it.
+  `zones` prints each corridor's outside-share bound. A 30 m road inside a 60 m strip fills half the strip
+  at most, so its signal is diluted.
+- **Sentinel-2 only.** The expressions use Sentinel-2 bands, and `--collection landsat` is refused for
+  marsh zones.
+- **`check` options.** `--k` applies. `--persist` and `--min-days` do not: the marsh persistence rules are
+  frozen. A series read under one zone type and checked against a zones file that gives another is
+  refused (exit 3): rerun `series` with that zones file. A zones file whose features carry some other
+  `properties.type` (anything but `forest` or `marsh`) also exits 3; rename that property.
+
+**Guarded ratios.** From processing baseline 04.00 on, the −1000 offset can take a dark-water pixel's
+band sum to zero or below. Plain NDVI then fails the statistics call or returns a mean near 1e304. NDVI and
+NBR are therefore computed as `where(abs(a−b) < a+b, (a−b)/(a+b), sign(a−b))` on the offset-corrected
+bands. This is exact wherever both reflectances are positive and stays within [−1, 1] everywhere. Forest
+mode uses the same expressions. The service caps the joined expression parameter at 384 characters, and
+the marsh set uses 351.
+
+**Not who.** Legitimate work looks the same from orbit:
+- the Corps' own maintenance dredging and dredged-material placement (Freshwater Bayou and its Gulf-shore
+  placement);
+- CWPPRA and CPRA restoration and shoreline protection (ME-0004 and its kind);
+- oil and gas canal, location, pit and pipeline work;
+- parish and levee-district drainage work;
+- marsh-management structures under their own coastal use permits.
+
+Before reading anything into a flag, check the coastal permit layers in SONRIS GIS and ORM-Public around
+every zone and its control (`bayou:la-coastal-use-permits`, `bayou:usace-408-permits`).
 
 ## What a change can mean
 
@@ -174,6 +270,24 @@ honest wording is "possible unauthorized activity; the Corps decides". Primary t
 - Landsat 7 after May 2003 is left out (scan-line gaps). Landsat zones under about 20 pixels (4.5 ac) are
   coarse; `zones` warns.
 
+**Marsh zones** get their own block: `== NAME (marsh, N ac): P paired scenes, T tested against a baseline`.
+
+- **`UNVALIDATED (fill flag): not a finding`** and the same lines for the water and land flags are printed
+  under every marsh heading, whether or not anything was flagged. The JSON lists them under `unvalidated`.
+  **Output of an UNVALIDATED flag type is never reported as a finding.** A FILL-LIKE CHANGE, NEW OPEN
+  WATER or NEW LAND line under that banner is a lead. Look at it with `pair`, then NAIP and the permit record, and
+  write it up only as what those show.
+- **"Smallest fill", "Smallest new open water" and "Smallest new land (water loss)"** work like the forest
+  line. At the frozen floors a fill flag needs about a quarter of the zone (3 × 0.081 for the SCL bare share)
+  to read as newly bare, and a water or land flag about an eighth (3 × 0.041). Draw marsh zones tight around the work you expect, not around
+  the whole tract.
+- **FILL-LIKE CHANGE / NEW OPEN WATER / NEW LAND (water loss)** lines give the onset window, the scene
+  count and the last flagged scene, roughly how many acres read as fill, water or lost water beyond the
+  baseline, and where the window falls among the events. The JSON key for land is `land`.
+- **burn-like departure** lines give dates only. They are never flagged.
+- "No persistent fill, open-water or land change detected through DATE" carries the same limits as a quiet
+  forest series.
+
 ## Backtest (known outcome)
 
 The 2005 clearing at the northeast corner of I-310 and LA 3127, Luling (St. Charles Parish): OCM
@@ -201,8 +315,29 @@ west of LA 3127 and a 2002-2004 baseline:
 
 - **Canopy loss is not fill.** The skill never says fill was placed. It says the trees or ground cover
   changed, when, and roughly how much.
+- **A fill-like surface is not proof of fill.** In marsh it means a dry, bright, low-NDTI surface appeared
+  and stayed. Known gaps:
+  - Wet hydraulic fill (fresh slurry, dredged sediment) is dark in SWIR and high in NDTI, so it reads as
+    fill only once it dries. Placement into open water, such as beach nourishment or marsh creation, turns
+    water into wet sand: the fill flag does not see it, and only the land flag can. In tuning, one Gulf-shore
+    placement area read 98 % water and never raised the fill share.
+  - New land is water that stopped reading as water. Accretion, a falling lake or a long dry spell the
+    control does not share can produce it too, and wet sand under shallow water may still read as water.
+    At the M1 validation site, new sand dropped the zone's water share past its threshold while Sentinel-2's
+    scene classifier still called it water, so the land flag, which needs both, missed it. A visible lobe
+    with no land event is not evidence that nothing was placed: run `pair` and read the `--verbose` water
+    column.
+  - A paved road fails the red floor, so asphalt is not counted. Fresh shell, limestone and sand are.
+  - Salt pannes and natural bare flats are mineral surfaces too (Enwright et al. 2023). A control of the
+    same marsh type removes most of that, but a growing panne is a natural change.
+  - The open-water cut is MNDWI 0, but the best threshold varies from scene to scene (Reis et al. 2021).
+    Each zone is compared with its own baseline and a control, so a biased cut largely cancels. Still,
+    `water_share` alone is not a measured area of open water.
+  - Fill that is graded flat and revegetated within a few weeks, or that falls in a long cloudy gap, can
+    be missed.
 - **Not who.** Utility right-of-way crews, a parish drainage crew under its own permit, a timber buyer and
-  the developer all look the same from orbit. Check every permit on the ground first.
+  the developer all look the same from orbit. Check every permit on the ground first. Marsh has its own
+  list under [Marsh mode](#marsh-mode).
 - **10 m and 30 m pixels.** A haul road or a single pad under the "smallest clearing" figure is
   invisible here; NAIP or a ground photo is the only way to see it.
 - **A quiet series is a finding, not an all-clear.** "No persistent change detected through <last usable
@@ -212,6 +347,86 @@ west of LA 3127 and a 2002-2004 baseline:
   source figure.
 - Imagery is public: credit "Copernicus Sentinel data, processed by ESA; Microsoft Planetary Computer"
   or "USGS Landsat". Do not fly a drone over the site (R.S. 14:337).
+
+## Validation status
+
+**Forest mode.** Tier: exploratory, backtested once. The evidence is the [backtest](#backtest-known-outcome)
+with a known outcome (2026-12-05) and the quiet-zone checks beside it. No pass rule was declared before
+that run.
+
+- 2026-12-20, post hoc bug fix: NDVI and NBR now use the guarded ratio ([Marsh mode](#marsh-mode)).
+  Results change only on pixels whose band sum is zero or below. Cached replies are refetched because the
+  expressions changed. Regression check after the fix (2026-12-21): a refetched Sentinel-2 series over the
+  backtest site, 2024 to 2026, gave the same `check` result as the previous release. NDVI or NBR values moved
+  on 17 of the usable zone-scenes, and no flag changed.
+
+**Marsh mode.** Tier: failed for land; fill and water untested, because their only positive case was INCOMPLETE.
+All three flags stay UNVALIDATED. Run 2026-12-21; the results are under **Last result** below.
+
+- **Frozen 2026-12-21**, from tuning scenes only: Vermilion Parish quiet marsh, three FIRMS-dated burns,
+  three shell and limestone yards, and two LA 82 road strips, 2019 to 2026. Validation zones were read only
+  up to their baseline dates.
+  - Fill: NDTI < 0.10, B04 > 0.10 and B11 > 0.20. Water: MNDWI > 0.
+  - Floors: water share 0.0414, SCL water 0.0222, fill share 0.02, SCL bare 0.0808, NBR 0.0937. These are
+    the 75th percentile of the band spread on quiet and baseline pairs; for fill share see below.
+  - Persistence: fill 3 scenes over 15 days (the longest burn-driven fill departure, none, plus 15 days);
+    water 2 scenes over 10 days; land 3 scenes over 15 days, as fill. k = 3.
+- **Post hoc**, made after seeing tuning data and before any validation case:
+  - the fill rule (the bare-soil index was replaced by the NDTI rule above, approved 2026-12-20);
+  - the SCL class 2 gate;
+  - the guarded ratios (bug fix; `nbr_mean` is a marsh metric);
+  - the fill share floor, kept at 0.02 because the 75th-percentile rule gave 0 (quiet marsh reads exactly
+    0, so its spread is 0);
+  - the land flag (2026-12-21), added because the M1 baseline showed beach placement reading as wet sand
+    in water, which the fill flag cannot see. Same floors, fill's persistence, no new tuning;
+  - the zone-side water test for land and water (2026-12-21). The first land check on the tuning zones gave
+    5 false events, all from a control flooding (see [Marsh mode](#marsh-mode)); with the test, the tuning zones gave 0
+    fill, 0 water and 0 land events.
+- **Pass rules** (written 2026-12-21, before any validation run):
+  - **M1, land:** Freshwater Bayou beach nourishment (Corps, Vermilion Parish), with dredging from
+    2026-09-07 to 2026-10-22. It passes if a land event in the placement zone has an onset window that
+    overlaps that period. (Written with the land flag, post hoc to the M1 baseline, before any M1 scene
+    after its baseline was read.)
+  - **M1, fill:** the same site and period, run and reported, but no longer a positive case for fill (post
+    hoc, 2026-12-21). Expected to fail: the 2023-24 placement read as wet sand in open water.
+  - **M2, fill:** the Calcasieu Pass LNG terminal pad (FERC CP15-550, Cameron Parish), on brackish marsh.
+    It passes if a fill event in the pad zone has `onset_after` ≥ 2019-01-01 and `first_seen` ≤
+    2019-05-18, which is 60 days after full site preparation began on 2019-03-19.
+  - **M2, water:** the dredged berth recess at the same terminal. The operator's monthly status reports
+    to FERC date the dredging from November 2019 ("Started") to May 2020 ("Completed"), so the period is
+    2019-11-01 to 2020-05-31. It passes if a water event in the recess zone has an onset window that
+    overlaps that period. (Dates found and this rule completed on 2026-12-21, before any validation run.)
+  - **M3, both:** two managed Chenier Plain marsh areas in Vermilion Parish with FIRMS-dated winter burns,
+    each with its own control. It passes if there is no fill, water or land event from 2019-01-01 to
+    2026-12-17;
+    burn-like reports are allowed. Each zone needs at least 8 tested scenes in each of at least two
+    December-March seasons, and at least one FIRMS-dated burn inside an M3 zone in a tested season.
+    Otherwise M3 is INCOMPLETE, not passed. The baseline runs to 2020-08-26, the day before Hurricane Laura,
+    which is what `check` picks from the first `--event`. It closes before both hurricanes and before any FIRMS
+    detection within 500 m of an M3 zone or control. (Clarification written 2026-12-21, before any M3 scene was
+    read.)
+  - **Promotion:** a flag type passes only if all its positive cases and M3 pass. A type with no
+    qualifying positive case stays UNVALIDATED. Positive cases: fill M2; water M2; land M1.
+- **Last result** (2026-12-21, frozen numbers, Sentinel-2 through 2026-12-15). No flag type passed.
+  - **M1, land: FAIL.** 186 paired scenes were tested, including 5 in the dredging period, and there was no land
+    event. Post hoc reading, not a rescore: from 2026-10-13 the zone's water share fell past its threshold
+    (as low as −0.50 against a threshold of 0.12), and the zone's own water share dropped as well. The SCL water class
+    hardly moved (−0.05 at most, against a threshold of 0.12–0.17), and land needs both. The Sentinel-2 scene
+    classifier kept calling the new sand water. Crops from 2026-12-10 and 2026-12-15 show a new lobe with a sharp edge
+    filling most of the zone, and an unchanged control. NASA's OPERA disturbance alert (30 m) confirms general
+    disturbance on about 50 pixels of the zone in 2026-10 and on none in the control. A land rule that needs only
+    the water-share test would have to be tested on a new case, with its pass rule written first.
+  - **M1, fill: FAIL**, as expected: no fill event.
+  - **M2, fill and water: INCOMPLETE.** The control was usable on 40 of 321 scenes and on none from 2019-03-21 to
+    2020-12-29. Its clear share on near-cloudless scenes fell from about 0.91 in 2018 to 0.74–0.83, just below the
+    0.9 gate, and its vegetation share fell to near zero by 2021, so the control itself changed. That left no paired
+    scene in 2019-03-21..2019-05-18 for fill (the pad's own fill share went from 0 to 0.81 over those weeks,
+    unpaired and not scored), and no paired scene in the dredging period for water. Retesting needs a new control,
+    with its pass rule written before its data are read.
+  - **M3: INCOMPLETE.** Neither zone had a fill, water or land event. `m3a-rainey` qualifies: 2023 and 2026 had 8 or
+    more tested scenes, and the burns of 2023-03-05 and 2026-03-03 fall in them. `m3b-inholding` has only one
+    such season (2026; 2023 had 7). Neither zone had a burn-like run, although OPERA confirms vegetation loss
+    from the 2026-03 burn on about 24 ac of `m3a-rainey`.
 
 ## Not built
 

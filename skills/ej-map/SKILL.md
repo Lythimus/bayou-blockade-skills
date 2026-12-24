@@ -1,6 +1,6 @@
 ---
 name: ej-map
-description: Environmental-justice choropleth maps for a ZIP code, a radius around a point, or a buffer around a site footprint — census tracts (or block groups) shaded by CDC/ATSDR EJI 2024 (overall, social, environmental, health, climate modules or any domain), CDC SVI 2022, EJScreen low-income or demographic index, or CEJST 2.0 thresholds exceeded, with TRI and GHGRP facilities sized by emissions and the proposed site starred; outputs social (1080×1080, 1080×1350) and print (6.5 in, 300 dpi PNG + PDF) maps, a CSV of every shaded value, and a MAP.md source note
+description: "Use for an environmental-justice choropleth map around a ZIP, point or site: tracts shaded by EJI 2024, SVI, EJScreen or CEJST, with TRI and GHGRP facilities sized by emissions; social and print formats plus a CSV."
 allowed-tools: Bash, Read, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"

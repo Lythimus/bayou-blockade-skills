@@ -1,10 +1,10 @@
 ---
 name: epa-rcra-waste
-description: Query EPA's RCRA Hazardous Waste Biennial Report (Envirofacts BR_REPORTING) for a facility's self-reported hazardous waste generation tonnage by cycle, waste type, and management method
+description: "Use for a facility's hazardous waste: RCRA Biennial Report tonnage by waste type and management method, and EPA e-Manifest shipments showing where its waste went, including the current year."
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "Envirofacts BR_REPORTING table and fields"
+  freshness-watch: "Envirofacts BR_REPORTING table and fields; RCRAInfo HWIP export endpoints (rcra-hwip/api/export/info, keyless) and the S3 path pattern Production/<runId>/EM/<table>/<table>.zip; EM_MANIFEST and EM_WASTE_LINE column names; HWIP site API key requirement"
   freshness-sources: "RCRA Biennial Report | 2y | 2023 | 2027-01"
 ---
 
@@ -115,9 +115,80 @@ Key fields per row: `description` (human-readable waste name — most useful for
 
 > **RCRA Handler ID `LAD008186579`** (Motiva Enterprises LLC – Norco Refinery), 2023 Biennial Report, source: [EPA RCRAInfo Biennial Report via Envirofacts](https://data.epa.gov/efservice/) (retrieved 2026-08-20): 504.94 tons hazardous waste generated (GM form). 2021 cycle not reported.
 
+## e-Manifest: where the waste went, shipment by shipment
+
+Use this when the question is *where* a facility sends its waste, or what it shipped this year. The
+Biennial Report is odd-years-only, and TRI Section 6.2 off-site transfers arrive about 18 months
+after the year ends. e-Manifest data are public 90 days after the receiving facility signs.
+
+Each manifest names the generator, the receiving ("designated") facility, the shipped and received
+dates and tons. Each waste line adds the DOT or non-hazardous description, the federal and state
+waste codes, and the receiver's management method, a Biennial Report "H" code that comes with its
+own `MANAGEMENT METHOD DESCRIPTION` column. Read that column rather than recalling codes. Common
+ones: H040 incineration, H050 energy recovery, H061 fuel blending, H134 deep-well/underground
+injection, H135 discharge to sewer/POTW, H141 storage/bulking/transfer off site.
+
+### Three access routes (checked 2026-12-22)
+
+| Route | Key | Gives |
+|---|---|---|
+| Site page `https://rcrapublic.epa.gov/rcra-hwip/search/results/site/<EPA ID>`, "Manifest" section | none | yearly counts and tons (hazardous / non-hazardous) shipped and received. No destinations |
+| HWIP site API `…/rcra-hwip/api/site/manifest/generation/<ID>` (and `/receipts/`) | `x-api-key` header; register at `…/rcra-hwip/data-access/public-apis` | the same yearly totals as JSON. Store the key as `HWIP_API_KEY` in `~/.claude/bayou-credentials.md` |
+| Bulk export, via `emanifest.py` | none | every manifest and waste line, so destinations, dates, descriptions and methods |
+
+Don't send the browser's `Referer` header to the site API in place of a key: the API asks for a key.
+The export endpoints (`/api/export/info`, `/export/summaries`) are keyless by design.
+
+### Bulk export with `emanifest.py`
+
+The export is rebuilt weekly. `EM_MANIFEST.zip` is about 780 MB, and `EM_WASTE_LINE.zip` about
+1.2 GB. Both are sorted by tracking number, not by date or site, so finding one site means
+streaming the whole table. The script streams it from EPA's S3 bucket and keeps only the matching
+rows. A manifest pass takes several minutes to tens of minutes, depending on bandwidth, and so does
+a waste-line pass. Run them in the background.
+
+```bash
+S=~/.claude/plugins/bayou/skills/epa-rcra-waste
+python3 -I $S/emanifest.py files            # current run id and table URLs
+# 1. Manifests: by generator ID, by receiving facility, and/or by generator city
+python3 -I $S/emanifest.py shipments taft_manifests.csv --generator LAD041581422 --city HAHNVILLE --state LA
+# 2. Waste lines for those manifests (descriptions, waste codes, management method)
+python3 -I $S/emanifest.py lines taft_manifests.csv taft_lines.csv
+# 3. Destinations by year, then by method and description
+python3 -I $S/emanifest.py summary taft_manifests.csv --lines taft_lines.csv --year 2026
+python3 -I $S/emanifest.py site LAD041581422   # yearly totals; needs HWIP_API_KEY
+```
+
+- **Find the EPA ID first.** Use Step 1 above, `bayou:epa-frs-crosswalk` (the `RCRAINFO` program
+  ID) or the HWIP site search.
+- **Match by city as well as ID.** One site ships under several generator names: Union Carbide's
+  Taft plant (LAD041581422) appears as "Union Carbide Corporation, St. Charles Operations", "Dow
+  Chemical" and "Union Carbide Corp Sub of TDCC". Contractors and co-located operators can use
+  their own IDs, and the `--city` filter catches them. Then check `GENERATOR NAME` and the address
+  before attributing a row.
+- **One EPA ID, many names.** Both generator and receiver names are free text typed on each
+  manifest, so a single ID shows up under several spellings, former names and parent names. The
+  receiver TXR000085254 appears as both "Heritage Thermal of Texas" and "Arcwood
+  Environmental-Orange". Group and count by ID, not by name, and treat the names as aliases of one
+  site. `summary` keys on ID plus name, so merge rows that share an ID before quoting totals.
+- **Non-hazardous waste only appears if someone manifested it.** Federal law requires a manifest
+  only for RCRA hazardous waste. Rows with only non-hazardous tons are voluntary or state-required.
+  An absence proves nothing about non-hazardous shipments, such as wastewater sent to a Class I
+  nonhazardous injection well.
+- **The 90-day lag.** The latest quarter is missing. Say "through <last shipped date in the data>".
+- **Read the receiver's method, not only its name.** A receiver code H141 (storage/transfer) means
+  the waste went on to another facility. Follow it with `shipments --receiver <that ID>`.
+- **To tie a manifest to one waste stream,** match the waste-line description, codes and volume to
+  the permit or variance (for example a frac-tank stream's gallons per year). Without such a match,
+  call it an inference.
+
+### Citation format (e-Manifest)
+
+> EPA RCRAInfo e-Manifest public export, run CSV-2026-12-20 (retrieved 2026-12-22): manifests with generator LAD041581422 shipped 2026-01-01 to <last date>, <n> manifests, <tons> to <receiver name> (<receiver ID>), management method <code>.
+
 ## Notes & limits
 
-- No API key required.
+- No API key required for the Biennial Report or the e-Manifest bulk export. The HWIP site API needs one.
 - Biennial Report cycles are **odd years only** (2011, 2013, …, 2023 currently populated; earlier cycles back to 2001 also present for some handlers).
 - `generation_tons` (and other tonnage fields) can be `null` for an entire cycle — see Trap 1. Never default to zero.
 - Always filter `br_form='GM'` for generation figures — see Trap 2. `WR` (waste received) and `XX` rows exist in this dataset and will overstate generation if summed in.

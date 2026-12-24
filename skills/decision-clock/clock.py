@@ -154,8 +154,47 @@ RULES = {
         trigger="permit issuance",
         authority="not verified",
         venue="federal district court",
-        status="open: not researched",
+        status="open: not researched (V175: cause of action, limitations period and venue for a Corps NEPA decision)",
         note="Ask counsel. Do not quote a period."),
+    # Corps permits under NEPA. The public notice sets its own comment period, so nothing is computed for it.
+    "usace-pn-comment": dict(
+        days=None, count=None, period="15-30",
+        what="Comments and hearing requests on a Corps public notice (Section 10, 404, 408)",
+        trigger="the date of the public notice",
+        authority="33 C.F.R. 325.2(d)(2); 327.4(b)",
+        venue="the Corps district named in the notice (project manager and permit number on its first page)",
+        status="text read 2026-12-08: the district sets 15 to 30 days and may extend up to 30 more",
+        note="Take the closing date from the notice; do not compute it. A hearing request goes in writing within the "
+             "same period and states 'with particularity' the reasons (327.4(b)); a refusal comes in writing. Ask "
+             "for an extension before the period closes, naming the 325.2(d)(2) factors (mail time, remote "
+             "commenters, a site visit)."),
+    # kind="due" is a deadline the agency owes, not one a commenter must meet: it says when the record closes in
+    # practice, so comments and studies belong well before it.
+    "nepa-ea-due": dict(
+        days=None, years=1, count="federal", kind="due",
+        what="Date the lead agency must complete an environmental assessment",
+        trigger="the earliest of: the agency's determination that an EA is required (the Corps typically makes it "
+                "at the start of the public notice comment period, 333.15(e)(1)); notice to the applicant that a "
+                "right-of-way application is complete; a notice of intent to prepare the EA",
+        authority="42 U.S.C. 4336a(g)(1)(B), (g)(2), (g)(3); 33 C.F.R. 333.15(e)",
+        venue="",
+        status="text read 2026-12-08",
+        note="The agency may extend it after consulting the applicant, for only the time needed (4336a(g)(2); "
+             "333.15(e)(4)). Only a project sponsor may petition a court over a missed deadline (4336a(g)(3)(A)), so "
+             "a missed date is not a defect a commenter can raise. The Corps counts to the permit proffer or "
+             "denial (333.15(e)(2))."),
+    "nepa-eis-due": dict(
+        days=None, years=2, count="federal", kind="due",
+        what="Date the lead agency must complete an environmental impact statement",
+        trigger="the earliest of: the agency's determination that an EIS is required; notice to the applicant that "
+                "a right-of-way application is complete; the notice of intent to prepare the EIS",
+        authority="42 U.S.C. 4336a(g)(1)(A), (g)(2), (g)(3); 33 C.F.R. 333.25",
+        venue="",
+        status="text read 2026-12-08",
+        note="The Corps rule counts from the District Engineer's determination (333.25(a)) to the permit proffer or "
+             "denial (333.25(b)). An extension needs consultation with the applicant, cause, and notice to the "
+             "Division and Headquarters (333.25(d)). Only a project sponsor may petition a court over a missed "
+             "deadline (4336a(g)(3)(A))."),
     "class-vi": dict(
         days=None, count=None,
         what="Challenge to a Class VI (carbon storage) permit decision",
@@ -327,9 +366,15 @@ def compute(rule_id, trigger, as_of=None):
             out["raw_last_day"] = trigger.replace(year=trigger.year + r["years"]).isoformat()
         except ValueError:  # Feb 29 trigger, non-leap target year
             out["raw_last_day"] = trigger.replace(year=trigger.year + r["years"], day=28).isoformat()
-        out["file_by"] = out["raw_last_day"]
         out["days"] = None
         out["years"] = r["years"]
+        if r.get("kind") == "due":
+            out.update(kind="due", file_by=None, due_by=out["raw_last_day"])
+            out["warnings"].append("The agency owes this date; it is not a filing deadline. Comment well before it.")
+            if as_of:
+                out["days_left"] = (parse_date(out["due_by"]) - as_of).days
+            return out
+        out["file_by"] = out["raw_last_day"]
         if parse_date(out["file_by"]).weekday() >= 5:
             out["warnings"].append("The last day is a %s. Federal rollover rules were not checked here; file by the "
                                    "Friday before." % parse_date(out["file_by"]).strftime("%A"))
@@ -338,7 +383,10 @@ def compute(rule_id, trigger, as_of=None):
         return out
     if r["days"] is None:
         out.update(raw_last_day=None, file_by=None)
-        out["warnings"].append("No period established: %s." % r["status"])
+        if r.get("period"):
+            out["warnings"].append("The notice sets the period (%s days); read the closing date off it." % r["period"])
+        else:
+            out["warnings"].append("No period established: %s." % r["status"])
         return out
     br = r.get("baton_rouge", False)
     if r.get("kind") == "wait":
@@ -630,6 +678,10 @@ def text_compute(o):
                      % (o["not_before"], o["days"], o["earliest_open_day"]))
         if "days_until" in o:
             lines.append("  days until: %d" % o["days_until"])
+    if o.get("due_by"):
+        lines.append("  AGENCY DUE BY: %s   (%d year%s)" % (o["due_by"], o["years"], "" if o["years"] == 1 else "s"))
+        if "days_left" in o:
+            lines.append("  days left: %d" % o["days_left"])
     if o["file_by"] and o.get("years"):
         lines.append("  FILE BY: %s   (%d years)" % (o["file_by"], o["years"]))
         if "days_left" in o:
@@ -650,16 +702,16 @@ def text_compute(o):
 
 def period_label(r):
     if r.get("years"):
-        return "%dy" % r["years"]
+        return ("due %dy" if r.get("kind") == "due" else "%dy") % r["years"]
     if not r["days"]:
-        return "—"
+        return r.get("period", "—")
     return ">%d" % r["days"] if r.get("kind") == "wait" else str(r["days"])
 
 
 def cmd_rules(a):
     rows = [dict(id=k, **{x: v for x, v in r.items()}) for k, r in RULES.items()]
     emit({"rules": rows}, a.json, lambda o: "\n".join(
-        "%-22s %-5s %s\n%24s trigger: %s\n%24s %s [%s]" % (r["id"], period_label(r), r["what"], "",
+        "%-22s %-6s %s\n%29s trigger: %s\n%29s %s [%s]" % (r["id"], period_label(r), r["what"], "",
                                                           r["trigger"], "", r["authority"], r["status"])
         for r in o["rules"]))
 

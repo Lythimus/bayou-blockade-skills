@@ -1,6 +1,6 @@
 ---
 name: chemical-hazard-profile
-description: "CAS number or chemical name → GHS hazard statements, signal word, pictograms and IARC cancer group from PubChem, plus EPA cancer calls and IRIS reference values from CompTox when a key is set. Takes a single chemical, a list, or a TRI data file. Also lists what a site reported manufacturing or importing under TSCA Chemical Data Reporting (2024 cycle: production volumes for 2020–2023, uses, workers exposed), by FRS ID, name, CAS number or radius, with confidential (CBI) volumes kept apart from zeros"
+description: "Use for a chemical's hazards from a CAS number or name (GHS statements, IARC group, EPA cancer and IRIS values), for every chemical in a TRI file, or for what a site reported under TSCA Chemical Data Reporting."
 allowed-tools: Bash, Read, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"
@@ -45,10 +45,10 @@ PubChem asks for no more than five requests per second; the script paces itself,
 
 ## Step 2: EPA CompTox (optional, needs a key)
 
-Read `~/.claude/bayou-credentials.md`. If it has a `CTX_API_KEY` entry, pass it in the environment:
+If `CTX_API_KEY` is stored (`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get CTX_API_KEY >/dev/null && echo set`), pass it in the environment of the same command:
 
 ```bash
-CTX_API_KEY="<key>" python3 "${CLAUDE_PLUGIN_ROOT}/skills/chemical-hazard-profile/chemical_hazard.py" 126-99-8
+CTX_API_KEY=$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get CTX_API_KEY) python3 "${CLAUDE_PLUGIN_ROOT}/skills/chemical-hazard-profile/chemical_hazard.py" 126-99-8
 ```
 
 This adds EPA's cancer call for each exposure route and the IRIS chronic reference dose and reference concentration. The key is free but issued by hand: email `ccte_api@epa.gov`. Without one, say that the EPA section was skipped and give the user the dashboard link (`https://comptox.epa.gov/dashboard/`, search by CAS number) to read the same values in a browser.

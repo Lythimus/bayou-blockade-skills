@@ -1,10 +1,10 @@
 ---
 name: decision-clock
-description: Deadlines that start when a decision issues — the 30-day LDEQ appeal to the 19th JDC (with the EDMS evidence of when LDEQ mailed the notice), the 60-day Title V petition to EPA (from EPA's Louisiana review timeline), coastal use permit reconsideration and review, Office of Conservation orders, Open Meetings, board of adjustment, public-trust bond and FERC clocks, and the citizen-enforcement clocks (60- and 30-day notice waiting periods printed as NOT BEFORE, the CWA 309(g)(6) 120-day window, the 45-day LDEQ settlement comment period, the five-year penalty limit), and the last day to reach an export-credit agency before it may act on a Category A project (ESIA date + 30). Gives a file-by date with its authority and trigger, the later dates counsel might argue as fallbacks, and says plainly when no period is established. Use the moment a final permit, order or vote is expected or has issued, when asked "how long do we have to appeal", to find which Louisiana Title V petition windows are open now, or to backtest a deadline on a past fight.
+description: "Use when a final permit, order or vote has issued or is expected, or when asked how long there is to appeal: LDEQ appeal, Title V petition, coastal, Conservation, citizen-suit notice, settlement comment, export-credit and Corps NEPA deadlines."
 allowed-tools: Bash, Read
 metadata:
   freshness-cadence: "annual"
-  freshness-watch: "EPA Louisiana Title V timeline table; EDMS mailing-evidence document types; appeal and petition periods in statute and rule"
+  freshness-watch: "EPA Louisiana Title V timeline table; EDMS mailing-evidence document types; appeal and petition periods in statute and rule; 42 U.S.C. 4336a(g) and 33 C.F.R. 333.15(e), 333.25, 325.2(d)(2), 327.4(b) for the NEPA rules"
   freshness-sources: "La. legal holidays (R.S. 1:55) | session | 2026 RS | 2027-08-01"
 ---
 
@@ -51,7 +51,9 @@ python3 $CLOCK titlev --upcoming                       # every Louisiana Title V
 | `bond-contest` | 30 | publication of the notice of sale | R.S. 9:2347(G) |
 | `ferc-rehearing` / `ferc-review` | 30 / 60 | order / order on rehearing | 15 U.S.C. 717r |
 | `rezoning`, `plat` | — | no statutory deadline found | see `postures/land-use.md` |
-| `usace-404`, `class-vi` | — | not researched / open (V32) | — |
+| `usace-404`, `class-vi` | — | not researched (V175) / open (V32) | — |
+| `usace-pn-comment` | 15–30, set by the notice | the public notice date: take the closing date from the notice, don't compute | 33 C.F.R. 325.2(d)(2); hearing requests 327.4(b) |
+| `nepa-ea-due` / `nepa-eis-due` | **agency due** 1 / 2 years | the earliest of the EA/EIS determination, a complete right-of-way application, or the notice of intent | 42 U.S.C. 4336a(g); 33 C.F.R. 333.15(e), 333.25 |
 | `caa-304-notice` / `cwa-505-notice` | **not before** 60 | notice given (postmark date if mailed) | 42 U.S.C. 7604(b)(1)(A); 33 U.S.C. 1365(b)(1)(A); 40 C.F.R. 54.2(d), 135.2(c) |
 | `state-citizen-notice` | **not before** 30 | return-receipt date of the certified notice | R.S. 30:2026(B)(1) |
 | `caa-304-epa-duty` | **not before** 60 | notice to the Administrator | 42 U.S.C. 7604(a)(2), (b)(2) |
@@ -67,6 +69,14 @@ day that isn't a weekend (federal) or Louisiana legal holiday (state). Filing a 
 (*Hallstrom*, 493 U.S. at 31, 33). For a CWA notice, run both `cwa-505-notice` and `cwa-309g6-120` from
 the same notice date: the suit goes in after the first and on or before the second. The ledger and the
 notice draft come from `bayou:violation-ledger`.
+
+**Agency deadlines are not filing deadlines.** `nepa-ea-due` and `nepa-eis-due` print `AGENCY DUE BY`,
+never `FILE BY`, and don't move for weekends. They say when the Corps is expected to close the record, so
+comments, studies and hearing requests go in well before. The agency may extend them after consulting the
+applicant, and only a project sponsor may petition a court over a missed one (4336a(g)(2), (g)(3)(A)), so
+a missed date is not a commenter's defect. The Corps usually decides an EA is needed when the public
+notice goes out (333.15(e)(1)), so the notice date is the working trigger for an EA. The `federal-review`
+posture in `bayou:public-comment` uses these clocks.
 
 ## How dates are counted
 
@@ -144,4 +154,5 @@ those to be told; use this skill to compute and explain.
 
 - V31: the 5059(D)(1) reading for DCE clocks.
 - V32: whether Class VI decisions are reviewed under R.S. 30:12.
-- USACE permit challenges and federal rollover rules were not researched.
+- V175: the route to court against a Corps permit or NEPA decision (cause of action, limitations period,
+  venue). Federal rollover rules were not researched.

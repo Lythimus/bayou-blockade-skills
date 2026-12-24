@@ -1,6 +1,6 @@
 ---
 name: lac33-search
-description: Look up Louisiana Administrative Code text by citation or keyword. Title 33 (LDEQ environmental regulations, e.g. LAC 33:I.317) and Title 43 (Natural Resources, including the coastal use permit rules in LAC 43:I Chapter 7, e.g. 43:I.723.C.6, plus Conservation, mineral resources, state lands and CPRA). Resolves subsection paths and keeps Parts that share section numbers apart.
+description: "Use to look up Louisiana Administrative Code text by citation or keyword: Title 33 (LDEQ, e.g. LAC 33:I.317) and Title 43 (coastal use, Conservation, mineral resources, state lands)."
 allowed-tools: Bash, WebFetch, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"

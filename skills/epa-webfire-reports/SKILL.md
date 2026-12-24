@@ -1,10 +1,11 @@
 ---
 name: epa-webfire-reports
-description: Search and download the NESHAP/NSPS compliance reports that facilities file through EPA CEDRI and that EPA publishes in WebFIRE — semiannual periodic/compliance and excess-emissions reports (flare root-cause analyses, LDAR, pressure-relief releases), performance tests, and notifications of compliance status
+description: "Use for NESHAP/NSPS compliance reports filed through EPA CEDRI/WebFIRE (flare root-cause, LDAR, excess emissions, performance tests) and refinery fenceline benzene by sampler and period."
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "WebFIRE/CEDRI search pages and download endpoints"
+  freshness-sources: "EPA Benzene Fenceline Monitoring Dashboard | quarterly | periods through 2026-09 | 2027-03"
+  freshness-watch: "WebFIRE/CEDRI search pages and download endpoints; Benzene Fenceline Monitoring Dashboard (Qlik app exposed as window.app, field names); HON chemical-plant fenceline reporting status"
 ---
 
 # EPA WebFIRE Report Search (CEDRI filings)
@@ -116,10 +117,48 @@ An event that is absent from the table is not proof that nothing happened. Only 
 For the two-week benzene readings that refineries report under `Subpart CC` (40 CFR 63.658), EPA
 publishes the same data as a dashboard, which is quicker than downloading each quarterly report:
 `https://awsedap.epa.gov/public/extensions/Fenceline_Monitoring/welcome.html`. It covers every
-refinery from 2019 on, by monitor and sampling period, with the rolling annual average
+refinery from 2018 on, by sampler and sampling period, with the rolling annual average
 concentration difference (Δc) that is compared against the 9 µg/m³ action level. It is a Qlik app
-with no documented API, so open it in a browser (`/bayou:usace-408-permits` shows the browser-tab
-pattern) and export from there.
+with no download API. `fenceline.js` loads it headless and reads the app's own data cube:
+
+```bash
+F=~/.claude/plugins/bayou/skills/epa-webfire-reports/fenceline.js
+node $F --list-facilities --state LA        # names, FRS IDs, max annual Δc, exceedance count
+node $F --facility "Norco" --state LA --from 2024-01-01 --out norco.csv [--raw norco.json]
+node $F --state LA --out la.csv             # every Louisiana sampler-period, about 3 minutes
+```
+
+The output uses the reference-data schema shared with AQS
+(`skills/public-air-monitors/references/reference-data-schema.md`). Each row is one sampler's
+two-week benzene result in µg/m³, with its detection limit, BDL, outlier and skipped flags,
+and the sampler's coordinates. `extra` holds the facility's reported period and annual Δc,
+SSMP status, and every WebFIRE report ID that carried the row. A resubmitted quarter is kept
+once, from the latest report, keyed on the CEDRI facility ID so a renamed refinery is not
+counted twice (P66 Alliance and Harvest Alliance filed 105 identical sampler-periods).
+
+Things to know (checked 2026-12-08):
+- On that date the dashboard had 98,528 Louisiana rows (Calumet Shreveport, Chalmette, Citgo
+  Lake Charles, Delek Krotz Springs, ExxonMobil Baton Rouge, Harvest Alliance, IMTT St. Rose,
+  Marathon Garyville, Shell Norco, P66 Lake Charles, Placid, "Shell Oil Refinery", Valero Meraux
+  and St. Charles), and the newest periods were from September 2026.
+- One refinery can appear under several names and FRS IDs: "Marathon - Garyville" and "Marathon
+  Garyville"; "Norco Manufacturing Complex" and "Shell Norco Manufacturing Complex"; three
+  spellings of Valero St. Charles; P66 Alliance and Harvest Alliance Terminal. Shell Norco's rows
+  carry three FRS IDs. Use `--list-facilities` to see every name before scoping, and scope by a
+  substring that catches them all (`--facility "Norco"`, `--facility "Alliance"`). Sampler labels
+  such as `1` or `01` repeat across refineries, so join rows on the CEDRI ID in `extra`, never on
+  the sampler label alone.
+- **Don't recompute Δc from the rows.** The facility's reported Δc reflects its own handling of
+  detection limits, co-located tubes, missing samples and any site-specific monitoring plan.
+  Max − min over the published sampler rows matched the reported value for only 151 of 220
+  Shell Norco periods. Quote `period_delta_c` / `annual_delta_c` as the facility reported them.
+- The dashboard's own count of annual-average exceedances (94 for Norco) is not the same as
+  counting periods with annual Δc over 9 in the rows (97). Quote the dashboard's number as the
+  dashboard's.
+- Every output that uses this data carries EPA's own statement, which the script prints: the
+  action level is not an ambient air standard, an exceedance is not a violation but triggers a
+  root cause analysis and corrective action, and the data are not for assessing emergency
+  releases.
 
 Come back to WebFIRE for what the dashboard leaves out: the report as filed, which is the
 citable document, and the root-cause analysis and corrective-action plan that follow an

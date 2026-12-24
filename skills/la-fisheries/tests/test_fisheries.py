@@ -86,6 +86,42 @@ class Oysters(unittest.TestCase):
         self.assertEqual(r["public_seed_grounds"]["status"], "source_failed")
         self.assertEqual(r["leases_ldwf"]["status"], "none_found")
 
+    def test_text_output_when_one_lease_layer_fails(self):
+        def fake(url, params):
+            if url.endswith("/14"):
+                raise f.SourceError("LDWF down")
+            return [lease("77", "x", ms(2030, 1, 1))] if "OysterLease" in url else []
+
+        with mock.patch.object(f, "arcgis_query", fake), \
+                mock.patch.object(f, "get_json", lambda *a, **k: {"services": [{"name": "OysterLease_032326"}]}):
+            r = f.oysters_check(30.0, -90.0, 3, "2026-12-02")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            f.print_oysters(r, 10)
+        text = out.getvalue()
+        self.assertIn("SOURCE FAILED, not checked (LDWF down)", text)
+        self.assertIn("lease 77", text)
+        self.assertEqual(text.count("SOURCE FAILED"), 1)
+
+    def test_whole_check_failure_is_still_reported(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            f.print_oysters({"status": "source_failed", "error": "no network"}, 10)
+            f.print_shellfish({"status": "source_failed", "error": "no network"})
+        self.assertEqual(out.getvalue().count("SOURCE FAILED, not checked (no network)"), 2)
+
+    def test_shellfish_text_output_when_one_part_fails(self):
+        r = {"harvest_area": {"status": "source_failed", "error": "LDWF down"},
+             "season_map": {"status": "found", "prohibited_here": False, "nearest_prohibited_mi": 2.0,
+                            "season_line_mi": 1.0, "season_title": "November February 2027", "web_map": "abc"},
+             "status": "source_failed", "open_or_closed": "not determined"}
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            f.print_shellfish(r)
+        text = out.getvalue()
+        self.assertIn("SOURCE FAILED, not checked (LDWF down)", text)
+        self.assertIn("nearest is 2.0 mi", text)
+
 
 class Season(unittest.TestCase):
     def test_window_crosses_the_year(self):

@@ -1,6 +1,6 @@
 ---
 name: night-lights
-description: Flaring and night lights at a plant, from public satellite products, with no key. Annual flared-gas volume per flare site, 2012-2024, from the Earth Observation Group's VIIRS Nightfire releases (upstream, refinery, LNG and gas-processing sheets), followed across years by distance because site IDs change, with "not in catalog" kept apart from zero. NASA Black Marble night radiance (VNP46A2 gap-filled, through NASA GIBS) over named zones, such as the plant, a ring beyond its fenceline, a refuge or a neighbourhood, set against a dark control, as monthly or yearly medians around a start-up or permit date. Use to check an applicant's "rare, emergency-only flaring" claim against what its own or comparable plants did, to set satellite flaring beside ERIC, GHGRP and WebFIRE flare reports, to date when a plant's lights came on, or to measure light spilling toward homes, refuges and coastal bird landfall. Estimates only, with stated detection limits. It does not give nightly detections, which are licensed, or the daytime SWIR flare method, which is in bayou-lab.
+description: "Use to check a plant's 'rare, emergency-only flaring' claim or night lighting from satellites: VIIRS Nightfire annual flared-gas volumes and NASA Black Marble radiance against a dark control."
 argument-hint: flares --near LAT,LON | radiance --near LAT,LON --ring 2,5 --control-near LAT,LON --from DATE --out CSV | summary --series CSV --event DATE:LABEL
 allowed-tools: Bash, Read, AskUserQuestion, Skill
 metadata:

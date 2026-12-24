@@ -1,6 +1,6 @@
 ---
 name: financier-map
-description: Map the private and public money behind a Louisiana project — the lenders, agents and arrangers named in credit agreements filed on SEC EDGAR (consent amendments carry the fullest signing roster), federal grants, loans and contracts from USAspending, export-credit agencies screening the project (US EXIM Category A/B list, JBIC's category list, K-SURE's review list) with each one's disclosure window and complaint route, and the hand-run sources (MSRB EMMA official statements for conduit bonds, mortgage and UCC rows, the surety or letter-of-credit issuer on a permit's financial assurance). Writes a dated, sourced FINANCIERS.md and ENTITIES.md rows, and drafts (never sends) a risk memo addressed to lenders' credit, legal and ratings staff. Use when a project's financing is the pressure point, before a financial close, or to build the private-finance posture in bayou:public-comment.
+description: "Use when a project's financing is the pressure point: lenders and arrangers in SEC credit agreements, federal grants and loans, export-credit agencies screening it, conduit bonds and sureties; drafts a lender risk memo."
 argument-hint: <borrower or project name> [--case <dir>] | edgar <name> | parties <exhibit-url> | usaspending <name> | eca [--grep <term>]
 allowed-tools: Bash, Read, Write, Edit, WebFetch, WebSearch, AskUserQuestion
 metadata:
@@ -219,6 +219,7 @@ If the project keeps an `OPEN.md`, add each gap this run leaves open there, with
 | ITEP, Quality Jobs, Enterprise Zone, RTA | `bayou:itep-lookup` |
 | Parent, subsidiaries, LEI | `bayou:la-power-map` (`entity_search.py`) |
 | A parent's enforcement history and disclosed liabilities (memo content) | `bayou:doj-sec-search` |
+| What the parent tells investors about the project: spending, schedule, tax credits, risk factors (memo content) | `bayou:doj-sec-search`, `investor_filings.py sections` |
 | Permit, litigation and flood facts for the memo | `bayou:permit-analysis`, `bayou:decision-clock`, `bayou:la-court-opinions`, `bayou:pacer-case-search`, `bayou:fema-flood` |
 | Title facts (options, servitudes, unopened successions) | `bayou:eclerks-land-index` (by hand) |
 | Watching ECA lists for a new US or Louisiana listing | not built: a campaign-watch source is the next step |

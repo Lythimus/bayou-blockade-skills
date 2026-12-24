@@ -1,0 +1,10 @@
+Series s.csv: usable scenes 2024-01-05 to 2026-04-12. Baseline through 2025-01-15. Control: C.
+Events: 2025-01-15 Permit
+
+== Z (61.8 ac): 70 paired scenes, 70 tested against a baseline
+   Smallest clearing both tests would catch: about 23 ac on the last tested scene (2026-04-12); 8-61 ac across tested scenes (leaf-off needs more).
+   CHANGE: began after 2025-06-16 (last scene inside the baseline band) and by 2025-06-28; flagged on 25 scenes to 2026-04-12 (still flagged on the last usable scene).
+   Roughly 19 ac (30% of the zone) read as low-NDVI beyond the baseline.
+   - after Permit (2025-01-15)
+
+wrote o.json

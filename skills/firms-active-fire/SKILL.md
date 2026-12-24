@@ -72,7 +72,7 @@ print(f'{minlon},{minlat},{maxlon},{maxlat}')   # FIRMS AREA order: W,S,E,N
 
 ## Step 2: Get the FIRMS map key
 
-Read `~/.claude/bayou-credentials.md` and use the `FIRMS_MAP_KEY` value if present.
+Check for a stored key with `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get FIRMS_MAP_KEY >/dev/null && echo set`. Don't `Read` `~/.claude/bayou-credentials.md`: that would put every stored key into the conversation.
 
 **If it is absent**, tell the user how to get one (free, instant) and offer to save it:
 
@@ -88,18 +88,8 @@ curl -s "https://firms.modaps.eosdis.nasa.gov/mapserver/mapkey_status/?MAP_KEY=P
 ```
 
 A valid key returns a JSON status with the current/allowed transaction counts; an invalid one
-returns an error. On success, append this section to `~/.claude/bayou-credentials.md` (keep the
-file private, never commit it):
-
-```
-## NASA FIRMS (firms.modaps.eosdis.nasa.gov)
-
-Free instant map key. Request at https://firms.modaps.eosdis.nasa.gov/api/map_key/
-(enter email; key issued on the page / by email). Limit 5000 transactions / 10 min.
-Check status: https://firms.modaps.eosdis.nasa.gov/mapserver/mapkey_status/?MAP_KEY=<key>
-
-FIRMS_MAP_KEY: <key>
-```
+returns an error. On success, store it with `printf '%s\n' '<key>' | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" set FIRMS_MAP_KEY` (the OS keyring where there is one, else
+the credentials file; never commit it).
 
 ## Step 3: Pick NRT vs archive (SP) and query
 
@@ -126,7 +116,7 @@ Loop the requested range in ≤5-day windows, once per selected source, and conc
 (keeping only the first header). Example driver:
 
 ```bash
-FIRMS_MAP_KEY="..."                  # from ~/.claude/bayou-credentials.md
+FIRMS_MAP_KEY=$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get FIRMS_MAP_KEY)
 AREA="-90.4562,29.9489,-90.3562,30.0489"   # W,S,E,N
 SOURCES="VIIRS_SNPP_SP VIIRS_NOAA20_SP"    # SP because the flare window is >2 months old
 START="2025-12-20"; END="2026-01-19"

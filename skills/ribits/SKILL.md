@@ -1,6 +1,6 @@
 ---
 name: ribits
-description: Compensatory-mitigation supply at a site from USACE RIBITS — which mitigation banks and in-lieu fee (ILF) programs have a service area covering one or more points (from EPA's NEPAssist copy, no banner), and what credits each has by habitat (from a RIBITS Find Credits page run in a browser and parsed into one row per bank and credit classification, with totals by habitat). Use when a permit says impacts will be offset by "purchasing credits", when no mitigation ratio is stated, to test whether in-kind credits (brackish or saline marsh, cypress-tupelo and so on) exist for the habitat a project destroys, or to answer the wetlands-404 mitigation questions (WET-003, WET-007, WET-008) in permit-analysis.
+description: "Use when a permit says impacts will be offset by buying mitigation credits: USACE RIBITS banks and in-lieu fee programs serving the site and their credits by habitat (WET-003, WET-007, WET-008)."
 argument-hint: <lat,lon> [<lat,lon> ...] | ledger <page-text file>
 allowed-tools: Bash, Read, Write, AskUserQuestion, Skill
 metadata:

@@ -40,6 +40,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.expanduser("~/.cache/bayou/parish-council-agendas")
 TTL = 6 * 3600
+# Legistar's Akamai front end answers 403 to the default curl and Python-urllib agents; any named one passes.
 UA = "Mozilla/5.0 (bayou-parish-council-agendas)"
 BIG_BYTES = 25 * 1024 * 1024
 # A meeting this many days past no longer gets its agenda replaced, so its extracted text is reused as is.

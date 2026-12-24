@@ -27,16 +27,16 @@ Search the EPA's CAMPD / EASEY API for emissions reporting, compliance history, 
 
 ## Authentication
 
-Read `~/.claude/bayou-credentials.md` for the `CAMPD_API_KEY` value.
+The key is `CAMPD_API_KEY`, fetched with `bayou_creds.py` inside each command that calls the API. Don't `Read` `~/.claude/bayou-credentials.md`: that would put every stored key into the conversation.
 
-If `CAMPD_API_KEY` is not yet in that file:
+If `CAMPD_API_KEY` is not set:
 1. Tell the user: "A free API key is required. Register at https://api.data.gov/signup/ and share the key so I can save it."
 2. In the meantime, substitute `DEMO_KEY` — this works for up to 30 requests/hour per IP (sufficient for a single research session).
-3. Once the user provides a key, add it to `~/.claude/bayou-credentials.md` under a `## EPA CAMPD (api.data.gov)` section as `CAMPD_API_KEY: KEY_VALUE`.
+3. Once the user provides a key, store it with `printf '%s\n' '<key>' | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" set CAMPD_API_KEY` (the OS keyring where there is one, else the credentials file).
 
-All curl commands below use `$CAMPD_KEY` — set it before running:
+All curl commands below use `$CAMPD_KEY`. Shell variables don't carry over between commands, so start each command with:
 ```bash
-CAMPD_KEY="DEMO_KEY"   # or real key from credentials file
+CAMPD_KEY=$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get CAMPD_API_KEY 2>/dev/null); CAMPD_KEY=${CAMPD_KEY:-DEMO_KEY}
 ```
 
 ---

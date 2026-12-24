@@ -1,11 +1,11 @@
 ---
 name: la-class-vi
-description: Track Louisiana's Class VI carbon-sequestration/CO2-injection permit program — application status, issued permits, and the associated Class V stratigraphic test wells, cross-checked against EPA UIC data and Federal Register notices; the main source needs no CAPTCHA session
+description: "Use for Louisiana Class VI CO2 sequestration wells and Class V stratigraphic test wells: application status, permits, wells near a place, evidence of pending well locations, and testing points against an area of review or plume."
 argument-hint: "[operator or project name] [parish]"
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "quarterly"
-  freshness-watch: "Class VI program status (primacy, litigation, moratoria); DCE injection-control pages; SONRIS Class VI queries"
+  freshness-watch: "Class VI program status (primacy, litigation, moratoria); DCE injection-control pages; SONRIS Class VI queries; BLM PLSS CadNSDI MapServer layers 1-2 (aor_figure.py overlay); DCE Class V table layout and site-ID list, DCE Class V Permit Status PDF, SONRIS GIS DNRSvc/OC layer 0 (CLASSIFICATION, WELL_CLASS_TYPE_CODE 30/33) and DNRSvc/OCM layers 0, 6, 16, 32 (locate_wells.py)"
 ---
 
 # Louisiana Class VI / Carbon Sequestration Tracker
@@ -48,6 +48,13 @@ It carries two distinct tables worth pulling separately:
 The HTML content on this page changes; extract with a plain-text read (WebFetch or a
 `python3 -c` HTML strip) rather than assuming a fixed table structure survives across
 requests.
+
+A **pending** Class V row often shows `--` for its serial. The state has published no location for
+it, so a check limited to named operators, or to wells with serials, misses it. Step 6 lists those
+rows for an area and looks for where they are. DCE also posts a dated status list as a PDF,
+`https://www.dce.louisiana.gov/assets/OPC-ClassVI/Louisiana-Class-V-Permit-Status.pdf`
+(last modified 2026-03-18 when checked 2026-12-15). WebFetch cannot read its text: save it and use
+`pdftotext -layout`.
 
 ## Step 2 — SONRIS's own Class VI applications report
 
@@ -105,6 +112,120 @@ leases, and in neither, where `parish-assessor-gis` finds the private owners. A 
 state acreage needs a two-thirds SMEB vote after a public hearing in each affected parish
 (R.S. 30:209(4)(e)). `la-state-lands smeb` shows whether one is on this month's agenda.
 
+## Step 5 — AoR, pressure front or plume as GeoJSON, from the application's figure
+
+Applications give the area of review only as a map figure: the final-AoR map in the modeling
+section (often repeated as the AoR map in Section 3 or an appendix), plus multi-year plume and
+pressure-front figures. Neither DCE nor SONRIS publishes the polygon. `aor_figure.py` traces one
+outline from the figure and georeferences it from what the figure prints, so the `aor.geojson`
+inputs above (`ldh-drinking-water near --aor`, `la-state-lands overlap`) can come from the
+application itself and not from a circle of equal area.
+
+```bash
+A=~/.claude/plugins/bayou/skills/la-class-vi/aor_figure.py
+pdfimages -png -f <page> -l <page> application.pdf fig          # embedded raster at native resolution
+uv run -q --no-project --script $A digitize fig-000.png \
+  --anchor <px> <py> <lat> <lon> --scale <px at 0> <px at N> <N> --units mi \
+  --color <R,G,B> [--color <R,G,B>] --crop <map frame x0,y0,x1,y1> --debug mask.png \
+  --label "final AoR" --out aor.geojson
+uv run -q --no-project --script $A overlay fig-000.png aor.geojson --out check.png
+uv run -q --no-project --script $A points aor.geojson wells.csv     # or GeoJSON / ArcGIS JSON points
+```
+
+- **Anchor:** a point the figure labels with coordinates, usually the injection well (its
+  coordinates are also in the application's well tables). Measure the pixel of the symbol's
+  centre on the extracted image. A second labelled point (`--anchor` twice) fits scale and
+  rotation and reports how far the scale bar disagrees.
+- **Scale:** the pixel columns of two scale-bar ticks and the distance between them. Read them
+  off the image; a printed ratio scale is no help once the figure is resized onto a page.
+- **CRS:** the figure's stated projection, as an EPSG code (`--crs`; default 32615, UTM 15N).
+  The script assumes the map is north-up in that projection.
+- **Colour:** sample the line's RGB from the image. When the AoR and the critical pressure front
+  share an edge, one is drawn over the other and neither colour is continuous: pass both with
+  `--color`. `--crop` to the map frame keeps the legend swatches out. If the outline won't close,
+  `--debug` shows the gap; raise `--close` or add `--exclude` boxes for labels.
+- **Check before use:** `overlay` draws BLM PLSS township and section lines on the figure.
+  They should sit on the figure's own grid. If they don't, the anchor or scale is wrong, or the
+  figure isn't north-up. Say which check was done when reporting a result.
+- **Report as:** inside/outside and distance to the edge, with the figure's page, the
+  application's revision date, and these limits: the polygon was traced from a figure (outer edge
+  of the drawn line); the AoR is modeled and is re-evaluated at least every 5 years
+  (40 CFR 146.84(e)); and the injection zone is at depth, so for a well near the edge, compare its
+  total depth with the injection and confining zones before drawing conclusions.
+
+Test: `uv run -q --no-project --with numpy,pillow,pyproj,scipy,scikit-image python -m unittest discover -s skills/la-class-vi/tests`
+(synthetic figure; no network).
+
+## Step 6 — Storage wells near a place, including pending wells with no location
+
+Run this step for "is any CCS project near X" and for "is there another reason for this work here",
+whoever the operator is. `locate_wells.py` is stdlib Python. It reads the DCE page and the public
+SONRIS ArcGIS services at `sonris-gis.dnr.la.gov` (no CAPTCHA, through curl, because the server
+refuses Python's default client). It never touches `sonlite`.
+
+```bash
+L=~/.claude/plugins/bayou/skills/la-class-vi/locate_wells.py
+python3 -I $L area --near <lat> <lon> --radius-mi 8 --out area.json     # or --bbox W S E N; --parish to add one
+python3 -I $L locate --name "<distinctive part of well name>" --operator "<operator as the DCE table gives it>" \
+  [--points mywells.csv] [--footprint footprint.geojson] [--radius-m 500] --out evidence/
+```
+
+**`area`** merges the DCE Class V table with every strat-test (type 30) and Class VI (type 33) well
+SONRIS maps in the area. Each row is one of:
+- `located`: has a serial, and SONRIS puts it inside the area, with the distance.
+- `UNLOCATED (no serial)`: a row in a parish the area touches, with no public location. This means
+  unknown, not absent. Run `locate` on each one.
+- `serial not in GIS layer`: has a serial, but the GIS layer doesn't have it yet.
+- `in SONRIS, not on DCE Class V table`: the table is behind or incomplete.
+
+Parishes come from the wells SONRIS maps in the area. The DCE and SONRIS spellings of parish
+names are matched for you. The Class VI applications table is a SONRIS page, so `area` lists only
+its site IDs; use Step 2 for those.
+
+**`locate`** collects evidence from state sources first:
+1. SONRIS strat-test and Class VI wells by well name and by operator.
+2. OCM Fastlands (layer 32) whose `NAME` contains the operator's stem word, and OCM permit lines
+   (layer 6) whose `COMPANY` does, as a whole word. Most fastland names are places, but one can be the
+   developer. On 2026-12-15 a fastland named "OnStream" (St. Charles, dated 2025-02-26) was the only
+   state record naming the operator of a pending, no-serial well near where a tracker placed it. The
+   record names a company and places no well. Set `--stem` when the derived word is generic; past 10
+   hits the fastlands are listed without the step 3 checks.
+3. At each candidate: the fastland it sits in, and the coastal use permits OCM maps within
+   `--radius-m`.
+4. Distance and inside/outside against your wells (`--points`, CSV `label,lat,lon` or GeoJSON or
+   ArcGIS JSON) and footprint polygons (`--footprint`).
+
+**Third-party trackers.** CarbonStorage.io project pages sometimes show a pending well's
+coordinates, its permit date and a lease polygon. Its terms of service forbid robots and any
+automatic access, so neither the script nor Claude fetches the site, not even through the browser
+tools. Ask the user to open the project page in their own browser and read off the latitude,
+longitude and permit date, and to save the lease GeoJSON if one is offered. Pass these with
+`--point LAT LON --point-source "CarbonStorage.io <project page>, read <date>" [--lease lease.geojson]`.
+They stay labelled *third-party, unverified* in every output. Report any conflict with the state:
+for example, a tracker permit date for a well DCE still lists as "Pending".
+
+**Then:**
+- **Tract and owner:** `python3 -I ~/.claude/plugins/bayou/skills/parish-assessor-gis/parcels.py at <lat> <lon>`,
+  for parishes that skill covers. Look the parcel up at the point, not by name.
+- **Coastal permits found near the point:** in St. Charles, `scp-civics:scp-coastal-zone permit <P-number>`
+  (outside St. Charles, `bayou:sonris-doc-search` with a session).
+- **Plat, target depth and schedule:** these are in the application, which isn't posted for a
+  row whose Permit Documents column is `--`. Draft a request to `injection-mining@la.gov` for the
+  user to send.
+
+**What doesn't work:**
+- The DCE location map, PNG or PDF, is a raster. Georeferenced on 2026-12-15, its St. Charles dot
+  was a different, issued well. Don't use it to locate a well.
+- A parcel owner search for the landowner in the well's name can return nothing, because the land
+  may have changed hands.
+- No coastal permit near the point doesn't mean no project. Work on a fastland may need no permit.
+
+**Caveat:** a test well near a plugging, a permit or a rezoning is not evidence of why that work is
+happening. Report the distance and the sources. Don't state a motive the records don't show.
+
+Test: `python3 -B -m unittest discover -s skills/la-class-vi/tests -p 'test_locate*'` (invented
+fixtures; no network).
+
 ## Presenting results
 
 1. **Program status headline**: primacy date, current pause/moratorium status (re-verified,
@@ -116,6 +237,8 @@ state acreage needs a two-thirds SMEB vote after a public hearing in each affect
    early-stage to have a public tracking entry yet, which is itself a data point (contrast
    against `bayou:sonris-doc-search`, which may show application documents filed before a
    project reaches this tracker).
+4. For an area (Step 6): list unlocated rows separately, and give the source of each location
+   (state or third-party) and every source marked NOT CHECKED.
 
 ### Citation format
 

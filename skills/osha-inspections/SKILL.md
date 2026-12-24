@@ -18,7 +18,7 @@ Pass your API key in every request header:
 X-API-KEY: YOUR_DOL_API_KEY
 ```
 
-Read `~/.claude/bayou-credentials.md` to get the `DOL_API_KEY`. If it shows "(add when available)", tell the user: "The DOL API key hasn't been added yet. Register at https://dataportal.dol.gov/registration (just an email, takes about a minute), then share the key and I'll add it to the credentials file."
+Get `DOL_API_KEY` inside each command that calls the API: `KEY=$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get DOL_API_KEY) && curl -s "...?X-API-KEY=$KEY&..."`. Don't `Read` `~/.claude/bayou-credentials.md`: that would put every stored key into the conversation. If it is not set, tell the user: "The DOL API key hasn't been added yet. Register at https://dataportal.dol.gov/registration (just an email, takes about a minute), then share the key and I'll store it." Store it with `printf '%s\n' '<key>' | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" set DOL_API_KEY`.
 
 ## Base URL format
 
@@ -164,7 +164,7 @@ curl -s -G "https://apiprod.dol.gov/v4/get/osha/accident/json?X-API-KEY=${KEY}&s
 
 ## Workflow for a facility lookup
 
-1. Read credentials from `~/.claude/bayou-credentials.md` to get `DOL_API_KEY`
+1. Get `DOL_API_KEY` with `bayou_creds.py`, as above
 2. Search inspections by establishment name and/or state
 3. Note `activity_nr` values for cases with penalties
 4. For each inspection of interest, pull violations using that `activity_nr`

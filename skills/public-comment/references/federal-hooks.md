@@ -2,7 +2,7 @@
 
 Federal authorities used outside a state permit: rulemaking procedure, enabling statutes that
 carry conditions, the tax law behind conduit bonds, and federal review that runs beside a state permit
-(Section 106, coastal consistency, essential fish habitat, endangered species and migratory birds). The same rules apply as in
+(Section 106, NEPA and the federal handles that trigger it, coastal consistency, essential fish habitat, endangered species and migratory birds). The same rules apply as in
 `louisiana-hooks.md`:
 - check every entry here before citing it;
 - **never characterize an authority from memory**;
@@ -434,6 +434,423 @@ sustained consulting-party and preservation-group pressure can outlast a project
 **Not a Section 106 example:** the Corps' November 2020 suspension of Formosa's St. James permit stated only
 that "an element of the permit warrants additional evaluation"; the burial and NHPA claims were the
 plaintiffs' allegations.
+
+---
+
+## NEPA and federal handles (`postures/federal-review.md`, `bayou:federal-nexus`)
+
+Read on 2026-12-08 unless an entry says otherwise:
+- **Statutes:** govinfo.gov, USCODE 2024 edition (42 U.S.C. 4332, 4336, 4336a, 4336e; 33 U.S.C. 408,
+  1344).
+- **Regulations:** eCFR, current to 2026-12-07 (33 C.F.R. Parts 320, 325, 330, 333; 40 C.F.R. 230.10).
+- **The opinion:** *Seven County*, from supremecourt.gov, preliminary print 605 U.S. 168.
+- **Federal Register:** documents read at federalregister.gov and govinfo.gov.
+
+**The rule that decides most fights.** NEPA attaches to a federal action, never to a project as
+such. Crossing a state line triggers nothing. Two showings decide whether a letter can ask for
+review:
+- **Handle:** a federal decision really is required.
+- **Scope:** that decision reaches enough of the project to bring the rest into review.
+
+Tier the facts before writing:
+- **(a) Handle:** a Corps 404 or Section 10 permit, a 408 permission, a federal grant, loan or
+  guarantee the agency controls, or a FERC, MARAD or FAA licence.
+- **(b) Scope or weight:** effects on federal levees, channels and restoration projects. These widen
+  or weight a handle's review; they create no review on their own.
+- **(c) Leverage only:** federal money with no federal decision behind it.
+
+### CEQ's regulations are gone: 91 FR 618 (Jan. 8, 2026)
+**Status: final.** "Removal of National Environmental Policy Act Implementing Regulations" (CEQ,
+FR Doc. 2026-00178). It adopts as final the interim final rule of 90 FR 10610 (Feb. 25, 2025),
+which removed 40 C.F.R. Parts 1500–1508. Effective January 8, 2026. Each agency now applies NEPA
+through its own procedures; for Corps permits and 408 permissions that is 33 C.F.R. Part 333 (below).
+
+**Trap:** never cite 40 C.F.R. 1500–1508 (the old "connected actions", "cumulative impacts" or
+"significance factors" text) as binding. Cite the statute and Part 333. Older cases decided under
+the CEQ regulations need a note that the regulation they applied no longer exists.
+
+### 42 U.S.C. 4332(2)(C), 4336(b): when an EIS or an EA is required
+**Status: live (USCODE 2024).** 4332(2)(C) requires a detailed statement on "major Federal actions
+significantly affecting the quality of the human environment". Since the 2023 amendments
+(Pub. L. 118-5, § 321), that statement covers:
+- (i) "reasonably foreseeable environmental effects of the proposed agency action";
+- (iii) "a reasonable range of alternatives ... that are technically and economically feasible, and
+  meet the purpose and need of the proposal".
+
+4336(b) sets the two levels of review:
+- **(1) EIS:** required for an action "that has a reasonably foreseeable significant effect".
+- **(2) EA:** required where there is no such effect "or if the significance of such effect is
+  unknown". It is "a concise public document".
+
+4336(a) lists when no document is needed: a non-final action, a categorical exclusion, a clear and
+fundamental conflict with another law, or a "nondiscretionary action".
+
+**Use:** "significance unknown" is EA ground, not FONSI ground. A request for an EIS argues that the
+effects are reasonably foreseeable and significant. A request for a fuller EA argues that the
+record leaves significance unknown.
+
+### 42 U.S.C. 4336e(10): "major Federal action" and its exclusions
+**Status: live (USCODE 2024).** (A): an action "the agency carrying out such action determines is
+subject to substantial Federal control and responsibility". (B) excludes seven things:
+- (i) a non-Federal action "with no or minimal Federal funding" or "with no or minimal Federal
+  involvement where a Federal agency cannot control the outcome of the project";
+- (ii) "general revenue sharing funds which do not provide Federal agency compliance or enforcement
+  responsibility over the subsequent use of such funds";
+- (iii) "loans, loan guarantees, or other forms of financial assistance where a Federal agency does
+  not exercise sufficient control and responsibility over the subsequent use";
+- (iv) SBA 7(a)/(b) and SBIC business loan guarantees;
+- (v) enforcement actions;
+- (vi) extraterritorial activities or decisions;
+- (vii) "activities or decisions that are non-discretionary and made in accordance with the
+  agency's statutory authority".
+
+**Use:** federal money is a handle only when the agency controls how it is used. How each money
+stream sorts (NRDA, RESTORE buckets 1–3, GOMESA, NFWF GEBF) is set out, with sources, in
+`bayou:federal-nexus` ("Which money carries NEPA").
+
+**Tax credits.** 45Q and 45V are claimed on a tax return; no agency approves a project to receive
+them. No statute, court or IRS statement found says in terms that a credit is not a federal action.
+The 45V final rule (90 FR 2224) and the 45Q final rule (86 FR 4728) never mention NEPA. Three
+primary sources point the same way (checked 2026-12-08):
+- **IRS work is excluded.** Treasury's NEPA procedures (an older copy, written under the CEQ
+  regulations) categorically exclude "Internal Revenue Service functions in the administration of
+  the Internal Revenue Code", rulings and forms included (A22). The same document says "major tax
+  expenditure legislation" normally needs an EIS. That line covers legislative proposals, which
+  4332(2)(C) names. It doesn't cover administering a credit already enacted.
+- **The federal approval tied to 45Q is exempt.** For storage other than oil recovery, 26 CFR
+  1.45Q-3(b)(1) requires compliance with 40 CFR Part 98 subpart RR, under which EPA approves the
+  monitoring plan (98.448). Part 98 rests on the Clean Air Act, and 15 U.S.C. 793(c)(1) says "No
+  action taken under the Clean Air Act shall be deemed a major Federal action". For enhanced oil
+  recovery, 1.45Q-3(b)(2) also allows CSA/ANSI ISO 27916:2019, a route with no EPA approval at all.
+- **No federal well permit.** Louisiana has run Class VI permitting since early 2024
+  (`bayou:la-class-vi`), so the injection well needs no EPA permit either.
+
+The reasoning is that no agency action exists for (A) to reach. Keep tax credits in tier (c).
+**Not settled:** whether a court would hold a credit is not federal assistance. A credit an agency
+allocates among projects (48C, for example) involves an agency choice; screen it on its own facts.
+
+### 42 U.S.C. 4336a: lead and cooperating agencies, page limits, deadlines
+**Status: live (USCODE 2024).**
+- **Cooperating agencies:** (a)(3): the lead agency "may ... designate any Federal, State,
+  Tribal, or local agency that has jurisdiction by law or special expertise". A cooperating agency
+  may comment by the date in the lead agency's schedule. The lead agency must "meet with a
+  cooperating agency that requests such a meeting" ((a)(2)(F)).
+- **One document:** where more than one federal agency must act, the agencies evaluate the action
+  "in a single environmental document" to the extent practicable ((b)).
+- **Notice of intent:** (c) requires an NOI to request comment "on alternatives or impacts and on
+  relevant information, studies, or analyses".
+- **Page limits:** (e): an EIS may run 150 pages, or 300 for "extraordinary complexity"; an EA
+  75 pages.
+- **Deadlines:** (g)(1): an EIS within 2 years and an EA within 1 year of the earliest trigger
+  (the decision that the document is needed, the right-of-way application being complete, or the
+  NOI). (g)(2) lets the lead agency extend "only so much additional time as is necessary". (g)(3)
+  gives a **project sponsor**, not a commenter, a petition to court over a missed deadline.
+
+**Use:** ask the Corps to invite EPA, FWS or NMFS as cooperating agencies, naming each agency's
+jurisdiction or expertise. The decision is the lead agency's ("may"). The deadlines push the Corps
+to decide fast, so a request that arrives late in the year meets a closed record.
+
+### 33 C.F.R. 325.2(a)(4) and Part 333: the Corps' NEPA procedures for permits and 408 permissions
+**Status: live (eCFR current to 2026-12-07; Part 333 source 90 FR 29472, July 3, 2025).**
+325.2(a)(4): the district engineer "will follow 33 CFR part 333". A permit decision "will require
+either an environmental assessment or an environmental impact statement unless it is included
+within a categorical exclusion". Part 333 covers Section 404, Section 9 and Section 10 permits,
+MPRSA 103 permits, and 33 U.S.C. 408 permissions (333.1(b)).
+
+The provisions a letter uses:
+- **333.11(f): JDs are not a federal action.** NEPA applies only when an action is both "major" and
+  "Federal": "NEPA applies only when both of these two criteria are met." The Corps lists as
+  presumptively not subject to NEPA: (1) preliminary JDs, (2) approved JDs, (3) a determination
+  whether a permit is needed, (4) delineation concurrence, and (5) a finding that modifying
+  unimproved project real estate won't affect the project.
+- **333.11(g): minimal federal involvement means no NEPA.** NEPA does not apply to actions "with no
+  or minimal Federal funding, or with no or minimal Federal involvement where a Federal agency
+  cannot control the outcome of the project". "A but-for causal relationship is insufficient to make
+  the Corps responsible for a particular action under NEPA."
+- **333.15(a): the EA is one combined document.** An EA is prepared where effects are not
+  significant "or if the significance of such effect is unknown". It "should normally be combined
+  with" the 404(b)(1) documentation, the public interest review and the statement of findings.
+- **333.15(c): expect an EA.** "Most permits or permissions ... normally require environmental
+  assessments, but likely do not require an environmental impact statement."
+- **333.16(b): the FONSI may not be published.** The district "may publish notification of the
+  environmental assessment and finding of no significant impact on a public website". Ask to be
+  notified; don't assume a notice.
+- **333.17(a): lead agency.** Where several federal authorizations serve one project, the agencies
+  pick a lead under 42 U.S.C. 4336a(a)(1). As lead, the Corps "will also determine and document the
+  scope of analysis".
+- **333.18(a)–(b): the NOI and scoping.** The NOI follows a decision that an EIS is required.
+  Scoping "may include appropriate pre-application procedures, public meetings".
+- **333.18(c): scope of analysis.** Scope is "the exclusive responsibility of the District
+  Engineer".
+  - **(c)(1):** where the permitted activity is "merely one component of a larger project", the
+    review covers it "and those portions of the entire project over which the district engineer has
+    sufficient control, responsibility, and legal authority to warrant Federal review".
+  - **(c)(2):** that control exists "where the Federal involvement is sufficient to turn an
+    essentially private action into a Federal action". The rule invokes *Seven County* in terms.
+    It names four factors:
+    - (i) whether the regulated activity is "merely a link in a corridor type project";
+    - (ii) "aspects of the upland facility in the immediate vicinity of the regulated activity which
+      affect the location and configuration of the regulated activity";
+    - (iii) "the extent to which the entire project will be within Corps jurisdiction";
+    - (iv) "the extent of cumulative Federal control, responsibility, and legal authority". This
+      counts other agencies' "financing, assistance, direction, regulation, or approval" and
+      excludes general revenue sharing ((iv)(A)).
+  - **(c)(3)(i):** a pipeline, loading terminal or fill road permit "normally would not constitute
+    sufficient overall Federal involvement" to reach an upland plant. Where fill or a 408 alteration
+    carries other construction, Corps control "would extend to the portions of the project to be
+    located on the permitted fill or within the boundary of the project covered by 33 U.S.C. 408".
+    It reaches the entire project only if federal activities "comprise a substantial portion of
+    the overall project". Then: "once the scope of analysis has been defined, the NEPA analysis
+    for that action should include the effects or impacts from the proposed action or alternatives
+    on all Federal interests within the purview of the NEPA statute."
+  - **(c)(3)(ii):** a transmission line is reviewed at its crossing, unless the Corps permits a
+    "major portion" (30 of 50 miles in the rule's example).
+  - **In practice (one district, read 2026-12-08):** Portland District's 2026-01-05 memo deciding
+    on an EIS for the Cascade Renewable Transmission Project (NWP-2022-00126-2, 408-0093-FY22)
+    takes the four (c)(2) factors in turn. It reaches every upland segment for three reasons:
+    78.9 of 99.5 miles are in the Columbia River; the upland routes set where the regulated
+    crossings go; and a BPA interconnection and a possible FHWA approval add other federal control.
+    One determination covers the permit, the 408 permission and a Corps real estate outgrant. No
+    New Orleans District scope document under Part 333 was found. MVN's Federal Register notices
+    since 2025-07-03 are civil works decisions.
+  - **MVN before Part 333 (read 2026-12-08):** the Mid-Barataria statement of findings
+    (MVN-2012-2806-EOO, signed 2022-11-09, §2.1, pp. 24–25) names Appendix B's four factors but
+    doesn't take them one by one. It concludes that scope covers Corps jurisdiction "and upland
+    portions", meaning "the areas between the regulated impacts", because "the extent of
+    cumulative federal control and responsibility" was sufficient. That was a state restoration
+    project whose parts nearly all sit in Corps waters or on a Corps levee, so it says little about
+    an upland plant with a small fill. One EIS served the 404/10 permit and the 408 permission. The
+    Division Commander decided the 408 permission first and the District permit followed (p. 3).
+    When a district states scope this briefly, ask it to write out each factor (333.18(c)(2)).
+  - **(c)(3)(iii):** "a shipping terminal normally requires dredging, wharves, bulkheads, berthing
+    areas, and disposal of dredged material in order to function". Permits for those are "normally
+    considered sufficient" to extend scope "to include the upland portions of the facility".
+  - **(c)(4):** impacts and alternatives use "the same scope of analysis used for analyzing the
+    benefits of a proposal".
+  - **(c)(5)(i)–(ii):** the district documents "where and how it drew a reasonable and manageable
+    line". It "may, but is not required to by NEPA", analyze effects of projects separate in time
+    or place.
+- **333.20(a): significance is the district's call.** Before an EIS, the district must find
+  "reasonably foreseeable significant effects ... after consideration of any mitigation the Corps
+  may require". "Whether an impact rises to the level of significant is a matter of the District
+  Engineer's expert judgment."
+- **333.24: page limits.** An EIS may run 150 pages, or 300 for "extraordinary complexity".
+- **333.25: the two-year deadline,** measured to the permit proffer or the denial.
+- **333.26: drafts are optional.** "The District Engineer will publish the entire environmental
+  impact statement on a publicly available website." A draft "may" be published.
+- **333.27: the hearing considers the EIS.** A hearing under Part 327 on an EIS application
+  "should" consider the actions the EIS analyzes. A draft EIS, if released, comes "at least 15
+  days in advance of the hearing".
+
+**Traps:**
+- **Appendix B is gone.** 33 C.F.R. Part 325 Appendix B has been "[Reserved]" since 2025-07-03
+  (90 FR 29464). Never cite its old § 7(b) scope test; the text now sits, revised, at 333.18(c).
+- **A JD is not a handle.** Neither a PJD nor an AJD triggers NEPA (333.11(f)). The handle is the
+  permit that would follow.
+- **Benefits and harms on one scope.** If the application claims jobs or tax revenue from the
+  whole project, (c)(4) is the argument that its effects must be analyzed on the same scope.
+- **"All Federal interests" comes after scope.** Effects on federal levees, channels and restoration
+  projects come in under (c)(3)(i) once a review exists. They do not create one.
+
+### *Seven County Infrastructure Coalition v. Eagle County*, 605 U.S. 168 (2025)
+**Status: read in the preliminary print, 2026-12-08.** Opinion of the Court by Kavanaugh, J.,
+joined by Roberts, C.J., Thomas, Alito and Barrett, JJ. Sotomayor, J., concurred in the judgment,
+joined by Kagan and Jackson, JJ. Gorsuch, J., took no part. Pin cites to the preliminary print:
+- **Procedural only:** "NEPA is purely procedural". It "does not mandate particular results, but
+  simply prescribes the necessary process" (177, quoting *Robertson*).
+- **Deference:** "a court should afford substantial deference to the agency" (180). Courts "should
+  not micromanage those agency choices so long as they fall within a broad zone of reasonableness"
+  (183).
+- **Where to draw the line:** courts defer on "(i) how far to go in considering indirect
+  environmental effects from the project at hand and (ii) whether to analyze environmental effects
+  from other projects separate in time or place from the project at hand" (182).
+- **Separate projects:** the D.C. Circuit erred in requiring the Board to address effects of
+  "projects that are separate in time or place". Those projects "fall outside the Board's authority
+  and would be initiated, if at all, by third parties" (186). The agency may draw "a 'manageable
+  line'—one that encompasses the effects of the project at hand, but not the effects of projects
+  separate in time or place" (189).
+- **The proposed action:** "the textually mandated focus of NEPA is the 'proposed action'" (186).
+- **Remedy:** "Even if an EIS falls short in some respects, that deficiency may not necessarily
+  require a court to vacate the agency's ultimate approval of a project, at least absent reason to
+  believe that the agency might disapprove the project if it added more to the EIS" (185).
+
+**Use:**
+- **Argue effects of the project itself,** not of separate future projects. A fill permit for a
+  data center's site makes the data center's own construction, drainage and traffic the "project at
+  hand" only if scope reaches it (333.18(c)). The grid build-out it may later induce is a separate
+  project.
+- **Build the record before the decision.** The deference runs to the agency's line-drawing, and
+  court is the weakest forum, so the record has to be made in comments.
+
+**Traps:**
+- **Far-off effects are weak.** Downstream refining emissions, induced development and regional
+  climate effects of separate projects are the arguments this decision rejected.
+- **Don't write as though a court will vacate** for a thin EA.
+
+### 33 C.F.R. 320.4(a): the public interest review
+**Status: live (eCFR current to 2026-12-07).** (a)(1): the decision rests on "the probable impacts,
+including cumulative impacts, of the proposed activity and its intended use on the public interest".
+Benefits "must be balanced against its reasonably foreseeable detriments". The factors include:
+conservation, economics, aesthetics, general environmental concerns, wetlands, historic properties,
+fish and wildlife values, flood hazards, floodplain values, land use, navigation, shore erosion and
+accretion, recreation, water supply and conservation, water quality, energy needs, safety, food and
+fiber production, mineral needs, property ownership, and "the needs and welfare of the people".
+
+The same paragraph adds two rules:
+- "a permit will be denied if the discharge ... would not comply with the Environmental Protection
+  Agency's 404(b)(1) guidelines";
+- otherwise "a permit will be granted unless the district engineer determines that it would be
+  contrary to the public interest".
+
+(a)(2) adds three general criteria, including "the practicability of using reasonable alternative
+locations and methods" where resource use is in conflict. (a)(3): "full consideration and
+appropriate weight will be given to all comments".
+
+**Use:** these are merits arguments. They go in the `permit`-posture comment on the same public
+notice. The `federal-review` letter cites 320.4 only to say that the combined EA (333.15(a)) must
+weigh flood hazards and floodplain values on the same scope as the benefits.
+
+### 40 C.F.R. 230.10(a): the 404(b)(1) alternatives test
+**Status: live (eCFR current to 2026-12-07).** (a): "no discharge of dredged or fill material shall
+be permitted if there is a practicable alternative to the proposed discharge which would have less
+adverse impact on the aquatic ecosystem". (a)(2): an alternative is practicable if "available and
+capable of being done after taking into consideration cost, existing technology, and logistics in
+light of overall project purposes". Land the applicant doesn't own may count.
+
+(a)(3) sets two presumptions for a special aquatic site (wetlands are one) when the activity is not
+"water dependent":
+- practicable alternatives that avoid the site "are presumed to be available, unless clearly
+  demonstrated otherwise";
+- alternatives that avoid the site "are presumed to have less adverse impact".
+
+(a)(4): the NEPA alternatives analysis "will in most cases provide the information" for this test.
+
+**Use:** for fill in wetlands for a non-water-dependent project (a data center, an industrial park,
+a subdivision), the applicant carries the burden of rebutting both presumptions. The letter asks
+that the EA's alternatives cover on-site layouts and off-site locations that avoid the wetland.
+
+### 33 C.F.R. 330.1(d), 330.4(e), 330.5(d): discretionary authority over nationwide permits
+**Status: live (eCFR current to 2026-12-07).**
+- **330.4(e)(2):** a district engineer "may assert discretionary authority by modifying, suspending,
+  or revoking NWP authorization for a specific activity whenever he determines sufficient concerns
+  for the environment or any other factor of the public interest so requires". Where an activity
+  "would have more than minimal individual or cumulative adverse effects on the environment or
+  otherwise may be contrary to the public interest, he must" either modify the authorization or
+  tell the applicant to seek "a regional general or individual permit".
+- **330.1(d):** the same authority, which may be used "only to further condition or restrict" an
+  NWP, for concerns "under the Clean Water Act section 404(b)(1) Guidelines or for any factor of the
+  public interest".
+- **330.5(d)(1):** what the district engineer weighs. This includes "any significant objections to
+  the authorization not previously considered" and "cumulative adverse environmental effects".
+- **330.5(d)(3):** "The DE need not issue a public notice when asserting discretionary authority
+  over a specific activity."
+
+**Use:** where a project could be split into NWP-sized pieces, or an NWP verification is pending,
+write to the district asking it to assert discretionary authority and require an individual permit.
+Cite the significant objections and cumulative effects under 330.5(d)(1). There is no notice to
+comment on, so the letter goes in unprompted.
+
+### 2026 nationwide permits: 91 FR 768 (Jan. 8, 2026)
+**Status: read at govinfo (FR Doc. 2026-00121), 2026-12-08, by excerpt.** The 57 NWPs took effect
+March 15, 2026 and expire March 15, 2031 (768).
+- **NWP 29 (residential) and NWP 39 (commercial and institutional):** each says "The discharge must
+  not cause the loss of greater than 1/2-acre of non-tidal waters of the United States" (865,
+  867). Neither authorizes discharges "into non-tidal wetlands adjacent to tidal waters". For a
+  residential subdivision, NWP 29's ½ acre is "the aggregate total loss", individual lots included.
+  NWP 39's examples now name "data centers (to include for example, artificial intelligence and
+  machine learning facilities)" (867).
+- **General Condition 15 (877):** "The activity must be a single and complete project." "The same
+  NWP cannot be used more than once for the same single and complete project."
+- **Definitions (884–885):** a single and complete non-linear project must have "independent
+  utility". It "may not be 'piecemealed' to avoid the limits in an NWP authorization".
+- **General Condition 28 (880–881):** when NWPs are combined, the total loss "cannot exceed the
+  acreage limit of the NWP with the highest specified acreage limit".
+- **Decision documents:** each NWP's decision document "includes an environmental assessment and
+  public interest review determination" (857), so the NWP's NEPA review was done at issuance.
+- **Discretionary authority:** a PCN review may end with the district "asserting discretionary
+  authority to require an individual permit" (770; Section D.1, 883).
+
+**Use:** fill above ½ acre of non-tidal waters for a development is outside NWPs 29 and 39, so it
+needs an individual permit or a regional general permit, and an individual permit brings its own EA.
+Regional conditions can only narrow an NWP, but a regional or programmatic general permit may
+authorize what the NWPs don't. Check the Louisiana regional conditions and MVN's general permits
+(the PGP itself was not read; V89) before saying "individual permit required".
+
+### *Sackett v. EPA* (2023) and the current WOTUS definition
+**Status: checked, 2026-12-08.** No final rule replaces the 2023 definition:
+- **The proposals:** the agencies proposed a new definition at 90 FR 52498 (Nov. 20, 2025) and
+  published a supplemental proposal at 91 FR 57284 (Sept. 9, 2026; comments closed 2026-10-09).
+  Neither is final.
+- **The split:** EPA's rule-status page (updated 2026-09-09) says the agencies apply the 2023 rule,
+  as amended to conform to *Sackett*, in 24 states. In the other 26 they apply "the pre-2015
+  regulatory regime and the Supreme Court's decision in Sackett".
+- **Louisiana: the pre-2015 regime plus *Sackett*.** The same page names Louisiana among the 24
+  states covered by the North Dakota court's April 2023 preliminary injunction. Those 24, with Idaho
+  and Texas (the Texas court's injunction), make the 26. The page lists no order lifting either
+  injunction. Kentucky's stay was lifted on 2024-09-23, so Kentucky is among the 24 where the 2023
+  rule applies.
+- **Not read here:** the *Sackett* opinion itself.
+
+**Use:** call a PJD's waters "potentially jurisdictional" and nothing more. Before saying a wetland
+is regulated, get an approved JD or the Corps' basis form; `bayou:usace-408-permits` reads it. MVN
+has taken no new stand-alone JD requests since 2025-09-02 (special public notice on its Regulatory
+page, checked 2026-12-08), so an approved JD there now comes with a permit application. In
+Louisiana, cite the pre-2015 regime as applied under *Sackett* (continuous surface connection), and
+recheck EPA's rule-status page first: a final rule or a ruling ending the injunction changes it.
+
+### 33 U.S.C. 408 and EC 1165-2-220: permission to alter a Corps project
+**Status: statute live (USCODE 2024); EC read in browser, 2026-12-08.** 408(a) makes it unlawful to
+"build upon, alter, deface, destroy, move, injure, obstruct ... or in any manner whatever impair the
+usefulness of any ... levee ... or other work built by the United States". The Secretary may permit
+"the alteration or permanent occupation or use" of such works "when in the judgment of the Secretary
+such occupation or use will not be injurious to the public interest and will not impair the
+usefulness of such work".
+
+**EC 1165-2-220 (10 Sept. 2018) is still the operative guidance.** It said "Expires 30 September
+2020". The Director of Civil Works extended it on 14 Nov. 2023 "until such a time EC 1165-2-220 is
+superseded by rulemaking". USACE's Section 408 page still lists both documents on 2026-12-08.
+- **¶6.b, "USACE project":** a federally authorized Civil Works project, "including those operated
+  and/or maintained by USACE and those operated and maintained by a non-federal sponsor".
+- **¶6.c, "Alteration":** "any action by any entity other than USACE that builds upon, alters,
+  improves, moves, obstructs, or occupies an existing USACE project".
+- **NEPA:** 408 permissions follow Part 333 (333.1(b)). A finding that modifying unimproved project
+  real estate won't affect the project is presumptively not NEPA (333.11(f)(5)).
+
+**Use:**
+- **Levee-district levees count.** A federally authorized levee that a levee district maintains is
+  still a "USACE project" (¶6.b). NLD flags these "USACE Federally Authorized";
+  `bayou:federal-nexus` lists them.
+- **A 408 is a handle only if the work touches the project.** Work crossing, building on or
+  occupying the levee, its right-of-way or the channel is the trigger. Proximity alone isn't. The
+  408 scope reaches the project area, and the whole project only on the 333.18(c) showing.
+
+**Not read:** the EC's NEPA and Regulatory-coordination paragraphs (Appendix D and ¶12), which
+predate Part 333.
+
+### 33 U.S.C. 1344(c) and (q): EPA's veto and elevation routes
+**Status: statute live (USCODE 2024); EPA pages read 2026-12-08 by excerpt.**
+- **404(c):** the Administrator may prohibit, deny or restrict a disposal site "whenever he
+  determines, after notice and opportunity for public hearings, that the discharge ... will have an
+  unacceptable adverse effect on municipal water supplies, shellfish beds and fishery areas
+  (including spawning and breeding areas), wildlife, or recreational areas". EPA's page (updated
+  2026-01-07) counts "only 14" completed 404(c) actions, with none pending.
+- **404(q):** directs agreements to minimize delay. The 1992 EPA–Army Memorandum of Agreement under
+  it is presented as in force on EPA's pages (updated 2026-03-17 and 2026-07-02).
+  - Part IV limits elevation to "aquatic resources of national importance". The Regional
+    Administrator's first letter goes in during the comment period; a second follows "within 25
+    calendar days after the end of the basic or extended comment period".
+  - "The EPA reserves the right to proceed with Section 404(c)."
+  - EPA lists no pending elevations.
+
+**Use:** a comment to the Corps can't invoke either route. Send a copy to EPA Region 6's wetlands
+staff with a request that EPA comment within the period and consider a 404(q) letter. Name the
+aquatic resource and why it is of national importance. Expect neither route to be used. They are
+leverage, not relief.
+
+### Judicial review of a Corps permit or NEPA document
+**Status: not verified.** The cause of action, the limitations period and venue are not checked here.
+NEPA's (g)(3) petition belongs to project sponsors, not commenters. Hand all of it to counsel as
+open questions (`references/legal-help.md`).
 
 ---
 

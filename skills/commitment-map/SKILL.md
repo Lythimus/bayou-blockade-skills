@@ -1,6 +1,6 @@
 ---
 name: commitment-map
-description: Research path from a project to the companies that buy from, partner with, own or invest in it, to the human-rights and ESG commitments those companies have published, to where the project's record contradicts them, to the body that will hear about it. Covers offtakers and customers (MoU, SPA, offtake), JV and equity partners, group parents, fund sponsors and their LPs; their sustainability reports, human-rights policies and memberships (UN Guiding Principles, OECD Guidelines, UN Global Compact); whether a deal is still live; and the routes (the company's own ESG, IR and grievance channels, US and home-state OECD NCPs, UN Special Procedures, the Global Compact integrity process, the Business & Human Rights Resource Centre, investors and LPs). Writes COMMITMENTS.md and ENTITIES.md rows; the letters are drafted under the corporate-commitments posture of bayou:public-comment. A guide to the path and the bodies, not a filing manual. Use when a foreign or ESG-reporting company announces a deal with a project, or to check whether such a deal is still live. Lenders and export-credit agencies stay in bayou:financier-map.
+description: "Use when a project's buyers, JV partners, parents or investors publish human-rights or ESG commitments: map them, check the deal is live, find contradictions and who to tell (OECD NCP, UN, investors). Lenders: financier-map."
 argument-hint: <project or company> [--case <dir>]
 allowed-tools: Bash, Read, Write, Edit, WebFetch, WebSearch, AskUserQuestion, Skill
 metadata:
@@ -34,7 +34,7 @@ don't research them again.
 Find every company with a business relationship to the project other than lending. Sources:
 - the sponsor's and the counterparty's press releases, and trade press;
 - the counterparty's IR page and annual report;
-- SEC filings (`bayou:doj-sec-search`); parents and affiliates (`bayou:la-power-map`);
+- SEC filings, including what a parent tells investors about the project (`bayou:doj-sec-search`); parents and affiliates (`bayou:la-power-map`);
 - the home country's disclosure system. For example, Korea's DART (`englishdart.fss.or.kr` has
   English search by company, but English filings are voluntary and "with no legal effect", so the
   Korean filing governs), and Japan's EDINET and TDnet;

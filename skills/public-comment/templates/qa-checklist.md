@@ -72,6 +72,11 @@ and why.
 - [ ] **Candor section exists** and states unresolved items as open questions, not facts.
 - [ ] **Nothing from Tier 4** survives: no out-of-jurisdiction arguments, no unsourceable
       claims, no undisambiguated attributions, no general opposition without a cite.
+- [ ] **Each story or oral-history quote passes `references/stories.md`.**
+      - It ties to a named factor, a record hook and a numbered request.
+      - It was checked against the full source page and quotes only the narrator.
+      - It is marked outside the record, and its cited pages are attached.
+      - The letter says the narrator didn't address the project.
 
 ## Voice
 

@@ -20,8 +20,8 @@ Template_ID routing, per row:
                                              else the row fails rather than misplace captions
 A Backend column, or --backend, forces one path (--backend imgflip never falls back).
 
-Credentials come only from ~/.claude/bayou-credentials.md:
-    IMGFLIP_USERNAME: ...   IMGFLIP_PASSWORD: ...   MEMEGEN_API_KEY: ... (optional)
+Credentials come from the bayou plugin's scripts/bayou_creds.py (environment, OS keyring, or
+~/.claude/bayou-credentials.md): IMGFLIP_USERNAME, IMGFLIP_PASSWORD, MEMEGEN_API_KEY (optional).
 
 Usage:
     render.py memes.csv --out DIR [--backend memegen|imgflip] [--mode standalone|in-post]
@@ -43,23 +43,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import templates as tpls  # noqa: E402
 
+# Stored keys come from scripts/bayou_creds.py: environment, then the OS keyring, then the file.
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts"))
+try:
+    import bayou_creds
+except ImportError:  # a claude.ai package carries only the skill folder, and no stored keys
+    bayou_creds = None
+
 TEMPLATES_JSON = os.path.join(HERE, "..", "references", "templates.json")
-CREDS = os.path.expanduser("~/.claude/bayou-credentials.md")
 UA = {"User-Agent": "bayou-ej-meme/1.0"}
 
 
 def load_creds():
-    out = {}
-    try:
-        with open(CREDS, encoding="utf-8") as f:
-            for line in f:
-                m = re.match(r"^\s*(IMGFLIP_USERNAME|IMGFLIP_PASSWORD|MEMEGEN_API_KEY)\s*:\s*(\S.*?)\s*$", line)
-                # Template placeholders like <username> are not real values.
-                if m and not m.group(2).startswith("<"):
-                    out[m.group(1)] = m.group(2)
-    except FileNotFoundError:
-        pass
-    return out
+    if bayou_creds is None:
+        return {}
+    names = ("IMGFLIP_USERNAME", "IMGFLIP_PASSWORD", "MEMEGEN_API_KEY")
+    return {n: v for n in names for v in [bayou_creds.get(n)] if v}
 
 
 def load_templates():

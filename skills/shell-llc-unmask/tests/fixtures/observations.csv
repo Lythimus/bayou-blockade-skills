@@ -1,0 +1,12 @@
+entity,kind,value,layer,source,date
+Heron Fields LLC,registered_agent,C T Corporation System,state,SOS detail page (synthetic),2026-01-05
+Heron Fields LLC,manager,Pat Example,state,SOS detail page (synthetic),2026-01-05
+Heron Fields LLC,address,"100 Sample Pkwy, Suite 400, Menlo Example CA",state,SOS detail page (synthetic),2026-01-05
+Bigco Data Centers LLC,manager,PAT EXAMPLE,state,SOS detail page (synthetic),2025-06-01
+Bigco Data Centers LLC,address,100 Sample Parkway Ste 200 Menlo Example CA,state,SOS detail page (synthetic),2025-06-01
+Bigco Data Centers LLC,parent,Bigco Platforms Inc.,registry,GLEIF (synthetic),2025-06-01
+Bigco Data Centers LLC,registered_agent,CT Corporation System,state,SOS detail page (synthetic),2025-06-01
+Unrelated Farms LLC,registered_agent,C T Corporation System,state,SOS detail page (synthetic),2024-02-02
+Heron Fields LLC,claim,Bigco Platforms,press,Example Times (synthetic),2026-07-27
+Heron Fields LLC,notary,Jane Notary,state,Clerk of Court act (synthetic),2026-02-01
+Other Project LLC,notary,Jane Notary,state,Clerk of Court act (synthetic),2025-11-11

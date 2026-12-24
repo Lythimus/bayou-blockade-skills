@@ -1,12 +1,12 @@
 ---
 name: epa-rmp-lookup
-description: EPA Risk Management Program (Clean Air Act 112(r)) records for a facility — the regulated toxic and flammable substances it holds and how much, by process; program levels; prevention-program details (PHA dates and techniques, hazards, controls, mitigation, detection); emergency-response setup and coordinating agency; the executive summary; every submission since 1999; and an all-time, deduplicated accident history (deaths, injuries, evacuations, shelter-in-place, damage, causes). Also finds RMP facilities by name or within a radius of a home or school, and bridges an RMP facility to its FRS registry and other program IDs. States plainly that worst-case scenario (OCA) data is reading-room only. Use for siting and emergency-safety comments, "no significant risk" rebuttals, chemical inventories near receptors, and comparing self-reported accidents against NRC and CSB records.
-argument-hint: search "<name>" [--state LA] | near <lat> <lon> --radius-km N | facility <EPAFacilityID> | accidents <EPAFacilityID> | summary <id> | crosswalk <EPAFacilityID> | oca | health
+description: "Use for a facility's EPA Risk Management Program (CAA 112(r)) record: chemicals held, accident history, prevention and emergency programs, RMP facilities near a home or school, and a screening worst-case distance with schools, hospitals and nursing homes inside it."
+argument-hint: search "<name>" [--state LA] | near <lat> <lon> --radius-km N | facility <EPAFacilityID> | accidents <EPAFacilityID> | estimate <EPAFacilityID> [--receptors] [--radius-mi N] [--extra list.csv] | receptors (<lat> <lon> | --facility ID) --radius-km N [--extra list.csv] | summary <id> | crosswalk <EPAFacilityID> | oca | health
 allowed-tools: Bash, Read, WebFetch, WebSearch
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "Data Liberation Project RMP release on GitHub; Envirofacts crosswalk tables"
-  freshness-sources: "FOIA'd RMP database | irregular | see health command | -"
+  freshness-watch: "Data Liberation Project RMP release on GitHub; Envirofacts crosswalk tables; NCES school layers on ArcGIS Online (service names end _Current); CMS Provider Data dataset ids 4pq5-n9py and xubh-q36u and their 403 on descriptive User-Agents; Census batch geocoder; 40 CFR 68 appendix A endpoints and 68.25; EPA OCA guidance Exhibits B-1, B-2, C-1 and Reference Tables 1-12 and RMP*Comp URLs; 40 CFR 1400.2 OCA definition"
+  freshness-sources: "FOIA'd RMP database | irregular | see health command | -; EPA OCA guidance | irregular | March 2009 | -"
 ---
 
 # EPA RMP lookup
@@ -35,6 +35,14 @@ R accidents 100000026009 --csv shell_rmp_acc.csv # every accident, all submissio
 R summary 100000026009                           # executive summary text
 R crosswalk 100000026009                         # FRS registry and every program ID
 R oca                                            # how to reach worst-case scenario data
+R estimate 100000026009                          # screening worst-case distances, by EPA's method
+R estimate 100000026009 --receptors              # ...and the receptors inside the largest distance
+R estimate 100000094211 --receptors --radius-mi 5 # receptors within a radius you choose instead
+R estimate --chemical chlorine --quantity-lb 2000 --chemical propane --quantity-lb 90000 \
+  --label "proposed terminal" --lat 29.99 --lon -90.41 --receptors   # quantities from an application
+R receptors --facility 100000026009 --radius-km 5   # schools, colleges, nursing homes, hospitals
+R receptors 29.9955 -90.4099 --radius-km 3       # around any point (a proposed site)
+R receptors --facility 100000094211 --radius-km 8 --extra ldoe_centers.csv  # merge a list you obtained
 ```
 
 - `--json` goes before or after the subcommand, and `--refresh` bypasses the cache.
@@ -91,7 +99,7 @@ R oca                                            # how to reach worst-case scena
 
 ## What this data does not contain
 
-- **Off-site consequence analysis (OCA):** worst-case and alternative release scenarios, distances to endpoints, and the population and public receptors inside them. These are kept off the internet by law (CAA 112(r)(7)(H), 40 CFR Part 1400), and they are **not in the FOIA'd data**. Never write that a facility's worst case "was checked" or "is X miles" from this skill.
+- **The facility's own off-site consequence analysis (OCA):** its worst-case and alternative release scenarios, distances to endpoints, and the population and public receptors inside them. These are kept off the internet by law (CAA 112(r)(7)(H), 40 CFR Part 1400), and they are **not in the FOIA'd data**. Never write that the facility's worst case "was checked" or "is X miles" from this skill. `estimate` gives a different thing, our own screening estimate (see [Screening estimate](#screening-estimate)); call it that.
 
   `oca` prints the routes, verified against EPA's pages on 2026-10-16:
   - **Federal Reading Rooms.** 10 facilities a month anywhere, plus every facility affecting the LEPC jurisdiction where you live or work. Take notes only; bring photo ID and proof of address.
@@ -100,6 +108,64 @@ R oca                                            # how to reach worst-case scena
 - **Facility emergency contacts.** The FOIA'd data has no contact names, titles or 24-hour phones. It has only the coordinating response agency, its phone, and the LEPC. Do not imply a contact was looked up.
 - **Anything after the vintage.** For a current RMP, ask a reading room for the non-OCA RMP, FOIA EPA through PAL, or request it from LDEQ (`la-public-records-request`).
 - **The 2024 rule's information-availability duty** (40 CFR 68.210(d)–(h): hazard information on request for residents within 6 miles). Its compliance date is May 10, 2028, and EPA's Common Sense Approach proposal (91 FR 8970, Feb. 24, 2026, docket EPA-HQ-OLEM-2025-0313) may change it. Do not cite it as a current right; check ecfr.gov first.
+
+## Screening estimate
+
+`estimate <EPAFacilityID>` applies EPA's *Risk Management Program Guidance for Offsite Consequence Analysis* (EPA 550-B-99-009, March 2009) to each process and chemical in the latest submission:
+
+- **Toxic gases** (22 substances, Exhibit B-1): the whole reported quantity is released as gas over 10 minutes (40 CFR 68.25(c)(1)), at worst-case weather (F stability, 1.5 m/s). Endpoints come from 40 CFR 68 appendix A. Chlorine, sulfur dioxide and ammonia use their own Reference Tables 9–12; for ammonia the larger of the pressurized (Table 9) and refrigerated (Table 10) answers is reported. Dense gases use Tables 5 and 7, and neutrally buoyant gases use Tables 1 and 3. Diborane, hydrocyanic acid and hydrogen fluoride are lighter than air but may behave as dense gases (Exhibit B-1 notes d and i), so both answers are computed and the larger is reported. Hydrogen fluoride is treated as anhydrous: the RMP category also covers 50%+ acid, which is a liquid.
+- **Toxic liquids** (50 substances, Exhibit B-2): the whole quantity spills into an undiked pool 1 cm deep (40 CFR 68.25(d); guidance Section 3.2.2). The evaporation rate is QR = QS × 1.4 × LF × DF (Equations 3-3 and 3-4), and the pool lasts t = QS/QR minutes (Equation 3-5). A pool gone in 10 minutes or less uses the 10-minute tables (1/3, 5/7); a longer one uses the 60-minute tables (2/4, 6/8). Because QS cancels, the duration and so the table depend only on the chemical and the temperature case, never on the quantity. The RMP does not record storage temperature, so two cases are printed:
+  - **at 25 °C** (Liquid Factor Ambient), the headline figure, used for the largest distance and the receptor radius;
+  - **if kept hot** (Liquid Factor Boiling, for liquids above 50 °C or near boiling), the upper end. Hydrazine and the toluene diisocyanates switch to the dense-gas tables in this case (Exhibit B-2 note d).
+
+  Ask the facility or the application which case applies; process liquids are often hot. Titanium tetrachloride and sulfur trioxide react with moist air, which the generic tables do not model.
+- **Flammables** (63 substances, Exhibit C-1): the vapor cloud explosion distance to 1 psi from Equation C-2, D(mi) = 0.0081 × (0.1 × W(lb) × Hc / 4,680)^1/3. A "Flammable Mixture" gives a range, because the RMP lists its components but not their fractions.
+- **Not estimated:**
+  - water solutions and oleum (aqueous ammonia, hydrochloric, hydrofluoric and nitric acid, formaldehyde solution; Exhibit B-3), because their factors depend on the concentration, which the RMP does not carry;
+  - nitrogen tetroxide, which the 1999 exhibits don't list;
+  - CBI identities.
+
+  Run those through EPA/NOAA's [RMP*Comp](https://cdxapps.epa.gov/olem-rmp-comp/), which uses the same method.
+- **Entered quantities.** `--chemical NAME --quantity-lb N`, repeated, screens quantities you supply, with `--lat/--lon` for receptors. Names match the RMP list: an exact name or a unique part of one, or the ChemicalID. "ammonia" alone is ambiguous between anhydrous and the 20% solution. Use it for:
+  - a proposed facility, with the inventory stated in its permit application, citing the page;
+  - an existing facility's largest single vessel, if the application or a Tier II gives it. That is the quantity 68.25(b) models, so it answers the "process total overstates" objection.
+- **Skipped rows.** A row with no quantity, or with a CBI claim, is listed as not estimated rather than screened. `estimate` warns when a facility has deregistered, because its last submission may list chemicals it no longer holds.
+- **Receptor radius.** `--receptors` uses the largest rural distance. At a large complex that is often the 25-mile cap, driven by a storage or logistics process total (St. Charles Operations' 20 million lb of ethylene oxide in "Site Logistics"), and it sweeps in a whole metro area. Run the realistic case as well: `--radius-mi N`, or manual mode with a single vessel's quantity (one 20,000 lb ethylene oxide vessel screens to 4.8 mi rural).
+- **Urban and rural** are both printed. Use urban only where the area around the plant is full of buildings or obstructions. A distance of 25 is the tables' cap, which means "25 or more".
+
+**How to describe it.** Write "a screening estimate by EPA's 2009 guidance method, computed from the quantity [the facility] reported for [process]". Never write "the facility's worst-case zone". It is likely to **overstate** the facility's own figure:
+- The rule uses the largest single vessel or pipe (68.25(b)), and RMP quantities are whole-process maxima.
+- The facility may claim passive mitigation or use a different model.
+
+Use it to ask questions: "a release of the H2S in process S-3 could reach 25 miles by EPA's own screening method; what is the worst-case distance in the facility's RMP, and which schools does it cover?" Confirm the real figure through a reading room or VZIS (`oca`).
+
+**Why it may be published.** 40 CFR 1400.2(i) defines OCA information as sections 2 through 5 of an RMP and any EPA database built from them. This estimate is computed from section 1 registration quantities and EPA's public guidance, and uses nothing from sections 2–5.
+
+The tables were extracted from EPA's PDF on 2026-12-08 and stored in `data/oca.json` with page cites. `data/build/` holds the parser and builder that regenerate it (usage in `build_data.py`). The tests check them against the guidance's own worked examples (Examples 4, 5, 13, 14, 15 and 16). All twelve worst-case reference tables are stored. The Exhibit B-2 endpoints were checked against the current appendix A on eCFR (2026-12-08); all 50 match. eCFR prints titanium tetrachloride's CAS number as 7750-45-0, but its endpoint, 0.020 mg/L, agrees.
+
+## Sensitive receptors
+
+`receptors` lists, by point-to-point distance from a point or an RMP facility's point:
+
+| Kind | Source | Vintage (2026-12-08) |
+|---|---|---|
+| Public schools | NCES EDGE `Public_School_Locations_Current` (ArcGIS radius query) | 2024-25 |
+| Private schools | NCES `Private_School_Locations_Current` (incomplete: NCES's private-school survey is voluntary) | 2023-24 |
+| Colleges and trade schools | NCES `Postsecondary_School_Locations_Current` | 2025-26 |
+| Nursing homes | CMS Care Compare provider info (`4pq5-n9py`), with coordinates and certified beds | monthly |
+| Hospitals | CMS Hospital General Information (`xubh-q36u`). It has no coordinates, so the Census batch geocoder places them, and the geocodes are cached 90 days | quarterly |
+
+- **Gaps.** Unplaced listings are printed by parish; check the ones in your parish by hand.
+- **Not covered:** child care centers, jails, parks and churches.
+  - HIFLD's child care and nursing home layers no longer answer (checked 2026-12-08), so the skill does not use HIFLD. A NASA-hosted mirror of the old HIFLD education layers did not respond and holds 2021 data.
+  - No statewide Louisiana child care list with addresses is published for download (LDOE pages checked 2026-12-08). LDOE's Division of Licensing licenses early learning centers. Request its list of licensed centers (name, physical address, license type, capacity) with `la-public-records-request`, section "Child care centers near a facility". Geocode the addresses, then pass the CSV with `--extra`.
+  - In St. Charles Parish, `scp-civics:scp-communities` uses the same NCES and CMS sources inside its community profiles.
+- **`--extra FILE`** merges any receptor list you have: a CSV with columns `name`, `lat`, `lon`, and optionally `kind`, `address`, `source`. `kind` defaults to "listed", and `source` to the file name. Rows without coordinates are listed as unplaced.
+- **Distances.** They run from an RMP point that is often a gate. For fenceline-to-building distances use `parish-assessor-gis` and `geo-distance`.
+
+## Tier II inventories and the LEPC
+
+The RMP covers only listed substances above threshold, in covered processes. A facility's EPCRA Tier II inventory lists every hazardous chemical on site above 10,000 lb (for extremely hazardous substances, 500 lb or the threshold planning quantity, whichever is lower; 40 CFR 370.10). It gives amounts as range codes, with storage locations unless the facility asked to keep a chemical's location confidential (40 CFR 370.64(b)). Louisiana's Right-to-Know Law makes the LEPC, the local fire department and the State Police Right-to-Know Unit its repositories. Each must give the information to any person on request, with copy fees as in R.S. 44:32 (R.S. 30:2368(B)(1)). Draft the request with `la-public-records-request`, section "Tier II inventories and LEPC records". Put this facility's RMP quantities and the `lepc` field in the draft.
 
 ## Coordinates
 
@@ -123,6 +189,7 @@ Shell's registry 110013831201 carries LA-TEMPO 1406 and 26336, which are LDEQ AI
 - **`chemical-hazard-profile`.** GHS and IARC profiles of the listed substances.
 - **`ejscreen-report`.** The RMP proximity indicator (`PRMP`) is a score; `near` names the facilities behind it.
 - **`household-exposure`.** Context for a home: which RMP facilities and substances lie within a few km. RMP covers accidental releases, not routine emissions, so keep it separate from RSEI or AERMOD numbers.
+- **`la-public-records-request`.** The Tier II inventory, the LEPC's emergency response plan and its meeting records (see [Tier II](#tier-ii-inventories-and-the-lepc)).
 - **`permit-analysis`.** Questions SAF-009, SAF-010 and SAF-014 (risk assessment, worst-case modeling, RMP applicability). For an existing facility, compare the permit application's hazard claims against its RMP. For a new one, the RMP comes later, so ask whether one will be required and when.
 
 ## Citation format
@@ -130,5 +197,9 @@ Shell's registry 110013831201 carries LA-TEMPO 1406 and 26336, which are LDEQ AI
 > EPA Risk Management Plan, Equilon Enterprises LLC dba Shell-NORCO LA REFINER (EPAFacilityID 100000026009), submission 1000108470, validated 2023-12-13: Logistics process (Program 3), flammable mixture 30,000,000 lb. EPA RMP database via the Data Liberation Project (FOIA, data through 2025-12-30), CC BY-SA 4.0; https://data-liberation-project.github.io/epa-rmp-viewer/#/submission:1000108470. Retrieved 2026-10-16.
 
 > Accident of 2002-10-08 (50 persons evacuated off-site), reported in RMP submission 29570 (validated 2004-02-18), EPAFacilityID 100000026009. [same source line]
+
+> Screening estimate (not the facility's worst-case scenario): released as a gas over 10 minutes, the 520,000 lb of hydrogen sulfide reported for process S-3 in RMP submission 1000108470 would reach the toxic endpoint (0.042 mg/L, 40 CFR 68 app. A) beyond the guidance tables' 25-mile limit, by EPA, *Risk Management Program Guidance for Offsite Consequence Analysis* (EPA 550-B-99-009, March 2009), Reference Tables 5 and 7. Computed 2026-12-08.
+
+> Screening estimate (not the facility's worst-case scenario): spilled into an undiked pool 1 cm deep, the 1,080,000 lb of ethylenediamine reported for the Site Logistics process in RMP submission 1000091506 would reach the toxic endpoint (0.49 mg/L, 40 CFR 68 app. A) at about 3.7 miles in rural terrain if stored at 25 °C, and about 18 miles if stored hot, by EPA, *Risk Management Program Guidance for Offsite Consequence Analysis* (EPA 550-B-99-009, March 2009), Equations 3-3 to 3-5 and Reference Table 6. Computed 2026-12-08.
 
 Every command prints its source, the attribution, and the retrieval date. `search` and `near` also print the data vintage. Carry all of them into the citation.

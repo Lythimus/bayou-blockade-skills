@@ -1,6 +1,6 @@
 ---
 name: ej-meme
-description: Turn finished permit/campaign research into a small set of environmental-justice memes for Nextdoor and similar local feeds. Each meme makes one sourced point, funny first, then the "bum deal" the community is being handed. Plain language, standalone or in-post mode, template choice by rhetorical move (searching beyond the usual formats), pre-render lint, a user review pause, and automated legibility QA (text too small or clipped at phone width). Also re-renders and QAs old meme CSVs. Use when research is done and the campaign needs images, or when the user asks for memes about a facility, permit or agency decision.
+description: "Use when research is done and the campaign needs memes for Nextdoor or local feeds about a facility, permit or agency decision: one sourced point each, template choice, legibility QA. Also re-renders old meme CSVs."
 argument-hint: <research-doc-or-csv> [more...] [--mode standalone|in-post] [--count <n>] [--slug <name>] [--backend memegen|imgflip] [--post <text-or-path>] [--footer <text>] [--render-only <csv>]
 allowed-tools: Read, Write, Edit, Bash, Glob, Grep, AskUserQuestion, Skill
 metadata:
@@ -152,6 +152,8 @@ python3 $S/scripts/templates.py show <slug-or-imgflip-id>
 ```
 
 ## Step 4: Draft captions
+
+If the project has `messaging/FRAMES.md` from `bayou:message-frame`, use its frame for each audience and its word swaps, and run `frame_check.py check` on the draft before the review pause.
 
 Write under `references/plain-language.md` (the mode rules, numbers, word budgets) and
 `references/tone-and-boundaries.md` (punch up, truth rules, off-limits). Follow the box

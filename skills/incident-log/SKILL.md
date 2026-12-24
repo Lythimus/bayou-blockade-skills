@@ -1,6 +1,6 @@
 ---
 name: incident-log
-description: Log what residents near an industrial site see, smell, hear or photograph, and turn each entry into DRAFT complaints routed to the right body (LDEQ phone line or online form, National Response Center, Corps of Engineers, Coastal Management, Conservation and Energy, EPA, parish). Keeps the observer's sharing scope, SHA-256 hashes of original photos with GPS-stripped copies, and the wind, satellite fire detections and AirNow/PurpleAir readings for the hour. Later finds LDEQ's own record in EDMS by incident number (T-NNNNNN) and NRC reports in the parish. Use when someone reports a flare, odor, smoke, spill, sheen, fish kill, wetland fill or noise, asks where to complain, or wants to know what LDEQ did with a complaint. Never files or sends anything.
+description: "Use when someone reports a flare, odor, smoke, spill, sheen, fish kill, wetland fill or noise, asks where to complain, or what LDEQ did with a complaint: logs it with evidence and drafts complaints to the right agency. Never files."
 allowed-tools: Bash, Read
 metadata:
   freshness-cadence: "semiannual"

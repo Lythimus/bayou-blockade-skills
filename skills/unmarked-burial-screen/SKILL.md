@@ -1,6 +1,6 @@
 ---
 name: unmarked-burial-screen
-description: Documentary-research screen for Louisiana's Unmarked Human Burial Sites Preservation Act (R.S. 8:671-681) — checks the local case file first, then runs historic maps/lidar, newspaper archives, and NRHP proximity against a project site, and drafts (never sends) records requests to the state archaeologist, SHPO, USACE, and local archives
+description: "Use to screen a Louisiana site for unmarked burials (R.S. 8:671): historic maps and lidar, newspapers and National Register proximity, with draft records requests to the state archaeologist, SHPO and Corps."
 argument-hint: <site name or facility> <lat,lon> [known adjacent community]
 allowed-tools: Bash, AskUserQuestion
 metadata:
@@ -79,6 +79,11 @@ burial ground or structure cleared and built over.
 Run `bayou:historic-newspaper-search` for: the plantation name, any adjacent community/settlement
 name, any named founder or prominent resident, and the county/parish's general place-names (to
 sanity-check corpus coverage per that skill's own guidance). Also check:
+
+- **Louisiana Digital Library** via `bayou:louisiana-digital-library`, for the plantation name,
+  family names and community names: plantation papers, survey and property maps, photographs of
+  churches and cemeteries, and oral histories that newspapers never covered. Record each hit's
+  item link and rights field.
 
 - **NRHP proximity** via `bayou:la-species-cultural-review`'s Step 3 (NPS ArcGIS layer) — but
   remember unmarked burial grounds are close to definitionally *absent* from NRHP by design; a

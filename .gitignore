@@ -6,6 +6,11 @@ bayou-credentials.md
 # outside this repo — see skills/nextdoor-campaign/profile.example.md. Backstop only.
 bayou-profile.md
 
+# Private message findings (message-frame): unpublished survey results. Real files belong at
+# ~/.claude/bayou-message-findings.md and ~/.claude/bayou-message-swaps.csv. Backstop only.
+bayou-message-findings.md
+bayou-message-swaps.csv
+
 # exec-travel-monitor watchlist. This is live case data (real companies, tail numbers,
 # investigative notes) — the real file belongs at ~/.claude/bayou-exec-travel-watchlist.json,
 # outside this repo — see skills/exec-travel-monitor/watchlist.example.json. Backstop only.

@@ -1,10 +1,10 @@
 ---
 name: ldeq-edms-search
-description: Search LDEQ EDMS documents by AI number with intelligent filtering
+description: Search LDEQ EDMS documents by AI number with intelligent filtering, including the citizen complaints filed under a facility or its parish
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "quarterly"
-  freshness-watch: "EDMS search API fields (keywords filter is a no-op); entry-date filter behavior"
+  freshness-watch: "EDMS search API fields (keywords filter is a no-op); entry-date filter behavior; parish catch-all AI numbering (83545-83608); TCEQ complaints dataset tdzs-qqjn"
 ---
 
 # LDEQ EDMS Document Search
@@ -32,7 +32,7 @@ Examples:
 
 Points about the results:
 - The document date is when the report was written or received, not when the incident happened. Read each report's incident tracking number (`T-NNNNNN`), LSP case number and incident date before tying it to the event. A document late in the window can concern a later incident.
-- **Finding a citizen complaint by its incident number.** Complaints and release reports share one tracking-number series (`T-230586`, `T 230586`, `T230586`, "Spill or Complaint #: T192267"). A statewide search works: leave `aiInformation` empty and restrict to the three incident functions above. `bayou:incident-log followup --incident T-NNNNNN` does this and pages through the results with `filter.skip`/`start` (confirmed 2026-11-19).
+- **Finding a citizen complaint by its incident number.** Complaints and release reports share one tracking-number series (`T-230586`, `T 230586`, `T230586`, "Spill or Complaint #: T192267"). A statewide search works: leave `aiInformation` empty and restrict to the three incident functions above. `bayou:incident-log followup --incident T-NNNNNN` does this and pages through the results with `filter.skip`/`start` (confirmed 2026-11-19). To find every complaint about one facility without a T-number, see **Finding the complaints about a facility** below.
 - For a noise or infrasound event, set the incident dates against archived spectra with `bayou-lab:lf-acoustic-baselines` (bayou-lab plugin, if installed).
 - Reports are often indexed under several AIs (a site and its tenants, e.g. `[4384, 26336]`), so the sweep lists each document id once.
 
@@ -74,6 +74,58 @@ PY
 Verified 2026-10-17 for 2025-12-21 + 21 days at AIs 1406, 26336 and 26003 (Norco):
 - 12 distinct documents, including the preliminary release report for T-227093, dated 2025-12-21.
 - 26003's only hit (T-227113) is indexed under 26336 as well.
+
+**Finding the complaints about a facility.** Use this when the question is "who has complained about this plant, and when?" LDEQ files a citizen complaint as an incident with a T-number, the same series as release reports, and indexes it under an AI:
+
+- **The facility's own AI** when the complaint concerns that facility. Either the caller named it or the investigator traced the source there. Only the report says which, so filing under the AI is not a finding that the facility caused it.
+- **A parish catch-all AI** when LDEQ tied the complaint to no facility. There is one per parish, numbered 83544 plus the parish's place in alphabetical order: 83545 Acadia Parish, 83554 Calcasieu, 83561 East Baton Rouge, 83568 Iberville, 83570 Jefferson, 83580 Orleans, 83589 St. Charles, 83591 St. James, 83599 Terrebonne, 83608 Winn Parish (ends checked by name 2026-12-17). Other AIs also carry a parish's name (parish government sites), so go by the number, not the name.
+- Some citizen emails are filed under AI 206086, which is not an ERIC facility and could not be named from the search API (2026-12-17).
+
+Search the facility's AI and its parish catch-all over the period with the three incident functions. Then pick the complaints out of the `description` field client-side, because the server ignores description keywords (Step 1 below). Descriptions take forms such as `T 217574; Odor; <facility>; <name>`, `Incident T-218479; 3/30/2024; Odor`, `FIF; T 220679; Dust Complaint` (FIF is LDEQ's Field Interview Form with the complainant) and `T-225982; OC8022; <facility>; Flaring Complaint`. Some odor incidents under a facility's AI are its own reports, so read the document before counting it as a complaint. The time, the complainant's location and what the investigator found are only in the PDF (`bayou:ldeq-edms-download`, one CAPTCHA per 20 documents).
+
+**Privacy.** Descriptions often carry the complainant's name and sometimes a phone number. The PDFs add the home address. Cite complaints by T-number. Keep names, addresses and phone numbers out of anything published, including counts broken down finely enough to identify someone.
+
+```bash
+python3 - <<'PY'
+import json, re, urllib.request
+AIS = [4885, 83589]        # the facility's AI, then its parish catch-all (83544 + the parish's alphabetical place, 1-64)
+START, END = "2024-01-01", "2025-12-31"
+FUNCS = ["Single Point of Contact (SPOC)", "Incidents - Emergency", "Incidents - Non-Emergency"]
+# The server ignores description keywords, so complaints are picked out here.
+WORDS = re.compile(r"complain|citizen|odou?r|smell|dust|particulate|smoke|flaring|\bFIF\b", re.I)
+URL = "https://edms.deq.louisiana.gov/edmsv2/documentSearch/filter"
+seen = set()
+for ai in AIS:
+    rows, skip = [], 0
+    while True:
+        body = {"filter": {"numberOfRecordsPerPage": 500, "skip": skip, "totalCount": 0, "filters": [], "keywords": [],
+                           "keywordValues": [], "descriptionMode": "Exact", "contentSearchMode": "Exact", "descriptionFuzzy": False,
+                           "documentDateRange": {"start": START + "T00:00:00Z", "end": END + "T23:59:59Z"},
+                           "entryDateRange": {"start": None, "end": None}, "aiInformation": str(ai)},
+                "refinerFilter": {"documentDates": [], "functions": FUNCS, "medias": [], "documentTypes": [],
+                                  "documentSubtypes": [], "ais": [], "activities": [], "classifications": [], "pwsids": []},
+                "start": skip, "rows": 500, "sort": "documentDate", "asc": True, "highlight": False}
+        req = urllib.request.Request(URL, json.dumps(body).encode(), {"content-type": "application/json",
+                                     "accept": "application/json", "user-agent": "Mozilla/5.0 (bayou-ldeq-edms-search)"})
+        j = json.load(urllib.request.urlopen(req, timeout=180))
+        rows += j["data"]; skip += len(j["data"])
+        if not j["data"] or skip >= j["total"]:
+            break
+    hits = [d for d in rows if WORDS.search(d["description"] or "") and d["id"] not in seen]
+    print("AI %s: %d incident documents, %d look like complaints" % (ai, len(rows), len(hits)))
+    for d in hits:
+        seen.add(d["id"])
+        print("   %s  %-5s %3sp  %-70.70s AIs %s  id %s" % (d["documentDate"][:10], ",".join(m[:5] for m in d["media"] or []),
+              d["pages"], d["description"], d["aiNumbers"], d["id"]))
+PY
+```
+
+Verified 2026-12-17 for 2024-2025 on IMTT St. Rose (AI 4885) and the St. Charles catch-all (83589):
+- AI 4885 holds 79 incident documents. 13 read as complaints, mostly odor, including two Field Interview Forms that cover several T-numbers.
+- 83589 holds 70 incident documents. 1 reads as a complaint (an odor complaint tied to no facility).
+- Statewide over the same two years, 5,674 Air Quality incident documents name about 350 complaint incidents. About 240 are under a facility's AI, 70 under a parish catch-all and 40 under AI 206086.
+
+**Texas facilities.** TCEQ publishes every complaint it has received, 245,980 rows as of 2026-12-17, as the Socrata dataset `tdzs-qqjn` on data.texas.gov (`https://data.texas.gov/resource/tdzs-qqjn.json`). Rows are keyed by regulated-entity number (`rn`, `reg_ent_name`). A complaint tied to no facility is filed as `GENERIC INCIDENT ZIP CODE <zip>`; 18,934 rows are generic. Each row gives the received date (no time of day), media, county, a one-line allegation and the investigation number, but not the complainant's location. Query one facility with `$where=rn='RN...'`.
 
 ## How to search
 

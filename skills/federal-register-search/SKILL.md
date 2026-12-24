@@ -1,10 +1,10 @@
 ---
 name: federal-register-search
-description: Search the Federal Register for EPA/agency notices, proposed rules, and rules mentioning a facility, location, or topic, and surface open public comment deadlines; then follow the docket into regulations.gov for its documents, attachments and public comments, including MARAD Deepwater Port Act licensing and USCG Waterway Suitability Assessment records
+description: "Use for Federal Register notices and rules on a facility, place or topic, open comment deadlines, and the regulations.gov docket behind them, including MARAD deepwater port, USCG waterway and DOE LNG export notices."
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "Federal Register API v1; regulations.gov API v4 and api.data.gov key"
+  freshness-watch: "Federal Register API v1; regulations.gov API v4 and api.data.gov key; DOE LNG notice filing route (email address, DOE-HQ regulations.gov dockets)"
 ---
 
 # Federal Register Search
@@ -17,6 +17,7 @@ Useful for:
 - tracking rule dockets over time;
 - pulling the record of a docket: supporting documents, license applications, EIS volumes, and the public comments filed on it;
 - MARAD deepwater port license dockets and USCG Waterway Suitability Assessment notices (see "Deepwater ports and waterway suitability assessments").
+- DOE LNG export notices: non-FTA applications, commencement-deadline extensions and changes in control (see "DOE LNG export notices").
 
 ## Parsing arguments
 
@@ -92,18 +93,15 @@ The Federal Register carries only what an agency publishes there. The docket on 
 
 ### API key
 
-Any api.data.gov key works, so a key saved for another bayou skill can be reused. Read the first one present:
+Any api.data.gov key works, so a key saved for another bayou skill can be reused. `get` returns the first one stored:
 
 ```bash
-CREDS=~/.claude/bayou-credentials.md
-for k in REGULATIONS_GOV_API_KEY CAMPD_API_KEY ATTAINS_API_KEY; do
-  RGOV_KEY=$(rg "^$k:" "$CREDS" 2>/dev/null | cut -d' ' -f2); [ -n "$RGOV_KEY" ] && break
-done
-RGOV_KEY=${RGOV_KEY:-DEMO_KEY}; echo "key source: ${k:-none} ${RGOV_KEY:0:4}…"
+RGOV_KEY=$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get REGULATIONS_GOV_API_KEY CAMPD_API_KEY ATTAINS_API_KEY 2>/dev/null); RGOV_KEY=${RGOV_KEY:-DEMO_KEY}
+[ "$RGOV_KEY" = DEMO_KEY ] && echo "key: DEMO_KEY" || echo "key: registered"
 RGOV=https://api.regulations.gov/v4
 ```
 
-If it falls through to `DEMO_KEY`, tell the user: "regulations.gov needs a free api.data.gov key. Register at https://api.data.gov/signup/ (instant) and share the key so I can save it." Then save it as `REGULATIONS_GOV_API_KEY: <key>` under `## Regulations.gov (api.data.gov)` in `~/.claude/bayou-credentials.md` (template: `bayou-credentials.example.md`). `DEMO_KEY` allows 10 requests an hour, enough to look at one docket and little more. A registered key allows 1,000 requests an hour (the `x-ratelimit-remaining` response header shows what is left).
+If it falls through to `DEMO_KEY`, tell the user: "regulations.gov needs a free api.data.gov key. Register at https://api.data.gov/signup/ (instant) and share the key so I can save it." Then store it with `printf '%s\n' '<key>' | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" set REGULATIONS_GOV_API_KEY`. `DEMO_KEY` allows 10 requests an hour, enough to look at one docket and little more. A registered key allows 1,000 requests an hour (the `x-ratelimit-remaining` response header shows what is left).
 
 ### 3a. Find documents
 
@@ -242,6 +240,31 @@ These are 3a/3b recipes, not a separate source.
 The FR notices for these dockets often leave `comments_close_on` and `commentEndDate` empty. Get the deadline from the notice text (3c).
 
 **USCG Waterway Suitability Assessments.** For a waterfront LNG or liquefied hazardous gas terminal, the Coast Guard reviews the operator's WSA of the transit route and issues a Letter of Recommendation on whether the waterway is suitable. Search `'"waterway suitability assessment"'` (quoted). With `filter[agencyId]=USCG` the results are the Coast Guard's notices on individual terminals. Without the agency filter, the results also include FERC LNG EIS notices, whose EIS summarizes the WSA and the Letter of Recommendation. The FERC record itself is in `bayou:ferc-elibrary`. The full WSA is often withheld as security-sensitive, so the public record is usually the notice, the public comments and the Letter of Recommendation. Request the rest from the USCG Sector by FOIA. This bears on question bank INF-002 (impacts to existing waterway users).
+
+## DOE LNG export notices
+
+**DOE export authorizations.** An LNG export terminal also needs DOE's authorization to export to
+non-free-trade-agreement (non-FTA) countries. DOE publishes a notice of each non-FTA application,
+and the notice opens the window for protests, motions to intervene and comments. Search with
+`conditions[agencies][]=energy-department` and `conditions[term]='"liquefied natural gas" "non-free trade"'`,
+ordered newest first. The `docket_ids` field carries DOE's docket (`Docket No. 26-78-LNG`).
+Other notices on the same dockets also open comment windows:
+- requests to extend an export commencement deadline (`'"commencement deadline"'`): Gulf LNG
+  12-101-LNG (2026-04-23) and Texas LNG 15-62-LNG (2026-10-20);
+- changes in control;
+- blanket re-export applications.
+
+Checked 2026-12-08:
+- **Deadline.** `comments_close_on` is set on these notices. The DATES section gives the governing
+  time, 4:30 p.m. Eastern.
+- **regulations.gov docket.** `regulations_dot_gov_info` names a docket such as `DOE-HQ-2026-1189`.
+  It accepts comments, and its `commentEndDate` (11:59 p.m. ET) runs past the 4:30 p.m. deadline.
+- **Filing route.** The notice asks for filings by email to `fergas@hq.doe.gov`. A protest or
+  motion to intervene must be served (10 CFR 590.103(b), 590.107). A regulations.gov comment is
+  not served.
+
+The whole docket record (filings, orders, service list) is in `bayou:ferc-elibrary`'s
+`doe_lng.py`, and so are the Part 590 rules on party status, waiver of procedures and rehearing.
 
 ---
 

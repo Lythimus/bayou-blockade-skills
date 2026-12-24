@@ -1,6 +1,6 @@
 ---
 name: wind-history
-description: Look up historical (forensic) wind direction and speed at a specific date/time and place, and state whether wind carried a plume from a facility toward a specific receptor. Optionally screen the vertical temperature/wind profile (KSIL radiosonde, Open-Meteo model levels) for downward- or upward-refracting sound propagation toward a receptor, for low-frequency noise questions
+description: "Use for historical wind direction and speed at a place and time, and whether a plume from a facility blew toward a receptor; optionally the sound-propagation profile for low-frequency noise."
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"

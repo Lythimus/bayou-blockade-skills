@@ -1,6 +1,6 @@
 ---
 name: la-species-cultural-review
-description: Check Louisiana rare/threatened/endangered species tracking lists, draft an LDWF Wildlife Diversity project-review request, list the federally listed species NMFS and FWS map at a point (Section 7 consultation areas, IPaC, critical habitat) and IPaC's bald eagle and migratory-bird presence and breeding seasons, find surveyed colonial waterbird nesting colonies near a coastal site with nest counts and aerial imagery (Gulfwide Avian Colony Monitoring), list the Essential Fish Habitat (species, life stage, fishery council) and National Wetlands Inventory wetlands (Cowardin codes, and the date of the imagery they were mapped from) at and around a point for Magnuson-Stevens EFH consultation and Section 404 or coastal use review, screen the National Register and National Historic Landmarks near a site, list the tribes with a Section 106 interest in the parish, and take the Section 106 route for a federal undertaking (lead agency, draft consulting-party and ACHP requests) — the NEPA/ESA/Section 106 review bundle
+description: "Use for the ESA, Section 106 and NEPA review bundle at a Louisiana site: rare and listed species, critical habitat, eagles and bird colonies, Essential Fish Habitat, NWI wetlands, National Register sites and tribes with an interest."
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"
@@ -442,6 +442,11 @@ authorities are in `public-comment/references/federal-hooks.md` ("Section 106");
 account and give the ACHP a chance to comment. It can't by itself make the agency deny a permit.
 
 ### 5a. Is there an undertaking, and whose?
+
+Run `bayou:federal-nexus screen` at the footprint first, with the permits and awards the record names as
+`--handles` rows. Its tier (a) rows are the candidate undertakings; a "likely, unverified" row (a federal levee
+or channel within the contact distance, a PJD) is a lead, not an undertaking. Tier (b) and (c) rows (federal
+works nearby, GOMESA money, a 45Q credit) are not undertakings.
 
 | Federal hook | Lead agency | Its Section 106 procedure |
 |---|---|---|

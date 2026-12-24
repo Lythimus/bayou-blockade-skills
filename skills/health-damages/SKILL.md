@@ -1,6 +1,6 @@
 ---
 name: health-damages
-description: Put EPA's own published numbers on the health and climate costs a permit application's Environmental Assessment Statement leaves at zero — premature deaths, illnesses and their dollar value from a facility's proposed PM2.5, SO2, NOx, NH3 and VOC emissions (EPA sector benefit-per-ton values, 2024 release, with Louisiana state or SOUTH-region values where EPA has them), and global climate damages from CO2, CH4 and N2O (EPA's 2023 social cost of greenhouse gases, labeled as withdrawn by EO 14154). Every figure is a range across EPA's estimates and discount rates, with EPA's January 2026 decision to stop monetizing PM2.5 and ozone quoted beside it. Writes DAMAGES.md, damages.csv and rows for the campaign's IT cost-benefit ledger (references/it-ledger.md). Use for the second IT question (Save Ourselves cost-benefit balance) and EAS-007, after proposed-emissions.csv exists. Stdlib only, offline.
+description: "Use to put EPA's numbers on the health and climate costs a permit's Environmental Assessment Statement leaves at zero: deaths and dollars from PM2.5, SO2, NOx, NH3, VOC and greenhouse gases, as ranges (IT cost-benefit, EAS-007)."
 allowed-tools: Bash, Read, Write, AskUserQuestion
 metadata:
   freshness-cadence: "annual"

@@ -1,6 +1,6 @@
 ---
 name: community-health-baseline
-description: Describe the baseline health of the census tracts around a facility before it is permitted — Louisiana Tumor Registry tract cancer incidence (Vol. 9, 2013–2022, frozen archive, 2010 tracts matched to 2020 tracts by the Census relationship file), CDC PLACES 2025 chronic-disease estimates (tract against parish and the Louisiana tract median), and CDC/ATSDR EJI 2024 health-vulnerability flags and AirToxScreen 2019 cancer-risk and diesel PM percentiles. Picks the cancer types to read from the facility's chemicals first (IARC cancer-site list) so results are not cherry-picked. States the non-causation, small-number, not-published-is-not-zero and model-based limits beside every number. Writes BASELINE.md and baseline.csv. Use for EJ-006, EJ-009 and EJ-011, alongside health-damages and household-exposure. Stdlib only.
+description: "Use for the health baseline of census tracts around a facility before permitting: Louisiana Tumor Registry cancer incidence, CDC PLACES, EJI health flags, AirToxScreen cancer risk, each with its limits (EJ-006, EJ-009, EJ-011)."
 allowed-tools: Bash, Read, Write, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"

@@ -1,6 +1,6 @@
 ---
 name: hearing-turnout
-description: Day-one letters when a permit public notice drops, plus a turnout plan for the hearing. Drafts (never sends) a public-hearing request, a comment-period extension request and a request to be put on LDEQ's notice lists, each citing only the rule that governs that application — La. R.S. 30:2018(C) (LDEQ "if requested shall" hold a hearing on a covered application), LPDES, solid-waste and Part 70 hearing rules in LAC 33, or the Corps' 33 C.F.R. 327.4 and 325.2(d)(2) — and asks rather than claims where no rule makes a hearing mandatory. Checks which languages the parish and its tracts speak (ACS C16001) so the letter can ask for a translated notice and an interpreter, and plans turnout around R.S. 30:2017(B)'s speaking preference for residents and workers within two miles. Use the day a notice appears (from campaign-watch or la-comment-calendar), before the comment deadline.
+description: "Use the day a permit public notice appears: drafts the hearing request, comment-extension request and notice-list request under the governing rule, checks parish languages for interpreters, and plans hearing turnout."
 argument-hint: <public notice path or URL> [--parish <name> | --lat <lat> --lon <lon>] [--letters hearing,extension,notice-list] [--out <dir>]
 allowed-tools: Bash, Read, Write, Glob, Grep, AskUserQuestion, Skill, WebFetch
 metadata:

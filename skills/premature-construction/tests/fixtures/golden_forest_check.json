@@ -1,0 +1,38 @@
+{
+ "series": "s.csv",
+ "control": "C",
+ "baseline_to": "2025-01-15",
+ "first_usable": "2024-01-05",
+ "last_usable": "2026-04-12",
+ "zones": [
+  {
+   "zone": "Z",
+   "acres": 61.77634536679133,
+   "points": 70,
+   "tested": 70,
+   "events": [
+    {
+     "onset_after": "2025-06-16",
+     "last_unflagged": "2025-06-16",
+     "first_seen": "2025-06-28",
+     "last_seen": "2026-04-12",
+     "scenes": 25,
+     "ongoing": true,
+     "excess_share": 0.3,
+     "acres_est": 18.532903610037398,
+     "placement": [
+      "after Permit (2025-01-15)"
+     ]
+    }
+   ],
+   "min_detectable_acres": {
+    "last": 23.1,
+    "last_date": "2026-04-12",
+    "range": [
+     8.4,
+     60.8
+    ]
+   }
+  }
+ ]
+}

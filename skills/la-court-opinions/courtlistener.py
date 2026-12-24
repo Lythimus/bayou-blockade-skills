@@ -15,6 +15,13 @@ import urllib.request
 
 import court_common as cc
 
+# Stored keys come from scripts/bayou_creds.py: environment, then the OS keyring, then the file.
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts"))
+try:
+    import bayou_creds
+except ImportError:  # a claude.ai package carries only the skill folder, and no stored keys
+    bayou_creds = None
+
 API = "https://www.courtlistener.com/api/rest/v4/search/"
 SITE = "https://www.courtlistener.com"
 STORAGE = "https://storage.courtlistener.com/"
@@ -32,18 +39,10 @@ class RateLimited(Exception):
 
 def token():
     tok = os.environ.get("COURTLISTENER_TOKEN")
-    if tok:
-        return tok.strip()
-    path = os.path.expanduser("~/.claude/bayou-credentials.md")
-    try:
-        with open(path, encoding="utf-8") as fh:
-            for line in fh:
-                m = re.match(r"\s*[-*]?\s*CourtListener token\s*:\s*`?([0-9a-f]{20,})`?", line, re.I)
-                if m:
-                    return m.group(1)
-    except OSError:
-        pass
-    return None
+    if tok or bayou_creds is None:
+        return (tok or "").strip() or None
+    # bayou_creds also reads the older "CourtListener token: <token>" line under this name.
+    return bayou_creds.get("COURTLISTENER_TOKEN")
 
 
 def _throttle(cache, gap):

@@ -1,12 +1,12 @@
 ---
 name: public-comment
-description: Turn research findings plus the private Bayou Blockade profile into a filed-ready public comment for any decision-maker — a permit or license (LDEQ, USACE, OCM, FAA), a rulemaking, a public financing approval (TEFRA hearing, State Bond Commission), a parish or municipal land-use decision (rezoning, plat, variance, ordinance), a Title V petition asking EPA to object to an operating permit, Section 106 consultation on a federal undertaking, private finance (a diligence memo to a project's lenders, a comment to an export-credit agency such as US EXIM or JBIC on a Category A project, a JBIC objection or a US NCP submission, built from bayou:financier-map), corporate commitments (a letter to a project's buyer, partner, parent or fund LPs, or to an OECD NCP, UN Special Procedures, the UN Global Compact or investors about them, measured against the company's own human-rights and ESG commitments, built from bayou:commitment-map), or citizen enforcement (a comment on a proposed LDEQ penalty settlement or DOJ consent decree, or a CAA/CWA/state citizen-suit notice drafted for counsel from bayou:violation-ledger). Selects a posture that sets standing, what each numbered request ends in, the leverage tiers, and the terminal clock; produces a standing/interest statement, numbered requests, an enumerated relief list, and a candor section — then optionally renders a styled PDF. After the decision, `--matrix` builds the issue-preservation matrix and `--handoff` drafts a packet for counsel (clocks, timeline, record index). Use after /bayou:permit-analysis, or after any research memo, when it is time to write the actual comment.
-argument-hint: <findings-or-memo-path> [more paths...] [--posture <permit|rulemaking|financing|private-finance|corporate-commitments|land-use|title-v-petition|section-106|enforcement>] [--agency <ldeq|usace|ladenr|faa|lpfa|parish|lender|exim|jbic|ncp|other>] [--revise <existing-draft>] [--deadline <date>] [--slug <name>] [--render] [--no-profile] [--matrix <filed-comment>] [--handoff]
+description: "Use when it is time to write the actual comment, petition or letter after permit-analysis or any research memo: permits, rulemakings, TEFRA and bonds, rezonings, Title V petitions, Section 106, NEPA requests, lenders, ESG, citizen enforcement."
+argument-hint: <findings-or-memo-path> [more paths...] [--posture <permit|rulemaking|financing|private-finance|corporate-commitments|land-use|title-v-petition|section-106|federal-review|enforcement>] [--agency <ldeq|usace|ladenr|faa|lpfa|parish|lender|exim|jbic|ncp|other>] [--revise <existing-draft>] [--deadline <date>] [--slug <name>] [--render] [--no-profile] [--matrix <filed-comment>] [--handoff]
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, AskUserQuestion, Skill, WebSearch, WebFetch
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "posture files: federal and Louisiana legal hooks, ECA and NCP procedures, federal rollbacks and litigation status; NOAA 91 FR 77445 (15 CFR 930.32, docket NOAA-NOS-2026-1718, comments close 2026-12-31); Commonwealth LNG CUP (38th JDC C-1021127 and C-1021318, any Third Circuit ruling); La. EO JML 26-078; suits over the ESA harm rescission (91 FR 43300) and a final 50 CFR Part 402 rule; 50 CFR Part 22 eagle permits (last amended 2024-12-31) and 17.71 threatened-plant cutoff"
-  freshness-sources: "La. R.S. (acts of each regular session) | session | 2026 RS | 2027-08-01"
+  freshness-watch: "posture files: federal and Louisiana legal hooks, ECA and NCP procedures, federal rollbacks and litigation status; NOAA 91 FR 77445 (15 CFR 930.32, docket NOAA-NOS-2026-1718, comments close 2026-12-31); Commonwealth LNG CUP (38th JDC C-1021127 and C-1021318, any Third Circuit ruling); La. EO JML 26-078; suits over the ESA harm rescission (91 FR 43300) and a final 50 CFR Part 402 rule; 50 CFR Part 22 eagle permits (last amended 2024-12-31) and 17.71 threatened-plant cutoff; the federal-review posture and the NEPA section of federal-hooks.md: 33 CFR Part 333 (90 FR 29472) and any amendment, 42 USC 4332, 4336, 4336a and 4336e(10), Seven County (605 U.S. 168) final pagination, the CEQ regulations' removal (91 FR 618), the 2026 nationwide permits (91 FR 768) with MVN's regional conditions and programmatic general permit, a final WOTUS rule (proposals 90 FR 52498 and 91 FR 57284) and EPA's WOTUS rule-status page (the North Dakota and Texas injunctions that put Louisiana in the pre-2015 regime), Treasury's NEPA procedures and 15 U.S.C. 793(c)(1) for tax credits, a Section 408 rule superseding EC 1165-2-220, the 1992 404(q) MOA and any new 404(c) action"
+  freshness-sources: "La. R.S. (acts of each regular session) | session | 2026 RS | 2027-08-01; USACE nationwide permits | 5y | 2026 NWPs (91 FR 768) | 2031-03; MVN programmatic general permit | irregular | 1998 PGP | 2027-06-01"
 ---
 
 # bayou:public-comment — findings to filed comment
@@ -44,8 +44,15 @@ Bundled in this skill's directory:
     the comment period.
   - `postures/section-106.md` — comments, objections and consulting-party letters in the NHPA
     Section 106 review of a federal undertaking (a Corps permit, FERC licence, federal funding).
+  - `postures/federal-review.md` — a letter to a federal action agency (usually a Corps district)
+    on how it reviews a project under NEPA: individual permit or discretionary authority over an
+    NWP, the scope of analysis, effects on federal works, an EIS record, a hearing, cooperating
+    agencies. Its requests name rows from `bayou:federal-nexus screen`.
   - `postures/enforcement.md` — a comment on a proposed LDEQ penalty settlement or federal consent
     decree, or a citizen-suit notice drafted for counsel, built on a `bayou:violation-ledger` ledger.
+- `references/stories.md` — when an oral history or place history earns a place in a letter
+  (factor, record hook, draftable request), how to verify it against the source, and how to
+  write and attach it. Read it before using anything from `bayou:story-atlas`.
 - `references/leverage.md` — **what actually changes a decision**: the principle, the shared
   Tier 4 cut list, and the structural multipliers. The posture file carries Tiers 1–3.
 - `references/louisiana-hooks.md` — Louisiana authorities with current status and the trap
@@ -83,7 +90,7 @@ next to the notice, and ask before proceeding.
 
 Flags:
 
-- `--posture <permit|rulemaking|financing|private-finance|corporate-commitments|land-use|title-v-petition|section-106|enforcement>` — the kind of decision. **If absent,
+- `--posture <permit|rulemaking|financing|private-finance|corporate-commitments|land-use|title-v-petition|section-106|federal-review|enforcement>` — the kind of decision. **If absent,
   infer it from the notice:**
   - a proposed LDEQ settlement agreement (SA-…, "Date To AG"), a Federal Register notice of a lodged
     consent decree, or a request to enforce a facility's past violations (a `violation-ledger` ledger,
@@ -94,6 +101,12 @@ Flags:
   - the letter is about historic properties, an area of potential effects, consulting-party status,
     SHPO or ACHP review, or a National Historic Landmark, on a federal permit or federal funding →
     `section-106` (with a Corps notice, often alongside a separate `permit` comment);
+  - the user wants a federal agency to carry out environmental review (NEPA, an EA or EIS, the
+    scope of a Corps review, an individual permit instead of a nationwide permit, cooperating
+    agencies), or a `FEDERAL-NEXUS.md` exists → `federal-review`. On a Corps public notice it goes
+    with a separate `permit` comment for the 320.4 and 404(b)(1) merits. With no tier (a) row in
+    the screen, say there is no federal handle yet and pick the posture of the decision that is
+    pending (often `land-use`);
   - a project's lenders, a credit agreement or financial close, an Equator Principles bank, an
     export-credit agency (EXIM, JBIC, K-SURE, an ECA reference such as `AP…XX`), a JBIC objection,
     or the OECD National Contact Point about a lender → `private-finance`. If the same project also
@@ -299,7 +312,13 @@ Follow `templates/comment.md`. The order is deliberate:
    Under the financing posture the enumerated list already sits at item 2, so this becomes the
    closing: transmittal to the next venue, the clock, and the request for notice.
 7. **Limits of the present record.** The candor section (Step 7).
-8. **Signature.** Name, address, and email from the profile.
+8. **Signature.** The name and filing email from the profile. Include the street address only
+   where the decision notice depends on it: an LDEQ permit comment, where the mailed notice
+   starts the appeal clock; a notice or hearing request that asks to be notified at an address;
+   a Title V petition's contact address. Otherwise give town, parish and state; never less than
+   town and state, so the comment does not read as anonymous. Never a phone number: a filed
+   comment is published. Where the profile has a "Contact details" section, its
+   rules govern over this item.
 
 **Moral framing is capped at one sentence, and only here.** When the profile names a
 congregation the user is willing to have named, a single sentence drawing on *Laudato Si'* or
@@ -453,6 +472,16 @@ Rules that are not negotiable:
   — that reads like a database query log, not something a person who read paper copies at a
   library would say (same test as the OCR-methodology rule above). "No alternatives were
   considered" is a bare assertion with nothing behind it.
+- **A story is evidence only behind a factor the agency has to weigh.** When the project has a
+  `bayou:story-atlas` index, check it for rows that meet the three tests in
+  `references/stories.md`:
+  - a named factor, such as "existing and traditional uses";
+  - a record hook the story contradicts or fills in;
+  - a request the decision-maker can draft.
+
+  Verify each quote against the full source, not the index. Quote only the narrator, mark the
+  material outside the record, attach the cited pages, and state that the narrators did not
+  address the project. Stories that pass none of the tests are Tier 4.
 
 ### Voice
 

@@ -1,10 +1,10 @@
 ---
 name: la-public-records-request
-description: Draft (never send) a Louisiana Public Records Act request under R.S. 44:1 et seq. to LDEQ, the Department of Conservation and Energy, a parish, or another state or local custodian — scoped to specific records, with the statutory response deadlines and fee provisions quoted from the current statute text
+description: "Use to draft (never send) a Louisiana Public Records Act request (R.S. 44:1) to LDEQ, Conservation, a parish or another custodian, or an EPCRA Tier II, SDS or LEPC records request. St. Charles Parish bodies: scp-civics:scp-prr."
 allowed-tools: Bash, Read, Write, WebSearch, WebFetch, AskUserQuestion
 metadata:
   freshness-cadence: "annual"
-  freshness-watch: "R.S. 44 deadlines and fee terms; custodian request portals and contacts"
+  freshness-watch: "R.S. 44 deadlines and fee terms; custodian request portals and contacts; DPS JustFOIA portal and LSP Right-to-Know contacts; LSP LEPC Points-of-Contact PDF revision; R.S. 30:2368 and 40 CFR 370.61-370.64; LDOE public records form and LDEPublicRecords address"
   freshness-sources: "La. R.S. (acts of each regular session) | session | 2026 RS | 2027-08-01"
 ---
 
@@ -75,6 +75,56 @@ Confirm every address on the agency's own site on the day of drafting. Agencies 
 - **Other state agencies** (LDH, LED, the Public Service Commission, the Division of Administration): search "<agency> public records request" and use the method the agency publishes.
 
 If the custodian cannot be identified, leave a bracketed placeholder in the draft and say so in the hand-back. Do not guess an email address.
+
+### Tier II inventories and LEPC records
+
+Use this for a facility's hazardous-chemical inventory (EPCRA Tier II), the parish emergency response plan, and the LEPC's own records. Federal and state law both make them public, so the request rests on those laws as well as R.S. 44.
+
+**What to ask for.** Each item names the facility (name, street address, and the RMP EPAFacilityID or LDEQ AI number if known) and the reporting years:
+- Tier II inventory reports, for example the last five reporting years. Tier II gives amounts as range codes and storage locations.
+- Safety data sheets for named chemicals (40 CFR 370.60).
+- Follow-up emergency release notices for the facility.
+- The LEPC's emergency response plan, or the parts covering the facility and the evacuation routes and shelters near it.
+- The LEPC's rules, its membership list, and meeting notices and minutes for a date range.
+
+**Who holds them.** R.S. 30:2368(A) names three repositories: the LEPC, the local fire department, and the State Police (hazardous substance control section, acting for the Emergency Response Commission). R.S. 30:2368(B)(1) requires each to "provide information gathered under this Chapter to any person upon request during reasonable office hours", with copy charges "the same as the charges authorized for copies of public records as provided for in R.S. 44:32". LSP's model LEPC repository agreement has the LEPC designate the LSP Right-to-Know Unit as its repository and "forward to the Right-To-Know Unit all public information requests concerning such records". So send the request to the LEPC **and** to LSP.
+
+- **LSP.** From December 1, 2026, new records requests to the Department of Public Safety go through JustFOIA, at `https://ladpspublicrecords.justfoia.com/publicportal/home/newrequest`. The GovQA portal is closed. Read on lsp.org 2026-12-08. Address the request to the Right-to-Know Unit. Its line is 225-925-4893, option 6, and Tier II questions go to `tier2@hazconnect.dps.la.gov`. The old Tier II Access site now says only that filing has moved to HazConnect, a filing system for facilities; no public search was found (2026-12-08). Draft text to paste into the portal; never fill or submit it.
+- **The LEPC.** In most parishes the LEPC contact is the parish emergency management (OHSEP) director. LSP's "LEPC Points-of-Contact" PDF (`https://lsp.org/media/sepdecdm/lepc-points-of-contact-v10282026.pdf`, revised 2026-10-28) lists each parish's contact, address, phones and email. Copy the parish's row on the day of drafting; the file name changes with each revision. The RMP `lepc` field in `epa-rmp-lookup facility` names the LEPC the facility reported.
+- **The local fire department** for the facility's address. Use it as a third route if the first two stall.
+
+**Authorities to cite** (all read 2026-12-08):
+- R.S. 30:2368(B)(1), above.
+- 42 U.S.C. 11044(a): each emergency response plan, safety data sheet, inventory form, toxic chemical release form and follow-up emergency notice "shall be made available to the general public" during normal working hours. 11044(b) requires the LEPC to publish a notice once a year in local newspapers saying where the public may review them.
+- 40 CFR 370.61: any person may ask the SERC or LEPC in writing for a facility's Tier II information, and it must respond within 45 days (370.61(b)).
+  - If the committee does not hold the information, it must get it from the facility when the request is for a hazardous chemical present above 10,000 lb at any time in the previous calendar year (370.61(a)(2)(ii)).
+  - Below that amount, it may get it if the request includes "a general statement of need" (370.61(a)(3)).
+  - Run `epa-rmp-lookup facility` first. If the RMP reports more than 10,000 lb of a substance, cite the quantity, process and submission date in the request. The RMP's date is not the previous calendar year, so present it as the reason to expect more than 10,000 lb, not as proof. Otherwise add one sentence of need, for example that you live near the facility and are reviewing emergency preparedness.
+- 42 U.S.C. 11001(c): each LEPC's rules must provide for public notice of its activities, public meetings to discuss the emergency plan, public comments and responses to them, and distribution of the plan. Its procedures for public information requests must designate an information coordinator. Ask for the coordinator's name.
+- R.S. 44:1(A)(1): "public body" includes any "committee, subcommittee, advisory board, or task force" of any instrumentality of state or parish government. The R.S. 44 steps in Step 4 (written determination, five-day period, R.S. 44:35) apply alongside the federal 45 days.
+
+**What may be withheld:**
+- At the facility's request, the location of a specific chemical (40 CFR 370.64(b); 42 U.S.C. 11044(a)).
+- A chemical's identity, claimed as a trade secret with EPA, but the generic class must still be given (370.64(a); R.S. 30:2371 adopts 42 U.S.C. 11042).
+
+EPCRA itself allows only these two withholdings. If the reply withholds anything else, ask for the written basis that R.S. 44:32(D) requires.
+
+Give the date both periods end: five days under R.S. 44 and 45 days under 370.61(b).
+
+### Child care centers near a facility
+
+Use this when `epa-rmp-lookup receptors` or a siting comment needs child care centers. No public dataset lists them with addresses: HIFLD's layer is gone, and LDOE publishes no downloadable list (checked 2026-12-08).
+
+- **Custodian.** The Louisiana Department of Education licenses early learning centers through its Division of Licensing (225-342-9905, read on LDOE's licensing page 2026-12-08). Its records requests go to the Custodian of Public Records, by email to `LDEPublicRecords@la.gov` or by mail to 1201 North Third St., Baton Rouge, LA 70802. LDOE asks for its public records request form (`doe.louisiana.gov/docs/default-source/louisiana-believes/public-records-request-form-(f).pdf`). Fill in the form and attach the drafted letter. Read 2026-12-08.
+- **What to ask for.** An electronic list (CSV or Excel) of every currently licensed early learning center in the named parishes, with:
+  - center name;
+  - physical street address;
+  - license type (Type I, II or III) and licensed capacity;
+  - license status and expiration date.
+
+  Ask for the list as it exists in the licensing database. The definition of public records in R.S. 44:1(A)(2)(a) includes "information contained in databases" (read on legis.la.gov 2026-12-08), so an export of existing fields is a record that already exists, not a new document.
+- **Then.** Geocode the addresses with the Census geocoder, or with `parish-assessor-gis` for one parish. Save them as a CSV with columns `name,lat,lon,kind,address,source` (kind `child care`, source "LDOE licensing list, produced YYYY-MM-DD"). Merge it with `epa-rmp-lookup receptors --extra file.csv`, or `estimate --receptors --extra`.
+- Family child care providers are certified through the Child Care Assistance Program (CCAP), not licensed as early learning centers (LDOE Family Child Care page, read 2026-12-08), so a licensed-center list leaves them out. Ask for the CCAP-certified family child care providers in the same parishes as a separate item. They operate from homes, so expect questions about addresses.
 
 ## Step 4: Draft the request
 

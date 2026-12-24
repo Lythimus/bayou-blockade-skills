@@ -123,6 +123,9 @@ for f in d.get('files', []):
 For a campaign, record each passage worth keeping as a row in `bayou:story-atlas`, tied to its
 place, so the comment, site and posts all cite it the same way.
 
+Newspapers are one kind of record. For photographs, maps, manuscripts and oral histories of the same
+place or people, search `bayou:louisiana-digital-library` too.
+
 
 Quote the matched passage in context (not just the search-hit fragment), with the paper name, date, and page/image number, and the retrieval date. State plainly when a search came back empty and what that does and doesn't establish (see the corpus-coverage caution above) — an absence is often worth reporting explicitly rather than silently moving on, especially in a documentary-research memo where "we checked and didn't find X" is itself part of the record.
 

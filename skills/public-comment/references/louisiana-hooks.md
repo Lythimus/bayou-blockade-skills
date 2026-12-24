@@ -750,3 +750,8 @@ it predates *Alexander*; don't state it as current law without saying so.
   chance to address its substance. This is the doctrinal reason specificity outperforms volume.
 - **40 C.F.R. Part 60 Subpart A (§ 60.11)** — visible emissions and opacity, applicable to
   flares; relevant where dark or opaque smoke was observed and documented.
+
+### LAC 43:I.723.C.8.a and §724 — mitigation conditions on a coastal use permit
+**Read at Cornell LII (La-Admin-Code-tit-43-SS-I-723 and -724), 2026-12-15; history notes not checked on this read.**
+- 723.C.8.a: the use is not consistent with the state program "unless the permit includes condition(s) which, pursuant to §724, ensure the mitigation of wetland ecological values which would be lost due to the use." The same paragraph requires a dated, signed basis-of-decision statement in the record.
+- §724 provides for restoring impacted sites when appropriate and for compensatory mitigation of unavoidable net loss, subject to a variance under §724.K.

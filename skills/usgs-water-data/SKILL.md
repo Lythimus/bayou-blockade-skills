@@ -1,6 +1,6 @@
 ---
 name: usgs-water-data
-description: Find USGS stream/groundwater gauges near a location, pull real-time or historical discharge/gage-height/water-quality data, get NOAA flood-stage forecast context, and convert a depth or elevation between tidal datums (MLLW, MLW, MHW) and NAVD88 from NOAA tide-station datums, for example when a permit states one depth against several datums
+description: "Use for USGS stream or groundwater gauges near a place, real-time or historical flow, stage and water quality, NOAA flood stage, or converting depths between tidal datums and NAVD88."
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "quarterly"

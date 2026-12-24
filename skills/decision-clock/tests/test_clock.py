@@ -245,5 +245,31 @@ class Enforcement(unittest.TestCase):
         self.assertNotIn("FILE BY", t)
 
 
+class Nepa(unittest.TestCase):
+    def test_agency_deadline_is_never_a_filing_date(self):
+        o = clock.compute("nepa-ea-due", D(2026, 12, 8), as_of=D(2026, 12, 8))
+        self.assertIsNone(o["file_by"])
+        self.assertEqual((o["kind"], o["due_by"], o["days_left"]), ("due", "2027-12-08", 365))
+        t = clock.text_compute(o)
+        self.assertIn("AGENCY DUE BY: 2027-12-08", t)
+        self.assertNotIn("FILE BY", t)
+
+    def test_eis_two_years_and_leap_day(self):
+        self.assertEqual(clock.compute("nepa-eis-due", D(2026, 3, 2))["due_by"], "2028-03-02")
+        self.assertEqual(clock.compute("nepa-ea-due", D(2028, 2, 29))["due_by"], "2029-02-28")
+
+    def test_due_weekend_is_not_moved(self):
+        o = clock.compute("nepa-ea-due", D(2026, 12, 5))  # 2027-12-05 is a Sunday
+        self.assertEqual(o["due_by"], "2027-12-05")
+        self.assertNotIn("Friday", " ".join(o["warnings"]))
+
+    def test_public_notice_period_comes_from_the_notice(self):
+        o = clock.compute("usace-pn-comment", D(2026, 12, 1))
+        self.assertIsNone(o["file_by"])
+        self.assertIn("notice sets the period (15-30", o["warnings"][0])
+        self.assertEqual(clock.period_label(clock.RULES["usace-pn-comment"]), "15-30")
+        self.assertEqual(clock.period_label(clock.RULES["nepa-eis-due"]), "due 2y")
+
+
 if __name__ == "__main__":
     unittest.main()

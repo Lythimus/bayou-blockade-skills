@@ -1,10 +1,10 @@
 ---
 name: la-power-map
-description: Map who lobbies for and gives money on behalf of a Louisiana permit applicant — registered lobbyists and campaign contributions from the Louisiana Ethics Administration, plus ownership from an OpenCorporates first pass (status, registered agent, former names, home-state entity), parent and subsidiary resolution from GLEIF and SEC Exhibit 21, the manual path for Secretary of State business filings (officers and managers), a per-case ENTITIES.md ownership map, and an official conflict screen that pulls the deciding officials' personal financial disclosures (Board of Ethics PFDs) and checks their disclosed businesses, income sources, transactions and creditors against those entities
+description: "Use to map who lobbies and gives money for a Louisiana permit applicant (Ethics lobbyists and contributions), its ownership (OpenCorporates, GLEIF, SEC Exhibit 21), and the deciding officials' financial-disclosure conflicts."
 allowed-tools: Bash, Read, WebSearch, AskUserQuestion
 metadata:
   freshness-cadence: "quarterly"
-  freshness-watch: "Ethics Administration lobbyist and campaign-finance search; PFD search; OpenCorporates; GLEIF API"
+  freshness-watch: "Ethics Administration lobbyist and campaign-finance search; e-filed report PDFs; PFD search; legis.la.gov session pages; OpenCorporates; GLEIF API"
   freshness-sources: "Board of Ethics personal financial disclosures | annual | CY2025 filings | 2027-05-15"
 ---
 
@@ -84,6 +84,30 @@ It prints the roster's date, then CSV rows: `match, official, section, filer, re
 
 To see every contribution a specific official received, use the browser form at `https://www.ethics.la.gov/CampaignFinanceSearch/SearchEfilingContributors.aspx` and pick the filer.
 
+### Timing: was the giving unusual around an event?
+
+Use this when someone notices that gifts landed near a release, inspection, permit action or vote and asks whether that is coincidence. `timing.py` works from Step 2 exports:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/la-power-map/timing.py" \
+  --contributions contributions.csv \
+  --giver '^(THE )?DOW( CHEM.*|, ?INC\.?.*| INC.*| INTER.*| ?PAC| COMPANY| USA| CORP.*)?$' \
+  --window "report to +2=11/19/2024:11/21/2024" \
+  --window "inspection to report+2=9/23/2024:11/21/2024" \
+  --incidents case/data/edms_index.json \
+  --receipts case/data/recipient-reports
+```
+
+- **`--giver`** is a regex on the contributor name. Read both lists the script prints first: the names counted, and the names left out that share their first word. A company also gives through finance subsidiaries and PACs whose names do not resemble its brand name's usual spelling, and one missed entity can reverse a "first gift" or "last gift since" statement. Rerun until both lists are right, and take those statements only from the final run.
+- **`--window LABEL=START:END`** (repeatable). Take the dates from the record (inspection report, incident report, agenda), not from the post that raised the question. Pick the windows before looking at totals where you can, and say so either way.
+- **Output per window:** the gifts; the share of all same-length windows in `--baseline` (default: the last ten full years) holding at least as much; the same calendar dates in each year; and legislative sessions overlapping it or the same dates a year either side.
+- **`--incidents`** takes an EDMS index JSON or a file of dates and applies each window's length to every incident, so the one that was noticed is not the only one tested. It says nothing when the windows cover most days (a 60-day window after each of a plant's incidents covers nearly all of them). EDMS document dates are not report dates.
+- **`--receipts DIR`** saves each recipient's report and counts their other Schedule A-1 receipts within three days. Many receipts on one day points to a fundraiser or a batch-entry date, so the date may not be when the gift was sent. A supplemental or monthly report may show only part of the week. Open the PDF before naming another donor.
+
+**Comparators.** Run the same windows on other givers' exports (the same industry, the same parish) with their own `--giver`. If they rose too, the explanation is the calendar.
+
+**Reporting it.** Lead with the other explanations the run found (session, fundraiser, yearly cycle), then the shares. A share is not a p-value, a gift's received date is what the recipient reported, and no result shows intent. A corporation makes too few gifts a year for this to show more than "unusual against its own history". Scanned filings are not in the exports.
+
 ## Step 3: Ownership and officers
 
 ### First pass: OpenCorporates mirror (scripted)
@@ -160,7 +184,7 @@ The Secretary of State's business search at `https://coraweb.sos.la.gov/commerci
 Other routes to the parent, all scriptable or already in this plugin:
 
 - `/bayou:epa-tri-search`: each TRI facility record carries `parent_co_name`.
-- `ex21` above covers the Exhibit 21 lookup. For a parent's enforcement history and disclosed liabilities, use `/bayou:doj-sec-search`.
+- `ex21` above covers the Exhibit 21 lookup. For a parent's enforcement history and disclosed liabilities, or what it tells investors about a project, use `/bayou:doj-sec-search`.
 
 ## Step 4: Official conflict screen
 
@@ -231,7 +255,7 @@ Follow `references/organizer-legal-risk.md` rule 5. Accusing someone of a crime 
 ## Presenting the results
 
 1. **Lobbyists**: Company as registered | Lobbyist | Branch | Dates. Note which searches included past representations.
-2. **Contributions**: Recipient | Contributor as written | Date | Amount | Report number, with a total per recipient. State the search terms, the date range, and how many returned rows were excluded as non-matches.
+2. **Contributions**: Recipient | Contributor as written | Date | Amount | Report number, with a total per recipient. State the search terms, the date range, and how many returned rows were excluded as non-matches. For a timing run, add the `--giver` regex, the windows and when they were chosen, the baseline years, and the other explanations found.
 3. **Ownership**: the OpenCorporates fields, labeled as a mirror of the state registry, and separately what the user retrieved from the Secretary of State, or a statement that the state record was not retrieved. Say which fields were confirmed against the state record and which rest on the mirror alone.
 4. **Conflict screen** (Step 4): Official | Report id | Year covered | Tier | Result, then context items with page and schedule. Name the entities compared.
 5. Retrieval date for each source.

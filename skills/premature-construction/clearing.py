@@ -3,6 +3,8 @@
 
 Usage:
   clearing.py make --add W1=review-area.json#w1_lonlat --add control=forest.geojson --control control --out zones.geojson
+  clearing.py make --add tract=tract.geojson --add road=line.geojson --add ctl=marsh.geojson --control ctl \
+                   --marsh tract --marsh road --marsh ctl --corridor road=60 --out zones.geojson
   clearing.py zones zones.geojson
   clearing.py scenes  --zones zones.geojson --from 2024-01-01 --to 2026-12-05 [--collection s2|landsat]
   clearing.py series  --zones zones.geojson --from 2024-01-01 --to 2026-12-05 [--collection s2|landsat] --out series.csv
@@ -21,8 +23,13 @@ hurricane defoliation cancel out), or, with no control, with the same months of 
 at least --persist usable scenes, spanning at least --min-days, that sit below the baseline band. It reports the
 window in which the change began and where that window falls among the permit dates.
 
-What it can and cannot show: canopy loss and bare ground at 10-30 m. It cannot show fill, grading depth, stump
-removal or who did the work, and it does not decide whether a permit was needed. Exit status: 0 ran, 2 a source
+Marsh zones (Sentinel-2 only, always against a control marsh) are read instead for the share of open water and of
+dry, bright mineral surface, and flag new open water, a fill-like surface, or water turned to land; all three flags
+are unvalidated.
+
+What it can and cannot show: canopy loss and bare ground at 10-30 m, and in marsh a fill-like surface, new open
+water or lost water. It cannot prove fill, measure grading depth or stump removal, or say who did the work, and it does not decide
+whether a permit was needed. Exit status: 0 ran, 2 a source
 failed, 3 bad input. Stdlib only.
 """
 import argparse
@@ -54,8 +61,14 @@ COLLECTIONS = {
 # Sentinel-2 L2A scene classification. 0 is no data; 7 (unclassified) is often thin cloud, so not clear.
 SCL_CLEAR = {4: "veg", 5: "bare", 6: "water"}
 SCL_CLOUD = {3, 8, 9, 10}  # shadow, cloud medium, cloud high, cirrus
+# "Dark features" (formerly topographic shadow). On flat coastal marsh it is wet marsh and dark water, a fifth or more
+# of the pixels on clear days, so marsh zones count it as clear; on forest it stays unclear.
+SCL_DARK = 2
 EARTH_R = 6371008.8
 M2_PER_ACRE = 4046.8564224
+ZONE_TYPES = ("forest", "marsh")
+# A 10 m pixel strip narrower than this is mostly edge pixels; bare-soil and water mixing then swamps the signal.
+MIN_MARSH_WIDTH_M = 60
 
 
 class SourceError(Exception):
@@ -138,8 +151,11 @@ def close_ring(ring):
     return ring if ring[0] == ring[-1] else ring + [ring[0]]
 
 
-def load_geometry(spec):
-    """FILE, FILE#key (a dict key holding a [lon, lat] list or GeoJSON) or FILE@n (the n-th feature)."""
+def load_geometry(spec, allow_line=False):
+    """FILE, FILE#key (a dict key holding a [lon, lat] list or GeoJSON) or FILE@n (the n-th feature).
+
+    Lines are returned only with allow_line; they are the centerline of a corridor zone, not a zone themselves.
+    """
     path, key, index = spec, None, None
     if "#" in spec:
         path, key = spec.split("#", 1)
@@ -159,8 +175,90 @@ def load_geometry(spec):
         d = feats[index or 0]
     if d.get("type") == "Feature":
         d = d["geometry"]
+    if allow_line and d.get("type") in ("LineString", "MultiLineString"):
+        return d
     polygons(d)
     return d
+
+
+def line_parts(geom):
+    if geom["type"] == "LineString":
+        return [geom["coordinates"]]
+    if geom["type"] == "MultiLineString":
+        return list(geom["coordinates"])
+    raise ValueError("a corridor needs a LineString or MultiLineString, got %s" % geom["type"])
+
+
+def corridor_geometry(line, width_m):
+    """Buffer a centerline into a MultiPolygon: a rectangle per segment, an octagon at each interior vertex.
+
+    Joining rectangles and octagons without a union keeps this standard-library only; the parts overlap at joints,
+    which the point-in-polygon and rasterising consumers treat as a union. Returns (multipolygon, length_m).
+    """
+    parts = line_parts(line)
+    lat0 = sum(p[1] for part in parts for p in part) / sum(len(part) for part in parts)
+    kx = math.radians(1) * EARTH_R * math.cos(math.radians(lat0))
+    ky = math.radians(1) * EARTH_R
+    half = width_m / 2.0
+    polys, length = [], 0.0
+
+    def back(x, y):
+        return [x / kx, y / ky]
+
+    for part in parts:
+        pts = []
+        for p in part:
+            q = (p[0] * kx, p[1] * ky)
+            if not pts or q != pts[-1]:  # a repeated vertex has no direction and would give a degenerate rectangle
+                pts.append(q)
+        for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+            seg = math.hypot(x2 - x1, y2 - y1)
+            length += seg
+            nx, ny = -(y2 - y1) / seg * half, (x2 - x1) / seg * half
+            ring = [back(x1 + nx, y1 + ny), back(x2 + nx, y2 + ny), back(x2 - nx, y2 - ny), back(x1 - nx, y1 - ny)]
+            polys.append([ring + [ring[0]]])
+        for x, y in pts[1:-1]:
+            ring = [back(x + half * math.cos(k * math.pi / 4), y + half * math.sin(k * math.pi / 4))
+                    for k in range(8)]
+            polys.append([ring + [ring[0]]])
+    if not polys:
+        raise ValueError("corridor line has no length")
+    return {"type": "MultiPolygon", "coordinates": polys}, length
+
+
+def ring_length_m(ring, lat0):
+    kx = math.radians(1) * EARTH_R * math.cos(math.radians(lat0))
+    ky = math.radians(1) * EARTH_R
+    pts = [tuple(p[:2]) for p in ring]
+    if pts[0] != pts[-1]:
+        pts.append(pts[0])
+    return sum(math.hypot((x2 - x1) * kx, (y2 - y1) * ky) for (x1, y1), (x2, y2) in zip(pts, pts[1:]))
+
+
+def zone_perimeter_m(zone):
+    """Outer plus hole ring lengths; a corridor's is that of its centerline rectangle, since its parts overlap."""
+    cor = zone.get("corridor")
+    if cor:
+        return 2.0 * (cor["length_m"] + cor["width_m"])
+    lat0 = bbox(zone["geometry"])[1]
+    return sum(ring_length_m(r, lat0) for poly in polygons(zone["geometry"]) for r in poly)
+
+
+def outside_share_bound(zone):
+    """Worst-case share of 10 m pixels lying outside the zone but counted in it.
+
+    A pixel is kept when its centre is inside, so the zone edge can pass at most about 0.75 pixel (a 45 degree
+    cut across a pixel) beyond the true boundary; the excess area is that depth along the perimeter.
+    """
+    area = zone["acres"] * M2_PER_ACRE
+    e = 0.75 * zone_perimeter_m(zone) / 10.0
+    return e / (area / 100.0 + e)
+
+
+def equivalent_width_m(area_m2, perimeter_m):
+    """Width of the rectangle with this area and perimeter (the shorter side)."""
+    half = perimeter_m / 2.0
+    return (half - math.sqrt(max(0.0, half * half - 4.0 * area_m2))) / 2.0
 
 
 def load_zones(path):
@@ -168,11 +266,40 @@ def load_zones(path):
         d = json.load(fh)
     zones = []
     for f in d.get("features", []):
-        name = (f.get("properties") or {}).get("name")
+        props = f.get("properties") or {}
+        name = props.get("name")
         if not name:
             raise ValueError("every zone needs properties.name")
-        zones.append({"name": name, "role": (f.get("properties") or {}).get("role", "target"),
-                      "geometry": f["geometry"], "acres": area_acres(f["geometry"])})
+        ztype = props.get("type", "forest")
+        if ztype not in ZONE_TYPES:
+            raise ValueError("zone %s has type %r; use one of %s" % (name, ztype, ", ".join(ZONE_TYPES)))
+        cor = props.get("corridor")
+        if cor and ztype != "marsh":
+            raise ValueError("zone %s has a corridor but type %r; corridors are marsh-only" % (name, ztype))
+        if cor:
+            if not isinstance(cor, dict) or "length_m" not in cor or "width_m" not in cor:
+                raise ValueError("zone %s corridor needs length_m and width_m" % name)
+            vals = {}
+            for field in ("length_m", "width_m"):
+                try:
+                    v = float(cor[field])
+                except (TypeError, ValueError):
+                    v = None
+                # NaN, zero and negative sizes would give a corridor with nonsense acres and coverage.
+                if v is None or not math.isfinite(v) or v <= 0:
+                    raise ValueError("zone %s corridor %s must be a positive number, got %r" % (
+                        name, field, cor[field]))
+                vals[field] = v
+            if vals["width_m"] < MIN_MARSH_WIDTH_M:
+                raise ValueError("zone %s corridor width_m %.0f is below the %d m floor" % (
+                    name, vals["width_m"], MIN_MARSH_WIDTH_M))
+            cor = vals
+            # Overlapping joint parts would be counted twice by area_acres.
+            acres = cor["length_m"] * cor["width_m"] / M2_PER_ACRE
+        else:
+            cor, acres = None, area_acres(f["geometry"])
+        zones.append({"name": name, "role": props.get("role", "target"), "type": ztype, "corridor": cor,
+                      "geometry": f["geometry"], "acres": acres})
     if not zones:
         raise ValueError("%s has no zones" % path)
     return zones
@@ -310,12 +437,52 @@ def offset_dn(scene):
     return scene["offset"] / scene["scale"]
 
 
+def guarded_ratio(a, b, k2):
+    """(a-b)/(a+b) for two offset bands, where k2 is the doubled offset as a signed string.
+
+    Over dark water the offset can take a band below zero, the denominator reaches zero, and the server then fails
+    the call or returns a mean near 1e304. |a-b| < a+b holds whenever both reflectances are positive, so there the
+    ratio is exact; elsewhere it takes the sign of a-b, which keeps it inside [-1, 1].
+    """
+    d = "%s+%s%s" % (a, b, k2)
+    return "where(abs(%s-%s)<%s,(%s-%s)/(%s),where(%s<%s,-1,where(%s>%s,1,0)))" % (a, b, d, a, b, d, a, b, a, b)
+
+
 def index_expressions(scene):
-    k2 = 2 * offset_dn(scene)
-    k = "%+.4f" % k2
+    k = "%+.4f" % (2 * offset_dn(scene))
     if scene["collection"] == "s2":
-        return ["(B08-B04)/(B08+B04%s)" % k, "(B08-B12)/(B08+B12%s)" % k]
-    return ["(nir08-red)/(nir08+red%s)" % k, "(nir08-swir22)/(nir08+swir22%s)" % k]
+        return [guarded_ratio("B08", "B04", k), guarded_ratio("B08", "B12", k)]
+    return [guarded_ratio("nir08", "red", k), guarded_ratio("nir08", "swir22", k)]
+
+
+# Marsh tuning constants, frozen 2026-12-21 from tuning scenes only (no validation case after its baseline).
+# The open-water cut stays at 0: the best MNDWI threshold varies by scene (Reis et al. 2021), but the detector
+# compares a zone with its own baseline and a control, so a biased cut largely cancels.
+MARSH_WATER_MNDWI = 0.0   # open water where (green - SWIR1) / (green + SWIR1) exceeds this
+# Dormant Gulf-coast marsh is high in SWIR and in the bare-soil index from December to March, so a bare-soil test
+# marks it as fill, and bright shell and limestone pads score low on that index because they are bright in blue and
+# NIR too. The tillage index NDTI = (SWIR1 - SWIR2) / (SWIR1 + SWIR2) separates dead plant material (high) from
+# soil and rock (low); 0.10 is the general threshold of Dai et al. (2018), not a value fitted here. The red floor
+# drops burn char and the SWIR1 floor drops turbid water and wet mud, which also means wet hydraulic fill shows only
+# once it dries.
+MARSH_FILL_NDTI = 0.10    # NDTI below this
+MARSH_FILL_RED = 0.10     # red reflectance above this
+MARSH_FILL_B11 = 0.20     # SWIR1 reflectance above this
+
+
+def marsh_expressions(scene):
+    """The guarded NDVI and NBR of index_expressions, then 0/1 indicators for open water and fill, as one multi-expression call.
+
+    The indicator's mean over the zone is the pixel share, so no histogram is needed. Sentinel-2 only: the band
+    names and the reflectance offset follow offset_dn. A sum or difference of two offset bands carries the offset
+    twice or not at all, hence the 2k term in the ratios and the single k on a lone band.
+    """
+    k1 = offset_dn(scene)
+    k, k2 = ("%+.4f" % (m * k1) for m in (1, 2))
+    water = "where((B03-B11)/(B03+B11%s)>%s,1,0)" % (k2, MARSH_WATER_MNDWI)
+    fill = "((B11-B12)/(B11+B12%s)<%s)&((B04%s)>%s)&((B11%s)>%s)" % (
+        k2, MARSH_FILL_NDTI, k, MARSH_FILL_RED * 10000, k, MARSH_FILL_B11 * 10000)
+    return index_expressions(scene) + [water, "where(" + fill + ",1,0)"]
 
 
 def stats_url(scene, params):
@@ -323,8 +490,50 @@ def stats_url(scene, params):
     return DATA + "/item/statistics?" + urllib.parse.urlencode(q)
 
 
+def fetch_marsh_stats(scene, zone):
+    """Class statistics plus the marsh expressions' means for one scene and zone, from cache when present.
+
+    No histogram is requested: the water and fill indicators are 0/1, so their means are the pixel shares.
+    """
+    if scene["collection"] != "s2":
+        raise ValueError("marsh zones need --collection s2")
+    exprs = marsh_expressions(scene)
+    classes = COLLECTIONS["s2"]["classes"]
+    gkey = json.dumps(zone["geometry"], sort_keys=True)
+    key = "marsh|" + "|".join([scene["collection"], scene["item"], ";".join(exprs), classes, gkey])
+    hit = cache_get("stats", key)
+    if hit is not None:
+        return hit
+    if not zone_in_footprint(zone, scene.get("footprint")):
+        return {"classes": None, "indices": None, "outside": True}
+    feature = zone_feature(zone)
+    try:
+        cls = http_json(stats_url(scene, [("assets", classes), ("categorical", "true"), ("nodata", "0")]),
+                        feature, tries=2)
+    except SourceError:
+        if zone_in_footprint(zone, scene.get("footprint"), every=True):
+            raise
+        out = {"classes": None, "indices": None, "outside": True}
+        cache_put("stats", key, out)
+        return out
+    out = {"classes": None, "indices": None}
+    if "_error" not in cls:
+        out["classes"] = (cls.get("properties") or {}).get("statistics")
+        valid = sum(classify_histogram(scene["collection"], out["classes"]).values()) if out["classes"] else 0
+        if valid:
+            idx = http_json(stats_url(scene, [("expression", ";".join(exprs)), ("asset_as_band", "true"),
+                                              ("nodata", "0")]), feature)
+            if "_error" not in idx:
+                out["indices"] = (idx.get("properties") or {}).get("statistics")
+    cache_put("stats", key, out)
+    time.sleep(0.2)
+    return out
+
+
 def fetch_stats(scene, zone):
     """Index and class statistics for one scene and zone, from cache when present."""
+    if zone.get("type") == "marsh":
+        return fetch_marsh_stats(scene, zone)
     exprs = index_expressions(scene)
     classes = COLLECTIONS[scene["collection"]]["classes"]
     gkey = json.dumps(zone["geometry"], sort_keys=True)
@@ -362,8 +571,8 @@ def fetch_stats(scene, zone):
 
 
 def classify_histogram(coll, class_stats):
-    """Pixel counts by class name from a categorical histogram."""
-    counts = {"veg": 0, "bare": 0, "water": 0, "cloud": 0, "other": 0}
+    """Pixel counts by class name from a categorical histogram. Sentinel-2 SCL 2 is kept apart as "dark"."""
+    counts = {"veg": 0, "bare": 0, "water": 0, "dark": 0, "cloud": 0, "other": 0}
     if not class_stats:
         return counts
     band = next(iter(class_stats.values()))
@@ -374,7 +583,7 @@ def classify_histogram(coll, class_stats):
         if coll == "s2":
             if v == 0:
                 continue
-            counts[SCL_CLEAR.get(v, "cloud" if v in SCL_CLOUD else "other")] += n
+            counts[SCL_CLEAR.get(v, "cloud" if v in SCL_CLOUD else "dark" if v == SCL_DARK else "other")] += n
         else:
             counts[qa_class(v)] += n
     return counts
@@ -404,14 +613,29 @@ def bin_fraction(index_stats, upper):
     return below / total
 
 
+def index_mean(stat):
+    """An index statistic's mean, or None when the zone had no valid pixels (null or non-finite mean, zero count)."""
+    m = stat.get("mean")
+    if m is None or stat.get("count") == 0 or not math.isfinite(m):
+        return None
+    return m
+
+
 def summarize(scene, zone, raw):
     """One series row. usable=False rows stay in the series, with the reason, so gaps are visible."""
     res = COLLECTIONS[scene["collection"]]["class_res"]
+    marsh = zone.get("type") == "marsh"
     expected = zone["acres"] * M2_PER_ACRE / (res * res)
+    if marsh:
+        # A pixel is kept when its centre is inside the zone, which over-counts about a quarter of a pixel along an
+        # axis-aligned edge; without the perimeter term a whole thin corridor would read above 1.
+        expected += 0.25 * zone_perimeter_m(zone) / res
     row = {"date": scene["date"], "item": scene["item"], "platform": scene["platform"], "zone": zone["name"],
            "scene_cloud": scene.get("cloud"), "coverage": 0.0, "clear": 0.0, "veg": None, "bare_class": None,
            "water": None, "ndvi_mean": None, "ndvi_median": None, "ndvi_lt04": None, "ndvi_lt06": None,
            "nbr_mean": None, "usable": False, "reason": ""}
+    if marsh:
+        row.update({"water_share": None, "fill_share": None})
     counts = classify_histogram(scene["collection"], raw.get("classes"))
     valid = sum(counts.values())
     row["coverage"] = round(min(1.0, valid / expected), 3) if expected else 0.0
@@ -421,7 +645,7 @@ def summarize(scene, zone, raw):
     if not valid:
         row["reason"] = "no data over zone"
         return row
-    clear = counts["veg"] + counts["bare"] + counts["water"]
+    clear = counts["veg"] + counts["bare"] + counts["water"] + (counts["dark"] if marsh else 0)
     row["clear"] = round(clear / valid, 3)
     if scene["collection"] == "s2":
         row["veg"] = round(counts["veg"] / valid, 3)
@@ -429,10 +653,22 @@ def summarize(scene, zone, raw):
     row["water"] = round(counts["water"] / valid, 3)
     idx = raw.get("indices") or {}
     names = list(idx)
-    if len(names) >= 2:
+    if marsh:
+        # The indicators are reported only with both indices; gate() treats a marsh row missing any as unusable.
+        if len(names) >= 4 and all(index_mean(idx[n]) is not None for n in names[:4]):
+            row["ndvi_mean"] = round(idx[names[0]]["mean"], 4)
+            row["nbr_mean"] = round(idx[names[1]]["mean"], 4)
+            row["water_share"] = round(idx[names[2]]["mean"], 4)
+            row["fill_share"] = round(idx[names[3]]["mean"], 4)
+        return row
+    # A scene can return class pixels but no valid index pixels over the zone; leave the index
+    # fields empty so gate() marks the row unusable instead of failing on a null mean.
+    if len(names) >= 2 and index_mean(idx[names[0]]) is not None and index_mean(idx[names[1]]) is not None:
         nd, nb = idx[names[0]], idx[names[1]]
         row["ndvi_mean"] = round(nd["mean"], 4)
-        row["ndvi_median"] = round(nd.get("median", nd["mean"]), 4)
+        # The median can be null when the scene has too few pixels; the mean stands in for it.
+        median = nd.get("median")
+        row["ndvi_median"] = round(nd["mean"] if median is None else median, 4)
         lt04, lt06 = bin_fraction(nd, 0.4), bin_fraction(nd, 0.6)
         row["ndvi_lt04"] = None if lt04 is None else round(lt04, 4)
         row["ndvi_lt06"] = None if lt06 is None else round(lt06, 4)
@@ -447,7 +683,11 @@ def gate(row, min_coverage, min_clear):
         row["reason"] = "covers %.0f%% of zone" % (100 * row["coverage"])
     elif row["clear"] < min_clear:
         row["reason"] = "%.0f%% clear" % (100 * row["clear"])
-    elif row["ndvi_mean"] is None:
+    # lt06 comes from the histogram, which can be empty while the mean is present; paired()
+    # subtracts it, so such a row must not pass as usable. Marsh rows carry no lt06 by design and
+    # are recognised by their indicator columns.
+    elif any(row[k] is None for k in (("ndvi_mean", "nbr_mean", "water_share", "fill_share") if "water_share" in row
+                                      else ("ndvi_mean", "ndvi_lt06"))):
         row["reason"] = "no index statistics"
     else:
         row["usable"] = True
@@ -458,9 +698,14 @@ FIELDS = ["date", "item", "platform", "zone", "usable", "reason", "coverage", "c
           "ndvi_mean", "ndvi_median", "ndvi_lt04", "ndvi_lt06", "nbr_mean", "scene_cloud"]
 
 
+MARSH_FIELDS = FIELDS + ["water_share", "fill_share"]
+
+
 def write_series(rows, path):
+    # Forest-only series keep their original columns so older files and readers see no change.
+    fields = MARSH_FIELDS if any("water_share" in r for r in rows) else FIELDS
     with open(path, "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=FIELDS, extrasaction="ignore")
+        w = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
         w.writeheader()
         for r in rows:
             w.writerow(r)
@@ -474,6 +719,9 @@ def read_series(path):
             for k in ("coverage", "clear", "veg", "bare_class", "water", "ndvi_mean", "ndvi_median", "ndvi_lt04",
                       "ndvi_lt06", "nbr_mean"):
                 r[k] = float(r[k]) if r.get(k) not in (None, "") else None
+            for k in ("water_share", "fill_share"):
+                if k in r:
+                    r[k] = float(r[k]) if r[k] not in (None, "") else None
             rows.append(r)
     return rows
 
@@ -523,7 +771,7 @@ def paired(rows, zone, control):
     return out
 
 
-def baseline_band(points, when, control, baseline_to, window_days=45):
+def baseline_band(points, when, control, baseline_to, window_days=45, metrics=METRICS):
     """Median and spread of each metric to compare a point against.
 
     With a control the series is a difference that should hold steady in every season, so the band is every point up
@@ -551,7 +799,7 @@ def baseline_band(points, when, control, baseline_to, window_days=45):
     if len(pool) < 4:
         return None
     band = {}
-    for m in METRICS:
+    for m in metrics:
         xs = [p[m] for p in pool]
         band[m] = (median(xs), mad_sigma(xs), len(xs))
     return band
@@ -573,20 +821,8 @@ def flag_point(p, band, k, floors):
     return drop > t1 and excess > t2, excess, drop <= t1 / 2 and excess <= t2 / 2
 
 
-def detect(points, control, baseline_to, k=3.0, persist=2, min_days=10,
-           floors=None):
-    """Runs of flagged points. Each run gives an onset window: (last unflagged usable date, first flagged date]."""
-    floors = floors or {"ndvi_mean": 0.03, "ndvi_lt06": 0.04}
-    marks = []
-    insides = {}
-    for p in points:
-        band = baseline_band(points, p["date"], control, baseline_to)
-        if band is None:
-            marks.append((p, None, None))
-            continue
-        f, excess, inside = flag_point(p, band, k, floors)
-        insides[p["date"]] = inside
-        marks.append((p, f, excess))
+def runs_from_marks(marks, insides, persist, min_days):
+    """Events from (point, flag, excess) marks; flag None means untested. Each gives an onset window."""
     runs, cur, last_ok, last_inside = [], [], None, None
     for p, f, excess in marks:
         if f is None:
@@ -610,6 +846,24 @@ def detect(points, control, baseline_to, k=3.0, persist=2, min_days=10,
                            "first_seen": run[0][0]["date"], "last_seen": run[-1][0]["date"],
                            "scenes": len(run), "ongoing": i == len(runs) - 1 and cur != [],
                            "excess_share": median([e for _, e in run])})
+    return events
+
+
+def detect(points, control, baseline_to, k=3.0, persist=2, min_days=10,
+           floors=None):
+    """Runs of flagged points. Each run gives an onset window: (last unflagged usable date, first flagged date]."""
+    floors = floors or {"ndvi_mean": 0.03, "ndvi_lt06": 0.04}
+    marks = []
+    insides = {}
+    for p in points:
+        band = baseline_band(points, p["date"], control, baseline_to)
+        if band is None:
+            marks.append((p, None, None))
+            continue
+        f, excess, inside = flag_point(p, band, k, floors)
+        insides[p["date"]] = inside
+        marks.append((p, f, excess))
+    events = runs_from_marks(marks, insides, persist, min_days)
     tested = sum(1 for _, f, _ in marks if f is not None)
     return {"events": events, "tested": tested, "untested": len(marks) - tested, "marks": marks}
 
@@ -635,6 +889,123 @@ def min_detectable(points, control, baseline_to, acres, k=3.0, floors=None):
         lever = max(p["raw_ndvi"] - CLEARED_NDVI, 0.05)
         f_mean = k * max(band["ndvi_mean"][1], floors["ndvi_mean"]) / lever
         out.append((p["date"], min(1.0, max(f_share, f_mean)) * acres))
+    if not out:
+        return None
+    sizes = [a for _, a in out]
+    return out[-1][1], out[-1][0], min(sizes), max(sizes)
+
+
+MARSH_METRICS = ("water_share", "water", "fill_share", "bare_class", "nbr_mean")
+# Frozen 2026-12-21. Each floor is the 75th percentile of the band sigma on quiet marsh pairs and baseline pairs,
+# except fill_share: quiet marsh reads exactly 0 there, so its sigma is 0 and 0.02 (the quiet-marsh ceiling the
+# fill rule was held to) stands in as the floor.
+MARSH_FLOORS = {"water_share": 0.0414, "water": 0.0222, "fill_share": 0.02, "bare_class": 0.0808, "nbr_mean": 0.0937}
+# Fill must persist past the longest burn-driven fill departure plus 15 days; dated burns gave none.
+# Land (water lost against the control) takes fill's rule: placed sediment is its usual cause, and a low tide
+# or a dry spell the control misses should not outlast it.
+MARSH_PERSIST = {"water": (2, 10), "fill": (3, 15), "land": (3, 15)}  # (scenes, days)
+MARSH_VALIDATION = {"water": "unvalidated", "fill": "unvalidated", "land": "unvalidated"}
+MARSH_KINDS = ("fill", "water", "land")
+# The band also carries the zone's own water share, so water and land can require the zone itself to move.
+MARSH_BAND_METRICS = MARSH_METRICS + ("raw_water",)
+MARSH_KIND_METRICS = {"fill": ("fill_share", "bare_class"), "water": ("water_share", "water"),
+                      "land": ("water_share", "water")}
+
+
+def paired_marsh(rows, zone, control):
+    """Per date where zone and control are both usable with every marsh metric: zone minus control.
+
+    Rows of forest zones in a mixed series carry None marsh values and are skipped, as are dates where
+    either side lacks one. raw_fill and raw_water keep the zone's own fill and water shares, which the control
+    subtraction hides.
+    """
+    by = {}
+    for r in rows:
+        if r["usable"] and all(r.get(m) is not None for m in MARSH_METRICS):
+            by.setdefault(r["date"], {})[r["zone"]] = r
+    out = []
+    for d in sorted(by):
+        z, c = by[d].get(zone), by[d].get(control)
+        if not z or not c:
+            continue
+        pt = {m: z[m] - c[m] for m in MARSH_METRICS}
+        pt.update(date=d, raw_fill=z["fill_share"], raw_water=z["water_share"])
+        out.append(pt)
+    return out
+
+
+def marsh_flag_point(p, band, k, floors):
+    """Flags for one point against its band, each metric tested at t = k * max(sigma, floor).
+
+    Water needs the water share and the water class both up; land needs both down; fill needs the fill
+    share and the bare class both up. Water and land also need the zone's own water share (raw_water) to move
+    the same way by more than the water-share threshold: a control that floods (or drains) moves the paired
+    difference while the zone stands still, and only the raw share tells the two apart. A burn drops NBR without fill, so burn_like is an NBR drop that fill
+    does not explain.
+    inside: the four share excesses all within t/2, so the scene shows no upward departure. inside_land also
+    needs both water metrics within t/2 below the median, because a falling water share is land's departure.
+    """
+    ex, t = {}, {}
+    for m in MARSH_METRICS:
+        med, sigma, _ = band[m]
+        t[m] = k * max(sigma, floors[m])
+        ex[m] = (med - p[m]) if m == "nbr_mean" else (p[m] - med)
+    raw = p["raw_water"] - band["raw_water"][0]
+    water = ex["water_share"] > t["water_share"] and ex["water"] > t["water"] and raw > t["water_share"]
+    fill = ex["fill_share"] > t["fill_share"] and ex["bare_class"] > t["bare_class"]
+    land = ex["water_share"] < -t["water_share"] and ex["water"] < -t["water"] and raw < -t["water_share"]
+    inside = all(ex[m] <= t[m] / 2 for m in MARSH_METRICS if m != "nbr_mean")
+    inside_land = inside and all(ex[m] >= -t[m] / 2 for m in ("water_share", "water"))
+    return {"water": water, "fill": fill, "land": land,
+            "burn_like": ex["nbr_mean"] > t["nbr_mean"] and not fill,
+            "inside": inside, "inside_land": inside_land,
+            "water_excess": ex["water_share"], "fill_excess": ex["fill_share"], "land_excess": -ex["water_share"]}
+
+
+def detect_marsh(points, control, baseline_to, k=3.0, floors=None, persist=None):
+    """Fill, water and land events, plus burn-like runs of any length, over paired marsh points."""
+    floors = floors or MARSH_FLOORS
+    persist = persist or MARSH_PERSIST
+    marks, insides, insides_land = [], {}, {}
+    for p in points:
+        band = baseline_band(points, p["date"], control, baseline_to, metrics=MARSH_BAND_METRICS)
+        if band is None:
+            marks.append((p, None))
+            continue
+        fl = marsh_flag_point(p, band, k, floors)
+        insides[p["date"]] = fl["inside"]
+        insides_land[p["date"]] = fl["inside_land"]
+        marks.append((p, fl))
+    out = {}
+    for kind in MARSH_KINDS:
+        km = [(p, None if fl is None else fl[kind], None if fl is None else fl[kind + "_excess"])
+              for p, fl in marks]
+        scenes, days = persist[kind]
+        ins = insides_land if kind == "land" else insides
+        out[kind] = {"events": runs_from_marks(km, ins, scenes, days), "validation": MARSH_VALIDATION[kind]}
+    bm = [(p, None if fl is None else fl["burn_like"], 0.0) for p, fl in marks]
+    out["burn_like"] = [{"first_seen": e["first_seen"], "last_seen": e["last_seen"], "scenes": e["scenes"]}
+                        for e in runs_from_marks(bm, insides, 1, 0)]
+    tested = sum(1 for _, fl in marks if fl is not None)
+    out.update(tested=tested, untested=len(marks) - tested, marks=marks)
+    return out
+
+
+def min_detectable_marsh(points, control, baseline_to, acres, kind, k=3.0, floors=None):
+    """Smallest fill, water or land area both of the kind's tests would catch, from the band in force each scene.
+
+    Both metrics must pass, so the larger threshold binds; each is read as a fraction of the zone.
+    Returns (acres at the last tested scene, its date, smallest, largest) or None.
+    """
+    floors = floors or MARSH_FLOORS
+    m_share, m_scl = MARSH_KIND_METRICS[kind]
+    out = []
+    for p in points:
+        band = baseline_band(points, p["date"], control, baseline_to, metrics=MARSH_METRICS)
+        if band is None:
+            continue
+        f = max(k * max(band[m_share][1], floors[m_share]), k * max(band[m_scl][1], floors[m_scl]))
+        out.append((p["date"], min(1.0, f) * acres))
     if not out:
         return None
     sizes = [a for _, a in out]
@@ -764,15 +1135,47 @@ def render_scene(coll, item, box, width):
 # ---------------------------------------------------------------- commands
 
 def cmd_make(a):
+    marsh = set(a.marsh or [])
+    added = {spec.split("=", 1)[0] for spec in a.add}
+    widths = {}
+    for spec in a.corridor or []:
+        if "=" not in spec:
+            raise ValueError("--corridor wants NAME=WIDTH_M")
+        name, w = spec.split("=", 1)
+        widths[name] = float(w)
+        if not math.isfinite(widths[name]) or widths[name] <= 0:
+            raise ValueError("--corridor %s: width must be a positive number of metres, got %s" % (name, w))
+        if name not in marsh:
+            raise ValueError("corridor zones are marsh-only; add --marsh %s" % name)
+    # A misspelt name would otherwise leave a marsh zone silently written as forest.
+    for name in sorted((marsh | set(widths)) - added):
+        raise ValueError("--marsh/--corridor name %s matches no --add zone" % name)
     feats = []
     for spec in a.add:
         if "=" not in spec:
             raise ValueError("--add wants NAME=FILE[#key|@n]")
         name, src = spec.split("=", 1)
-        geom = load_geometry(src)
         role = "control" if name in (a.control or []) else "target"
-        feats.append({"type": "Feature", "properties": {"name": name, "role": role, "source": src,
-                                                        "acres": round(area_acres(geom), 1)}, "geometry": geom})
+        props = {"name": name, "role": role, "source": src}
+        if name in widths:
+            width = widths[name]
+            if width < MIN_MARSH_WIDTH_M:
+                print("note: %s corridor width %g m raised to %d m (narrower strips are mostly edge pixels)" % (
+                    name, width, MIN_MARSH_WIDTH_M))
+                width = MIN_MARSH_WIDTH_M
+            geom, length = corridor_geometry(load_geometry(src, allow_line=True), width)
+            props.update(type="marsh", corridor={"length_m": round(length, 1), "width_m": width},
+                         acres=round(length * width / M2_PER_ACRE, 1))
+        else:
+            geom = load_geometry(src)
+            props["acres"] = round(area_acres(geom), 1)
+            if name in marsh:
+                props["type"] = "marsh"
+                w = equivalent_width_m(area_acres(geom) * M2_PER_ACRE, zone_perimeter_m({"geometry": geom}))
+                if w < MIN_MARSH_WIDTH_M - 1e-6:
+                    raise ValueError("marsh zone %s is %.0f m wide (equivalent width), under %d m; draw it as a "
+                                     "corridor (--corridor) or widen it" % (name, w, MIN_MARSH_WIDTH_M))
+        feats.append({"type": "Feature", "properties": props, "geometry": geom})
     out = {"type": "FeatureCollection", "features": feats}
     with open(a.out, "w") as fh:
         json.dump(out, fh)
@@ -786,9 +1189,11 @@ def cmd_zones(a):
     zones = load_zones(a.file)
     for z in zones:
         b = bbox(z["geometry"])
-        print("%-16s %-8s %8.1f ac  bbox %.5f,%.5f,%.5f,%.5f  ~%d S2 px, ~%d Landsat px" % (
-            z["name"], z["role"], z["acres"], b[0], b[1], b[2], b[3],
+        print("%-16s %-8s %-6s %8.1f ac  bbox %.5f,%.5f,%.5f,%.5f  ~%d S2 px, ~%d Landsat px" % (
+            z["name"], z["role"], z["type"], z["acres"], b[0], b[1], b[2], b[3],
             z["acres"] * M2_PER_ACRE / 100, z["acres"] * M2_PER_ACRE / 900))
+        if z["type"] == "marsh":
+            print("  outside \u2264 %.0f%%" % (100 * outside_share_bound(z)))
         if z["acres"] * M2_PER_ACRE / 900 < 20:
             print("  note: under 20 Landsat pixels; use --collection s2 or treat Landsat results as coarse")
 
@@ -807,6 +1212,9 @@ def cmd_scenes(a):
 
 def cmd_series(a):
     zones = load_zones(a.zones)
+    if a.collection != "s2" and any(z["type"] == "marsh" for z in zones):
+        # The marsh indicators are written for Sentinel-2 band names and its 10 m pixels.
+        raise ValueError("marsh zones need --collection s2")
     box = union_bbox([bbox(z["geometry"]) for z in zones])
     scenes = search_scenes(a.collection, box, a.date_from, a.date_to, a.max_cloud)
     print("%d scenes to read for %d zones" % (len(scenes), len(zones)), file=sys.stderr)
@@ -843,17 +1251,120 @@ def cmd_series(a):
         return 2
 
 
+def smallest_line(label, mda):
+    return ("   Smallest %s both tests would catch: about %.0f ac on the last tested scene (%s); "
+            "%.0f-%.0f ac across tested scenes." % ((label,) + (mda[0], mda[1], mda[2], mda[3])))
+
+
+def check_marsh_zone(a, rows, name, zone, control, baseline_to, events):
+    """Print one marsh zone's block and return its JSON entry.
+
+    The marsh persistence rules are frozen in MARSH_PERSIST, so --persist and --min-days do not apply.
+    """
+    acres = zone["acres"]
+    pts = paired_marsh(rows, name, control)
+    res = detect_marsh(pts, control, baseline_to, k=a.k)
+    zr = {"zone": name, "type": "marsh", "acres": acres, "control": control, "points": len(pts),
+          "tested": res["tested"]}
+    print()
+    print("== %s (marsh, %.1f ac): %d paired scenes, %d tested against a baseline" % (
+        name, acres, len(pts), res["tested"]))
+    # Neither marsh flag is validated, so each type says so under the heading, event or no event.
+    unvalidated = [kind for kind in MARSH_KINDS if res[kind]["validation"] != "exploratory"]
+    for kind in unvalidated:
+        print("   UNVALIDATED (%s flag): not a finding" % kind)
+    zr["unvalidated"] = unvalidated
+    mda = {k: min_detectable_marsh(pts, control, baseline_to, acres, k, k=a.k) for k in MARSH_KINDS}
+    for kind, label in (("fill", "fill"), ("water", "new open water"), ("land", "new land (water loss)")):
+        if mda[kind] is not None:
+            print(smallest_line(label, mda[kind]))
+    zr["min_detectable_acres"] = {k: None if v is None else {
+        "last": round(v[0], 1), "last_date": v[1], "range": [round(v[2], 1), round(v[3], 1)]}
+        for k, v in mda.items()}
+    if res["tested"] == 0:
+        print("   Not enough baseline scenes to test anything (need 4 in the band).")
+    for kind, headline, noun in (("fill", "FILL-LIKE CHANGE", "fill"), ("water", "NEW OPEN WATER", "open water"),
+                                 ("land", "NEW LAND (water loss)", "land where the baseline had water")):
+        block = res[kind]
+        for i, ev in enumerate(block["events"]):
+            est = ev["excess_share"] * acres
+            where = place_among_events(ev, events)
+            print("   %s: began after %s (last scene inside the baseline band) and by %s; flagged on %d scenes "
+                  "to %s%s." % (headline, ev["onset_after"] or "the start of the series", ev["first_seen"],
+                                ev["scenes"], ev["last_seen"],
+                                " (still flagged on the last usable scene)" if ev["ongoing"] else ""))
+            if ev["last_unflagged"] and ev["last_unflagged"] != ev["onset_after"]:
+                print("   %s was already departing from the band but below the flag." % ev["last_unflagged"])
+            print("   Roughly %.0f ac (%.0f%% of the zone) read as %s beyond the baseline." % (
+                est, 100 * ev["excess_share"], noun))
+            for line in where:
+                print("   - " + line)
+            block["events"][i] = dict(ev, acres_est=est, placement=where)
+        zr[kind] = {"events": block["events"], "validation": block["validation"]}
+    for b in res["burn_like"]:
+        print("   burn-like departure (NBR drop without SWIR-bright bare) %s to %s, %d %s: not flagged" % (
+            b["first_seen"], b["last_seen"], b["scenes"], "scene" if b["scenes"] == 1 else "scenes"))
+    zr["burn_like"] = res["burn_like"]
+    if not any(res[kind]["events"] for kind in MARSH_KINDS) and res["tested"]:
+        print("   No persistent fill, open-water or land change detected through %s." % (
+            pts[-1]["date"] if pts else "-"))
+    if a.verbose:
+        for p, fl in res["marks"]:
+            print("     %s fill %+.3f water %+.3f %s" % (p["date"], p["fill_share"], p["water_share"],
+                  "-" if fl is None else " ".join(k.upper() for k in MARSH_KINDS if fl[k])))
+    return zr
+
+
+def check_zone_types(rows, zones, used):
+    """Refuse a series whose zones were read under a different zone type than --zones now gives them."""
+    has_column = bool(rows) and "water_share" in rows[0]
+    for name in used:
+        mine = [r for r in rows if r["zone"] == name]
+        series_marsh = any(r.get("water_share") is not None for r in mine)
+        # Marsh rows never carry the lt06 histogram share, so it marks a forest row.
+        series_forest = any(r.get("ndvi_lt06") is not None for r in mine)
+        is_marsh = zones.get(name, {}).get("type") == "marsh"
+        # A marsh zone masked on every scene has no marsh values; it counts as marsh unless the series
+        # shows forest rows or has no marsh columns at all.
+        if (series_marsh and not is_marsh) or (is_marsh and not series_marsh and (series_forest or not has_column)):
+            raise ValueError("zone %s: series and --zones disagree on its type; rerun series with this zones file"
+                             % name)
+
+
 def cmd_check(a):
     rows = read_series(a.series)
+    if not a.zones and rows and "water_share" in rows[0]:
+        raise ValueError("marsh series need --zones")
     zones = {z["name"]: z for z in load_zones(a.zones)} if a.zones else {}
-    control = a.control
-    if control is None and not a.no_control:
-        controls = [n for n, z in zones.items() if z["role"] == "control"]
-        control = controls[0] if controls else None
+    role_controls = {n for n, z in zones.items() if z["role"] == "control"}
+    # One control per zone type: a named control serves its own type, and each other type takes its first
+    # control. A marsh zone is never differenced against a forest control or the reverse.
+    controls = {}
+    for ztype in ZONE_TYPES:
+        if a.control and zones.get(a.control, {"type": "forest"})["type"] == ztype:
+            controls[ztype] = a.control
+        elif not a.no_control:
+            firsts = [n for n, z in zones.items() if z["role"] == "control" and z["type"] == ztype]
+            controls[ztype] = firsts[0] if firsts else None
+        else:
+            controls[ztype] = None
     present = {r["zone"] for r in rows}
-    if control and control not in present:
-        raise ValueError("control zone %r is not in %s (zones: %s)" % (control, a.series, ", ".join(sorted(present))))
-    names = sorted(present - {control} - {n for n, z in zones.items() if z["role"] == "control"})
+    names = sorted(present - {v for v in controls.values() if v} - role_controls)
+    marsh_names = [n for n in names if zones.get(n, {}).get("type") == "marsh"]
+    if marsh_names and len(marsh_names) == len(names):
+        # A marsh-only run is never differenced against a forest control, so none is resolved or reported.
+        controls["forest"] = None
+    if marsh_names and (a.no_control or not controls["marsh"]):
+        raise ValueError("marsh zones need a control marsh on the same scenes (no --no-control)")
+    if a.zones:
+        check_zone_types(rows, zones, [n for n in names + sorted(v for v in controls.values() if v) if n in present])
+    control = controls["forest"]
+    for ztype in ("forest", "marsh"):
+        cn = controls[ztype]
+        # A control of a type with no targets in the series is not required to be in it.
+        needed = len(marsh_names) < len(names) or not names if ztype == "forest" else bool(marsh_names)
+        if cn and cn not in present and (needed or cn == a.control):
+            raise ValueError("control zone %r is not in %s (zones: %s)" % (cn, a.series, ", ".join(sorted(present))))
     events = sorted(parse_event(e) for e in (a.event or []))
     usable_dates = sorted({r["date"] for r in rows if r["usable"]})
     if not usable_dates:
@@ -861,13 +1372,27 @@ def cmd_check(a):
         return 0
     baseline_to = parse_date(a.baseline_to) if a.baseline_to else (
         min(e[0] for e in events) if events else parse_date(usable_dates[len(usable_dates) // 2]))
-    report = {"series": a.series, "control": control, "baseline_to": baseline_to.isoformat(),
+    report = {"series": a.series, "control": control,
+              "baseline_to": baseline_to.isoformat(),
               "first_usable": usable_dates[0], "last_usable": usable_dates[-1], "zones": []}
-    print("Series %s: usable scenes %s to %s. Baseline through %s. Control: %s." % (
-        a.series, usable_dates[0], usable_dates[-1], baseline_to, control or "none (same season, earlier years)"))
+    if marsh_names:
+        if len(marsh_names) == len(names):
+            print("Series %s: usable scenes %s to %s. Baseline through %s. Controls: marsh %s." % (
+                a.series, usable_dates[0], usable_dates[-1], baseline_to, controls["marsh"]))
+        else:
+            print("Series %s: usable scenes %s to %s. Baseline through %s. Controls: forest %s, marsh %s." % (
+                a.series, usable_dates[0], usable_dates[-1], baseline_to,
+                control or "none (same season, earlier years)", controls["marsh"]))
+    else:
+        print("Series %s: usable scenes %s to %s. Baseline through %s. Control: %s." % (
+            a.series, usable_dates[0], usable_dates[-1], baseline_to, control or "none (same season, earlier years)"))
     if events:
         print("Events: " + "; ".join("%s %s" % (d, l) for d, l in events))
     for name in names:
+        if name in marsh_names:
+            report["zones"].append(check_marsh_zone(a, rows, name, zones[name], controls["marsh"], baseline_to,
+                                                    events))
+            continue
         pts = paired(rows, name, control)
         res = detect(pts, control, baseline_to, k=a.k, persist=a.persist, min_days=a.min_days)
         acres = zones.get(name, {}).get("acres")
@@ -953,6 +1478,9 @@ def main(argv=None):
     m = sub.add_parser("make")
     m.add_argument("--add", action="append", required=True)
     m.add_argument("--control", action="append")
+    m.add_argument("--marsh", action="append", metavar="NAME", help="zone is marsh (repeatable)")
+    m.add_argument("--corridor", action="append", metavar="NAME=WIDTH_M",
+                   help="buffer NAME's line into a marsh corridor (repeatable)")
     m.add_argument("--out", required=True)
     z = sub.add_parser("zones")
     z.add_argument("file")

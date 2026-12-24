@@ -1,6 +1,6 @@
 ---
 name: satellite-imagery
-description: Fetch a free satellite image of a place on a given date, auto-selecting the best free source (NASA GIBS, EOX Sentinel-2 cloudless, AWS Earth Search Sentinel-2/Landsat, Copernicus Data Space, or 0.3–1 m NAIP aerial photos via Planetary Computer) by date specificity, resolution, and true-color vs. thermal/fire need
+description: "Use to fetch a free satellite or aerial image of a place on a date, picking the best source (GIBS, Sentinel-2, Landsat, NAIP) by date, resolution and true-color or thermal need."
 allowed-tools: Bash, AskUserQuestion, Read
 metadata:
   freshness-cadence: "semiannual"
@@ -177,17 +177,13 @@ The thumbnail is a preview of the **entire ~100 km tile**, not a zoom to the fac
 
 Renders an exact true-color PNG cropped to the BBOX for a given date. Needs a free Copernicus account.
 
-**Credentials:** Read `~/.claude/bayou-credentials.md` for `CDSE_CLIENT_ID` and `CDSE_CLIENT_SECRET`.
-- If absent, tell the user: create a free account at `https://dataspace.copernicus.eu`, then in the dashboard (User Settings → OAuth clients) register a **client-credentials** OAuth client and share the client id + secret. Offer to append a section to `~/.claude/bayou-credentials.md`:
-  ```
-  ## Copernicus Data Space (dataspace.copernicus.eu)
-  CDSE_CLIENT_ID: <id>
-  CDSE_CLIENT_SECRET: <secret>
-  ```
+**Credentials:** `CDSE_CLIENT_ID` and `CDSE_CLIENT_SECRET`, fetched with `bayou_creds.py` in the command below. Don't `Read` `~/.claude/bayou-credentials.md`: that would put every stored key into the conversation.
+- If absent, tell the user: create a free account at `https://dataspace.copernicus.eu`, then in the dashboard (User Settings → OAuth clients) register a **client-credentials** OAuth client and share the client id + secret. Offer to store them with `printf '%s\n' '<key>' | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" set CDSE_CLIENT_ID` and the same for `CDSE_CLIENT_SECRET`.
 - Until provided, fall back to Step 3D (keyless STAC thumbnail).
 
 ```bash
-CDSE_CLIENT_ID="..."; CDSE_CLIENT_SECRET="..."   # from ~/.claude/bayou-credentials.md
+C="${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py"
+CDSE_CLIENT_ID=$(python3 "$C" get CDSE_CLIENT_ID); CDSE_CLIENT_SECRET=$(python3 "$C" get CDSE_CLIENT_SECRET)
 
 TOKEN=$(curl -s -X POST "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token" \
   -d "grant_type=client_credentials" \

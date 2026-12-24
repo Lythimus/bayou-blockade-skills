@@ -1,0 +1,6 @@
+Reliability data (sample fixture; not real values),,,,,,,
+,,,,IEEE Standard,,,
+Utility Number,Utility Name,State,Ownership,SAIDI With MED,SAIFI With MED,SAIDI Without MED,SAIFI Without MED
+1,Sample Electric A,LA,Investor Owned,300.0,2.0,120.0,1.1
+2,Sample Coop B,LA,Cooperative,500.0,3.0,200.0,1.5
+3,Sample Muni C,MS,Municipal,100.0,1.0,80.0,0.9

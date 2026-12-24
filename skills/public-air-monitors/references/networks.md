@@ -72,7 +72,8 @@ wired into the default skill flow, but documented so they can be added without a
   `BBOX=W,S,E,N`, `dataType=B` (concentration and AQI), `format=application/json`, `verbose=1`
   (site name, agency, AQS code), `monitorType=0` (permanent monitors), `API_KEY`. One call covers
   the whole window. The older `observation/latLong/current/` and `.../historical/` services were
-  retired on October 1, 2026 and return HTTP 410 (checked 2026-11-19).
+  retired on October 1, 2026 and return HTTP 410 (checked 2026-11-19). The keyed `data/` service
+  was not retired: it returned LDEQ rows with AQS codes on 2026-12-08. Without a key it answers 401.
 - **Why it matters for CAMRA**: this is the data class the statute doesn't restrict — where a
   reference monitor is close enough to a facility/receptor to be relevant, an AirNow reading is
   the strongest single data point in a report and can be cited toward an actual violation
@@ -81,6 +82,30 @@ wired into the default skill flow, but documented so they can be added without a
   concentrated in metro areas (Baton Rouge, New Orleans) with real gaps along much of the
   industrial river corridor. Absence of a nearby AirNow site is common and itself a data point
   (no regulatory-grade monitor exists to check this event against).
+
+## Reference records: EPA AQS (`aqs.py`)
+
+AirNow is AQS data in near real time and not final. The validated records are in AQS itself.
+`aqs.py` reads them two ways and writes the schema in `reference-data-schema.md`.
+
+- **AirData pre-generated files** (`https://aqs.epa.gov/aqsweb/airdata/download_files.html`),
+  keyless. These are national zips by year and parameter group (`hourly_88101`, `daily_SPEC`,
+  `daily_VOCS`, `hourly_VOCS`, `daily_HAPS`, ...). The page lists each file's rows, KB and
+  as-of date, and `aqs.py files` parses that table. EPA updates them in June and December. Hourly
+  files have Date/Time Local and GMT, MDL, Uncertainty, Qualifier and Method Type
+  (FRM/FEM/Non-FRM), but no site name or sample duration (1 hour). Daily files have Sample
+  Duration, Arithmetic Mean, 1st Max, Observation Count and Percent, Event Type and Local Site
+  Name, but no MDL or method type. The column layouts were observed on 2026-12-08.
+- **AQS Data Mart API** (`https://aqs.epa.gov/data/api/`). `metaData/isAvailable` answers
+  without a key. Every data service needs `email` and `key` from the `signup` service. Signup
+  answered `Success` on 2026-12-08 and sends a confirmation link first, then the key; `aqs.py
+  signup` wraps it. Services used: `sampleData/bySite`, `byCounty`, `byBox`;
+  `param` takes up to five codes; `bdate`/`edate` are `YYYYMMDD` within one calendar year. The
+  shared test account was over its daily limit (HTTP 429) on 2026-12-08, so don't use it. The
+  service list, limits and field names come from EPA's API documentation as recalled when this
+  was written. `sampleData/bySite` with four parameter codes ran live on 2026-12-09 (744 hourly
+  rows, fields mapped into the shared schema). `byCounty`, `byBox` and the five-code and
+  one-year limits have not been run (V79).
 
 ## Secondary networks (documented, not wired into the default flow)
 

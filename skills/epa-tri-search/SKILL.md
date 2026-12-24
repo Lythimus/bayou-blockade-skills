@@ -4,7 +4,7 @@ description: Search EPA's Toxics Release Inventory (TRI) for a facility's year-o
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "Envirofacts TRI table names and field codes"
+  freshness-watch: "Envirofacts TRI table names and field codes, including tri_source_reduct_qty and tri_source_reduct_method (Section 8)"
   freshness-sources: "EPA TRI dataset | annual | latest RY in Envirofacts | 2027-07"
 ---
 
@@ -127,9 +127,36 @@ curl -s "https://data.epa.gov/efservice/tri_transfer_qty/doc_ctrl_num/${DOC}/row
 
 `type_of_waste_management` is a short code (e.g. `M24` metals recovery, `P91` other) — decode against EPA's TRI waste management code list if the meaning matters to the argument being made.
 
-### Source reduction / P2 data — not available via this API
+### Section 8 (waste management, source reduction, P2): `tri_source_reduct_qty` and `tri_reporting_form`
 
-The bookmarked "TRI P2 Search Tool" covers Form R Section 8 (source reduction and recycling activities). No Envirofacts table for it was found live (`tri_source_reduction*`, `tri_srce_reduc*`, `tri_pollution_prevention*`, and related guesses all returned "table is not available"). Use `production_ratio` from Step 2 as an imperfect proxy (releases that grow faster than production suggest no meaningful source reduction), and note explicitly that a true P2-activity narrative requires the TRI P2 Search Tool directly (`enviro.epa.gov` TRI tools) or the underlying Form R Section 8 PDF.
+Section 8 is reachable. The quantities live in two tables, both keyed on `doc_ctrl_num` (no facility column, so get the `doc_ctrl_num` from Step 2 first). Verified live 2026-12-22 on Form R `1325224096723` (2025) and `1324222834780` (2024). Table names guessed from the P2 tool (`tri_source_reduction*`, `tri_srce_reduc*`, `tri_pollution_prevention*`) do not exist.
+
+```bash
+curl -s "https://data.epa.gov/efservice/tri_source_reduct_qty/doc_ctrl_num/${DOC}/JSON" 2>/dev/null   # 8.1–8.7 quantities
+curl -s "https://data.epa.gov/efservice/tri_reporting_form/doc_ctrl_num/${DOC}/JSON" 2>/dev/null      # 8.8 one-time quantities, 8.9 production ratio
+curl -s "https://data.epa.gov/efservice/tri_source_reduct_method/doc_ctrl_num/${DOC}/JSON" 2>/dev/null # 8.10 source reduction activity and methods
+```
+
+**`tri_source_reduct_qty`** has one row per Form R. Column names are `<line>_<period>_qty` with a `_na` flag beside each (`"1"` = reporter marked not applicable, so a null quantity there means NA, not zero). Periods: `curr_yr` (the reporting year), `prev_yr` (the prior year, as the reporter restates it on this form), `foll_yr` and `secd_yr` (the next two years' projections).
+
+| Section 8 line | Column prefix |
+|---|---|
+| 8.1 total released: 8.1a / 8.1b / 8.1c / 8.1d | `rel_81a_`, `rel_81b_` (on-site releases), `rel_81c_`, `rel_81d_` |
+| 8.2 energy recovery on site / 8.3 off site | `energy_onsite_`, `energy_offsite_` |
+| 8.4 recycled on site / 8.5 off site | `recyc_onsite_`, `recyc_offsite_` |
+| 8.6 treated on site / 8.7 treated off site | `treated_onsite_`, `treated_offsite_` |
+
+Production-related waste (8.1–8.7) is not a column in this table; sum the lines (the bulk file has it as `PRODUCTION WSTE (8.1-8.7)`). The `rel_*` aggregate columns (no letter) were null on both forms tested. Check which 8.1 sub-line the reporter used before assuming 8.1b.
+
+**`tri_reporting_form`** carries 8.8 as `one_time_release_qty` (total; null with `one_time_release_qty_na` = `"1"` when NA) and `_air`, `_water`, `_land`, `_offsite` splits, and the 8.9 ratio as `production_ratio` with `prod_ratio_or_activity` (`PRODUCTION` or `ACTIVITY`). 8.8 matters because a reporter who puts a stream in 8.8 is calling it a one-time or remedial event, not routine production waste.
+
+**`tri_source_reduct_method`** is one row per 8.10 activity (`source_reduct_activity`, `source_reduct_method_1..3`, `est_annual_reduct`). `NA` means the reporter claimed no source reduction.
+
+`tri_form_r` also repeats `source_reduction_ind`/`source_reduction_act_N`, and `tri_onsite_wastestream` holds the Section 7A on-site treatment rows (waste stream code, `efficiency_range_code`, `operating_data_ind`).
+
+The bulk file in Step 1 has the same Section 8 figures as numbered columns (`8.1A - ON-SITE CONTAINED` through `8.9 - PRODUCTION RATIO`, plus `8.8 - ONE-TIME RELEASE`; header text is truncated and the column numbers shift between years (the 2025 file puts 8.9 at 127, not 122), so match on the name), which is the faster route for a multi-year series.
+
+Two cautions. The `prev_yr` column is what the reporter states for the prior year and can differ from the prior year's own form (and exists even for a year with no filing), so quote a year's own form for that year and treat `prev_yr` as a cross-check. Projections (`foll_yr`, `secd_yr`) are often copied from the current year; they show how the reporter classified a stream, not a forecast. `production_ratio` of 1 every year is uninformative about output.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: cwa-watershed-context
-description: Receiving-water context for an NPDES/LPDES discharge permit — the facility's HUC12/HUC8 watersheds, the 303(d)-listed assessment units it discharges to and their causes, TMDLs and whether the permit holds a wasteload allocation, every other discharger in the watershed ranked by EPA-calculated loads and effluent exceedances, and the applicant's own limits, exceedances and multi-year DMR vs TRI loads
+description: "Use for an NPDES/LPDES discharge permit's receiving water: HUC watersheds, 303(d) impairments and TMDLs, wasteload allocations, other dischargers ranked by load, and the applicant's limits, exceedances and DMR vs TRI loads."
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"
@@ -40,14 +40,14 @@ The user may provide:
 ## Step 0: ATTAINS key
 
 ```bash
-KEY=$(rg '^ATTAINS_API_KEY:' ~/.claude/bayou-credentials.md 2>/dev/null | cut -d' ' -f2); KEY=${KEY:-DEMO_KEY}
+KEY=$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get ATTAINS_API_KEY CAMPD_API_KEY 2>/dev/null); KEY=${KEY:-DEMO_KEY}
 ```
 
 ATTAINS moved behind api.data.gov:
 - The old host `attains.epa.gov/attains-public/api/...` returns **401**. The working base URL is `https://api.epa.gov/attains/`.
 - `DEMO_KEY` throttled after about five calls in testing. A registered key reported `x-ratelimit-remaining: 999`, i.e. about 1,000/hr (verified live 2026-10-08).
 - Any api.data.gov key works. The `CAMPD_API_KEY` returned 200 on ATTAINS too.
-- If the user has neither key, tell them to register at https://api.data.gov/signup/ (instant, free) and add the key as `ATTAINS_API_KEY` in `~/.claude/bayou-credentials.md` (template: `bayou-credentials.example.md`).
+- If the user has neither key, tell them to register at https://api.data.gov/signup/ (instant, free) and share it, then store it with `printf '%s\n' '<key>' | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" set ATTAINS_API_KEY`.
 
 **Every snippet below that calls ATTAINS needs this line run first in the same shell.**
 
@@ -119,7 +119,7 @@ This script runs for each HUC12 and each AU. It prints:
 - each TMDL's allocated pollutants, its document link, and whether any of the applicant's permit IDs holds a wasteload allocation (WLA).
 
 ```bash
-KEY=$(rg '^ATTAINS_API_KEY:' ~/.claude/bayou-credentials.md 2>/dev/null | cut -d' ' -f2); KEY=${KEY:-DEMO_KEY}
+KEY=$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get ATTAINS_API_KEY CAMPD_API_KEY 2>/dev/null); KEY=${KEY:-DEMO_KEY}
 HUC12S="080901000101,080902030101"        # from Step 1
 AUS="LA041202_00,LA070301_00"             # DFR AUs; leave empty to use every AU in the HUC12s
 PERMITS="LA0003522,LAG480897,LA0109606,LAJ650098,LAG480000"   # all site permits + general-permit master IDs

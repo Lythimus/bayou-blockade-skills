@@ -1,6 +1,6 @@
 ---
 name: parish-council-agendas
-description: Parish council and planning/zoning commission agendas, minutes and keyword alerts for St. Charles (Legistar), Ascension (CivicClerk), and East Baton Rouge (Metro Council), Plaquemines, St. Bernard, St. James and Assumption (CivicPlus AgendaCenter; St. James and Assumption are scanned PDFs read by OCR). Flags rezonings, special/conditional uses, variances, industrial uses (M-2, HIDF, data centers, pipelines, LNG and plant construction permits), road and servitude revocations and property transfers, financing and incentives (inducement, PILOT, cooperative endeavors, ITEP), and land-use code changes. Follows a case from the commission to the council ordinance and its hearing date. Use before a parish meeting, to find when a rezoning or servitude revocation for a project will be heard, or to track an ordinance through introduction, hearing and vote.
+description: "Use before a parish meeting or to track a rezoning, servitude revocation, PILOT or ordinance through council and planning/zoning agendas and minutes (St. Charles, Ascension, EBR, Plaquemines, St. Bernard, St. James, Assumption)."
 argument-hint: alerts [parish ...] [--yes] | meetings|bodies <parish> | items <parish> <meeting-id> | track <parish> "<case, applicant or matter>" [--yes] | get <parish> <meeting-id>
 allowed-tools: Bash, Read, WebFetch, WebSearch
 metadata:
@@ -64,7 +64,7 @@ Other parishes in `parishes.json` are `unprobed` or `probed-unusable`, with what
 
 Probe in this order and record what each probe finds in the parish's `parishes.json` entry, even when it fails:
 
-1. **Legistar:** `https://webapi.legistar.com/v1/<client>/bodies`. The client name is in the parish's `<client>.legistar.com` calendar link. A client that answers but has few recent events is not where the council works now (New Orleans `cityofno`).
+1. **Legistar:** `https://webapi.legistar.com/v1/<client>/bodies`. The client name is in the parish's `<client>.legistar.com` calendar link. Send a named User-Agent (`curl -A "Mozilla/5.0 (bayou)"`, or `agendas.py`'s `UA`): Legistar's Akamai front end answers 403 "Access Denied" to the default curl and Python-urllib agents, for every client and the web pages too (checked 2026-12-10), so a bare `curl` 403 says nothing about the parish. A client that answers but has few recent events is not where the council works now (New Orleans `cityofno`).
 2. **CivicClerk:** `https://<tenant>.api.civicclerk.com/v1/Events`; the tenant is in the `<tenant>.portal.civicclerk.com` link. Check that recent events carry `publishedFiles` and that `Meetings/{agendaId}` has items (Iberia's tenant has neither).
 3. **CivicPlus AgendaCenter:** `https://<parish site>/AgendaCenter`. Category ids are the `id="catN"` headings. POST `year` and `catID` to `/AgendaCenter/UpdateCategoryList` and check the newest file date (West Baton Rouge's stops in 2020). Then check one agenda PDF for a text layer (`pdftotext -l 2`); set `"scanned": true` if it has none.
 

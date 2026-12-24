@@ -1,6 +1,6 @@
 ---
 name: la-legislature
-description: Louisiana Legislature records from legis.la.gov without a browser or key — keyword search of the current session's bills by subject and title, any bill's status, history, journal pages and documents in any session, committee vote pages (every motion, mover, objector, tally and each member's vote), upcoming committee agendas and past hearing agendas with the testimony instructions printed on them, Senate and House rosters with office, phone, email, parishes and committees, and the state legislative and congressional districts at a point (Census geocoder, coordinates only). Committee and roll-call rosters come out in the officials.md format, so bayou:la-power-map can pick those legislators out of a company's campaign contributions. Use to find bills that would affect a project (carbon dioxide wells and pipelines, local option, coastal use, ITEP), see how a committee voted and who moved what, prepare a resident to testify or write to a committee, find a resident's legislators, or check a legislator's money from an applicant.
+description: "Use for Louisiana bills that affect a project (CO2, coastal, ITEP, local option), bill status and history, committee votes and agendas, testimony instructions, legislator rosters, or a resident's legislators at a point."
 argument-hint: <bill HB5 | search terms | vote id | agenda id | seat S19 | lat lon>
 allowed-tools: Bash, Read, WebSearch, AskUserQuestion
 metadata:

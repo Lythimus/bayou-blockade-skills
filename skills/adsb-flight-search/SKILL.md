@@ -31,19 +31,19 @@ Two modes:
 
 ## Credentials
 
-Read `~/.claude/bayou-credentials.md` for the `## OpenSky Network API` and
-`## ADSB Exchange` sections. Do not ask the user for keys inline — if a
-section says "not yet configured," tell them how to get one (link is in that
-section) and proceed with whichever source is available.
+OpenSky uses `OPENSKY_CLIENT_ID` / `OPENSKY_CLIENT_SECRET` and ADSB Exchange `RAPIDAPI_KEY`,
+fetched with `bayou_creds.py` inside the command that uses them. Don't `Read` `~/.claude/bayou-credentials.md`: that would put every stored key into the conversation. Do not ask the
+user for keys inline. If one is not set, tell them how to get it (the links are in
+`bayou-credentials.example.md`) and proceed with whichever source is available.
 
 **OpenSky is a client-credentials OAuth2 flow (Basic auth is deprecated).**
 Get a bearer token first, then use it for every request in the session (tokens
 are short-lived — refetch if you get a 401):
 
 ```bash
-CREDS=$(cat ~/.claude/bayou-credentials.md)
-CLIENT_ID=$(echo "$CREDS" | grep '^OPENSKY_CLIENT_ID:' | cut -d' ' -f2)
-CLIENT_SECRET=$(echo "$CREDS" | grep '^OPENSKY_CLIENT_SECRET:' | cut -d' ' -f2)
+C="${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py"
+CLIENT_ID=$(python3 "$C" get OPENSKY_CLIENT_ID)
+CLIENT_SECRET=$(python3 "$C" get OPENSKY_CLIENT_SECRET)
 
 TOKEN=$(curl -s -X POST "https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token" \
   -d "grant_type=client_credentials" \
@@ -244,12 +244,12 @@ hour" use live state vectors instead (`/api/states/all`), not this endpoint.
 
 Use only when OpenSky returns nothing for a known-important window (owner may
 have opted out of ADS-B position sharing / OpenSky specifically, which ADSB
-Exchange's unfiltered feed sometimes still captures), or when the credentials
-file shows `RAPIDAPI_KEY` configured. **Confirm cost with the user before
+Exchange's unfiltered feed sometimes still captures), or when
+`RAPIDAPI_KEY` is stored. **Confirm cost with the user before
 calling** — same billing-confirmation pattern as `bayou:pacer-case-search`.
 
 ```bash
-RAPIDAPI_KEY=$(grep '^RAPIDAPI_KEY:' ~/.claude/bayou-credentials.md | cut -d' ' -f2)
+RAPIDAPI_KEY=$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get RAPIDAPI_KEY)
 curl -s --request GET \
   --url "https://adsbexchange-com1.p.rapidapi.com/v2/icao/${ICAO24}/" \
   --header "X-RapidAPI-Key: ${RAPIDAPI_KEY}" \

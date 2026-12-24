@@ -13,14 +13,13 @@ Search the Nuclear Regulatory Commission's Agencywide Documents Access and Manag
 
 ## Authentication
 
-Read `~/.claude/bayou-credentials.md` to get the NRC credentials. The file contains the registration email/password and instructions for retrieving the subscription key from the developer portal.
+Get `NRC_ADAMS_KEY` with `bayou_creds.py` inside each command that sends it. Don't `Read` `~/.claude/bayou-credentials.md`: that would put every stored key into the conversation.
 
-If `NRC_ADAMS_KEY` is not yet populated in that file:
-1. Note the email and password from the credentials file
-2. Tell the user: "The NRC subscription key hasn't been retrieved yet. Please log in to https://adams-api-developer.nrc.gov/, go to Products → ADAMS Public Search API → view your subscription key, and share it so I can add it to the credentials file."
-3. Once provided, update `~/.claude/bayou-credentials.md` with the key value.
+If `NRC_ADAMS_KEY` is not set:
+1. Tell the user: "The NRC subscription key hasn't been retrieved yet. Please log in to https://adams-api-developer.nrc.gov/ (the account is noted in your credentials file), go to Products → ADAMS Public Search API → view your subscription key, and share it so I can store it."
+2. Once provided, store it with `printf '%s\n' '<key>' | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" set NRC_ADAMS_KEY`.
 
-**Header**: `Ocp-Apim-Subscription-Key: KEY_FROM_CREDENTIALS_FILE`
+**Header**: `Ocp-Apim-Subscription-Key: $(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get NRC_ADAMS_KEY)`
 
 ## Parsing arguments
 

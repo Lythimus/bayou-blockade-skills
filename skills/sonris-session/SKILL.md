@@ -326,13 +326,14 @@ be Reviewed by OPC Analyst", so a search of the log doesn't cover its content.
 
 The script login below needs a registered account.
 
-If the user has one, credentials go in `~/.claude/bayou-credentials.md` under `SONRIS_USERNAME`
-/ `SONRIS_PASSWORD` (see `bayou-credentials.example.md`). Log in and, optionally, fetch one
+If the user has one, it is stored as `SONRIS_USERNAME` / `SONRIS_PASSWORD` (see
+`bayou-credentials.example.md`; store with `bayou_creds.py set`). Log in and, optionally, fetch one
 authenticated page in the same browser session:
 
 ```bash
 node ~/.claude/plugins/bayou/skills/sonris-session/sonris_login.js \
-  --username "$SONRIS_USERNAME" --password "$SONRIS_PASSWORD" \
+  --username "$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get SONRIS_USERNAME)" \
+  --password "$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get SONRIS_PASSWORD)" \
   --then-url 'https://sonlite.dnr.state.la.us/ords/f?p=129:560:SESSION:::0:P560_CUP_NUM:P20260152'
 ```
 

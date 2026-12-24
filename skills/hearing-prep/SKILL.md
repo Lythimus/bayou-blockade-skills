@@ -1,6 +1,6 @@
 ---
 name: hearing-prep
-description: Prepare for and debrief in-person engagements in a campaign — open houses, public hearings, TEFRA hearings, parish council meetings. Three modes — --questions (short, memorizable questions grouped by the staffer likely to field them, keyed to findings), --oral (a 2–3 minute spoken version of a filed comment, pitched to the room), and --debrief (turn a meeting recording's transcript into a status-keyed record of what was asked, answered, committed, and where the oral account diverges from the written record). Use before or after any meeting where the campaign talks to people rather than files paper.
+description: "Use before or after a hearing, open house, TEFRA hearing or council meeting: short questions by staffer, a 2-3 minute oral version of a comment, or a debrief of a meeting transcript against the written record."
 argument-hint: --questions <findings-or-memo> [--event <description>] | --oral <filed-comment.md> [--minutes <n>] | --debrief <transcript(s)> [--questions <prep-file>] [--record <findings-or-memo>] [--out <path>]
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, AskUserQuestion, Skill
 metadata:

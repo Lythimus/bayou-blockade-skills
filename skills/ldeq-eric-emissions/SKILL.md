@@ -1,6 +1,6 @@
 ---
 name: ldeq-eric-emissions
-description: Louisiana's own emissions inventory (LDEQ ERIC) by AI number — annual certified criteria pollutants (tons) and LAC 33:III Chapter 51 toxic air pollutants (lb) for every reporting facility from 1991 to the latest year, release-point actual emissions with stack parameters, current TEMPO permitted rates by statistical basis, parish totals, and same-NAICS Louisiana peer rankings. Use for a facility's emission history and trend, to rank it against Louisiana peers past NEI 2020, to reconcile state TAP figures against TRI, to cross-check a permit application's EIQ sheets, or to list what is emitted near a home or school.
+description: "Use for a Louisiana facility's emission history from LDEQ ERIC by AI number: annual criteria and toxic air pollutants since 1991, release points, permitted rates, parish totals and Louisiana peer rankings."
 argument-hint: facility <AI> | peers <AI> | points <AI> [--permitted] | radius <lat> <lon> --radius-m N --pollutant X | sources <AI> [--receptor lat,lon] | parish "<name>" --pollutant X --year Y | reconcile <AI> --year Y --pollutant X | search "<name>"
 allowed-tools: Bash, Read, WebFetch, WebSearch
 metadata:

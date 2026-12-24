@@ -1,6 +1,6 @@
 ---
 name: nextdoor-campaign
-description: Turn permit/campaign research plus the Bayou Blockade profile into a dated series of Nextdoor social media posts, each pitched at a specific audience archetype (homeowner, parent, hunter, EJ advocate, etc.) and paced against a comment/hearing deadline. Applies the toxic-truth-teller-style writing voice by default. Use when research or a comment letter for a permit fight is done and it's time to turn it into a local social media push.
+description: "Use when research or a comment letter is done and it is time for a dated series of Nextdoor posts aimed at local audiences (homeowner, parent, hunter) and paced to a comment or hearing deadline."
 argument-hint: <research-doc-path> [more doc paths...] --deadline <date> [--posts <n>] [--audiences <list>] [--no-style] [--slug <name>] [--cta <auto|hearing|comment>] [--translate es,vi]
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion, Skill, WebSearch
 metadata:
@@ -175,6 +175,7 @@ waterways → environmental-justice/history/labor → final push (everyone). Pic
 archetypes from `archetypes.md` — or campaign-specific ones the research doc actually
 supports — for each post's theme line. Don't force an angle the research can't back up;
 better to compress the arc than to invent a claim to fit an audience slot.
+If the project has `messaging/FRAMES.md` from `bayou:message-frame`, use its frame for each audience and its word swaps, and run `frame_check.py check` on the draft before the review pause.
 
 Across the series, at least one post before the final push must show what neighbors are
 already doing or asking for (who is organizing, what they have won or measured, the specific

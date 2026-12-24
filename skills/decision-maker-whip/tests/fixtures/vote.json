@@ -1,0 +1,6 @@
+{"session": "2099 Regular Session", "committee": "Sample Committee", "date": "May 1, 2099", "url": "https://example.org/vote",
+ "motions": [
+  {"instrument": "HB1", "motion": "Report Favorably", "final": false, "mover": "Able, Ann", "objection_by": "Baker, Bo", "when": "5/1/2099 10:00:00 AM", "tally": "2-3",
+   "votes": [{"member": "Able, Ann", "vote": "Yea"}, {"member": "Baker, Bo", "vote": "Nay"}, {"member": "Cole, Cy Jr.", "vote": "Yea"}, {"member": "Dunn, Di", "vote": "Nay"}, {"member": "Eads, Ed", "vote": "Nay"}]},
+  {"instrument": "HB1", "motion": "Defer Involuntary", "final": true, "mover": "Baker, Bo", "objection_by": "Able, Ann", "when": "5/1/2099 10:05:00 AM", "tally": "3-2",
+   "votes": [{"member": "Able, Ann", "vote": "Nay"}, {"member": "Baker, Bo", "vote": "Yea"}, {"member": "Cole, Cy Jr.", "vote": "Nay"}, {"member": "Dunn, Di", "vote": "Yea"}, {"member": "Eads, Ed", "vote": "Absent"}]}]}

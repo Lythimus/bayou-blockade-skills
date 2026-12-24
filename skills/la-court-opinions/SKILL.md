@@ -1,6 +1,6 @@
 ---
 name: la-court-opinions
-description: Louisiana state appellate case law. Searches Louisiana Supreme Court and Court of Appeal opinions (First Circuit first, since LDEQ permit appeals from the 19th JDC go there), downloads opinions and reads the decision date, disposition, panel, and rehearing actions, finds the page a pin cite points to, and verifies a citation — reporter cite, court, date, docket, LASC writ history, citing opinions — reporting found / conflicting / not found with the coverage gaps stated. Also lists LDEQ/DCE/DENR matters on the Division of Administrative Law hearing docket and searches DAL's Ethics decisions. Use before citing any Louisiana case in a comment, to find appeals of an LDEQ permit, or to check what happened to a permit challenge on appeal.
+description: "Use before citing a Louisiana case, to find appeals of an LDEQ permit, or to check a permit challenge's outcome: Supreme Court and Court of Appeal opinions, citation verification, and the Division of Administrative Law docket."
 argument-hint: <party or case name> | verify-cite "<citation>" | --docket <2023 CA 0578>
 allowed-tools: Bash, Read, WebFetch, WebSearch, AskUserQuestion
 metadata:
@@ -36,7 +36,7 @@ python3 "$S/la_opinions.py" dal-ethics "campaign finance"
 
 **Download guard.** `fetch` estimates uncached PDFs and stops (exit 3) above 25 files or 100 MB. A First Circuit `search` stops when it needs more than six uncached year indexes; each is ~1.6 MB of JSON, and a 1988–2026 sweep is ~34 MB. Relay the estimate to the user and ask before rerunning with `--yes`. Year indexes are cached for 1 day (current and prior year) or 30 days (older).
 
-**Token and rate limit (checked 2026-11-03).** CourtListener search returned a 401 without a token, so set `COURTLISTENER_TOKEN` or add a line `CourtListener token: <token>` to `~/.claude/bayou-credentials.md` (free account at courtlistener.com → Profile → API). A token gives authenticated users 5 requests a minute, 50 an hour and 125 a day by default; more access comes through a Free Law Project membership or commercial agreement. The script spaces calls 13 s apart, waits out a short 429, and caches every response for a day. When a longer limit is hit it exits 4 with the time until reset; tell the user rather than retrying in a loop. `verify-cite` makes three or four calls (about 30–60 s), so an hour's budget covers about a dozen citations and a day's about 30.
+**Token and rate limit (checked 2026-11-03).** CourtListener search returned a 401 without a token, so set `COURTLISTENER_TOKEN` or store it with `printf '%s\n' '<key>' | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" set COURTLISTENER_TOKEN` (free account at courtlistener.com → Profile → API). A token gives authenticated users 5 requests a minute, 50 an hour and 125 a day by default; more access comes through a Free Law Project membership or commercial agreement. The script spaces calls 13 s apart, waits out a short 429, and caches every response for a day. When a longer limit is hit it exits 4 with the time until reset; tell the user rather than retrying in a loop. `verify-cite` makes three or four calls (about 30–60 s), so an hour's budget covers about a dozen citations and a day's about 30.
 
 ## Workflow
 

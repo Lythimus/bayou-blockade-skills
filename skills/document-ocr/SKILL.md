@@ -1,6 +1,6 @@
 ---
 name: document-ocr
-description: OCR a folder (or single) scanned/image PDF into searchable .txt with per-line evidence (confidence, cross-reader agreement, table/checkbox structure), for any document source (LDEQ EDMS, USACE, FAA, or elsewhere). Flags the pages that look like tables and offers Azure Document Intelligence on just those pages (or the whole document), producing a readable <stem>.azure.txt with real table rows. Use between downloading raw permit PDFs and running /bayou:permit-analysis, which requires machine-readable text.
+description: "Use to OCR scanned or image PDFs (LDEQ EDMS, USACE, FAA, any source) into searchable text with per-line evidence and table detection, optionally with Azure Document Intelligence. Run before permit-analysis on any non-searchable PDF."
 argument-hint: <input-dir-or-pdf> <output-txt-dir> [work-dir] [--backend <name>] [--azure] [--rerender]
 allowed-tools: Bash, Read, AskUserQuestion
 metadata:
@@ -339,11 +339,11 @@ below. Check both the file size and the page count before estimating cost.
    once, before submitting anything: table pages only (recommended, with its page count and cost),
    whole documents (with its count and cost), or skip. This is the `pacer-case-search` house
    pattern. Nothing is submitted until it is confirmed.
-4. `Read` `~/.claude/bayou-credentials.md` for `AZURE_DOCINTEL_ENDPOINT` / `AZURE_DOCINTEL_KEY`
-   (unless already exported). Missing either: fail clearly, point at
-   `bayou-credentials.example.md`'s `## Azure Document Intelligence` section — do not prompt the
-   user for key material through chat. Load them into the environment of the command that needs
-   them without echoing the key.
+4. Load `AZURE_DOCINTEL_ENDPOINT` / `AZURE_DOCINTEL_KEY` into the environment of the command that
+   needs them, without echoing the key: start it with
+   `eval "$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" env AZURE_DOCINTEL_ENDPOINT AZURE_DOCINTEL_KEY)" &&`. Don't `Read` `~/.claude/bayou-credentials.md`: that would put every stored key into the conversation.
+   Missing either: fail clearly, point at `bayou-credentials.example.md`'s
+   `## Azure Document Intelligence` section — do not prompt the user for key material through chat.
 
 ### Submitting
 

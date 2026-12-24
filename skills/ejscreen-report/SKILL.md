@@ -1,6 +1,6 @@
 ---
 name: ejscreen-report
-description: Pull EPA EJScreen environmental-justice indicators (demographics, pollution burden, proximity scores) for a point or radius, from a live community-hosted mirror of the official dataset or a block-weighted EJAM buffer report (state and national percentiles, EJ indexes, RSEI), and corroborate a facility's demographics against EPA ECHO's official ACS profile; add CDC/ATSDR's Social Vulnerability Index 2022 for the tract (overall and four themes, national percentile ranks) as a second, federally hosted vulnerability index; CDC/ATSDR's Environmental Justice Index 2024 (overall, social, environmental, health and climate modules and their domains) and CEJST v2.0's disadvantaged designation and named burden thresholds (archived; offline since January 2025) for the tract at a point, every tract in a radius, a ZIP code with each tract's share of it, or a whole parish
+description: "Use for EJ indicators at a point, radius, ZIP or parish: EJScreen (mirror or EJAM buffer report), CDC SVI 2022, EJI 2024 and CEJST disadvantaged status, with demographics cross-checked against ECHO."
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "quarterly"

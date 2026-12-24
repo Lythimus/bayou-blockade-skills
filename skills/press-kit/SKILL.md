@@ -1,6 +1,6 @@
 ---
 name: press-kit
-description: One event, every format. From a campaign's campaign.json action block (date, time, place, ask) and its vetted fact base, drafts a flyer and door hanger laid out in the user's Canva account from their own templates and photos with no generative AI assets (or a plain PDF proof through headless Chrome), a church-bulletin notice, 15/30/60-second radio spots plus a community-calendar listing, a single event post for a Facebook group or Nextdoor, a press release and a media advisory, each ending in a "Facts used" list. kit_lint.py checks every piece against campaign.json (weekday matches date, date/time/place/ask present, numbers sourced, word and airtime budgets, plain language, no threat, obstruction, trespass or drone wording, nothing mistakable for an official notice, the fact base's "Don't say" list, translations carrying the same numbers) and also lints nextdoor-campaign output. Drafts only. Use when a hearing or comment deadline is set and it's time to get the word out beyond social media.
+description: "Use when a hearing or comment deadline is set and the word must get out beyond social media: flyer, door hanger, bulletin notice, radio spots, event post, press release and media advisory from campaign.json, linted."
 argument-hint: <campaign.json> [--fact-base <path>] [--pieces flyer,door-hanger,church-bulletin,radio,event-post,press-release,media-advisory] [--translate es,vi] [--out <dir>]
 allowed-tools: Read, Write, Edit, Bash, Glob, Grep, AskUserQuestion, Skill, mcp__claude_ai_Canva__search-designs, mcp__claude_ai_Canva__search-brand-templates, mcp__claude_ai_Canva__copy-design, mcp__claude_ai_Canva__create-design-from-brand-template, mcp__claude_ai_Canva__get-brand-template-dataset, mcp__claude_ai_Canva__autofill-design, mcp__claude_ai_Canva__create-design, mcp__claude_ai_Canva__get-create-design-async-job, mcp__claude_ai_Canva__read-design, mcp__claude_ai_Canva__edit-design, mcp__claude_ai_Canva__create-upload-url, mcp__claude_ai_Canva__upload-asset-from-url, mcp__claude_ai_Canva__get-export-formats, mcp__claude_ai_Canva__export-design
 metadata:
@@ -58,6 +58,8 @@ Check the date before drafting: `date -j -f "%Y-%m-%d" "<date>" "+%A, %B %-d, %Y
 past, stop.
 
 ## Step 2: Draft the pieces
+
+If the project has `messaging/FRAMES.md` from `bayou:message-frame`, use its frame for each audience and its word swaps, and run `frame_check.py check` on the draft before the review pause.
 
 Write one file per piece in `<out>/<slug>-press-kit/` (default `notes/` under the project root if present, else the project root, the folder that holds
 `PROJECT.md`, else the current directory; [project layout](../../references/project-layout.md)). Each file starts with front matter and ends with a facts list:

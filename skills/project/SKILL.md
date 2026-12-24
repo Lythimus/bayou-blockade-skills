@@ -1,6 +1,6 @@
 ---
 name: project
-description: Set up and keep a campaign's project folder in order. Gives every open question one home (OPEN.md, an append-only register of unknowns, questions for the agency, records to request, user actions and leads) and seeds it per decision track (rezoning, LDEQ air or water, coastal use permit, Corps, Class VI, bond financing, LPSC, federal NEPA, ITEP, corporate, pipeline) with what that kind of fight normally needs to find out and the skill that answers each item. The seeded register is the project's roadmap. Also scaffolds PROJECT.md, a project CLAUDE.md, a claim ledger, a chronology and a source manifest without overwriting anything. `next` ranks what to do by track clock and by how many items each one unblocks. `audit` is a read-only check of any project folder, old or new, for overdue milestones, a bloated or stale PROJECT.md, open questions stranded outside the register, backup copies, duplicate files and index files no root file links to. Use when starting a new campaign, when asked what to work on next, or to periodically check a project for drift.
+description: "Use when starting a new campaign, when asked what to work on next, or to audit a project folder for drift: sets up OPEN.md, PROJECT.md and ledgers per decision track and ranks next steps by deadline."
 argument-hint: init | next | audit | add | status  [project folder]
 allowed-tools: Bash, Read, Write, Edit, Grep, Glob, AskUserQuestion
 metadata:
@@ -60,7 +60,7 @@ The script refuses to write inside the plugin repository.
    | `class-vi` | CO2 storage well |
    | `financing` | State Bond Commission, TEFRA hearing |
    | `lpsc` | Public Service Commission docket |
-   | `federal-nepa` | FAA, NEPA review or waiver |
+   | `federal-nepa` | NEPA review of a federal decision (Corps permit scope, FAA, a federal grant); start with `bayou:federal-nexus screen` |
    | `itep` | industrial tax exemption |
    | `corporate` | buyers, partners, investors |
    | `pipeline` | FERC, PHMSA |

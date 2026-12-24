@@ -1,6 +1,6 @@
 ---
 name: fema-flood
-description: Query FEMA openFEMA API for NFIP flood insurance claims, policies, and disaster declarations; look up the NFHL flood zone and FIRM panel at a point; and pull FEMA's National Risk Index for the census tract and parish at a point (composite risk, expected annual loss by hazard, social vulnerability, community resilience), to check an applicant's "highest risk" or hazard-rating claim
+description: "Use for FEMA flood and hazard data at a point or parish: NFIP claims and policies, disaster declarations, NFHL flood zone and FIRM panel, and the National Risk Index, to check an applicant's hazard claims."
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"

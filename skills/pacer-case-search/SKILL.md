@@ -71,14 +71,16 @@ If the user says no, stop and offer alternatives (narrow the query, try a differ
 
 ### Get auth token
 
-Read `~/.claude/bayou-credentials.md` to get the PACER username and password. Do not ask the user for credentials unless the file is missing or the login fails.
+The login is `PACER_USERNAME` / `PACER_PASSWORD`, fetched with `bayou_creds.py` inside the command that sends it, so the password never enters the conversation. Don't `Read` `~/.claude/bayou-credentials.md`: that would put every stored key into the conversation. Ask the user only if either is not set or the login fails.
 
 ```bash
+C="${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py"
+python3 -c 'import json,sys; print(json.dumps({"loginId": sys.argv[1], "password": sys.argv[2], "redactFlag": "1"}))' \
+  "$(python3 "$C" get PACER_USERNAME)" "$(python3 "$C" get PACER_PASSWORD)" |
 curl -s -X POST "https://pacer.login.uscourts.gov/services/cso-auth" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
-  -d '{"loginId": "YOUR_USERNAME", "password": "YOUR_PASSWORD", "redactFlag": "1"}' \
-  2>/dev/null
+  -d @- 2>/dev/null
 ```
 
 Extract `nextGenCSO` from the response — this is the auth token. Reuse it for the entire session. Check response headers for a refreshed `X-NEXT-GEN-CSO` token on each response and use the new value if present.

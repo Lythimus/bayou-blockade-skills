@@ -1,0 +1,7 @@
+Sales to Ultimate Customers (sample fixture; not real values),,,,,,,,,,,,,,,
+,,,,,,RESIDENTIAL,,,COMMERCIAL,,,INDUSTRIAL,,,
+Data Year,Utility Number,Utility Name,Part,State,Ownership,Thousand Dollars,Megawatthours,Count,Thousand Dollars,Megawatthours,Count,Thousand Dollars,Megawatthours,Count
+2025,1,Sample Electric A,A,LA,Investor Owned,"1,200,000","9,000,000","800,000","600,000","5,000,000","90,000","900,000","16,000,000","8,000"
+2025,2,Sample Coop B,A,LA,Cooperative,"120,000","1,000,000","60,000","10,000","100,000","5,000",.,.,.
+2025,3,Sample Muni C,A,MS,Municipal,"50,000","400,000","30,000","20,000","150,000","3,000","5,000","50,000",100
+2025,99999,Adjustment 2025,A,LA,,"10,000","80,000","5,000",.,.,.,.,.,.

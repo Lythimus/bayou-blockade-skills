@@ -34,10 +34,32 @@ filings are not signed as though it were one.
 Mailing address for filings: <street address — only because permit comments need one for notice
 of the final decision; skills leave it out of Nextdoor and other public posts>
 
+Home coordinates: <optional — for computing distances only. They locate the house as precisely as
+the street address does, so skills never print them>
+
+Phone: <optional — never put in a public comment. Leave blank to be asked when a non-comment
+item, such as a records request, needs one>
+
+Personal email: <optional — a second address for matters that must outlast the campaign, such as
+counsel, court and account recovery, if the filing email is a campaign address>
+
 Data-service contact: <email · project label, e.g. "you@example.org · Bayou Blockade"> — what
 a skill may send to a public data service that asks callers to identify themselves (FWS IPaC
 asks for a `From` email and an `X-Project` label). Leave it blank to fall back to the filing
 email. A skill always shows you the exact values and asks before sending them.
+
+### Contact details — what goes where
+
+Say which detail goes in which kind of item, and the skills follow it. A useful default: the
+street address only where a filing cannot work without it (an LDEQ permit comment, where the
+mailed decision notice starts the appeal clock; a notice or hearing request; a Title V
+petition), and town, parish and state everywhere else; every public comment carries at least
+town and state. Never put a phone in a public comment or a request filed in the same docket. Use a
+campaign email for anything published, and a personal email for matters that must outlast the
+campaign. Filed comments and requests are published, and LDEQ posts complaint files with the
+filer's phone and address unredacted.
+
+<placeholder — your rules, or "use the default above">.
 
 ---
 

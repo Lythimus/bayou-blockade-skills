@@ -99,6 +99,29 @@ class TestSelectionRules(unittest.TestCase):
         self.assertEqual(sel["BOND-002"]["tier_hint"], "1")   # unmet-predicate under financing
         self.assertEqual(sel["BOND-010"]["tier_hint"], "")    # context carries no tier
 
+    def test_federal_review_posture_reads_its_own_column(self):
+        defects = {r["code"]: r for r in B.read_csv(B.Q / "defect-types.csv")}
+        # Consultations build the NEPA record (Tier 2) but force a step under a permit (Tier 1).
+        self.assertEqual(B.tier_hint({"defect_type": "missing-consultation"}, defects, "federal-review"), "2")
+        self.assertEqual(B.tier_hint({"defect_type": "missing-consultation"}, defects, "permit"), "1")
+        # Whole-project benefits pull the whole project into scope (33 C.F.R. 333.18(c)(4)).
+        self.assertEqual(B.tier_hint({"defect_type": "benefit-claim"}, defects, "federal-review"), "1")
+        sel = select("--types", "404-Sec10,Sec408", "--posture", "federal-review")
+        fed = {i: r for i, r in sel.items() if i.startswith("FED-")}
+        self.assertEqual(len(fed), 6)
+        for i, r in fed.items():
+            self.assertIn(r["tier_hint"], ("1", "2", "3"), i)
+
+    def test_title_v_petition_tiers(self):
+        defects = {r["code"]: r for r in B.read_csv(B.Q / "defect-types.csv")}
+        hint = lambda code: B.tier_hint({"defect_type": code}, defects, "title-v-petition")
+        # Monitoring that can't show compliance is Title V's own objection ground (40 C.F.R. 70.6(a)(3)).
+        self.assertEqual(hint("unverifiable-limit"), "1")
+        # Alternatives and BACT go to the state appeal, not the petition (91 FR 61026).
+        self.assertEqual(hint("unevaluated-alternative"), "")
+        sel = select("--types", "Air-Part70", "--posture", "title-v-petition")
+        self.assertTrue(any(r["tier_hint"] == "1" for r in sel.values()))
+
     def test_no_ldeq_forum_law_outside_ldeq_actions(self):
         # An LDEQ appeal or hearing statute cited to a bond board or parish council costs the letter.
         pat = re.compile(r"30:20[0-9][0-9]|2050\.|LAC 33:|EDMS|Save Ourselves|RISE St", re.I)

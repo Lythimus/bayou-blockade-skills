@@ -1,6 +1,6 @@
 ---
 name: la-fisheries
-description: Fisheries evidence around a Louisiana site — oyster leases (count, acres, distinct lessees), public seed grounds, cultch plants and off-bottom oyster permits nearby; the LDH shellfish harvest area and year-round Prohibited waters; LDEQ/LDH fish-consumption and swimming advisories; NOAA vessel-transit counts for tanker conflicts; and statewide landings value by species (NOAA FOSS). Use to show that a project's effect on fishing is significant, to test a permit's "no fishing here" or "not significant" claim, to answer the fisheries question group in permit-analysis, or to add fisheries rows to the IT cost-benefit ledger. Essential Fish Habitat at a point is la-species-cultural-review Step 2d.
+description: "Use for fisheries evidence near a Louisiana site: oyster leases, seed grounds, shellfish harvest areas, fish-consumption advisories, vessel traffic and landings value, to test a permit's 'not significant' claim."
 argument-hint: <lat> <lon> [radius miles] | landings <years>
 allowed-tools: Bash, Read, AskUserQuestion, Skill
 metadata:

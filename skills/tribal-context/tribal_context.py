@@ -37,6 +37,13 @@ import sys
 import urllib.parse
 import urllib.request
 
+# Stored keys come from scripts/bayou_creds.py: environment, then the OS keyring, then the file.
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts"))
+try:
+    import bayou_creds
+except ImportError:  # a claude.ai package carries only the skill folder, and no stored keys
+    bayou_creds = None
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REGISTRY = os.path.join(HERE, "tribes.json")
 SECTION106 = os.path.join(HERE, "..", "la-species-cultural-review", "section106.py")
@@ -54,26 +61,19 @@ ACS_YEAR = 2024
 NATIVE_LAND = "https://native-land.ca/api/index.php"
 GOIA_TRIBES = "https://gov.louisiana.gov/federal-and-state-recognized-tribes"
 UA = {"User-Agent": "Mozilla/5.0 (bayou-tribal-context)"}
-CREDENTIALS = os.path.expanduser("~/.claude/bayou-credentials.md")
 
 
 class SourceError(Exception):
     pass
 
 
-def credential(name, path=CREDENTIALS):
-    """The environment variable, else a 'NAME: value' line in the credentials file."""
+def credential(name, path=None):
+    """The environment variable, else the stored key; path reads that one file instead (tests)."""
     if os.environ.get(name):
         return os.environ[name].strip()
-    try:
-        with open(path, encoding="utf-8") as fh:
-            for line in fh:
-                m = re.match(rf"\s*[-*]?\s*{name}\s*:\s*`?([^\s`<>]+)`?\s*$", line)
-                if m:
-                    return m.group(1)
-    except OSError:
-        pass
-    return None
+    if bayou_creds is None:
+        return None
+    return bayou_creds.file_values(path).get(name) if path else bayou_creds.get(name)
 
 
 def http_json(url, params=None, data=None, timeout=90):

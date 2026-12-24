@@ -1,11 +1,43 @@
 # Bayou Skills — Service Credentials (TEMPLATE)
 
-Copy this file to `~/.claude/bayou-credentials.md` and fill in real values.
+Copy this file to `~/.claude/bayou-credentials.md` and fill in real values, or keep the secrets
+in the OS keyring instead (see "Keyring" below).
 
-**The real file lives outside this repo, at `~/.claude/bayou-credentials.md`.** Skills read
-it from that absolute path with the Read tool. Do not move it into the repo — keeping it
-outside the working tree means a stray `git add -A` cannot commit it. This template is the
-only credential file that belongs under version control.
+Skills and scripts look every name up through `scripts/bayou_creds.py` (bayou-lab and scp-civics
+carry identical copies). The first hit wins: an environment variable of the same name, then the OS
+keyring (service `bayou`), then a `NAME: value` line in the real file. A skill fetches a key inside
+the command that uses it, as `$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get NAME)`,
+so the value never enters the conversation; skills never `Read` the real file.
+
+**The real file lives outside this repo, at `~/.claude/bayou-credentials.md`** (or wherever
+`BAYOU_CREDENTIALS` points). Do not move it into the repo — keeping it outside the working tree
+means a stray `git add -A` cannot commit it. This template is the only credential file that
+belongs under version control.
+
+### Keyring (optional)
+
+The keyring keeps secrets encrypted and out of any file Claude could read whole. It needs the
+`keyring` command: `uv tool install keyring` or `pipx install keyring`.
+
+- macOS: the login Keychain, no setup. The first read from a new `keyring` install may ask to
+  allow access; choose Always Allow.
+- Windows: Credential Manager, no setup.
+- Linux with a desktop: GNOME Keyring or KWallet, through Secret Service. Headless Linux, WSL and
+  containers usually have no keyring; keep using the file there, or set `BAYOU_KEYRING=0`.
+
+```bash
+H="${CLAUDE_PLUGIN_ROOT:-$HOME/.claude/plugins/bayou}/scripts/bayou_creds.py"
+python3 "$H" list                 # each name and where it is stored; never prints a value
+python3 "$H" migrate --dry-run    # what would be copied into the keyring
+python3 "$H" migrate              # copy, then read each one back
+python3 "$H" migrate --strip      # also replace the copied values here with "(in keyring)"
+printf '%s\n' '<key>' | python3 "$H" set CAMPD_API_KEY   # store one value
+```
+
+Only secrets move. Hosts, paths, URLs and account emails (names ending `_HOST`, `_ROOT`, `_URL`,
+`_ENDPOINT`, `_EMAIL`, `_SECRETS`, `_CACHE`) stay in the file, where shell scripts and the
+campaign site's `deploy.sh` read them. Account notes without a `NAME:` (a portal login you use by
+hand) stay too.
 
 Every entry below is optional. Skills that need a key say so and fail with a clear message
 if the entry is missing; the rest work with no credentials at all.
@@ -49,8 +81,8 @@ cost with the user before any billable call.
 Auth endpoint: https://pacer.login.uscourts.gov/services/cso-auth
 PCL API base: https://pcl.uscourts.gov
 
-Username: <username>
-Password: <password>
+PACER_USERNAME: <username>
+PACER_PASSWORD: <password>
 
 ---
 
@@ -92,6 +124,16 @@ requests/hour; `DEMO_KEY` allows 10. Any api.data.gov key works, and the skill f
 `CAMPD_API_KEY` or `ATTAINS_API_KEY` when this entry is missing.
 
 REGULATIONS_GOV_API_KEY: <key>
+
+---
+
+## EPA RCRAInfo HWIP (rcrapublic.epa.gov/rcra-hwip)
+
+Used by `bayou:epa-rcra-waste` (`emanifest.py site`) for a site's yearly e-Manifest totals as
+JSON. Register at https://rcrapublic.epa.gov/rcra-hwip/data-access/public-apis. It is sent as the
+`x-api-key` header. Optional: the shipment-level e-Manifest bulk export needs no key.
+
+HWIP_API_KEY: <key>
 
 ---
 
@@ -232,6 +274,17 @@ AIRNOW_API_KEY: <key>
 
 ---
 
+## EPA AQS Data Mart (aqs.epa.gov)
+
+Used by `bayou:public-air-monitors` (`aqs.py datamart`) for sample-level reference-monitor records newer
+than the yearly AirData files. Free. The skill can request the key for you: EPA emails a confirmation
+link to the address, then the key. Without it the skill uses the AirData files.
+
+AQS_EMAIL: <email>
+AQS_KEY: <key>
+
+---
+
 ## Campaign site (SSH)
 
 Used by `bayou:campaign-site` to find the local site source and deploy its `dist/` folder
@@ -328,14 +381,14 @@ ECLERKS_PASSWORD: <password>
 
 Used by `bayou:la-court-opinions`. Free account. Search and citation lookups return a 401 without a
 token (found 2026-11-03). The API token is on the account's profile page,
-https://www.courtlistener.com/profile/api/ . The skill reads the token line below, or the
-`COURTLISTENER_TOKEN` environment variable. It does not use the login. The default limit is 5 requests
+https://www.courtlistener.com/profile/api/ . The skill reads `COURTLISTENER_TOKEN` (an older
+`CourtListener token:` line still works). It does not use the login. The default limit is 5 requests
 a minute, 50 an hour and 125 a day.
 
 Registration email: <email>
 Password: <password>
 
-CourtListener token: <token>
+COURTLISTENER_TOKEN: <token>
 
 ---
 

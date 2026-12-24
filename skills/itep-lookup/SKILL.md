@@ -1,6 +1,6 @@
 ---
 name: itep-lookup
-description: Louisiana economic-development incentives for a company or facility — Industrial Tax Exemption (ITEP), Quality Jobs (QJ), Enterprise Zone (EZ) and Restoration Tax Abatement (RTA) — from LED's FastLane public report and Board of Commerce & Industry (BCI) agendas and transcripts. Gives each project's rule set, status, board dates, promised investment, jobs and payroll, and what the company later reported (affidavit of final cost, renewal jobs, QJ compliance), plus the BCI renewal compliance codes (CP/NC/NCL), 2018-rules non-compliance tables (required against actual jobs, each local body's recommendation), Local ITEP Committee decisions, cancellations and "opt out" amendments, and verbatim board discussion and votes. Use for the incentive stack and the economic-benefit side of a comment, alongside la-bond-dockets for the financing.
+description: "Use for a company's or facility's Louisiana incentives (ITEP, Quality Jobs, Enterprise Zone, RTA): FastLane status, promised and reported jobs and investment, BCI renewal compliance, Local ITEP Committee decisions and board votes."
 argument-hint: <company or facility> [parish] | <project ID, e.g. 20190099-ITE>
 allowed-tools: Bash, Read, WebFetch, WebSearch, AskUserQuestion
 metadata:

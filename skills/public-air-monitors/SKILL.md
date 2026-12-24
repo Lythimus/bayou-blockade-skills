@@ -1,10 +1,11 @@
 ---
 name: public-air-monitors
-description: Pull historical particulate (PM1/2.5/10) readings from public community air sensors (PurpleAir, OpenAQ, AirNow) near a facility or receptor during an incident window, to help reconstruct a poorly-documented event — forensic/investigative use only, never as violation evidence (Louisiana CAMRA guardrails apply)
+description: "Use for public air monitor data near a facility or receptor during an incident (PurpleAir, OpenAQ, AirNow PM), or EPA AQS reference records (PM2.5, speciated PM, PAMS VOCs, HAPs). Forensic leads, not violation evidence."
 allowed-tools: Bash, AskUserQuestion, Read
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "PurpleAir API points and keys; OpenAQ v3; AirNow API; CAMRA guidance"
+  freshness-sources: "EPA AirData pre-generated files | 6m | as of 2026-06-25 | 2026-12"
+  freshness-watch: "PurpleAir API points and keys; OpenAQ v3; AirNow /aq/data/ (keyed; latLong services retired 2026-10-01); AirData pre-generated file list, columns and twice-yearly update; AQS Data Mart sampleData services and signup; CAMRA guidance"
 ---
 
 # Public Air Monitor Lookup (Forensic)
@@ -23,7 +24,8 @@ in official channels — sparse LDEQ release reports, delayed self-reporting, no
 the incident record — where a nearby public sensor may have caught something the paperwork
 didn't.
 
-**Before producing any output that characterizes a specific facility, source, or event, read
+**Before producing any output from PurpleAir, OpenAQ low-cost sensors or other community
+monitors that characterizes a specific facility, source, or event, read
 `references/louisiana-camra-guidelines.md`.** Louisiana's Community Air Monitoring Reliability
 Act (CAMRA, La. R.S. 30:2383.1 et seq.) restricts how data from non-EPA-method sensors can be
 used or communicated — this skill is designed to stay in the lawful "investigative /
@@ -46,7 +48,8 @@ time?), `bayou:firms-active-fire` + `bayou:satellite-imagery` (independent heat/
 confirmation for the same window), `bayou:facility-coordinates` / `bayou:geo-distance` (resolve
 facility lat/lon and distance to each sensor), `bayou:csb-nrc-hazmat` + `bayou:epa-rmp-lookup` +
 `bayou:epa-echo-search` (the incident record this data is corroborating), `bayou:la-rs-search R.S. 30:2383` (pull the
-live CAMRA statute text).
+live CAMRA statute text), `bayou:epa-webfire-reports` (`fenceline.js`: refinery fenceline benzene
+in the same reference-data schema as the AQS section below).
 
 ## Tools available in this environment
 
@@ -101,8 +104,8 @@ print(f'NW: {maxlat},{minlon}   SE: {minlat},{maxlon}')
 
 ## Step 2: API access, keys, and graceful degradation
 
-Read `~/.claude/bayou-credentials.md` first and use whichever of `PURPLEAIR_API_KEY`,
-`OPENAQ_API_KEY`, `AIRNOW_API_KEY` are present. **Don't fail outright if one is missing** — try
+See which of `PURPLEAIR_API_KEY`, `OPENAQ_API_KEY`, `AIRNOW_API_KEY` are stored with
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" list`, and fetch each with `get` inside the command that uses it. Don't `Read` `~/.claude/bayou-credentials.md`: that would put every stored key into the conversation. **Don't fail outright if one is missing** — try
 the networks that have keys, and tell the user plainly which network(s) were skipped and how to
 add a free key (all three are free, instant/near-instant self-serve signups). Full endpoint
 details, field names, and correction notes are in `references/networks.md` — this section
@@ -111,7 +114,7 @@ covers the query shape needed for a location + time window pull.
 ### PurpleAir
 
 ```bash
-PURPLEAIR_API_KEY="..."   # from ~/.claude/bayou-credentials.md
+PURPLEAIR_API_KEY=$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get PURPLEAIR_API_KEY)
 
 # Find sensors in the bbox
 curl -s --get "https://api.purpleair.com/v1/sensors" \
@@ -137,7 +140,7 @@ curl -s --get "https://api.purpleair.com/v1/sensors/${SENSOR_INDEX}/history" \
 ### OpenAQ (v3 — v1/v2 retired 2025-01-31)
 
 ```bash
-OPENAQ_API_KEY="..."   # from ~/.claude/bayou-credentials.md
+OPENAQ_API_KEY=$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get OPENAQ_API_KEY)
 
 # Find monitoring locations within a radius (meters) of the point
 curl -s --get "https://api.openaq.org/v3/locations" \
@@ -161,7 +164,7 @@ curl -s --get "https://api.openaq.org/v3/sensors/${SENSORS_ID}/measurements" \
 ### AirNow (EPA regulatory FRM/FEM tier)
 
 ```bash
-AIRNOW_API_KEY="..."   # from ~/.claude/bayou-credentials.md
+AIRNOW_API_KEY=$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get AIRNOW_API_KEY)
 
 # Reference monitors in a bounding box (W,S,E,N), whole incident window in one call.
 # startDate/endDate are UTC hours, YYYY-MM-DDTHH.
@@ -236,6 +239,89 @@ FRM/FEM data (see `references/louisiana-camra-guidelines.md`).
 If no sensor exists near the location at all, that is itself a reportable finding: a
 **monitoring gap** worth noting as a reason to request formal monitor placement.
 
+## Reference data: EPA AQS records as published (`aqs.py`)
+
+Use this section when the question needs the agency's own monitor records rather than an
+incident-window sensor check: a speciated VOC or PM2.5 series for source apportionment
+(bayou-lab ESAT), FRM/FEM hourly PM2.5 to collocate a community sensor against (bayou-lab
+sensortoolkit), or what the nearest regulatory monitor recorded over months. These are
+regulatory records from LDEQ and EPA, so the CAMRA limits on non-reference sensors do not
+apply to them. They are still point measurements and say nothing about a pollutant the monitor
+doesn't sample.
+
+Every row comes out in the schema in `references/reference-data-schema.md`, which refinery
+fenceline benzene (`bayou:epa-webfire-reports`, `fenceline.js`) also uses. Read its cautions
+before putting the two side by side. AQS reports VOCs in **ppb Carbon** and fenceline in
+**µg/m³**. The script never converts a unit.
+
+**Route 1: AirData files (keyless, the default).** EPA's pre-generated national zips, one per
+year and parameter group. In EPA's words (download page, checked 2026-12-08): "The files are
+updated twice per year: once in June to capture the complete data for the prior year and once
+in December to capture the data for the summer." In December 2026 every file was still dated
+2026-06-25, and the current year stopped at May or June. Recent weeks are not in them.
+
+```bash
+S=~/.claude/plugins/bayou/skills/public-air-monitors/aqs.py
+python3 -I $S files --kind daily --year 2025          # names, rows, MB, as-of date
+python3 -I $S sites --file daily_VOCS --year 2025 --state LA
+python3 -I $S airdata --file hourly_88101 --year 2026 --state LA \
+    --near 30.00,-90.41 --radius-km 30 --from 2026-03-01 --to 2026-03-31 \
+    --method-type FRM,FEM --out pm25.csv
+```
+
+Useful stems: `hourly_88101` / `daily_88101` (PM2.5 FRM/FEM), `hourly_88502` (non-FRM PM2.5),
+`daily_SPEC` (speciated PM2.5 ions, metals, carbon), `daily_VOCS` / `hourly_VOCS` (PAMS VOCs),
+`daily_HAPS`, `hourly_WIND`, and the criteria gases `44201` (ozone), `42401` (SO2), `42101` (CO),
+`42602` (NO2). Zips are cached in `~/.cache/bayou/aqs-airdata/` and fetched again only when EPA's
+as-of date changes. **The hourly 88101, VOCS and WIND zips run 60-90 MB.** The script stops at
+25 MB. Tell the user the size it prints, and rerun with `--yes` only after they agree.
+
+Louisiana coverage in the 2025 files (checked 2026-12-08; run `sites` for the year you need):
+
+| Data | Louisiana sites |
+|---|---|
+| PAMS VOCs, 28 compounds plus total NMOC (3-hour and 24-hour canisters, ppbC) | Dutchtown (22-005-0004), Capitol (22-033-0009) |
+| Speciated PM2.5 (78 parameters at Capitol, including sampler temperature and pressure) | Capitol; Breton Island (22-071-9000, 39 parameters) |
+| HAPs file (benzene, PM2.5 metals) | Dutchtown, Capitol, Breton Island |
+
+Most of the industrial river corridor has no speciated monitor. If none is near the site, say so:
+that is a monitoring gap, and the data cannot stand in for one.
+
+**Route 2: AQS Data Mart (keyed).** It has every parameter, not just the AirData groups, and
+scopes by site, county or box. It returns sample-level rows with MDL, uncertainty and
+qualifiers, including data newer than the last AirData refresh. It needs `AQS_EMAIL` and
+`AQS_KEY`, which `aqs.py` reads through `bayou_creds.py`. Never use EPA's public test account.
+
+If either credential is missing, request a key, but only with the user's agreement:
+
+1. Read `~/.claude/bayou-profile.md` with `Read`, and only that path. Take the "Data-service
+   contact" email. If that line is missing, use the email in "Name and contact for filings". If
+   the file or the email is missing, stop, say so, and use Route 1.
+2. **Ask the user whether to request AQS API access**, naming the exact address that will go to
+   EPA. Send it only on a yes in this session. On a no, use Route 1 and say that data newer than
+   the last AirData refresh was not checked.
+3. Run `python3 -I $S signup --email '<address from the profile>'`. Pass the address only on
+   the command line. Never write it into the skill, a script, a log or a report.
+4. EPA emails a confirmation link to that address, and then the key once the link is clicked.
+   Tell the user to click the link and then add an `AQS_EMAIL: ...` line to
+   `~/.claude/bayou-credentials.md` and store the key with `printf '%s\n' '<key>' | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" set AQS_KEY`. EPA's API notes (as recalled, not
+   checked) say a repeat signup for the same address issues a new key, so don't repeat it while a
+   key is on its way.
+
+```bash
+python3 -I $S datamart --param 45201,43218 --from 2025-01-01 --to 2025-12-31 \
+    --site 22-005-0004 --out dutchtown-voc.csv          # or --county 22-033, --box lat,lon,lat,lon
+```
+
+The script makes one request per calendar year, waits six seconds between requests, and
+accepts at most five parameter codes per call.
+
+**Reporting AQS rows:** name the site and its AQS ID, distance to the facility (`bayou:geo-distance`),
+the duration (a 3-hour canister mean is not an hourly reading), the unit exactly as published,
+the method type, the file's as-of date or the Data Mart retrieval date, and any qualifier
+or exceptional-event flag. A row's `date_of_last_change` can be later than the sample date,
+because AQS records are revised.
+
 ## Presenting the results
 
 1. **Location and window**: point coordinates, radius searched, UTC window and local-time
@@ -247,13 +333,17 @@ If no sensor exists near the location at all, that is itself a reportable findin
 4. **Correlation section** (Step 4) if an incident time and/or `wind-history` output was
    supplied.
 5. **Saved data file path** (scratchpad CSV/JSON).
-6. **Mandatory limitations, every time**: point-sensor (not areal) reading; PM-only (state
+6. **Mandatory limitations, every time sensor data is used**: point-sensor (not areal) reading; PM-only (state
    explicitly if the pollutant of concern is ammonia/SO₂/H₂S/etc. and that this data cannot
    speak to it); low-cost sensor accuracy even after correction; not a dispersion model; **not**
-   an EPA reference/equivalent method unless explicitly sourced from AirNow.
+   an EPA reference/equivalent method unless explicitly sourced from AirNow or AQS. For an
+   AQS-only output, state instead: point measurement, only the parameters the monitor samples,
+   the sample duration, and the file's as-of date.
 7. **CAMRA disclosure block** — copy the required block from
    `references/louisiana-camra-guidelines.md` verbatim (or lightly adapted) at the end of
-   **every** output that discusses a specific facility or event.
+   **every** output that uses PurpleAir, OpenAQ low-cost or other community sensor data to
+   discuss a specific facility or event. An output built only from AQS or AirNow reference
+   records doesn't need it. Say instead that the data are agency reference records.
 
 ### Citation format
 

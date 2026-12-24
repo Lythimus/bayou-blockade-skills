@@ -1,6 +1,6 @@
 ---
 name: kit-dissemination
-description: Use only when explicitly asked to draft or manage a Kit.com (formerly ConvertKit) email broadcast for a campaign — pushing a case-status update, calling for community testimony/experience reports, or similar dissemination to an existing subscriber list. Always creates DRAFT broadcasts; sending is a separate, explicitly-confirmed action. Requires an API key.
+description: "Use only when explicitly asked to draft or manage a Kit.com (ConvertKit) email broadcast for a campaign. Creates drafts only; sending needs separate confirmation."
 allowed-tools: Bash, Read, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"
@@ -50,22 +50,20 @@ several connector tools to confirm.
 
 Read the key without echoing it, so it never lands in the transcript:
 ```bash
-KIT_API_KEY=$(rg -o "KIT_API_KEY:\s*(\S+)" -r '$1' ~/.claude/bayou-credentials.md | head -1)
+KIT_API_KEY=$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get KIT_API_KEY)
 ```
 
 ---
 
 ## Authentication
 
-Read `~/.claude/bayou-credentials.md` for `KIT_API_KEY`.
+The key is `KIT_API_KEY`, fetched as above inside each command that uses it. Don't `Read` `~/.claude/bayou-credentials.md`: that would put every stored key into the conversation.
 
 If it's not there yet:
 1. Tell the user a Kit API key is needed — Kit dashboard → Settings → Developer →
    API Keys (v4 keys look like `kit_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx`).
-2. Once provided, save it to `~/.claude/bayou-credentials.md` under a
-   `## Kit.com (api.kit.com/v4)` section as `KIT_API_KEY: <value>`, matching the pattern
-   of every other credential in that file. That file lives outside the plugin repo
-   specifically so it never gets committed.
+2. Once provided, store it with `printf '%s\n' '<key>' | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" set KIT_API_KEY`, which uses the OS keyring where there is one, else the
+   credentials file outside the plugin repo, so it never gets committed.
 3. If a key arrives pasted directly into chat, still offer to save it to the
    credentials file (better than it only existing in transcript history) — but don't
    insist if the user says they're not worried about the exposure; it's their account.

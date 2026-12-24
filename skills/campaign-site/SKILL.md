@@ -1,6 +1,6 @@
 ---
 name: campaign-site
-description: "Build and maintain a small static campaign website (raw HTML plus a stdlib Python build, deployed by rsync to shared hosting) whose job is to get residents to act on a permit, rezoning or financing fight — file a comment, speak at a hearing, email a decision-maker. Features one active campaign on the homepage with a notice-style hero and an action panel (calendar file, directions, editable sample comment with mailto and copy), keeps a docket of every other campaign and its status, and has an About page. Pages are layered: one spine and a few reasons visible, the technical evidence in closed expandable blocks. Use to start a site, add or feature a campaign, update campaign statuses, port an old hand-written campaign page into the template, or build, preview and deploy. Deploy is dry-run by default and always needs the user's confirmation."
+description: "Use to start, update, build, preview or deploy the static campaign website for a permit, rezoning or financing fight: add or feature a campaign, update statuses, port an old page. Deploy is dry-run until confirmed."
 argument-hint: <new-campaign|tighten|feature|update-status|port|build|deploy> [slug] [--project <path>]
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion, Skill
 metadata:
@@ -40,9 +40,11 @@ Templates for every file are in `templates/` beside this file. Read before worki
 
 ## Locating the site
 
-Read `~/.claude/bayou-credentials.md` for `CAMPAIGN_SITE_ROOT` (local path to the site
-folder), `CAMPAIGN_SITE_SSH_HOST` and `CAMPAIGN_SITE_REMOTE_ROOT`. If they're missing,
-ask the user and add them under a `## Campaign site` section. Then read the site's own
+Get `CAMPAIGN_SITE_ROOT` (local path to the site folder), `CAMPAIGN_SITE_SSH_HOST` and
+`CAMPAIGN_SITE_REMOTE_ROOT` with `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get <NAME>`; they are settings, not
+secrets, but reading the whole credentials file would show its keys too. If they're missing, ask
+the user and add them to `~/.claude/bayou-credentials.md` under a `## Campaign site` section,
+where `deploy.sh` reads them. Then read the site's own
 `CLAUDE.md` and `site.json` — site identity, voice and who runs it live there, never in
 this skill (the bayou repo is public).
 

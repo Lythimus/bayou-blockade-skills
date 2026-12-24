@@ -1,6 +1,6 @@
 ---
 name: tourism-recreation-economy
-description: Tourism and recreation evidence for a Louisiana site or parish, built for the benefit-cost side of a permit record. Covers parks, refuges, WMAs and state lands near a point (USGS PAD-US), the National Heritage Area it sits in or near, Louisiana Natural and Scenic Rivers nearby and the permit those rivers carry, and parish visitor spending, travel jobs and payroll from the Office of Tourism's tables. Adds BLS QCEW leisure and hospitality jobs and wages, hotel-occupancy tax receipts from tourist-commission audits, National Park Service visits and national scenic byway designations. Use to answer an applicant who says nothing recreational is nearby, to put tourism and recreation rows in the IT cost-benefit ledger, to answer the tourism-economy question group in permit-analysis, or to raise the Scenic Rivers Act or the Corps public-interest factors for recreation and economics.
+description: "Use to answer an applicant who says nothing recreational is nearby: parks, refuges, WMAs, scenic rivers, heritage areas, and parish tourism spending and jobs for the benefit-cost record."
 argument-hint: places <lat> <lon> | jobs <parish> | spending <saved PDF> | visits | ledger <parish>
 allowed-tools: Bash, Read, AskUserQuestion, Skill
 metadata:

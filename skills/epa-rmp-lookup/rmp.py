@@ -19,6 +19,15 @@ kept, since a validated submission never changes).
   rmp.py summary <EPAFacilityID|submission ID>        executive summary text
   rmp.py crosswalk <EPAFacilityID>                    FRS registry ID and other program IDs
   rmp.py oca                                          how to see worst-case scenario data (not online)
+  rmp.py estimate <EPAFacilityID> [--receptors]       screening worst-case distances by EPA's 2009 OCA
+         [--radius-mi N] [--extra list.csv]           guidance method (toxic gases, toxic liquids by pool
+                                                      evaporation, flammables) from the reported quantities
+  rmp.py receptors (<lat> <lon> | --facility ID) --radius-km N [--extra list.csv]
+                                                      schools, colleges (NCES), nursing homes, hospitals (CMS),
+                                                      plus any list the user supplies (child care, say)
+
+The screening estimate is computed here from public section-1 quantities. It is not the facility's own
+off-site consequence analysis (RMP sections 2-5, 40 CFR 1400.2(i)), which stays reading-room only.
 """
 import argparse
 import csv
@@ -30,6 +39,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 CACHE = os.path.expanduser("~/.cache/bayou/epa-rmp-lookup")
@@ -42,9 +52,31 @@ FRS = "https://data.epa.gov/efservice/FRS_PROGRAM_FACILITY/"
 ATTRIB = "EPA RMP database via the Data Liberation Project (FOIA), CC BY-SA 4.0"
 # Territories east of the antimeridian legitimately carry positive longitudes.
 EAST_LON_STATES = {"GU", "MP"}
-NOT_IN_DATA = ("Not in this data: off-site consequence analysis (worst-case and alternative release "
-               "scenarios; federal reading rooms only, see `oca`) and facility emergency-contact names, "
-               "titles and 24-hour phones (only the coordinating response agency and LEPC are present).")
+NOT_IN_DATA = ("Not in this data: the facility's own off-site consequence analysis (worst-case and alternative "
+               "release scenarios; federal reading rooms only, see `oca`; `estimate` computes an independent "
+               "screening estimate instead) and facility emergency-contact names, titles and 24-hour phones "
+               "(only the coordinating response agency and LEPC are present).")
+HERE = os.path.dirname(os.path.abspath(__file__))
+NCES = "https://services1.arcgis.com/Ua5sjt3LWTPigjyD/arcgis/rest/services/%s/FeatureServer/0/query"
+NCES_LAYERS = (("Public_School_Locations_Current", "public school"),
+               ("Private_School_Locations_Current", "private school"),
+               ("Postsecondary_School_Locations_Current", "college"))
+CMS = "https://data.cms.gov/provider-data/api/1/datastore/query/%s/0"
+CMS_NURSING, CMS_HOSPITAL = "4pq5-n9py", "xubh-q36u"
+GEOCODER_BATCH = "https://geocoding.geo.census.gov/geocoder/locations/addressbatch"
+MI_PER_KM = 0.621371
+NOT_COVERED = ("Not covered: child care centers, jails and prisons, parks, churches, and homes. HIFLD's "
+               "statewide child care and nursing home layers no longer answer (checked 2026-12-08), and no "
+               "statewide public child care layer with points was found. In Louisiana, request the licensed "
+               "early learning center list (name, address, license type) from the LDOE Division of Licensing "
+               "and merge it with --extra. A receptor missing here is not absent: check the parish's own list.")
+ESTIMATE_FRAME = (
+    "Screening estimate by EPA's 2009 Offsite Consequence Analysis guidance (reference tables, pool "
+    "evaporation Equations 3-3 to 3-5, and Equation C-2), computed by this skill from the quantity the facility reported for each process. It is NOT the "
+    "facility's worst-case scenario: the rule (40 CFR 68.25(b)) uses the largest single vessel or pipe, which "
+    "can be much smaller than the process total used here, and the facility may model with passive "
+    "mitigation or another method. Worst-case weather (F stability, 1.5 m/s wind). Confirm the facility's own "
+    "figure through a federal reading room or EPA's Vulnerable Zone Indicator System (`oca`).")
 ACC_NOTE = ("Each RMP submission lists only accidents in the 5 years before it, so the all-time list is built "
             "from every submission; accidents on the same day are treated as one event and the newest "
             "submission's version is kept (the Data Liberation Project's rule). A facility listing none is "
@@ -507,8 +539,9 @@ def cmd_oca(a):
     return {"retrieved": today(), "checked_any_data": False, "routes": [
         "Off-site consequence analysis (OCA: worst-case and alternative release scenarios, distance to "
         "endpoint, residential population and public receptors within it) is kept off the internet under "
-        "CAA 112(r)(7)(H) and 40 CFR Part 1400. It is NOT in the FOIA'd data this skill reads, and nothing in "
-        "this skill's output reflects it.",
+        "CAA 112(r)(7)(H) and 40 CFR Part 1400. It is NOT in the FOIA'd data this skill reads. `estimate` "
+        "computes an independent screening estimate from the public process quantities by EPA's own guidance "
+        "method; that estimate is not the facility's OCA and must never be described as it.",
         "Federal Reading Rooms (epa.gov/rmp/federal-reading-rooms-risk-management-plans-rmp): read and take "
         "notes on OCA, no copying, for up to 10 facilities a calendar month anywhere (government photo ID, "
         "signed certification), plus every facility located in or potentially affecting the LEPC jurisdiction "
@@ -530,13 +563,453 @@ def cmd_oca(a):
     ]}
 
 
+# ---------------------------------------------------------------- screening estimate (EPA 2009 OCA guidance)
+
+_oca = None
+
+
+def oca_data():
+    global _oca
+    if _oca is None:
+        with open(os.path.join(HERE, "data", "oca.json")) as fh:
+            _oca = json.load(fh)
+    return _oca
+
+
+def closest(values, x, tie_high):
+    """Index of the value closest to x; on an exact tie take the higher (tie_high) or lower value."""
+    best = None
+    for i, v in enumerate(values):
+        d = abs(v - x)
+        if best is None or d < best[0] - 1e-12:
+            best = (d, i)
+        elif abs(d - best[0]) <= 1e-12 and (v > values[best[1]]) == tie_high:
+            best = (d, i)
+    return best[1]
+
+
+def lookup_ratio(table, ratio):
+    """Reference Tables 1-4: the range of release rate / endpoint that holds `ratio`. On a shared
+    boundary the larger distance is taken."""
+    hit = None
+    for lo, hi, d in table["rows"]:
+        if lo <= ratio and (hi is None or ratio <= hi):
+            hit = d if hit is None else max(hit, d)
+    return hit if hit is not None else table["rows"][-1][2]
+
+
+def lookup_dense(table, rate, endpoint):
+    """Reference Tables 5-8, by the guidance's rule: nearest endpoint across the top (halfway: the smaller
+    endpoint), nearest release rate down the side (halfway: the larger rate)."""
+    j = closest(table["endpoints"], endpoint, tie_high=False)
+    i = closest([r[0] for r in table["rows"]], rate, tie_high=True)
+    return table["rows"][i][1 + j]
+
+
+def lookup_chem(table, rate, urban):
+    """Reference Tables 9-12: nearest release rate (halfway: the larger); rural or urban column."""
+    i = closest([r[0] for r in table["rows"]], rate, tie_high=True)
+    return table["rows"][i][2 if urban else 1]
+
+
+def toxic_estimate(cid, qty_lb):
+    """Worst-case toxic-gas distance (miles), rural and urban, for a gas released over 10 minutes
+    (40 CFR 68.25(c)(1): rate = quantity / 10)."""
+    d = oca_data()
+    g = d["toxic_gases"][str(cid)]
+    t = d["tables"]
+    rate = qty_lb / 10.0
+    runs = []
+    if g["table"] == "chemical":
+        for n in g["chemical_tables"]:
+            tb = t[str(n)]
+            runs.append({"table": n, "rural": lookup_chem(tb, rate, False), "urban": lookup_chem(tb, rate, True)})
+    if g["table"] in ("buoyant", "dense", "both"):
+        runs += generic_runs(rate, g["endpoint_mg_l"], g["table"], 10)
+    rural = max(r["rural"] for r in runs)
+    urban = max(r["urban"] for r in runs)
+    return {"chemical": g["name"], "endpoint_mg_l": g["endpoint_mg_l"], "release_rate_lb_min": round(rate, 1),
+            "rural_mi": rural, "urban_mi": urban, "capped": rural >= 25 or urban >= 25, "tables": runs}
+
+
+# Generic reference tables by plume type and release duration: (rural, urban).
+GENERIC = {("buoyant", 10): ("1", "3"), ("buoyant", 60): ("2", "4"),
+           ("dense", 10): ("5", "7"), ("dense", 60): ("6", "8")}
+
+
+def generic_runs(rate, endpoint, kind, minutes):
+    """Reference Tables 1-8 for one release; kind "both" runs the buoyant and the dense tables."""
+    t = oca_data()["tables"]
+    runs = []
+    for k in (("buoyant", "dense") if kind == "both" else (kind,)):
+        ru, ur = GENERIC[(k, minutes)]
+        if k == "buoyant":
+            ratio = rate / endpoint
+            runs.append({"table": ru + "/" + ur, "rural": lookup_ratio(t[ru], ratio), "urban": lookup_ratio(t[ur], ratio)})
+        else:
+            runs.append({"table": ru + "/" + ur, "rural": lookup_dense(t[ru], rate, endpoint),
+                         "urban": lookup_dense(t[ur], rate, endpoint)})
+    return runs
+
+
+def liquid_case(qty_lb, lf, df, endpoint, kind):
+    """One pool-evaporation case: Equation 3-3/3-4 rate, Equation 3-5 duration, then the 10- or 60-minute
+    tables (Chapter 4: 10-minute if the pool is gone in 10 minutes or less)."""
+    rate = qty_lb * 1.4 * lf * df
+    minutes = qty_lb / rate
+    runs = generic_runs(rate, endpoint, kind, 10 if minutes <= 10 else 60)
+    rural = max(r["rural"] for r in runs)
+    urban = max(r["urban"] for r in runs)
+    return {"release_rate_lb_min": round(rate, 1), "duration_min": round(minutes, 1), "rural_mi": rural,
+            "urban_mi": urban, "tables": runs}
+
+
+def liquid_estimate(cid, qty_lb):
+    """Worst-case toxic-liquid distance: the whole quantity spills into an undiked pool 1 cm deep
+    (40 CFR 68.25(d); guidance Section 3.2.2). The RMP doesn't record storage temperature, so both of the
+    guidance's cases are given: ambient (25 C, LFA) and elevated or near boiling (LFB). The ambient case is
+    the headline figure; the elevated case is the upper end if the liquid is kept hot."""
+    v = oca_data()["toxic_liquids"][str(cid)]
+    amb = liquid_case(qty_lb, v["lfa"], v["df"], v["endpoint_mg_l"], v["table"])
+    hot = liquid_case(qty_lb, v["lfb"], v["df"], v["endpoint_mg_l"], v["table_elevated"])
+    return {"chemical": v["name"], "endpoint_mg_l": v["endpoint_mg_l"], "liquid": True,
+            "release_rate_lb_min": amb["release_rate_lb_min"], "duration_min": amb["duration_min"],
+            "rural_mi": amb["rural_mi"], "urban_mi": amb["urban_mi"], "tables": amb["tables"],
+            "elevated": hot, "capped": max(amb["rural_mi"], amb["urban_mi"], hot["rural_mi"], hot["urban_mi"]) >= 25}
+
+
+def flammable_miles(w_lb, hc):
+    """Appendix C, Equation C-2: distance (miles) to 1 psi overpressure for a vapor cloud explosion of the
+    whole quantity, 10% yield, TNT heat of explosion 4,680 kJ/kg."""
+    return 0.0081 * (0.1 * w_lb * hc / 4680.0) ** (1.0 / 3.0)
+
+
+def flammable_estimate(cid, qty_lb, components=()):
+    """Vapor cloud explosion distance for a listed flammable, or a range for a Flammable Mixture whose
+    component fractions the RMP does not give."""
+    fl = oca_data()["flammables"]
+    if str(cid) in fl:
+        f = fl[str(cid)]
+        return {"chemical": f["name"], "hc_kj_kg": f["hc_kj_kg"], "miles": round(flammable_miles(qty_lb, f["hc_kj_kg"]), 2)}
+    hcs = [(fl[str(c)]["name"], fl[str(c)]["hc_kj_kg"]) for c in components if str(c) in fl]
+    if not hcs:
+        return None
+    lo, hi = min(h for _, h in hcs), max(h for _, h in hcs)
+    return {"chemical": "Flammable Mixture (%s)" % ", ".join(n.split("[")[0].strip() for n, _ in hcs),
+            "hc_kj_kg": [lo, hi], "miles": [round(flammable_miles(qty_lb, lo), 2), round(flammable_miles(qty_lb, hi), 2)],
+            "unlisted_components": len(components) - len(hcs)}
+
+
+def estimate_items(items):
+    """Screen each item: dict(process, program_level, chemical_id, quantity_lb, components, cbi)."""
+    d = oca_data()
+    toxic, flam, skipped = [], [], []
+    for it in items:
+        cid, qty = it["chemical_id"], it.get("quantity_lb") or 0
+        name = decode("ChemicalID", cid)
+        base = {"process": it.get("process"), "program_level": it.get("program_level"), "quantity_lb": qty}
+        if not qty or it.get("cbi") in (True, 1, "1", "Yes", "Y"):
+            # a missing quantity would otherwise fall to the tables' smallest row and print a false distance
+            skipped.append(dict(base, chemical=name, why="quantity not reported or claimed CBI"))
+        elif str(cid) in d["toxic_gases"]:
+            toxic.append(dict(base, **toxic_estimate(cid, qty)))
+        elif str(cid) in d["toxic_liquids"]:
+            toxic.append(dict(base, **liquid_estimate(cid, qty)))
+        elif str(cid) in d["flammables"] or str(cid) == "155":
+            e = flammable_estimate(cid, qty, it.get("components") or [])
+            if e:
+                flam.append(dict(base, **e))
+            else:
+                skipped.append(dict(base, chemical=name, why="mixture with no listed component, or CBI"))
+        else:
+            # Water solutions and oleum (Exhibit B-3) need the solution's concentration, which the RMP
+            # doesn't carry; nitrogen tetroxide is not in the 1999 guidance's exhibits.
+            why = ("CBI chemical identity" if name and name.startswith("CBI")
+                   else "water solution or oleum: concentration not reported, not estimated here; use RMP*Comp"
+                   if re.search(r"conc |solution|Oleum", name or "")
+                   else "no OCA guidance data for this substance; use RMP*Comp")
+            skipped.append(dict(base, chemical=name, why=why))
+    far = lambda r: r["miles"][1] if isinstance(r["miles"], list) else r["miles"]
+    toxic.sort(key=lambda r: (-r["rural_mi"], -r["urban_mi"]))
+    flam.sort(key=lambda r: -far(r))
+    return {"toxic": toxic, "flammable": flam, "not_estimated": skipped,
+            "worst_toxic": toxic[0] if toxic else None, "worst_flammable": flam[0] if flam else None,
+            "largest_rural_mi": max([toxic[0]["rural_mi"] if toxic else 0] + [far(r) for r in flam] + [0])}
+
+
+def resolve_chemical(text):
+    """RMP ChemicalID from an id or a name; exact name (before any bracket) first, then a unique substring."""
+    names = lookups().get("ChemicalID", {})
+    if text.isdigit() and text in names:
+        return text
+    t = text.strip().lower()
+    base = lambda n: re.sub(r"\s+", " ", n.split("[")[0]).strip().lower()
+    exact = [k for k, n in names.items() if base(n) == t]
+    if len(exact) == 1:
+        return exact[0]
+    part = [k for k, n in names.items() if t in n.lower()]
+    if len(part) == 1:
+        return part[0]
+    die("chemical %r matches %s; give the ChemicalID or a fuller name: %s" % (
+        text, "nothing" if not part else "%d substances" % len(part),
+        "; ".join("%s %s" % (k, names[k]) for k in part[:12])), 2)
+
+
+def cmd_estimate(a):
+    d = oca_data()
+    if a.chemical:
+        # Manual mode: a proposed facility (quantities from its application), or an existing one's
+        # largest single vessel, which is what 40 CFR 68.25(b) actually models.
+        if a.id:
+            die("give either an EPAFacilityID or --chemical/--quantity-lb, not both")
+        if len(a.chemical) != len(a.quantity_lb or []):
+            die("give one --quantity-lb for each --chemical")
+        items = [{"process": "as entered", "chemical_id": resolve_chemical(c), "quantity_lb": q}
+                 for c, q in zip(a.chemical, a.quantity_lb)]
+        res = {"EPAFacilityID": None, "name": a.label or "quantities entered by the user", "submission": None,
+               "validated": None, "deregistered": None, "point": [a.lat, a.lon], "lon_sign_fixed": False,
+               "point_describes": "entered" if a.lat is not None else None, "state": a.state,
+               "quantity_basis": "entered by the user; cite where each quantity came from"}
+        lat, lon = a.lat, a.lon
+    else:
+        if not a.id:
+            die("give an EPAFacilityID, or --chemical NAME --quantity-lb N")
+        det = detail(a.id, a.refresh)
+        subs = det.get("submissions", [])
+        sid = a.submission or (subs[0]["id"] if subs else None)
+        sub = submission(sid, a.refresh) if sid else None
+        if not sub:
+            die("submission %s not found" % sid, 3)
+        items = [{"process": p.get("AltID"), "program_level": p.get("ProgramLevel"), "chemical_id": c.get("ChemicalID"),
+                  "quantity_lb": c.get("Quantity"), "cbi": c.get("CBI_Flag"),
+                  "components": [m.get("ChemicalID") for m in c.get("_flam_mix_chemicals", [])]}
+                 for p in sub.get("_processes", []) for c in p.get("_chemicals", [])]
+        lat = sub.get("FacilityLatDecDegs")
+        lon, flipped = fix_lon(lat, sub.get("FacilityLongDecDegs"), sub.get("FacilityState"))
+        res = {"EPAFacilityID": det["EPAFacilityID"], "name": det["name"], "submission": sid,
+               "validated": next((s.get("date_val") for s in subs if s["id"] == sid), None),
+               "deregistered": d10(sub.get("DeRegistrationDate")),
+               "dereg_reason": decode("DeregistrationReasonCode", sub.get("DeregistrationReasonCode")),
+               "point": [lat, lon], "lon_sign_fixed": flipped,
+               "point_describes": decode("LatLongDescription", sub.get("LatLongDescription")),
+               "state": sub.get("FacilityState"),
+               "quantity_basis": "largest quantity in one process, from the RMP",
+               "viewer": VIEWER + "submission:%s" % sid}
+        res.update(src("submissions/%s.json" % sid))
+    res.update(estimate_items(items))
+    res.update({"frame": ESTIMATE_FRAME, "method_source": d["source"], "rmp_comp": "https://cdxapps.epa.gov/olem-rmp-comp/",
+                "retrieved": today()})
+    if a.receptors:
+        miles = getattr(a, "radius_mi", None) or res["largest_rural_mi"]
+        if lat is None or lon is None:
+            res["receptors_note"] = "no point: give --lat and --lon to list receptors"
+        elif miles:
+            res["receptors"] = receptors_near(lat, lon, miles / MI_PER_KM, [res["state"] or "LA"], a.refresh,
+                                              getattr(a, "extra", None))
+            res["receptors"]["radius_basis"] = (
+                "radius given with --radius-mi, %.1f mi" % miles if getattr(a, "radius_mi", None)
+                else "largest screening distance, %.1f mi (rural toxic or flammable)" % miles)
+    return res
+
+
+# ---------------------------------------------------------------- sensitive receptors (NCES, CMS)
+
+def cached_fetch(key, fn, ttl, refresh):
+    path = os.path.join(CACHE, "receptors", key)
+    if not refresh and os.path.exists(path) and time.time() - os.path.getmtime(path) < ttl:
+        with open(path) as fh:
+            return json.load(fh)
+    data = fn()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".part", "w") as fh:
+        json.dump(data, fh)
+    os.replace(path + ".part", path)
+    return data
+
+
+def _get_plain(url, data=None, headers=None, timeout=120):
+    """GET/POST with urllib's default User-Agent: CMS answers 403 to a descriptive one (checked 2026-12-08)."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers or {}), timeout=timeout) as r:
+            return r.read()
+    except (urllib.error.URLError, OSError) as e:
+        raise SourceDown("%s: %s" % (url.split("?")[0], e))
+
+
+def nces_near(layer, lat, lon, km):
+    out, offset, seen = [], 0, set()
+    for _ in range(50):  # 50 pages of 1,000 is far beyond any state's schools within 25 miles
+        q = urllib.parse.urlencode({"geometry": "%f,%f" % (lon, lat), "geometryType": "esriGeometryPoint",
+                                    "inSR": 4326, "distance": km, "units": "esriSRUnit_Kilometer",
+                                    "spatialRel": "esriSpatialRelIntersects",
+                                    "outFields": "OBJECTID,NAME,STREET,CITY,STATE,LAT,LON,SCHOOLYEAR", "returnGeometry": "false",
+                                    "resultOffset": offset, "resultRecordCount": 1000, "f": "json"})
+        d = json.loads(_get_plain(NCES % layer + "?" + q))
+        if "error" in d:
+            raise SourceDown("NCES %s: %s" % (layer, d["error"].get("message")))
+        new = [f["attributes"] for f in d.get("features", []) if f["attributes"].get("OBJECTID") not in seen]
+        seen.update(a.get("OBJECTID") for a in new)
+        out += new
+        # stop when the layer says it is done, or if it ignores resultOffset and repeats a page
+        if not d.get("exceededTransferLimit") or not new:
+            return out
+        offset += len(d.get("features", []))
+    return out
+
+
+def cms_state(dataset, state):
+    out, offset = [], 0
+    while True:
+        q = urllib.parse.urlencode({"conditions[0][property]": "state", "conditions[0][value]": state,
+                                    "limit": 500, "offset": offset})
+        d = json.loads(_get_plain(CMS % dataset + "?" + q))
+        rows = d.get("results", [])
+        out += rows
+        if len(rows) < 500:
+            return out
+        offset += 500
+
+
+def geocode_batch(rows):
+    """{id: [lat, lon]} from the Census batch geocoder; rows are (id, street, city, state, zip)."""
+    body = "\n".join(",".join('"%s"' % str(x).replace('"', "") for x in r) for r in rows).encode()
+    boundary = "bayou%d" % int(time.time())
+    parts = (("--%s\r\nContent-Disposition: form-data; name=\"benchmark\"\r\n\r\nPublic_AR_Current\r\n" % boundary).encode()
+             + ("--%s\r\nContent-Disposition: form-data; name=\"addressFile\"; filename=\"a.csv\"\r\n"
+                "Content-Type: text/csv\r\n\r\n" % boundary).encode() + body + ("\r\n--%s--\r\n" % boundary).encode())
+    text = _get_plain(GEOCODER_BATCH, data=parts, headers={"Content-Type": "multipart/form-data; boundary=" + boundary},
+                      timeout=300).decode("utf-8", "replace")
+    out = {}
+    for rec in csv.reader(text.splitlines()):
+        if len(rec) >= 6 and rec[2] == "Match":
+            x, y = rec[5].split(",")
+            out[rec[0]] = [float(y), float(x)]
+    return out
+
+
+def hospital_geocodes(st, hosp, refresh=False):
+    """Hospital listings carry no coordinates. Geocodes are kept, and only hospitals not yet tried are
+    sent to the geocoder, so a hospital added to the CMS list is placed on the next run."""
+    path = os.path.join(CACHE, "receptors", "hospital_geocodes_%s.json" % st)
+    known = {}
+    if os.path.exists(path) and not refresh:
+        with open(path) as fh:
+            known = json.load(fh)
+    todo = [(h["facility_id"], h.get("address"), h.get("citytown"), h.get("state"), h.get("zip_code"))
+            for h in hosp if h["facility_id"] not in known]
+    if todo:
+        got = geocode_batch(todo)
+        for t in todo:
+            known[t[0]] = got.get(t[0])  # None records "tried, no match"
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path + ".part", "w") as fh:
+            json.dump(known, fh)
+        os.replace(path + ".part", path)
+    return known
+
+
+def read_extra(path):
+    """A receptor list the user obtained elsewhere (a licensing list, a parish list): CSV with columns name,
+    lat, lon and optionally kind, address, source. Rows without numeric coordinates are returned apart."""
+    good, bad = [], []
+    with open(path, newline="", encoding="utf-8-sig") as fh:
+        for row in csv.DictReader(fh):
+            row = {(k or "").strip().lower(): (v or "").strip() for k, v in row.items()}
+            try:
+                la, lo = float(row["lat"]), float(row["lon"])
+            except (KeyError, ValueError):
+                bad.append({"kind": row.get("kind") or "listed", "name": row.get("name"), "why": "no coordinates in --extra file",
+                            "parish": row.get("parish", ""), "address": row.get("address")})
+                continue
+            good.append({"kind": row.get("kind") or "listed", "name": row.get("name"), "address": row.get("address", ""),
+                         "lat": la, "lon": lo, "source": row.get("source") or os.path.basename(path)})
+    return good, bad
+
+
+def receptors_near(lat, lon, km, states, refresh=False, extra=None):
+    rows, vintages, failed = [], {}, []
+    if extra:
+        good, bad = read_extra(extra)
+        failed += bad
+        for x in good:
+            d = haversine_km(lat, lon, x["lat"], x["lon"])
+            if d <= km:
+                rows.append(dict(x, km=round(d, 2)))
+    week = 7 * 24 * 3600
+    for layer, kind in NCES_LAYERS:
+        key = "nces_%s_%.4f_%.4f_%.2f.json" % (layer, lat, lon, km)
+        for at in cached_fetch(key, lambda: nces_near(layer, lat, lon, km), week, refresh):
+            d = haversine_km(lat, lon, at["LAT"], at["LON"])
+            if d <= km:
+                rows.append({"kind": kind, "name": at["NAME"], "address": "%s, %s" % (at.get("STREET"), at.get("CITY")),
+                             "lat": at["LAT"], "lon": at["LON"], "km": round(d, 2), "source": "NCES %s" % at.get("SCHOOLYEAR")})
+                vintages["NCES " + kind] = at.get("SCHOOLYEAR")
+    for st in states:
+        for at in cached_fetch("cms_nursing_%s.json" % st, lambda: cms_state(CMS_NURSING, st), week, refresh):
+            try:
+                la, lo = float(at["latitude"]), float(at["longitude"])
+            except (KeyError, TypeError, ValueError):
+                failed.append({"kind": "nursing home", "name": at.get("provider_name"), "why": "no coordinates in CMS",
+                               "parish": (at.get("countyparish") or "").title()})
+                continue
+            d = haversine_km(lat, lon, la, lo)
+            if d <= km:
+                rows.append({"kind": "nursing home", "name": at.get("provider_name"),
+                             "address": "%s, %s" % ((at.get("provider_address") or "").title(), (at.get("citytown") or "").title()),
+                             "beds": at.get("number_of_certified_beds"), "lat": la, "lon": lo, "km": round(d, 2),
+                             "source": "CMS Care Compare %s" % at.get("processing_date")})
+                vintages["CMS nursing homes"] = at.get("processing_date")
+        hosp = cached_fetch("cms_hospital_%s.json" % st, lambda: cms_state(CMS_HOSPITAL, st), week, refresh)
+        geo = hospital_geocodes(st, hosp, refresh)
+        for h in hosp:
+            pt = geo.get(h["facility_id"])
+            if not pt:
+                failed.append({"kind": "hospital", "name": h.get("facility_name"), "why": "address did not geocode",
+                               "parish": (h.get("countyparish") or "").title(), "address": h.get("address")})
+                continue
+            d = haversine_km(lat, lon, pt[0], pt[1])
+            if d <= km:
+                rows.append({"kind": "hospital", "name": h.get("facility_name"),
+                             "address": "%s, %s" % ((h.get("address") or "").title(), (h.get("citytown") or "").title()),
+                             "lat": pt[0], "lon": pt[1], "km": round(d, 2), "source": "CMS Hospital General Information (Census geocode)"})
+    rows.sort(key=lambda r: r["km"])
+    for r in rows:
+        r["mi"] = round(r["km"] * MI_PER_KM, 2)
+    return {"point": [lat, lon], "radius_km": round(km, 2), "radius_mi": round(km * MI_PER_KM, 2), "results": rows,
+            "counts": {k: sum(1 for r in rows if r["kind"] == k) for k in
+                       ["public school", "private school", "college", "nursing home", "hospital"] +
+                       sorted({r["kind"] for r in rows} - {"public school", "private school", "college", "nursing home", "hospital"})},
+            "unplaced": failed, "vintages": vintages, "not_covered": NOT_COVERED, "retrieved": today(),
+            "note": "Distances are point to point from the given point (often an RMP gate or office) to each "
+                    "listing's point. For fenceline distances use parish-assessor-gis and geo-distance."}
+
+
+def cmd_receptors(a):
+    if a.facility:
+        det = detail(a.facility, a.refresh)
+        subs = det.get("submissions", [])
+        sub = submission(subs[0]["id"], a.refresh) if subs else None
+        if not sub:
+            die("facility %s not found" % a.facility, 3)
+        lat = sub.get("FacilityLatDecDegs")
+        lon, _ = fix_lon(lat, sub.get("FacilityLongDecDegs"), sub.get("FacilityState"))
+        states = [sub.get("FacilityState") or "LA"]
+    elif a.lat is not None and a.lon is not None:
+        lat, lon, states = a.lat, a.lon, [s.strip().upper() for s in a.state.split(",")]
+    else:
+        die("give <lat> <lon> or --facility <EPAFacilityID>")
+    return receptors_near(lat, lon, a.radius_km, states, a.refresh, a.extra)
+
+
 # ---------------------------------------------------------------- output
 
 def fmt_n(x):
+    if isinstance(x, float) and x.is_integer():
+        x = int(x)
     return "{:,}".format(x) if isinstance(x, (int, float)) else str(x)
 
 
-def show(cmd, r):
+def show(cmd, r, limit=0):
     p = print
     if cmd == "health":
         for c in r["checks"]:
@@ -641,6 +1114,84 @@ def show(cmd, r):
     if cmd == "oca":
         for x in r["routes"]:
             p("- " + x)
+        return
+    if cmd == "estimate":
+        if r["EPAFacilityID"]:
+            p("%s  (EPAFacilityID %s), submission %s validated %s" % (r["name"], r["EPAFacilityID"], r["submission"], r["validated"]))
+        else:
+            p("%s  (quantities entered by the user; cite their source)" % r["name"])
+        if r.get("deregistered"):
+            p("WARNING: this facility deregistered from RMP on %s (%s). The estimate uses its last submission and may "
+              "describe chemicals no longer held." % (r["deregistered"], r.get("dereg_reason")))
+        p("SCREENING ESTIMATE, not the facility's worst-case scenario. " + r["frame"])
+        cap = lambda m: ("25 (table limit; report as 25)" if m >= 25 else "%s" % m)
+        tabs = lambda t: ", ".join(str(x["table"]) for x in t["tables"])
+        gases = [t for t in r["toxic"] if not t.get("liquid")]
+        liquids = [t for t in r["toxic"] if t.get("liquid")]
+        if gases:
+            p("\nToxic gases (the quantity released as gas over 10 minutes):")
+            for t in gases:
+                p("  %-36s %12s lb  process %-28s rate %s lb/min, endpoint %s mg/L -> rural %s mi, urban %s mi  [Ref. Table %s]" % (
+                    t["chemical"][:36], fmt_n(t["quantity_lb"]), (t["process"] or "")[:28], fmt_n(t["release_rate_lb_min"]),
+                    t["endpoint_mg_l"], cap(t["rural_mi"]), cap(t["urban_mi"]), tabs(t)))
+        if liquids:
+            p("\nToxic liquids (the quantity spilled into an undiked pool 1 cm deep; storage temperature is not "
+              "in the RMP, so the ambient case is given first and the hot case second):")
+            for t in liquids:
+                h = t["elevated"]
+                p("  %-36s %12s lb  process %-28s endpoint %s mg/L" % (
+                    t["chemical"][:36], fmt_n(t["quantity_lb"]), (t["process"] or "")[:28], t["endpoint_mg_l"]))
+                p("      at 25 C:          rate %s lb/min for %s min -> rural %s mi, urban %s mi  [Ref. Table %s]" % (
+                    fmt_n(t["release_rate_lb_min"]), t["duration_min"], cap(t["rural_mi"]), cap(t["urban_mi"]), tabs(t)))
+                p("      if kept hot:      rate %s lb/min for %s min -> rural %s mi, urban %s mi  [Ref. Table %s]" % (
+                    fmt_n(h["release_rate_lb_min"]), h["duration_min"], cap(h["rural_mi"]), cap(h["urban_mi"]), tabs(h)))
+        if r["flammable"]:
+            p("\nFlammables (vapor cloud explosion, 1 psi overpressure, Equation C-2):")
+            for f in r["flammable"]:
+                m = f["miles"]
+                ms = "%s-%s mi (component fractions not reported)" % (m[0], m[1]) if isinstance(m, list) else "%s mi" % m
+                p("  %-50s %12s lb  process %-28s -> %s" % (f["chemical"][:50], fmt_n(f["quantity_lb"]), (f["process"] or "")[:28], ms))
+        if r["not_estimated"]:
+            p("\nNot estimated:")
+            for x in r["not_estimated"]:
+                p("  %-50s %12s lb  %s" % ((x["chemical"] or "")[:50], fmt_n(x["quantity_lb"]), x["why"]))
+            p("  RMP*Comp (EPA/NOAA, free, same method): " + r["rmp_comp"])
+        wt, wf = r["worst_toxic"], r["worst_flammable"]
+        if wt:
+            hot = ("  (at 25 C; rural %s mi / urban %s mi if kept hot)" % (cap(wt["elevated"]["rural_mi"]), cap(wt["elevated"]["urban_mi"]))
+                   if wt.get("liquid") else "")
+            p("\nLargest toxic screening distance: %s, rural %s mi / urban %s mi%s" % (wt["chemical"], cap(wt["rural_mi"]), cap(wt["urban_mi"]), hot))
+        if wf:
+            p("Largest flammable screening distance: %s, %s mi" % (wf["chemical"], wf["miles"]))
+        p("Point: %s (%s)" % (r["point"], r["point_describes"]))
+        if r.get("receptors"):
+            p("\nReceptors within the %s:" % r["receptors"]["radius_basis"])
+            show("receptors", r["receptors"], limit)
+        elif r.get("receptors_note"):
+            p(r["receptors_note"])
+        p("Method: %s; endpoints %s." % (r["method_source"]["guidance"], r["method_source"]["endpoints"]))
+        if r.get("viewer"):
+            p("Quantities: %s. %s; retrieved %s" % (r["viewer"], ATTRIB, r["retrieved"]))
+        else:
+            p("Quantities: %s; computed %s" % (r["quantity_basis"], r["retrieved"]))
+        return
+    if cmd == "receptors":
+        p("%d receptor(s) within %s km (%s mi) of %s: %s" % (len(r["results"]), r["radius_km"], r["radius_mi"], r["point"],
+                                                             ", ".join("%s %d" % (k, v) for k, v in r["counts"].items())))
+        rows = r["results"][:limit] if limit else r["results"]
+        for x in rows:
+            p("  %6.2f mi  %-15s %s, %s  [%s]" % (x["mi"], x["kind"], x["name"], x["address"], x["source"]))
+        if len(rows) < len(r["results"]):
+            p("  ... %d more; raise --limit or use --json for all" % (len(r["results"]) - len(rows)))
+        if r["unplaced"]:
+            by = {}
+            for u in r["unplaced"]:
+                by.setdefault(u.get("parish") or "?", []).append(u["name"])
+            p("  not placed (%d statewide; no point, so distance unknown; check any in this parish by hand; names in --json):" % len(r["unplaced"]))
+            p("      " + "; ".join("%s %d" % (k, len(v)) for k, v in sorted(by.items())))
+        p("  " + r["not_covered"])
+        p("  " + r["note"])
+        p("  Vintage: %s; retrieved %s" % (", ".join("%s %s" % kv for kv in r["vintages"].items()), r["retrieved"]))
 
 
 def show_accidents(r, full=False):
@@ -704,10 +1255,32 @@ def main():
     s = sub.add_parser("crosswalk", help="FRS registry and program IDs")
     s.add_argument("id")
     sub.add_parser("oca", help="how to reach worst-case scenario data")
+    s = sub.add_parser("estimate", help="screening worst-case distances by EPA's OCA guidance method")
+    s.add_argument("id", nargs="?", help="EPAFacilityID (or use --chemical/--quantity-lb)")
+    s.add_argument("--submission", type=int)
+    s.add_argument("--chemical", action="append", help="RMP substance name or ChemicalID (repeatable)")
+    s.add_argument("--quantity-lb", action="append", type=float, help="quantity for the matching --chemical")
+    s.add_argument("--label", help="name for an entered facility or vessel")
+    s.add_argument("--lat", type=float)
+    s.add_argument("--lon", type=float)
+    s.add_argument("--state", default="LA", help="state for CMS receptor listings (manual mode)")
+    s.add_argument("--receptors", action="store_true", help="also list receptors within the largest distance")
+    s.add_argument("--radius-mi", type=float, help="receptor radius instead of the largest screening distance")
+    s.add_argument("--extra", help="CSV of other receptors to merge (name, lat, lon[, kind, address, source])")
+    s.add_argument("--limit", type=int, default=40, help="receptor rows to print (all in --json)")
+    s = sub.add_parser("receptors", help="schools, colleges, nursing homes, hospitals near a point")
+    s.add_argument("lat", type=float, nargs="?")
+    s.add_argument("lon", type=float, nargs="?")
+    s.add_argument("--facility", help="EPAFacilityID: use its RMP point")
+    s.add_argument("--radius-km", type=float, required=True)
+    s.add_argument("--state", default="LA", help="state(s) for CMS listings, comma-separated")
+    s.add_argument("--extra", help="CSV of other receptors to merge (name, lat, lon[, kind, address, source])")
+    s.add_argument("--limit", type=int, default=0, help="rows to print (0 = all; all in --json)")
 
     args = ap.parse_args()
     fn = {"health": cmd_health, "search": cmd_search, "near": cmd_near, "facility": cmd_facility,
-          "accidents": cmd_accidents, "summary": cmd_summary, "crosswalk": cmd_crosswalk, "oca": cmd_oca}[args.cmd]
+          "accidents": cmd_accidents, "summary": cmd_summary, "crosswalk": cmd_crosswalk, "oca": cmd_oca,
+          "estimate": cmd_estimate, "receptors": cmd_receptors}[args.cmd]
     try:
         res = fn(args)
     except SourceDown as e:
@@ -716,7 +1289,7 @@ def main():
         json.dump(res, sys.stdout, indent=1, default=str)
         print()
     else:
-        show(args.cmd, res)
+        show(args.cmd, res, getattr(args, "limit", 0))
 
 
 if __name__ == "__main__":

@@ -33,7 +33,8 @@ TEMPLATES = HERE / "templates"
 PLUGIN = HERE.parent.parent
 
 POSTURES = {"permit": "tier_permit", "land-use": "tier_land_use", "financing": "tier_financing",
-            "private-finance": "tier_private_finance", "section-106": "tier_section_106"}
+            "private-finance": "tier_private_finance", "section-106": "tier_section_106",
+            "federal-review": "tier_federal_review", "title-v-petition": "tier_title_v_petition"}
 EXTERNAL_PLUGINS = ("bayou-lab:", "scp-civics:")
 ID_RE = re.compile(r"^[A-Z]+-\d{3}$")
 

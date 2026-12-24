@@ -569,7 +569,10 @@ def print_leases(label, r, top):
 
 def print_oysters(r, top):
     print(f"\n== OYSTERS (within {r['radius_mi']:g} mi)" if "radius_mi" in r else "\n== OYSTERS")
-    if failed(r) and "leases_ldwf" not in r:
+    # A result with its parts carries a rolled-up status but no error of its own: each failed part
+    # reports itself below. Only a check that failed before any part ran is reported here.
+    if "leases_ldwf" not in r:
+        failed(r)
         return
     print_leases("Leases, LDWF layer", r["leases_ldwf"], top)
     ldh = r["leases_ldh_copy"]
@@ -604,7 +607,8 @@ def print_oysters(r, top):
 
 def print_shellfish(r):
     print("\n== SHELLFISH HARVEST AREA (LDH)")
-    if failed(r) and "harvest_area" not in r:
+    if "harvest_area" not in r:
+        failed(r)
         return
     h, s = r["harvest_area"], r["season_map"]
     if not failed(h):

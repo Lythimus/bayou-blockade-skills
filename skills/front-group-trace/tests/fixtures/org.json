@@ -1,0 +1,8 @@
+{"organization": {"id": 990000001, "ein": 990000001, "name": "CITIZENS FOR SAMPLE PARISH PROGRESS", "careofname": "% SAMPLE STRATEGIES LLC",
+ "address": "100 EXAMPLE ST STE 200", "city": "BATON ROUGE", "state": "LA", "zipcode": "70801-0000", "subsection_code": 4,
+ "ruling_date": "2025-02-01", "ntee_code": "W24", "tax_period": 202412, "revenue_amount": 850000, "latest_object_id": "1"},
+ "filings_with_data": [
+  {"ein": 990000001, "tax_prd": 202412, "tax_prd_yr": 2024, "formtype": 0, "pdf_url": "https://example.org/2024.pdf", "totrevenue": 850000, "totfuncexpns": 790000, "totassetsend": 60000, "pct_compnsatncurrofcr": 0.0},
+  {"ein": 990000001, "tax_prd": 202312, "tax_prd_yr": 2023, "formtype": 1, "pdf_url": null, "totrevenue": 12000, "totfuncexpns": 11000, "totassetsend": 1000, "pct_compnsatncurrofcr": 0.0}
+ ],
+ "filings_without_data": [{"tax_prd": 202212, "tax_prd_yr": 2022, "formtype": 3, "pdf_url": null}]}

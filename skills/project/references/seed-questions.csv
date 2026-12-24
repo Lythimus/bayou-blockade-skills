@@ -62,7 +62,7 @@ FIN-04,financing,unknown,"What other incentives (ITEP, PILOT, cooperative endeav
 LPSC-01,lpsc,unknown,"What is the docket's procedural schedule, who has intervened, and when are the hearings?","the record; intervention","bayou:lpsc-dockets",
 LPSC-02,lpsc,unknown,"What load does the project serve, and who pays for it?","ratepayer impact; need","bayou:lpsc-dockets",LPSC-01
 LPSC-03,lpsc,user,"Decide whether to intervene or give public comment, and by what date.","the record","user: file or attend",LPSC-01
-FED-01,federal-nepa,unknown,"What NEPA review applies (EIS, EA, categorical exclusion, waiver), and where are its documents and comment window?","the federal record","bayou:federal-register-search",
+FED-01,federal-nepa,unknown,"Which federal decision brings NEPA review (a Corps permit or 408 permission, controlled federal funding, a federal licence), what level of review applies (EIS, EA, categorical exclusion, waiver), and where are its documents and comment window?","the federal record; whether federal review attaches at all","bayou:federal-nexus; bayou:federal-register-search",
 FED-02,federal-nepa,unknown,"Which species, habitat and historic properties does the federal review have to consider?","ESA and Section 106","bayou:la-species-cultural-review; bayou:tribal-context",FED-01
 FED-03,federal-nepa,unknown,"Which other federal and state approvals hang on the federal decision?","which tracks this project has","bayou:federal-register-search; bayou:la-coastal-use-permits",FED-01
 ITEP-01,itep,unknown,"What is the ITEP application's status, its board dates, and the Local ITEP Committee due dates?","the incentive decision","bayou:itep-lookup",
