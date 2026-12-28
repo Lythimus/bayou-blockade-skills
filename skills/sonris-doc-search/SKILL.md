@@ -20,7 +20,8 @@ up whatever gets downloaded here.
 > describe a 7-day IP ban for detected bot-like behavior. Every request in this skill goes
 > through `sonris_get.js`, which enforces a minimum delay (default 2.5s + jitter) and a
 > per-run cap (default 200) automatically, plus a cap shared by every run and session (20
-> requests per 10 minutes, 60 per hour, 150 per day; exit 6). **Do not lower `--throttle` or
+> requests per 10 minutes, 60 per hour, 150 per day; exit 6). Requests made through Claude in
+> Chrome count toward the same caps: log them first with `sonris_count.js <n>`. **Do not lower `--throttle` or
 > raise `--max` "to go faster."** A handful of well-targeted searches and a handful of document
 > downloads is the normal shape of a research session here; if a task is starting to look
 > like it needs hundreds of documents, stop and point the user at SONRIS's paid Data
@@ -172,15 +173,41 @@ CUP number. To find where a permit is, read its AUTHORIZATIONS document. Confirm
   report are usually past row 20. In P20090805 the Biological Investigation Report (the
   State's wetland acreage) was row 29 of 43. The interactive report's "Rows" selector
   (`#DR_IR_row_select`) goes up to 50, which shows most permits on one page. `sonris_get.js`
-  can't page an APEX report. The tested way (2026-11-11) is the user's own browser through
-  Claude in Chrome. First confirm `~/.claude/plugins/bayou/skills/sonris-session/.session/blocked.json`
-  doesn't exist; if it does, stop. Open the search URL in a new tab (it loads without a CAPTCHA if the user
-  has passed one recently), set the selector to 50 and dispatch `change`, wait a few
-  seconds, then read the rows from `table.a-IRR-table tr`. Then download the new
-  `dDocname`s with `sonris_get.js --url-file` as usual.
+  can't page an APEX report. The tested way (2026-12-27) is the user's own browser through
+  Claude in Chrome:
+  1. **Count first.** Run `node ~/.claude/plugins/bayou/skills/sonris-session/sonris_count.js <n>`
+     and go ahead only on exit 0 (5: blocked, stop and tell the user; 6: over the cap, wait).
+     Opening a search URL is 2 requests. Each "Rows" change, pager click, filter or search is 1.
+  2. Open the search URL (it loads without a CAPTCHA if the user has passed one recently).
+     Set the selector to 50, dispatch `change`, wait about 8 seconds, and read the rows from
+     `table.a-IRR-table tr`. The Pages column is the document's page count.
+  3. **Jump, don't page through.** On a list of hundreds, set the Next button's
+     `data-pagination` to `pgR_min_row=<N>max_rows=50rows_fetched=50` (Next button:
+     `.a-IRR-pagination button`) and click it. One request lands on row N. Go straight to the
+     rows around the authorization date. Opening the URL again resets this and any filter.
+  4. The report's search box finds words such as `AUTHORIZATIONS`, but not dates:
+     `07/22/2024` returned no rows on a list that has that date.
+
+  Then download the new `dDocname`s with `sonris_get.js --url-file` as usual.
 
 If a step stops with exit 4 (the browser window died), resume from the
 `sonris_resume_<ts>.txt` it writes once the cause is known. Don't relaunch in a loop.
+
+**Finding the State's reasons for a CUP decision (2026-12-27, nine contested CUPs).**
+- **No document type marks the decision.** P20200134's 32-page Basis of Decision is filed as
+  "EXTERNAL COMMENTS" with no description, the same as a commenter's letter. Look for an
+  EXTERNAL COMMENTS row dated within a few days of an AUTHORIZATIONS row, with a page count that
+  matches any figure a court ruling or petition gives. Until the document is opened, it is a
+  candidate: a request for reconsideration can have the same date range and length.
+- **AUTHORIZATIONS can be a determination that no permit is required**, with the basis of decision
+  inside it (P20201021, 12/17/2021).
+- **The reasoning may be in other rows.** That determination relies on a separate Basic Findings
+  and Guideline Conformance Checklist and a needs and alternatives review. Look for a
+  NEEDS / ALTERNATIVES REVIEW row before the authorization. P20160166's 9-page review records a
+  design change that its decision leaves out. The checklist (INTERNAL COMMENTS, 7 pages) is a
+  tick-box form: all seven opened had no reasoning in them.
+- **To find out whether comments changed the permit**, follow
+  `skills/comment-uptake/references/coastal-use-permits.md` (`bayou:comment-uptake`).
 
 **Identifying an unfamiliar number (2026-11-29).** Search-result rows can leave Applicant Name
 empty. To learn whose file a `P` number is, download one letter: a Local Concern or

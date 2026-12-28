@@ -161,6 +161,7 @@ matching the citation below.
 - GHGRP only covers facilities above the reporting threshold — a facility with no GHGRP `facility_id` may still emit GHGs below that threshold, or may report through a different program. Absence here is not evidence of zero emissions.
 - Distinct from `bayou:epa-campd-search`: CAMPD/CAMD covers combustion units under Clean Air Act market programs (Acid Rain Program, CSAPR, NOx Budget) and requires an API key; GHGRP is broader — it includes process emissions (e.g. petrochemical production, refining) that CAMPD never sees, and covers non-power-sector facilities CAMPD doesn't track at all. Use both when a facility has both an ORISPL (CAMPD) and a GHGRP `facility_id` — they answer different questions, not redundant ones.
 - Cross-link `bayou:epa-frs-crosswalk` to find every sibling program ID (and every co-located `E-GGRT` facility) for a physical site, and `bayou:epa-echo-search` for compliance/enforcement context (GHGRP itself has no violation data — it's self-reported emissions only, not a permit limit).
+- To see whether aircraft or satellites recorded a methane or CO2 plume at the facility, use `bayou:carbon-mapper-plumes`. Its rates are single moments: don't scale one to a year and set it against a GHGRP total.
 - Observed latency: each query returns in a few seconds; the per-subpart lookup in Step 3 issues one request per distinct subpart (typically 2–5), still well under a minute total.
 
 $ARGUMENTS

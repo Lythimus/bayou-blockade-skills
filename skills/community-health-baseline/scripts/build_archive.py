@@ -110,9 +110,14 @@ def ltr_rows(text, mil):
             continue
         if table is None:
             continue
+        # A parish heading stands alone at the left margin. Everything else that looks like one is
+        # either indented far right (the running head naming the table's site, e.g. "All Cancers
+        # Combined", at column 94 or beyond) or ends in a full stop (the military-area footnote).
         name = line.strip()
-        if re.fullmatch(r"[A-Z][A-Za-z. ]+", name) and name not in ("Parish", "Count", "Louisiana") \
-                and not name.startswith(("Average", "Annual", "Interval", "Rate")):
+        if re.fullmatch(r"[A-Z][A-Za-z. ]+", name) and "  " not in name \
+                and len(line) - len(line.lstrip()) <= 4 and not name.endswith(".") \
+                and name not in ("Parish", "Count", "Louisiana") \
+                and not name.startswith(("Append", "Average", "Annual", "Interval", "Rate")):
             parish = name
             continue
         if "22" in line and re.search(r"22\d{9}", line):
@@ -142,6 +147,31 @@ def ltr_rows(text, mil):
     states = {r["table"] for r in rows if r["geoid10"] == "22"}
     if states != set(LTR_TABLES):
         raise SystemExit(f"statewide row missing for {sorted(set(LTR_TABLES) - states)}")
+    return assign_parishes(rows)
+
+
+def assign_parishes(rows):
+    """Set every tract row's parish from its own tract FIPS, in place.
+
+    A parish heading is printed once above its tracts and the list runs across page breaks, so the
+    heading carried down the page belongs to whatever came last, not to the row. It only supplies
+    the registry's spelling of the name; the FIPS decides which parish. Reading the carried heading
+    directly put a repeated column header on 1,601 of the 4,448 tract rows.
+    """
+    names, tracts = {}, {r["geoid10"][:5] for r in rows if r["geoid10"] != "22"}
+    for r in rows:
+        if r["geoid10"] == "22" or not r["parish"]:
+            continue
+        fips = r["geoid10"][:5]
+        if names.setdefault(fips, r["parish"]) != r["parish"]:
+            raise SystemExit(f"{fips}: parish heading {r['parish']!r} clashes with {names[fips]!r}")
+    if tracts - set(names):
+        raise SystemExit(f"no parish heading above any tract of {sorted(tracts - set(names))}")
+    if len(set(names.values())) != len(names):
+        raise SystemExit(f"one parish heading over two FIPS: {sorted(names.items())}")
+    for r in rows:
+        if r["geoid10"] != "22":
+            r["parish"] = names[r["geoid10"][:5]]
     return rows
 
 

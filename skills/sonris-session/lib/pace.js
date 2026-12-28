@@ -34,25 +34,29 @@ function readLog(now) {
     .filter((t) => Number.isFinite(t) && t > now - DAY_MS);
 }
 
-/** Returns null when a request may go now, else { window, count, retryAt }. */
-function checkBudget(url, now = Date.now()) {
+/** Returns null when `n` requests may go now, else { window, count, retryAt }. */
+function checkBudget(url, now = Date.now(), n = 1) {
   if (url && !isSonris(url)) return null;
   const times = readLog(now).sort((a, b) => a - b);
   for (const w of WINDOWS) {
     const inWindow = times.filter((t) => t > now - w.ms);
-    if (inWindow.length >= w.max) {
-      return { window: w, count: inWindow.length, retryAt: inWindow[inWindow.length - w.max] + w.ms };
+    const excess = inWindow.length + n - w.max;
+    if (excess > 0) {
+      // Past the end of the list, n alone is over the cap and no wait would help.
+      const frees = inWindow[Math.min(excess, inWindow.length) - 1] || now;
+      return { window: w, count: inWindow.length, retryAt: frees + w.ms };
     }
   }
   return null;
 }
 
-function assertBudget(url) {
-  const over = checkBudget(url);
+function assertBudget(url, n = 1) {
+  const over = checkBudget(url, Date.now(), n);
   if (!over) return;
+  const next = n === 1 ? 'Next request' : `The next ${n} requests are`;
   const e = new Error(
     `SONRIS request cap reached: ${over.count} requests in the last ${over.window.label} (cap ${over.window.max}, ` +
-      `counted across all runs and sessions). Next request allowed after ${new Date(over.retryAt).toLocaleString()}. ` +
+      `counted across all runs and sessions). ${next} allowed after ${new Date(over.retryAt).toLocaleString()}. ` +
       'Do not raise the cap or work around it; resume after that time.'
   );
   e.exitCode = EXIT_RATE_CAP;
@@ -61,11 +65,11 @@ function assertBudget(url) {
 }
 
 /** Call immediately before sending, so a request that errors still counts. */
-function recordRequest(url) {
+function recordRequest(url, n = 1) {
   if (url && !isSonris(url)) return;
   const now = Date.now();
   fs.mkdirSync(DIR, { recursive: true });
-  fs.appendFileSync(LOG, `${now}\n`);
+  fs.appendFileSync(LOG, `${now}\n`.repeat(n));
   try {
     if (fs.statSync(LOG).size > 64 * 1024) {
       fs.writeFileSync(LOG, readLog(now).map((t) => `${t}\n`).join(''));
@@ -94,4 +98,10 @@ function lastRequestAt() {
   }
 }
 
-module.exports = { EXIT_RATE_CAP, WINDOWS, LOG, checkBudget, assertBudget, recordRequest, markDone, lastRequestAt };
+/** Requests logged in each window, for a status line. */
+function usage(now = Date.now()) {
+  const times = readLog(now);
+  return WINDOWS.map((w) => ({ ...w, count: times.filter((t) => t > now - w.ms).length }));
+}
+
+module.exports = { EXIT_RATE_CAP, WINDOWS, LOG, usage, checkBudget, assertBudget, recordRequest, markDone, lastRequestAt };

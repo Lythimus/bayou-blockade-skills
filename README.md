@@ -75,11 +75,11 @@ Claude Code.
 
 Some skills need per-machine setup that is **deliberately not in this repo**:
 
-- **API keys** live in `~/.claude/bayou-credentials.md` — deliberately *outside* this
+- **API keys and settings** (hosts, paths, account emails) live in `~/.claude/bayou-credentials.md` — deliberately *outside* this
   repo, so a stray `git add -A` cannot commit them — or in the OS keyring (macOS Keychain,
   Windows Credential Manager, Secret Service on a Linux desktop). Copy
   [bayou-credentials.example.md](bayou-credentials.example.md) there and fill it in; its
-  "Keyring" section says how to move the secrets into the keyring. Every script and skill
+  "Keyring" section says how to move the values into the keyring. Every script and skill
   looks keys up through [scripts/bayou_creds.py](scripts/bayou_creds.py) (environment, then
   keyring, then the file) and fetches them inside the command that uses them, so no key
   passes through the conversation. Every entry is optional; skills that need a key say so and
@@ -114,11 +114,12 @@ Some skills need per-machine setup that is **deliberately not in this repo**:
 - **OCR** — `/bayou:document-ocr` runs Surya locally (`surya_ocr` on `PATH`, or a `conda` env) for
   geometry, plus one of two independent VLM readers for cross-checked reading order:
   `OCR_BACKEND=remote` (default) runs the readers on a separate GPU box over SSH — set
-  `OCR_SSH_HOST`/`OCR_REMOTE_ROOT` in `~/.claude/bayou-credentials.md` and provision it per
+  `OCR_SSH_HOST`/`OCR_REMOTE_ROOT` (stored like the API keys above) and provision it per
   `skills/document-ocr/references/remote-setup.md`; `OCR_BACKEND=local` runs
   [MinerU](https://github.com/opendatalab/MinerU) in its own `conda` env on the same machine as
-  Surya instead. Optional `--azure` escalation needs an Azure Document Intelligence key (see
-  `bayou-credentials.example.md`) and bills per page.
+  Surya instead; `OCR_BACKEND=azure` runs no model locally, using each PDF's own text layer where it
+  is good and Azure for the rest. That backend and the optional `--azure` escalation need an Azure Document Intelligence key (see
+  `bayou-credentials.example.md`) and bill per page.
 
 ## The permit-analysis pipeline
 
@@ -222,8 +223,8 @@ install them, is under [External skills and MCP servers](#external-skills-and-mc
 **Federal environmental & enforcement**
 | Skill | What it does |
 |---|---|
-| `epa-echo-search` | Facility compliance/enforcement history (CAA, CWA, RCRA, SDWA) ¹ |
-| `cwa-watershed-context` | Receiving-water context for an NPDES/LPDES permit — HUC12/HUC8, 303(d) causes, TMDLs and wasteload allocations (ATTAINS, needs API key), watershed dischargers ranked by calculated load and exceedances, the applicant's limits and multi-year loads |
+| `epa-echo-search` | Facility compliance/enforcement history (CAA, CWA, RCRA, SDWA) ¹. Also lists a parish's facilities with recorded noncompliance and no recorded inspection in N years, checked against LDEQ's own inspection reports |
+| `cwa-watershed-context` | Receiving-water context for an NPDES/LPDES permit — HUC12/HUC8, 303(d) causes, TMDLs and wasteload allocations (ATTAINS, needs API key), watershed dischargers ranked by calculated load and exceedances, the applicant's limits and multi-year loads; also the NHD flow class (perennial, intermittent, ephemeral) of a stream or canal |
 | `epa-tri-search` | Toxics Release Inventory — year-over-year releases by medium and carcinogen status ¹ |
 | `chemical-hazard-profile` | CAS number, name, or TRI chemical list → GHS hazard statements and IARC cancer group (PubChem), plus EPA cancer calls and IRIS values (CompTox, optional key); TSCA CDR chemicals a site makes or imports, with CBI kept apart from zero |
 | `tri-release-report` | TRI release reports and campaign charts — one facility's multi-year history (permit renewal), or every facility within a radius plus a proposed facility's permitted emissions; social (1080×1080, 1080×1350) and print PNG/PDF charts. Needs `uv` |
@@ -236,10 +237,10 @@ install them, is under [External skills and MCP servers](#external-skills-and-mc
 | `epa-ghgrp-search` | Greenhouse Gas Reporting Program — facility CO2e emissions by subpart and gas; every facility within a radius with its total |
 | `epa-rcra-waste` | RCRA Biennial Report — self-reported hazardous waste generation tonnage by cycle and waste type ¹ |
 | `epa-campd-search` | Clean Air Markets emissions, unit compliance, allowances (needs API key) |
-| `ejscreen-report` | EJScreen indicators, via the ArcGIS layer still backing EPA's own portal; CDC/ATSDR SVI 2022 and EJI 2024 (social, environmental, health and climate modules) by tract; archived CEJST v2.0 disadvantaged status and named thresholds; ZIP code queries with each tract's share of the zip |
+| `ejscreen-report` | EJScreen indicators, via the ArcGIS layer still backing EPA's own portal; CDC/ATSDR SVI 2022 and EJI 2024 (social, environmental, health and climate modules) by tract, with optional rank intervals from ACS margins of error; archived CEJST v2.0 disadvantaged status and named thresholds; ZIP code queries with each tract's share of the zip |
 | `ej-map` | EJ choropleth maps for a ZIP code, radius or site buffer — tracts shaded by EJI, SVI, CEJST or EJScreen low income, with TRI and GHGRP facilities sized by emissions and the proposed site marked; social and print PNG/PDF plus a CSV of every shaded value. Needs `uv` |
 | `federal-register-search` | Notices, proposed rules, open comment deadlines; regulations.gov dockets, documents and comments (MARAD deepwater ports, USCG waterway suitability assessments) |
-| `csb-nrc-hazmat` | USCG National Response Center spill and release reports from the yearly FOIA workbooks (1990 to date; by parish, company aliases, material or radius; per-report detail and summaries), CSB investigations with every recommendation and its status, and CSB Accidental Release Events under 40 CFR 1604 (2020 on) with incident-report PDFs. Confirms before multi-file NRC downloads. Needs `uv` |
+| `csb-nrc-hazmat` | USCG National Response Center spill and release reports from the yearly FOIA workbooks (1990 to date; by parish, company aliases, material or radius; per-report detail and summaries), CSB investigations with every recommendation and its status, and CSB Accidental Release Events under 40 CFR 1604 (2020 on) with incident-report PDFs. `nrc-storm` compares releases around a hurricane, flood or freeze with matched storm-free windows. Confirms before multi-file NRC downloads. Needs `uv` |
 | `epa-rmp-lookup` | EPA Risk Management Plans (CAA 112(r)) from the Data Liberation Project's FOIA'd copy: regulated substances and quantities by process, program levels, prevention program, emergency response, executive summary, and an all-time deduplicated accident history; facilities by name or radius; FRS crosswalk. `estimate` computes a screening worst-case distance by EPA's 2009 OCA guidance (toxic gases, toxic liquid pools, vapor cloud explosions) from the reported process quantities, and `receptors` lists schools, colleges (NCES), nursing homes and hospitals (CMS) within it or any radius, merging a user-supplied list such as LDOE's licensed child care centers. The facility's own worst-case (OCA) data is reading-room only and stated as such. Needs `uv` |
 | `osha-inspections` | OSHA inspections, violations, citations |
 | `doj-sec-search` | DOJ ENRD press releases + SEC EDGAR full-text (investor-disclosed liabilities) |
@@ -255,14 +256,16 @@ install them, is under [External skills and MCP servers](#external-skills-and-mc
 | `facility-coordinates` | Facility name → lat/lon via EPA ECHO |
 | `geo-distance` | Straight-line distance between addresses, place names, or coordinates |
 | `satellite-imagery` | Free imagery for a place and date, auto-selecting the best source |
-| `premature-construction` | Was land cleared before its permits? A Sentinel-2 (10 m) or Landsat (30 m, back to 1982) vegetation series over named zones such as a delineated wetland or a wooded tract, compared with a control forest on the same scenes so leaf-off and storms cancel out; dates the window in which canopy loss began and places it among the Corps JD, stormwater NOI (48-hour authorization) and permit dates; renders outlined before/after crops for a Corps, OCM or LDEQ report. Shows canopy loss, not fill (WET-009, WET-010). Marsh mode (Sentinel-2) reads fill-like surfaces, new open water and water turned to land against a marsh control; all three flags are unvalidated (land failed its test case) |
+| `premature-construction` | Was land cleared before its permits? A Sentinel-2 (10 m) or Landsat (30 m, back to 1982) vegetation series over named zones such as a delineated wetland or a wooded tract, compared with a control forest on the same scenes so leaf-off and storms cancel out; dates the window in which canopy loss began and places it among the Corps JD, stormwater NOI (48-hour authorization) and permit dates; renders outlined before/after crops for a Corps, OCM or LDEQ report. Shows canopy loss, not fill (WET-009, WET-010). Marsh mode (Sentinel-2) reads fill-like surfaces, new open water and water turned to land against a marsh control; all three flags are unvalidated (land failed its test case). A Sentinel-1 radar series (forest zones) adds dates through cloud; its flag is unvalidated (it missed 2 of 6 test clearings) |
 | `night-lights` | Flaring and night lights from public satellite products, keyless. Annual flared-gas volume per flare site, 2012-2024, from EOG's VIIRS Nightfire releases (refinery, LNG, gas-processing and upstream), followed by distance across years, with "not in catalog" kept apart from zero. NASA Black Marble radiance (via GIBS) over a plant, a ring beyond its fenceline or a refuge, against a dark control, as monthly or yearly medians around start-up. Checks "rare flaring" and start-up claims against comparable plants, sets satellite volumes beside ERIC, GHGRP and WebFIRE (LFL-001 to LFL-005) |
 | `firms-active-fire` | NASA FIRMS active-fire detections with fire radiative power and overpass timestamps ² |
+| `carbon-mapper-plumes` | Methane and CO2 plumes published by Carbon Mapper near a point, keyless: date, rate and uncertainty (or "rate not published"), instrument, distance and neighbouring plants, plus clear days looked with none published, by gas and instrument. "Never looked at" is kept apart from "none". Non-commercial, credit required |
 | `wind-history` | Forensic wind direction/speed — did the plume reach this receptor? Optional vertical profile (KSIL radiosonde, Open-Meteo levels) for a sound-refraction screen |
 | `public-air-monitors` | Public PM sensors near a receptor for an incident window (PurpleAir with EPA correction, OpenAQ, AirNow), under Louisiana CAMRA guardrails; EPA AQS reference records as published (FRM/FEM hourly PM2.5, speciated PM2.5, PAMS VOCs, HAPs) from the keyless AirData files or the keyed Data Mart, in a reference-data schema shared with refinery fenceline benzene |
 | `incident-log` | Resident incident and evidence log: what was seen, smelled or heard, where and when, the observer's sharing scope, photo SHA-256 hashes with GPS-stripped share copies, and the station wind, FIRMS detections, AirNow and PurpleAir readings for the hour; routes each entry to LDEQ (SPOC phone for odor and anonymous reports, online form), NRC, the Corps, OCM, Conservation and Energy, EPA or the parish (`references/complaint-routing.md`) and writes DRAFT complaints with form-field maps; later finds LDEQ's own record in EDMS by T-number statewide and NRC reports in the parish; chain-of-custody sheet; exports filtered by audience. Never files |
 | `usgs-water-data` | Nearby gauges, discharge/gage-height/water-quality, NOAA flood forecast, tidal-datum offsets (MLLW/MLW/NAVD88) from NOAA tide stations ² |
 | `dot-geo-search` | USDOT ArcGIS layers — pipelines, airports, railroads |
+| `road-traffic` | Road traffic near a point from FHWA's HPMS 2024 layer, keyless: yearly-average daily vehicles (AADT), single-unit and combination trucks, road class, route ID and distance for each road within 500 m (up to 5 km). Missing counts read "not counted", ramps are listed apart, and figures shared by several routes are flagged as possible estimates. For traffic past a home, school or plant gate, and for checking a permit application's truck claims |
 | `dot-datahub-search` | USDOT Socrata catalog + SODA queries |
 
 Archived infrasound and seismic spectra (`lf-acoustic-baselines`) and low-frequency bearing inference (`lf-source-locate`) moved to the companion **bayou-lab** plugin, which holds skills that compute new estimates from raw sensor and satellite data rather than retrieve published records.
@@ -281,6 +284,7 @@ Archived infrasound and seismic spectra (`lf-acoustic-baselines`) and low-freque
 | `project` | One home for every fact and every unknown in a campaign folder. `init` scaffolds PROJECT.md (with a `tracks:` list, one per decision being fought), a project CLAUDE.md, a claim ledger, CHRONOLOGY.md, SOURCES.csv and OPEN.md, never overwriting a file. It seeds OPEN.md per track (land use, LDEQ air or water, coastal use permit, Corps, Class VI, bond financing, LPSC, federal NEPA, ITEP, corporate, pipeline) with what that kind of fight needs to find out and the skill that answers each item, so the register works as the project's roadmap. `next` ranks open items by track clock and by how many items each one unblocks. `audit` is a read-only drift check, safe on old projects. A SessionStart hook prints one status line in a project folder and nothing elsewhere |
 | [`environmental-data-audit`](skills/environmental-data-audit/SKILL.md) | Assess whether existing environmental data support a claim; cited limitations, defensible wording, targeted next steps, and proportional evidence retention. Runs on request or when a material limitation could change a finding; not a mandatory lookup or pipeline stage |
 | `public-comment` | Findings report or research memo + profile → a filed-ready public comment. Covers ten postures: a permit or license, a rulemaking, a public financing approval such as a TEFRA bond hearing, private finance (a diligence memo to a project's lenders, a comment to an export-credit agency such as EXIM or JBIC, a JBIC objection or a US NCP submission), a local land-use decision (rezoning, plat, variance or ordinance, in any parish), a Title V petition asking EPA to object, Section 106 consultation on a federal undertaking (APE and Corps permit area, NHLs, anticipatory demolition, ACHP), federal environmental review (a NEPA process letter to a Corps district or other federal agency: individual permit, whole-project scope, hearing, cooperating agencies, built from a `federal-nexus` screen), corporate commitments (a letter to a project's buyers, partners or investors measured against their own published commitments, from `commitment-map`), and citizen enforcement (a comment on a proposed LDEQ settlement or DOJ consent decree, or a citizen-suit notice drafted for counsel from a violation-ledger ledger). After the decision, `--matrix` builds the issue-preservation matrix (40 C.F.R. 70.12 columns plus the state appeal) and `--handoff` drafts a packet for counsel (clocks, timeline, record index, declarants by role only; `references/legal-help.md` lists clinics). Includes standing/interest, numbered requests, a candor section, and an optional styled PDF. *Renamed from `permit-comment` in 1.9.0: use `/bayou:public-comment`.* |
+| `comment-uptake` | Did a comment change the permit? Compares an LDEQ draft and final permit, ties each change to the response to comments and the comment number behind it, and checks that promised changes were delivered. The script proposes; every row is checked on the page images, and a match is never proof of cause. Coastal use permits have a by-hand guide instead (`references/coastal-use-permits.md`) |
 | `hearing-prep` | In-person engagements. Three modes: questions grouped by the staffer likely to field them, a 2–3 minute oral version of a filed comment, and a debrief of a meeting transcript against the written record |
 | `document-ocr` | Multi-backend OCR (Surya geometry + olmOCR/Chandra/MinerU readers, optional Azure) for a folder or single scanned PDF, with per-line confidence and cross-reader agreement |
 | `ocr-verify` | Resolve one OCR-contested value with evidence — every backend's opinion, a cross-package tally, a rendered crop when needed |
@@ -428,8 +432,9 @@ Shared references:
   plugin's operating rules. Read it before drafting anything that sends people somewhere.
 - `outreach-channels.md`: which channels a campaign uses, in what order and at what unit cost
   (doors, email, text, Every Door Direct Mail, signs, the local paper, Meta and Nextdoor ads), what
-  each platform allows for issue ads and audiences, and how to recruit people from the public comment
-  record one at a time. Read it before spending money on outreach.
+  each platform allows for issue ads and audiences, how to recruit people from the public comment
+  record one at a time, and when a petition or sign-on letter helps (platform, signer privacy,
+  delivery). Read it before spending money on outreach or launching a petition.
 - `translation.md`: how outreach pieces are translated, why each translation stays a draft until a
   fluent reader signs off, what stays in English, and the "Parish" pitfall.
 

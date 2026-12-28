@@ -1,10 +1,10 @@
 ---
 name: ejscreen-report
-description: "Use for EJ indicators at a point, radius, ZIP or parish: EJScreen (mirror or EJAM buffer report), CDC SVI 2022, EJI 2024 and CEJST disadvantaged status, with demographics cross-checked against ECHO."
+description: "Use for EJ indicators at a point, radius, ZIP or parish: EJScreen (mirror or EJAM buffer report), CDC SVI 2022, EJI 2024 and CEJST disadvantaged status, with demographics cross-checked against ECHO, and how far a tract's SVI or EJI rank could move within survey margins of error."
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "quarterly"
-  freshness-watch: "third-party ArcGIS mirrors of archived EJScreen and CEJST can disappear; EJI and SVI service URLs"
+  freshness-watch: "third-party ArcGIS mirrors of archived EJScreen and CEJST can disappear; EJI and SVI service URLs; ACS table endpoint on data.census.gov (undocumented) used by --intervals"
   freshness-sources: "EJScreen | final | v2.32 (archived) | -; CEJST | final | v2.0 (Dec 2024, archived) | -; CDC/ATSDR EJI | 2y | 2024 | 2027-01; CDC/ATSDR SVI | 2y | 2022 | 2026-12"
 ---
 
@@ -224,6 +224,52 @@ point.
 - Don't confuse it with the social vulnerability rating inside FEMA's National Risk Index
   (`bayou:fema-flood` `nri.py`), which comes from a different index.
 
+### Rank intervals (`--intervals`, SVI and EJI)
+
+SVI and EJI ranks rest on ACS survey estimates, and a tract's margins can be wide. Before a
+comment leans on a tract's SVI or EJI rank, or on one tract ranking above another, run:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/ejscreen-report/svi.py" --lat 29.994 --lon -90.407 --intervals
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/ejscreen-report/eji.py" --lat 29.994 --lon -90.407 --intervals
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/ejscreen-report/eji.py" --geoid-prefix 22089 --intervals --csv
+```
+
+Each takes about 10 seconds for a few tracts and stops at 250 tracts. `--csv` and `--geojson` (EJI)
+add `_LO`, `_HI` and `_GE75` columns; `--json` puts everything under `intervals`.
+
+- **What it does.** `rank_intervals.py` redraws each surveyed indicator 5,000 times within its
+  published margin, ranks every draw against the national distribution, and gives the 5th to 95th
+  percentile. "At or above 0.75 in 36% of draws" is the share of those simulations, not a
+  probability that the tract is vulnerable.
+- **These are our calculation, not CDC's.** Give the published rank first and say who computed
+  the interval.
+- **Where margins come from.** SVI publishes one for all 16 indicators. EJI publishes none: 12 of
+  its 14 social indicators are the same ACS figures as SVI's, and the other two (below 200% of
+  poverty, renters) come from ACS tables S1701 and DP04. An indicator with no matching margin is
+  held at its estimate and named in the output, and that interval is then too narrow.
+- **EJI's environmental, health and climate modules are held fixed.** They have errors of their
+  own that are not counted (modeled air data, PLACES estimates, and one ACS housing-age
+  indicator). So the overall EJI interval shows only the effect of the social survey margins.
+- **Checked against simulated truth (2026-12-26).** Over all 83,342 ranked U.S. tracts, with a
+  made-up survey whose true ranks were known, the 90% interval held the true overall SVI rank
+  about 95% of the time, and theme ranks 88-93%. EJI's intervals use the same method but were not
+  tested that way. Indicators are redrawn independently; errors that move together would widen
+  the intervals.
+- **EJScreen gets no interval.** Its service carries no margins, and block-group samples are
+  smaller than tract ones, so expect its demographic percentiles to be less certain, not more.
+- **"no interval: published rank not reproduced"** means CDC's own estimates did not rebuild its
+  rank for that tract. Report the published rank alone.
+
+How to use the result: if the interval stays above the cut being argued, say so. If it crosses the
+cut, rest the point on something steadier (the overall EJI, the environmental module, the parish
+rank, or several tracts together), and do not write that the tract "is" in the top quarter on that
+index. If two tracts' intervals overlap a lot, do not call one more vulnerable than the other.
+
+Verified 2026-12-26 at Norco (tract 624, population 1,179 ±295): SVI overall 0.49 [0.24 to 0.75];
+EJI Social Vulnerability Module 0.78 [0.50 to 0.91], so its place in the top quarter is not
+secure; overall EJI 0.94 [0.86 to 0.96], which is.
+
 ## Area options for Steps 5–6 (`arcgis_area.py`)
 
 `eji.py` and `cejst.py` take the same area flags: `--lat --lon [--radius-mi]` (the tract at a
@@ -381,7 +427,10 @@ Other prefixes present on the service, not requested by default above: `D2_`/`D5
     tracts were excluded and why. If shapely was unavailable, say every touching tract was
     listed.
 
-13. If the user needs a page or dataset EPA has taken down (the old EJScreen site, a removed technical document), the `internet-archive` MCP server listed under "External skills and MCP servers" in `${CLAUDE_PLUGIN_ROOT}/README.md` finds earlier captures. Check whether it is installed before suggesting it.
+13. If a comment relies on an SVI or EJI rank, run `--intervals` and give the interval beside the
+    rank, labeled as computed from ACS margins of error and not published by CDC.
+
+14. If the user needs a page or dataset EPA has taken down (the old EJScreen site, a removed technical document), the `internet-archive` MCP server listed under "External skills and MCP servers" in `${CLAUDE_PLUGIN_ROOT}/README.md` finds earlier captures. Check whether it is installed before suggesting it.
 
 ### Citation format
 
@@ -390,6 +439,8 @@ Other prefixes present on the service, not requested by default above: `D2_`/`D5
 > **EPA EJAM site report**, [N]-mile radius around [lat], [lon], EJScreen v2.32 indicators, run on EDGI's public EJAM instance (ejamapi-84652557241.us-central1.run.app; PDF report via api.ejanalysis.com), retrieved [date]. Not an EPA-hosted URL. Population [N]; diesel PM [X]th percentile nationally ([Y]th in state).
 
 > **CDC/ATSDR Social Vulnerability Index 2022** (U.S. ranks), census tract 22093040500, St. James Parish, LA: overall 0.80; racial and ethnic minority status theme 0.94; 4 flags. Source: [CDC/ATSDR SVI 2022 FeatureServer](https://services3.arcgis.com/ZvidGQkLaDJxRSJ2/arcgis/rest/services/CDC_ATSDR_Social_Vulnerability_Index_2022_USA/FeatureServer) (retrieved 2026-10-23).
+
+> **Interval computed for this comment** from the ACS 2018–2022 margins of error CDC publishes with SVI (5,000 simulations; not a CDC figure): the tract's overall rank of [X] falls between [low] and [high].
 
 > **CDC/ATSDR Environmental Justice Index 2024** (national percentile ranks), census tract 22089062200, St. Charles Parish, LA (30% of ZIP code area 70047): overall EJI 0.98; Environmental Burden Module 0.82; Social Vulnerability Module 0.89; 4 of 5 health vulnerability flags (asthma, coronary heart disease, poor mental health, diabetes). Source: [CDC/ATSDR EJI 2024 Data Service](https://onemap.cdc.gov/onemapservices/rest/services/EJI/EJI_2024_Data_Service/MapServer/0) (retrieved 2026-11-15); methods: [EJI 2024 Technical Documentation](https://www.atsdr.cdc.gov/place-health/media/pdfs/2024/10/EJI_2024_Technical_Documentation.pdf).
 

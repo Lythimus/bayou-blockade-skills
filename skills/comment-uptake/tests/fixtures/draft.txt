@@ -1,0 +1,190 @@
+=== PAGE 31 ===
+SPECIFIC REQUIREMENTS
+Al ID: 242248 - UBE C1 Chemicals America Inc
+Activity Number: PER20240001
+Permit Number: 1340-00390-00
+Air - Minor (Synthetic) Initial
+EQT 0042 WGT - Waste Gas Treatment System
+
+59 [40 CFR 60.670a(a)] Inspect each closed vent system according to the procedures and schedule specified in 40 CFR 60.670a(a)(1) through (3), except as
+provided in 40 CFR 60.670a(f) and (g). [40 CFR 60.670a(a)]
+
+60 [40 CFR 60.670a(b)] Inspect each closed vent system according to the procedures specified in 40 CFR 60.670a(b)(1) through (6). [40 CFR 60.670a(b)]
+
+61 [40 CFR 60.670a(c)] Leaks, as indicated by an instrument reading greater than 500 parts per million above background or by visual, audio, or olfactory
+inspections, must be repaired as soon as practicable, except as provided in 40 CFR 60.670a(d). [40 CFR 60.670a(c)}
+
+62 [40 CFR 60.670a(e)] For each closed vent system that contains bypass lines that could divert a vent stream away from the control device and to the atmosphere,
+comply with the provisions of either 40 CFR 60.670a(e)(1) or (2), except as specified in 40 CFR 60.670a(e)(3). [40 CFR 60.670a(e)]
+
+63 [40 CFR 60.670a(h)] Record the information specified in 40 CFR 60.670a(h)(1) through (5). [40 CFR 60.670a(h)]
+
+64 [40 CFR 60.670a(i)} Semiannual reports specified in 40 CFR 60.665a(j)(5) must include the items specified in 40 CFR 60.670a(i)(1) through (3). [40 CFR
+60.670a(i)]
+
+65 [40 CFR 60.702a(a)] Total Organic Compounds (less methane and ethane) >= 98 % reduction by weight, or to a TOC (less methane and ethane) concentration of
+20 ppmv, on a dry basis corrected to 3 percent oxygen, by venting emissions through a closed vent system to any combination of non-flare
+control devices and/or recovery system and meet the requirements specified in 40 CFR 60.703a and 40 CFR 60.710a. Subpart RRRa. [40
+CFR 60.702a(a)]
+
+Which Months: All Year Statistical Basis: None specified
+
+66 [40 CFR 60.703a(a)] An owner or operator of an affected facility using a non-flare control device or recovery system to comply with the TOC emission limit
+specified in Table | to this subpart must comply with 40 CFR 60.703a(a)(1) through (4). [40 CFR 60.703a(a)]
+
+67 [40 CFR 60.704a(a)(1)] Conduct initial performance tests no later than the date required by 40 CFR 60.8(a). [40 CFR 60.704a(a)(1)]
+
+68 [40 CFR 60.704a(a)(2)] Conduct subsequent performance tests no later than 60 calendar months after the previous performance test. [40 CFR 60.704a(a)(2)]
+
+69 [40 CFR 60.704a(a)} Run all affected facilities at full operating conditions and flow rates during any performance test intended to demonstrate compliance with
+40 CFR 60.702a. Subpart RRRa. [40 CFR 60.704a(a)]
+
+70 [40 CFR 60.704a(b)] Determine compliance with 40 CFR 60.702a using the methods listed in 40 CFR 60.704a(b), except as provided under 40 CFR 60.8(b).
+Subpart RRRa. [40 CFR 60.704a(b)]
+
+71 [40 CFR 60.705a(a)] Notify the DEQ with the specific provisions of 40 CFR 60.702(c) with which the facility operator has elected to comply. Submit the
+notification with the notification of initial start-up required in 40 CFR 60.7(a)(3). Notify the DEQ 90 days before implementing any
+change in the provision of 40 CFR 60.702a that the operator elects to make. Conduct the performance test specified by 40 CFR 60.704a
+within 180 days after the change. Subpart RRRa. [40 CFR 60.705a(a)]
+
+72 [40 CFR 60.705a(k)] Submit reports: Due semiannually. Submit the initial semiannual report to the DEQ within 6 months after the initial start-up date. Include
+the information outlined in 40 CFR 60.705(j)(1) through (j)(10), as applicable. Subpart RRRa. [40 CFR 60.705a(k)]
+
+73 [40 CFR 60.705a] Maintain up-to-date, readily accessible records of the required compliance information listed in 40 CFR 60.705a(b), (c), and (d), as
+applicable. Subpart RRRa.
+
+74 [40 CFR 60.710a(a)] Inspect each closed vent system according to the procedures and schedule specified in 40 CFR 60.710a(a)(1) through (3), except as
+provided in 40 CFR 60.710a(f) and (g). [40 CFR 60.710a(a)}
+
+75 [40 CFR 60.710a(b)] Inspect each closed vent system according to the procedures specified in 40 CFR 60.710a(b)(1) through (6). [40 CFR 60.710a(b)]
+
+76 [40 CFR 60.710a(c)]} Leaks, as indicated by an instrument reading greater than 500 parts per million above background or by visual, audio, or olfactory
+inspections, must be repaired as soon as practicable, except as provided in 40 CFR 60.710a(d). [40 CFR 60.710a(c)]
+
+77 [40 CFR 60.710a(e)] For each closed vent system that contains bypass lines that could divert a vent stream away from the control device and to the atmosphere,
+comply with the provisions of either 40 CFR 60.710a(e)(1) or (2), except as specified in 40 CFR 60.71 0a(e)(3). [40 CFR 60.710a(e)]
+
+78 [40 CFR 60.710a(h)] Record the information specified in 40 CFR 60.710a(h)(1) through (5). [40 CFR 60.710a(h)]
+
+Page 6 of 14 P340_AP_SPEC_REQT
+=== PAGE 32 ===
+SPECIFIC REQUIREMENTS
+Al ID: 242248 - UBE C1 Chemicals America Inc
+Activity Number: PER20240001
+Permit Number: 1340-00390-00
+Air - Minor (Synthetic) Initial
+EQT 0042 WGT - Waste Gas Treatment System
+
+79 [40 CFR 60.7 10a(i)] The semiannual report specified in 40 CFR 60.705a(k)(5) must include the items specified in 40 CFR 60.710a(i)(1) through (3). [40 CFR
+60.7 10a(i)}
+
+80 [LAC 33:1I1.1101.B] Opacity <= 20 percent, except for emissions that have an average opacity in excess of 20 percent for not more than one six-minute period
+in any 60 consecutive minutes. Determine opacity by using Method 9 of 40 CFR Part 60, Appendix A or by using a continuous opacity
+monitoring system (COMS) meeting the requirements outlined in 40 CFR 60.13(c) and (d).
+Which Months: All Year Statistical Basis: None specified
+
+81 [LAC 33:11.1311.C] Opacity <= 20 percent, except for emissions that have an average opacity in excess of 20 percent for not more than one six-minute period
+in any 60 consecutive minutes.
+Which Months: All Year Statistical Basis: Six-minute average
+
+82 [LAC 33:111.2107.B] VOC, Total >= 90 % DRE, using a vapor disposal system.
+Which Months: All Year Statistical Basis: None specified
+
+83 [LAC 33:111.2107.D] Equipment/operational data recordkeeping by electronic or hard copy at the regulation's specified frequency. Keep records of the
+information specified in LAC 33:1I1.2107.D.3.a and D.4.
+
+84 [LAC 33:111.2107.E.1] Determine compliance with LAC 33:II1.2107.B using the methods in LAC 33:11.2107.E.1.a through E.1.e, as appropriate.
+
+85 [LAC 33:111.2107.E.2] Submit notification: Due to the Office of Environmental Services at least 30 days prior to performing any emission test to afford DEQ the
+opportunity to conduct a pretest conference and to have an observer present.
+
+86 [LAC 33:111.2107.E.3] Submit test results: Due to the Office of Environmental Services within 60 days of test completion.
+
+EQT 0043 VCU1 - Vapor Combustion Unit 1
+
+87 [LAC 33:H1.1101.B] Opacity <= 20 percent, except for emissions that have an average opacity in excess of 20 percent for not more than one six-minute period
+in any 60 consecutive minutes. Determine opacity by using Method 9 of 40 CFR Part 60, Appendix A or by using a continuous opacity
+monitoring system (COMS) meeting the requirements outlined in 40 CFR 60.13(c) and (d).
+Which Months: All Year Statistical Basis: None specified
+
+88 [LAC 33:111.1311.C] Opacity <= 20 percent, except for emissions that have an average opacity in excess of 20 percent for not more than one six-minute period
+in any 60 consecutive minutes.
+Which Months: All Year Statistical Basis: Six-minute average
+
+89 [LAC 33:1I1.2107.B] VOC, Total >= 90 % DRE, using a vapor disposal system.
+Which Months: All Year Statistical Basis: None specified
+
+90 [LAC 33:111.2107.D] Equipment/operational data recordkeeping by electronic or hard copy at the regulation's specified frequency. Keep records of the
+information specified in LAC 33:111.2107.D.3.a and D.4.
+
+91 [LAC 33:111.2107.E.1] Determine compliance with LAC 33:1I.2107.B using the methods in LAC 33:III.2107.E.1.a through E.1.e, as appropriate.
+
+92 [LAC 33:111.2107.E.2] Submit notification: Due to the Office of Environmental Services at least 30 days prior to performing any emission test to afford DEQ the
+opportunity to conduct a pretest conference and to have an observer present.
+
+93 [LAC 33:111.2107.E.3] Submit test results: Due to the Office of Environmental Services within 60 days of test completion.
+
+Page 7 of 14 P340_AP_SPEC_REQT
+=== PAGE 33 ===
+SPECIFIC REQUIREMENTS
+AL ID: 242248 - UBE C1 Chemicals America Inc
+Activity Number: PER20240001
+Permit Number: 1340-00390-00
+Air - Minor (Synthetic) Initial
+EQT 0044 VCU2 - Vapor Combustion Unit 2
+
+94 [LAC 33:II1.1101.B] Opacity <= 20 percent, except for emissions that have an average opacity in excess of 20 percent for not more than one six-minute period
+in any 60 consecutive minutes. Determine opacity by using Method 9 of 40 CFR Part 60, Appendix A or by using a continuous opacity
+monitoring system (COMS) meeting the requirements outlined in 40 CFR 60.13(c) and (d).
+
+Which Months: All Year Statistical Basis: None specified
+
+95 [LAC 33:111.1311.C] Opacity <= 20 percent, except for emissions that have an average opacity in excess of 20 percent for not more than one six-minute period
+in any 60 consecutive minutes.
+
+Which Months: All Year Statistical Basis: Six-minute average
+
+96 [LAC 33:111.2107.B] VOC, Total >= 90 % DRE, using a vapor disposal system.
+Which Months: All Year Statistical Basis: None specified
+
+97 [LAC 33:111.2107.D] Equipment/operational data recordkeeping by electronic or hard copy at the regulation's specified frequency. Keep records of the
+information specified in LAC 33:1.2107.D.3.a and D.4.
+
+98 [LAC 33:11].2107.E.1] Determine compliance with LAC 33:I1I.2107.B using the methods in LAC 33:111.2107.E.1.a through E.1.e, as appropriate.
+
+99 [LAC 33:01.2107.E.2] Submit notification: Due to the Office of Environmental Services at least 30 days prior to performing any emission test to afford DEQ the
+opportunity to conduct a pretest conference and to have an observer present.
+
+100 [LAC 33:I11.2107.E.3] Submit test results: Due to the Office of Environmental Services within 60 days of test completion.
+
+EQT 0045 BOIL - Boiler
+
+101 [40 CFR 60.44b(1)] Nitrogen oxides (NOx) <= 0.20 Ib/MMBTU (86 ng/J) heat input (expressed as NO2), except as provided in 40 CFR 60.44b(k). The
+nitrogen oxide standards apply at all times, including periods of startup, shutdown, or malfunction. Subpart Db. [40 CFR 60.44b(1)]
+Which Months: All Year Statistical Basis: Thirty-day rolling average
+
+102 [40 CFR 60.46b(c)] Determine compliance with the NOx standards in 40 CFR 60.44b through performance testing under 40 CFR 60.46b(e), as applicable.
+Subpart Db. [40 CFR 60.46b(c)]
+
+103 [40 CFR 60.48b(g)(2)] Monitor steam generating unit operating conditions and predict nitrogen oxides emission rates as specified in a plan submitted pursuant to
+60.49b(c). Subpart Db. [40 CFR 60.48b(g)(2)]
+
+104 [40 CFR 60.49b(a)] Submit notification: Due as provided by 40 CFR 60.7. Submit a notification of the actual date of initial startup including design heat input
+capacity of the affected facility, identification of fuels to be combusted, copy of any federally enforceable requirement limiting annual
+capacity factor, and all other data as specified in 40 CFR 60.49b(a)(1) through (a)(4). Subpart Db. [40 CFR 60.49b(a)]
+
+105 [40 CFR 60.49b(b)]} Submit the performance test data from the initial performance test and the performance evaluation of the CEMS using the applicable
+performance specifications in 40 CFR 60 Appendix B to DEQ. Subpart Db. [40 CFR 60.49b(b)]
+
+106 [40 CFR 60.49b(c)] Submit plan: Due within 360 days of initial startup to DEQ for approval. Identify in the plan the operating conditions to be monitored
+under 40 CFR 60.48b(g)(2), the records to be maintained under 40 CFR 60.49b(g), and all other information as specified in 40 CFR 60.49b
+(c)(1) through (c)(3). If the plan is approved, maintain records of predicted nitrogen oxide emission rates and the monitored operating
+conditions, including steam generating unit load, identified in the plan. Subpart Db. [40 CFR 60.49b(c)]
+
+107 [40 CFR 60.49b(d)] Fuel rate recordkeeping by electronic or hard copy daily. Record the amounts of each fuel combusted during each day and calculate the
+annual capacity factor individually for coal, distillate oil, residual oil, natural gas, wood, and municipal-type solid waste for the reporting
+period. Determine the annual capacity factor on a 12-month rolling average basis with a new annual capacity factor calculated at the end of
+each calendar month. If the facility is not required to continuously monitor any emissions (excluding opacity) or parameters indicative of
+emissions, the facility may record the amount of each fuel combusted during each calendar month. Subpart Db. [40 CFR 60.49b(d)]}
+
+Page 8 of 14 P340_AP_SPEC_REQT

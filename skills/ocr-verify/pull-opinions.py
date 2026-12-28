@@ -155,6 +155,10 @@ def build_line_record(line, page_num, azure_path, has_azure):
     record = {
         "line_id": line.get("line_id"),
         "text": line.get("text"),
+        "backend": line.get("backend"),
+        # Nobody else read this page, so nothing below corroborates the text. On an Azure-sourced
+        # line that includes azure_words, which is the same reading split into words.
+        "single_reader": (line.get("agreement") or {}).get("m", 0) == 0,
         "page": page_num,
         "bbox": line.get("bbox"),
         "bbox_norm": line.get("bbox_norm"),

@@ -184,5 +184,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/press-kit/scripts/kit_lint.py --campaign <c
 
 - **Whether LDEQ, a parish or the Corps must translate a notice or provide an interpreter.** Federal
   language-access policy changed in 2025, and this plugin hasn't read what now binds a federal-funds
-  recipient under Title VI. The hearing-request template asks without citing a duty.
+  recipient under Title VI. The hearing-request template asks without citing a duty. EPA's and DOJ's
+  disparate-impact rules were vacated in September 2026 (`skills/public-comment/references/federal-hooks.md`,
+  Title VI entry), so don't cite 40 C.F.R. 7.35(b) as the duty.
 - **Station and platform rules for non-English content.**

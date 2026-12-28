@@ -60,6 +60,10 @@ footprint.
   within 30 days" is actionable.
 - "This permit is inadequate" is not.
 
+For an LDEQ permit, read `references/ldeq-responses.md` before drafting. It has requests LDEQ answered
+with a condition, and the refusals LDEQ reuses, each with what to put in the comment first. For a coastal
+use permit, read `references/ocm-responses.md`.
+
 The other acceptable endpoints are a specific record demand (native modeling files, a legible
 copy of a page) and denial.
 

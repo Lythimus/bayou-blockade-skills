@@ -7,6 +7,8 @@ Usage:
   eji.py --lat 29.967 --lon -90.365 [--radius-mi 1]
   eji.py --zcta 70047 [--csv | --json | --geojson]
   eji.py --geoid-prefix 22089 --csv
+  eji.py --lat 29.967 --lon -90.365 --intervals   90% interval for the social and composite
+                                                  ranks from ACS margins (rank_intervals.py)
 
 Ranks are national percentile ranks from 0 to 1 among U.S. census tracts (2020
 boundaries), except the Health Vulnerability Module, which is a flag count times 0.2
@@ -25,6 +27,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arcgis_area as A  # noqa: E402
+import rank_intervals as RI  # noqa: E402
 
 SERVICE = "https://onemap.cdc.gov/onemapservices/rest/services/EJI/EJI_2024_Data_Service/MapServer/0"
 VINTAGE = "EJI 2024 (2020 census tracts; ACS 2018-2022 and other inputs per the Technical Documentation)"
@@ -93,7 +96,8 @@ def rank(v):
     return f"{v:.2f}" + ("  HIGH" if v >= HIGH else "")
 
 
-def show(a, share=None):
+def show(a, share=None, interval=None):
+    spans = interval["ranks"] if interval else {}
     pop = a.get("E_TOTPOP")
     where = ""
     if share is not None:
@@ -107,7 +111,9 @@ def show(a, share=None):
         if k == "RPL_HVM":
             print(f"  {name:<42} {hvm_text(a)}")
         else:
-            print(f"  {name:<42} {rank(a.get(k))}")
+            print(f"  {name:<42} {rank(a.get(k))}{RI.text(spans.get(k))}")
+    for line in RI.notes(interval) if interval else []:
+        print(f"  {line}")
     hi = [f"{name} {a[k]:.2f}" for k, name in DOMAINS.items() if a.get(k) is not None and a[k] >= HIGH]
     if hi:
         print("  Domains at or above 0.75: " + "; ".join(hi))
@@ -116,6 +122,8 @@ def show(a, share=None):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     A.add_area_args(ap)
+    ap.add_argument("--intervals", action="store_true",
+                    help="90%% interval for the social and composite ranks from ACS margins")
     out = ap.add_mutually_exclusive_group()
     out.add_argument("--json", action="store_true")
     out.add_argument("--csv", action="store_true")
@@ -152,6 +160,20 @@ def main():
             r["attributes"]["zcta_share_in_tract"] = None if s is None else round(s[1], 4)
             r["attributes"]["edge_sliver"] = A.is_sliver(s)
     tracts = [r["attributes"] for r in rows]
+    spans, span_cols = {}, []
+    if a.intervals and rows:
+        try:
+            spans = RI.eji_intervals([t["GEOID"] for t in tracts])
+            result["intervals"] = {"method": RI.METHOD, "tracts": spans}
+            for t in tracts:
+                extra = RI.flat(spans[t["GEOID"]])
+                span_cols += [c for c in extra if c not in span_cols]
+                if a.csv or a.geojson:
+                    t.update(extra)
+        except A.SourceError as e:
+            result["intervals"] = {"status": "source_failed", "error": str(e)}
+            status = 2
+            print(f"Intervals NOT COMPUTED ({e})", file=sys.stderr)
     result["tracts"] = tracts
     if zip_attrs:
         result["zcta"] = zip_attrs
@@ -167,16 +189,16 @@ def main():
         print()
     elif a.csv:
         cols = list(FIELDS) + (["tract_share_in_zcta", "zcta_share_in_tract", "edge_sliver"]
-                               if shares is not None else [])
+                               if shares is not None else []) + span_cols
         w = csv.DictWriter(sys.stdout, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
         w.writerows(tracts)
     else:
         print(f"CDC/ATSDR Environmental Justice Index 2024 (retrieved {result['retrieved']})")
         print("Ranks are national percentiles among U.S. tracts, 0 to 1; HIGH marks 0.75 and above.")
-        if status == 2:
+        if result["status"] == "source_failed":
             print(f"SOURCE FAILED, not checked ({result['error']})")
-        elif status == 4:
+        elif result["status"] == "out_of_coverage":
             print(f"OUT OF COVERAGE: {result.get('error') or 'no EJI census tract in this area.'}")
         else:
             if zip_attrs:
@@ -186,7 +208,10 @@ def main():
                 if shares is None:
                     print("  (shapely not installed: area shares not computed; edge slivers are included)")
             for i, t in enumerate(tracts):
-                show(t, None if shares is None else shares[i])
+                show(t, None if shares is None else shares[i], spans.get(t["GEOID"]))
+            if spans:
+                print(f"\nBrackets: {RI.METHOD}\nEnvironmental, health and climate ranks are held at their "
+                      "published values, so the composite intervals leave out any error in them.")
     sys.exit(status)
 
 

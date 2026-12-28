@@ -81,20 +81,22 @@ plus `match_quality: "low"` when the underlying text is a handful of characters)
 (MinerU only — never read this as confidence), `cell`/`selection_mark` (Azure-derived, `null` unless
 Azure ran), and — when this document has an Azure pass — that line's own Azure word text/confidence,
 matched geometrically by `bbox_norm` overlap (Azure carries no line-level identity of its own; see
-`output-schema.md`).
+`output-schema.md`). `single_reader: true` means no other reader voted. When the line's `backend` is
+`azure`, `confidence` is Azure's and `azure_words` is the same reading again, not corroboration.
+When it is `textlayer`, the text is the PDF's own, not an OCR reading, and has no confidence.
 
 ## Step 3 — decide STATUS
 
-- **`m == 0`** (no reader ran — `surya-only`): there is no agreement signal at all. `n == m` is
+- **`m == 0`** (`single_reader` — `surya-only`, or a line Azure itself supplied): there is no agreement signal at all. `n == m` is
   trivially true here and must never be read as agreement — go straight to the crop unless the
-  value is unambiguous on its face (e.g. a long, cleanly-formed string at very high Surya
+  value is unambiguous on its face (e.g. a long, cleanly-formed string at very high
   confidence with no digit-run or glyph-collapse risk).
 - **Escalate to a crop** if any of: `agreement.n < agreement.m`, `agreement.match_quality ==
   "low"`, `confidence` is not `null` and `< 0.85`, the text is a single glyph or a checkbox-bracket
   shape, the text is blank/whitespace-only, or `--tally` (step 4) shows a split.
 - **`RESOLVED`** without a crop only when `m > 0`, full agreement (`n == m`), confidence `>= 0.85`
   (or no confidence field but every reader agrees), and (if run) `--tally` shows no split.
-- **`BLANK-ATTESTED`** requires **all** of: no Surya line at all in the target region (an empty
+- **`BLANK-ATTESTED`** requires **all** of: no line at all in the target region (an empty
   `lines[]` slice, not merely a low-confidence one), no Azure pass covering it or an Azure cell
   there reading `""`, and a rendered crop confirming no mark. Reader *absence* (`agreement.absent`)
   never counts as blankness evidence — it means a reader linearized the region away, not that the
@@ -158,7 +160,8 @@ EVIDENCE:
 NOTE:      minority reading is an OCR artifact, not a source discrepancy
 ```
 
-Omit the `tally` line when `--tally` wasn't run, and the `rendered crop` line when step 3 resolved
+On an Azure-sourced line, replace the `surya` and `azure` rows with one: `azure (single reader)
+"<text>" conf <n>`. Omit the `tally` line when `--tally` wasn't run, and the `rendered crop` line when step 3 resolved
 without one. `olmocr`/`chandra` show `—` for confidence — neither backend produces one (see
 `output-schema.md`); their text comes from `agreement.agreed` (their reading matched Surya's line at
 ≥90%, so it's shown as Surya's own text) or `agreement.dissent`'s recorded substring when they

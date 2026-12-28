@@ -59,6 +59,7 @@ diverged once each backend's actual output turned out to be several files, not o
 | `remote` *(default, via `auto`)* | Surya on the remote OCR box | olmOCR 2 + Chandra 2 | 2 | box probes clean |
 | `local` | Surya | MinerU 2.5 | 1 | no box; laptop; single doc |
 | `surya-only` | Surya | none | 0 | degenerate — no MinerU installed |
+| `azure` | the PDF's text layer, else Azure | none (Azure on text-layer table pages) | 0, or 1 on those table pages | no OCR model on this machine; costs money (see "The `azure` backend") |
 | `--azure` | *(additive at any tier — see below)* | Document Intelligence | +1 on pages it analyzed | offered for table pages; costs money |
 
 `surya-only` is a genuine degradation, not a peer tier: with `m = 0` there is no agreement signal
@@ -69,7 +70,7 @@ at all, and every contested value falls back to Surya confidence plus a rendered
 one-line stderr notice if the probe fails. It never switches mid-batch; the chosen backend is
 stamped per-file in `canonical["backend"]`, so a mixed batch stays legible. Force a tier with
 either the `OCR_BACKEND` env var or the equivalent `--backend <name>` CLI flag (`remote` / `local`
-/ `surya-only` / `auto`) — an explicit `--backend` wins over any `OCR_BACKEND` already exported.
+/ `surya-only` / `azure` / `auto`) — an explicit `--backend` wins over any `OCR_BACKEND` already exported.
 
 ## Running it
 
@@ -157,7 +158,7 @@ after startup the running process has the backend's name, not `ocr-pipeline.sh`.
 TERM to whichever is running:
 
 ```bash
-pkill -TERM -f 'document-ocr/(ocr-pipeline|lib/backend-(local|remote))\.sh'
+pkill -TERM -f 'document-ocr/(ocr-pipeline|lib/backend-(local|remote|azure))\.sh'
 ```
 
 Both scripts trap TERM, INT and HUP and kill their own `conda run` → surya/mineru children
@@ -267,6 +268,44 @@ can cite. Use `bayou:ocr-verify` instead: it pulls every backend's opinion on a 
 at high DPI only when the evidence doesn't already agree. Use `bayou:ocr-validate` to find
 candidates worth checking in the first place (unit-conversion mismatches, subtotal errors,
 implausible values) before spending a verification pass on them one at a time.
+
+## The `azure` backend (no OCR model on this machine, costs money)
+
+For a machine that can't run Surya, such as a cloud sandbox. It needs only Python, `rapidfuzz` and
+poppler. `auto` never picks it. Where Surya is available, prefer `local` or `remote` with `--azure`
+on top: that gives two readings to compare, and this gives one.
+
+Each page is planned first, which is free:
+
+- A born-digital page keeps its own text layer, which is the exact text.
+- A page with no text layer, or with a scanner's OCR layer over a page image, goes to Azure.
+- A born-digital page that looks like a table keeps its text and also goes to Azure, for the cells
+  `bayou:ocr-validate` needs.
+
+1. **Plan.** Run it with no approval. It prints one `[OCR] azure plan` line per document, then
+   `[OCR] azure needs approval: N pages, about $X`, and exits 4 with nothing submitted. A batch that
+   needs no Azure pages finishes here.
+   ```bash
+   bash ${CLAUDE_PLUGIN_ROOT}/skills/document-ocr/ocr-pipeline.sh <INPUT> <OUT_TXT> <WORK_DIR> --backend azure
+   ```
+2. **Confirm** the page count and cost with `AskUserQuestion`. Never set `OCR_AZURE_MAX_PAGES` to a
+   number the user hasn't agreed to.
+3. **Run** in the background with the approved count. If the batch now needs more pages than that,
+   it stops again and submits nothing.
+   ```bash
+   eval "$(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" env AZURE_DOCINTEL_ENDPOINT AZURE_DOCINTEL_KEY)" && \
+   OCR_AZURE_MAX_PAGES=<N> bash ${CLAUDE_PLUGIN_ROOT}/skills/document-ocr/ocr-pipeline.sh <INPUT> <OUT_TXT> <WORK_DIR> --backend azure
+   ```
+
+Re-running is safe: a submitted document is picked up from its saved operation or result, never
+submitted again. It refuses a document another engine already read, a PDF that changed after Azure
+read it, and a result with pages missing.
+
+**Reporting from it.** Say "single reader (Azure)" for pages Azure read alone, and check any number
+used in a filing against the page image with `bayou:ocr-verify`. `<stem>.azure.txt` holds the tables
+as rows, but on those pages it is the same reading as `<stem>.txt`, not a second one, and
+`ocr-verify --tally` counts it twice. No `[tables]` line is printed, because every table page found
+has already been sent.
 
 ## Tables → Azure Document Intelligence (`--azure`, additive at any tier, costs money)
 
@@ -418,7 +457,7 @@ stays on the same line as its row label and `rg` finds whole rows. Merged cells 
 empty cell. Prose comes out in Azure's paragraph order. The `=== PAGE n ===` markers are source
 page numbers, matching `<stem>.txt`. A page-subset run only has markers for the pages it covered.
 
-`<stem>.azure.txt` is a **second, independent reading** (Azure's OCR, not Surya's), with its own
+After a `--azure` run, `<stem>.azure.txt` is a **second, independent reading** (Azure's OCR, not Surya's), with its own
 line numbers. Cite it as its own file. Don't copy its lines into `<stem>.txt`. When the two
 readings disagree on a value, that value is contested: resolve it with `bayou:ocr-verify` against
 the page image, not by preferring one file.

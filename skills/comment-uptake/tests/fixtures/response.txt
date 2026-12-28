@@ -1,0 +1,294 @@
+=== PAGE p-09
+Public Comments Response Summary
+UBE C1 Chemicals America, Inc.
+AI No. 242248
+Permit No. 1340-00390-00
+UCCA’s emissions calculations state that their waste gas treatment system will achieve a
+99.9% destruction efficiency (DRE) for VOCs. The applicant does not support this statement
+with a specification or guarantee by the equipment manufacturer, or even identify the general
+treatment technology they intend to deploy. The permit application says “based on expected
+performance” but does not include any justification for that expectation. If LDEQ elects to
+issue a permit for the applicant’s proposed chemical manufacturing facility, the permit must
+require 99.9% destruction efficiency for the waste gas treatment system and adequate
+monitoring to ensure that permit limits and the major source thresholds are not exceeded.
+UCCA’s emissions calculations also state that their Vapor Combustion Units (VCU) will
+achieve 99.9% destruction efficiency for VOCs. Again, no manufacturer specifications,
+certifications, or guarantees are provided to support this claim. Product literature from the
+leading VCU manufacturers does not guarantee 99.9% DRE for all applications. Zeeco says
+their VCUs can achieve VOC DRE “98% up to 99.9%”. John Zink Hamworthy states that
+their “open-flame combustors are capable of destruction efficiencies of 98 percent,” and that
+others of their VCUs can achieve VOC DRE “greater than 99.99 percent.” Combustion
+efficiency depends on a number of factors, including the net heating value of the waste gas,
+combustion temperature, and velocity of the waste gas stream. LDEQ must not accept
+UCCA’s assumption of perfect combustion efficiency without any supporting information.
+If LDEQ elects to issue a permit for the applicant’s proposed chemical manufacturing
+facility, the permit must also require 99.9% destruction efficiency for the vapor combustion
+units and adequate monitoring to ensure that permit limits and the major source thresholds
+are not exceeded.
+UCCA’s proposed facility would qualify as a major source but for these air pollution control
+devices. However, UCCA fails to demonstrate that the controls will be able to deliver perfect
+performance (99.9% DRE) at all times. LDEQ must not grant a synthetic minor permit in
+this case, as the applicant has not shown that the proposed air pollution control devices would
+successfully reduce emissions to below the major source thresholds, and there is no
+indication that any synthetic minor permit here will include sufficient emission limits and
+monitoring to ensure the level of destruction of VOCs necessary to keep this plant below
+major-source levels.
+LDEQ Response to Comment No. 3
+This comment was submitted on May 6, 2024,'* prior to receipt of additional information on June
+3, 2024, and the release of the proposed permit.!’ The additional information contains product
+specification documents for the Waste Gas Treatment System (EQT 0042) provided by Air Clear
+and for Vapor Combustion Unit 1 (EQT 0043) and Vapor Combustion Unit 2 (EQT 0044) provided
+by Apical. These documents show that the destruction and removal efficiency (DRE) of VOC for
+each unit is 99.9 percent.!®
+Regarding the “general treatment technology,” the Waste Gas Treatment System is a thermal
+oxidizer and wet scrubber.
+See also LDEQ Response to Comment No. 7.
+16 EDMS Doc ID 14272565
+1” EDMS Doc ID 14352066
+'8 Note that VOC inlet and outlet mass rates are shown for the Waste Gas Treatment System (and equate to a 99.9
+percent DRE).
+9
+=== PAGE p-10
+Public Comments Response Summary
+UBE Cl Chemicals America, Inc.
+AI No. 242248
+Permit No. 1340-00390-00
+Comment No. 4
+UCCA’s permit application fails to demonstrate that the new facility will not trigger
+PSD requirements for nitrogen oxides.
+In addition to the unsubstantiated 99.9% DRE claims described above, UCCA also uses
+inaccurate emissions factors for nitrogen oxides (NOx). For the Vapor Combustion Units 1
+and 2, UCCA relies on a NOx emission factor of 0.060 Ib/MMBtu without supporting
+information. Zeeco claims that standard NOx emissions rates for its VCUs are 0.12 to 0.2
+lb/MMBtu—more than twice the applicant’s stated NOx emissions rate. If UCCA plans to
+implement some ultra-low NOx design, this needs to be specified in the application as well
+as in LDEQ’s permit, to ensure that the target NOx emissions rates are achievable and a
+condition of the permit. In addition, the permit must include sufficient NOx emission limits
+and monitoring to ensure the plant remains below major-source levels.
+LDEQ Response to Comment No. 4
+According to the product specification documents provided by Apical, Vapor Combustion Unit 1
+(EQT 0043) and Vapor Combustion Unit 2 (EQT 0044) will be equipped with ultra low NOx
+burners that limit NOx emissions to no more than 0.06 Ib/MM Btu.!?
+LDEQ will add a condition to the permit requiring UBE to conduct a performance test to verify
+NOx emissions from the largest unit (EQT 0043) are compliant with permit limits.
+Comment No. 5
+UCCA’s permit application may inaccurately characterize emissions of toxic air
+pollutants (TAP) and particulate matter.
+To estimate emissions of hazardous air pollutants, UCCA uses emissions factors from EPA’s
+AP-42 Chapter 1.4 Natural Gas Combustion Tables 1.4-3 and 1.4-4. EPA has assigned very
+low “D” and “E” Emissions Factor Ratings to several of the emissions factors UCCA uses
+in its calculations. This indicates a low level of reliability in the emissions estimates. UCCA
+utilizes emissions factors with very low “D” or “E” ratings in the following calculations.
+Table 1. Emissions Factors Utilized in UCCA Permit Application
+; Emissions factor AP-42 Emissions
+a 0
+Dichlorobenzene | 1.20E-03[ EE
+WGT.SMR.VCUI&2_ [Hexane | TE
+[SMR Naphthalene | EOS] CE
+[SMR Bartum 440E-03[ OD
+[SMR Cadmium OEO3| OD
+[SMR Chromium | AOE-O3| CD
+[SMR] Manganese | 3 BOE-OH|
+[woT me ERT CUE
+19. EDMS Doc ID 14352066 (pp. 7-8 of 11)
+10
+=== PAGE p-14
+Public Comments Response Summary
+UBE C1 Chemicals America, Inc.
+AI No. 242248
+Permit No. 1340-00390-00
+Plus, there are five tanks labeled DMC tanks totaling 1.8 million gallons that appear in the
+parish’s permit application but are not in the LDEQ application. The parish was notified
+about this on September 6" and we’re notifying LDEQ of this now.
+LDEQ must determine which tank data is correct — the data submitted to LDEQ or the data
+submitted to the parish. LDEQ must require recalculation and resubmission of this data.
+In addition, LDEQ must determine if the information it received is correct since it differs
+from information submitted to Jefferson Parish, and assure the public that is making its
+permit decision based on accurate information.
+* * *
+[T]he inconsistencies between tank volumes and dimensions between the applications
+submitted to LDEQ and Jefferson Parish must be investigated and resolved.’
+
+LDEQ Response to Comment No. 6
+
+Sodium hydroxide (NaOH) and sodium nitrate (NaNO3) are inorganic compounds that are not
+
+“regulated air pollutants” as defined in LAC 33:111.502.A. Tanks T-0102 and T-0108 can therefore
+
+be classified as insignificant activities per item A.4 in Table 1 of LAC 33:111.501.B.5.
+
+Dimethy] carbonate (DMC) is not classified as a volatile organic compound (VOC)? or a LAC
+
+33:HI.Chapter 51-regulated toxic air pollutant (TAP); therefore, it too is not a regulated air
+
+pollutant, Per LAC 33:111.517.D.3, an application for an air permit must include “information
+regarding emissions from the source of all regulated air pollutants.” Therefore, tanks that store
+
+DMC (and no regulated air pollutants) do not have to be included in an air permit application.
+
+With respect to the discrepancies in the capacities of Tanks TK450-02, TK450-03, TK 450-11,
+
+TK450-12, and TK450-13 (EQT 0024 - EQT 0028) as reported in UBE’s air permit application
+
+and in its Special Permitted Use (SPU) application, Permit No. 1340-00390-00 does not authorize
+
+UBE to construct any tank larger than as listed in the Inventories section of the permit.
+
+Comment No. 7
+
+A synthetic minor permit, if issued to this applicant, must adhere to EPA guidance on
+synthetic minor sources, including practical enforceability.
+
+Commenters have documented in previous letters that UBE will not be a separate stationary
+source for Title V and Prevention of Significant Deterioration (“PSD”) purposes.
+Cornerstone will be UBE’s landlord, supply UBE’s feedstock, and employ the vast majority
+of UBE’s staff. UBE and Cornerstone will be under common control and must be considered
+together as a major source of air pollution.
+
+
+
+7% See LAC 33:111.2117.A.
+
+29 Larger tanks would have to be authorized via a permit modification. However, the impact on potential emissions
+would likely be minimal, as the 28 tanks in the Tank Cap (GRP 0001), including EQT 0024 - EQT 0028, are
+permitted to emit only 1.91 tons per year of VOC.
+
+14
+=== PAGE p-15
+Public Comments Response Summary
+UBE Cl Chemicals America, Inc.
+AI No. 242248
+Permit No. 1340-00390-00
+If LDEQ, alternatively, accepts the applicant’s request to be permitted as a synthetic minor
+source of air pollution, then the department must, at minimum, adhere to EPA regulations
+and guidance on synthetic minor sources, including practical enforceability.
+UBE’s ability to operate the proposed facility below major source thresholds is dependent
+on the performance of air pollution control devices. Without the two vapor combustion units
+and waste gas treatment system that UBE proposes, the facility would qualify as a major
+source. The applicant contends that the vapor combustion units will achieve 99.9 percent
+destruction efficiency of VOCs in the waste gas and that the waste gas treatment systems
+will achieve 99 percent destruction efficiency.
+UBE has submitted manufacturer information specifying destruction 99.9 and 99 percent
+destruction efficiencies for the proposed air pollution control devices. These manufacturer
+specifications must be included in the permit to establish the target destruction efficiencies
+as requirements. The design operating conditions necessary to achieve those efficiencies
+must also be listed as requirements. Permit requirements to follow manufacturer
+specifications will help assure that the pollution control devices obtain their intended
+pollution reductions over time.
+Synthetic minor source permits must also specify methods to determine compliance with
+limitations. Appropriate monitoring, record-keeping, and reporting requirements, for each
+limit in the permit must be specified. If the facility’s actual control efficiency falls below
+the assumed control efficiency, it could cause the facility to unknowingly exceed its permit
+limits and become a major source of emissions.
+LDEQ Response to Comment No. 7
+The matter of whether the UBE and Cornerstone facilities are under common control is addressed
+in LDEQ Response to Comment No. 2.
+The Waste Gas Treatment System (EQT 0042) will be subject to 40 CFR 60 Subparts IIla,?°
+NNNa,”! and RRRa.*? These subparts will require UBE to conduct an initial performance test for
+VOC (thus allowing for verification of compliance with permit limits) and to demonstrate
+continuous compliance by maintaining the firebox temperature (3-hour block average) at or above
+the minimum temperature during the most recent performance test at which compliance was
+demonstrated.*?_ The temperature in the firebox must be continuously monitored and recorded.
+Maintaining the average combustion temperature above the value at which VOC emissions have
+been shown to be compliant with permit limits provides a reasonable assurance of ongoing
+compliance.
+3° Standards of Performance for Volatile Organic Compound (VOC) Emissions From the Synthetic Organic
+Chemical Manufacturing Industry (SOCMI) Air Oxidation Unit Processes for Which Construction,
+Reconstruction, or Modification Commenced After April 25, 2023
+31 Standards of Performance for Volatile Organic Compound (VOC) Emissions From Synthetic Organic Chemical
+Manufacturing Industry (SOCMI) Distillation Operations for Which Construction, Reconstruction, or
+Modification Commenced After April 25, 2023
+*2 Standards of Performance for Volatile Organic Compound Emissions From Synthetic Organic Chemical
+Manufacturing Industry (SOCMI) Reactor Processes for Which Construction, Reconstruction, or Modification
+Commenced After April 25, 2023
+33 Subsequent performance tests must be conducted no later than 60 calendar months after the previous
+performance test.
+15
+=== PAGE p-16
+Public Comments Response Summary
+UBE C1 Chemicals America, Inc.
+AI No. 242248
+Permit No. 1340-00390-00
+Vapor Combustion Unit 1 (EQT 0043) will be subject to 40 CFR 60 Subpart Kc.** Subpart Ke
+will require UBE to conduct an initial performance test for VOC (thus allowing for verification of
+compliance with permit limits) and to demonstrate continuous compliance by maintaining the
+firebox temperature (3-hour rolling average) at or above the minimum temperature during the most
+recent performance test at which compliance was demonstrated. The temperature in the firebox
+must be continuously monitored and recorded. Maintaining the average combustion temperature
+above the value at which VOC emissions have been shown to be compliant with permit limits
+provides a reasonable assurance of ongoing compliance.
+Regarding Vapor Combustion Unit 2 (EQT 0044), LAC 33:111.2107.E requires UBE to conduct a
+performance test for VOC. However, because LAC 33:II1.2107.D.3 only requires daily
+measurements of the firebox temperature, LDEQ will amend the permit to explicitly require the
+firebox temperature to be maintained at or above the minimum temperature during the most recent
+performance test at which compliance was demonstrated and to be continuously monitored and
+recorded.
+LDEQ will also add a condition to the permit requiring UBE to maintain and operate the
+aforementioned control devices in accordance with their manufacturers’ recommendations.
+Comment No. 8
+We are adamantly opposed to the increased risks that the Cornerstone Chemical Company
+plant expansion poses.**
+* * *
+To have this increase in chemical storage and chemical transport in and out of a location so
+close to residential areas is critically hazardous. In addition, this area has been hard by recent
+, hurricanes in the last ten years and has been fortunate not to have major damage, as far as we
+know.
+* * *
+I am a Waggaman resident who opposes this!?”
+* * *
+This is not acceptable! I and many other [sic] already have cancer as an effect of too many
+pollutants in the air in this area. Please do not allow this to pass.**
+* * *
+These permits would dramatically increase health risks to residents in the area as they involve
+the storage, and/or release into the air, of cyanide and other dangerous chemicals some of
+which known to cause cancer. This area has been frequently hit by hurricanes in recent years
+34 Standards of Performance for Volatile Organic Liquid Storage Vessels (Including Petroleum Liquid Storage
+Vessels) for Which Construction, Reconstruction, or Modification Commenced After October 4, 2023
+14499744, p. 8 of 8)
+16
+=== PAGE p-24
+Public Comments Response Summary
+UBE C1 Chemicals America, Inc.
+AI No. 242248
+Permit No. 1340-00390-00
+LDEQ is not required to consider potential economic costs to neighboring landowners, such as
+property values, in its review.” In conducting a review of the permit application, LDEQ
+considered the potential environmental impact costs of UBE’s proposed chemical manufacturing
+complex balanced against its social and economic benefits as required by Save Ourselves v.
+Louisiana Environmental Control Commission. See Section IV.B.5 of the Basis for Decision.
+Furthermore, given that the footprint of the facility will not extend past the existing boundaries of
+Cornerstone Energy Park (see LDEQ Response to Comment No. 14), the project as proposed is
+not expected to have any appreciable impact on local property values.
+UBE will not utilize or manufacture cyanide compounds. See LDEQ Response to Comment No.
+18.
+: Regarding transportation of materials in and out of the facility, see LDEQ Response to Comment
+No. 12.
+Comment No. 97!
+As aresident living near the proposed expansion of this solvent production plant (AI 242248)
+from UBE C1 Chemicals, I have serious concerns about the air permit and its potential impact
+on our community. The permit makes bold claims about controlling emissions, but without
+critical details, its [sic] hard to trust those claims.
+For example, the permit suggests that a 99% control efficiency for sulfur dioxide (SO2) is
+achievable, but thats [sic] an optimistic target even under the best conditions. Without details
+on the specific scrubbers to be used, its [sic] impossible to evaluate whether this is realistic.
+Keeping such high levels of control—especially 99.9% for organic pollutants—requires
+constant maintenance and dealing with the inevitable wear and tear on equipment like
+scrubbers. If this plant plans to operate continuously, they should be using more conservative
+estimates, like 98% for organics and 95% for others, to account for the downtime and
+inefficiencies that always occur in real-world conditions.
+Particularly concerning are the pollutants like particulate matter, hydrochloric acid, and
+sulfuric acid, which could slip through due to inefficiencies in the control equipment.
+Fouling, scaling, and scrubber wear could all reduce control efficiency, especially over time.
+There’s also the risk that combustion processes could lead to increased emissions of nitrogen
+oxides (NOx) and carbon monoxide (CO) if inefficiencies arise.
+LDEQ Response to Comment No. 9
+The Waste Gas Treatment System (EQT 0042) will include a wet scrubber downstream of the
+thermal oxidizer to control emissions of SO2, ammonia (NH3), methyl chloride, hydrochloric acid
+(HCI), and nitric acid.” LDEQ agrees that parametric monitoring requirements should be added
+to the permit to ensure the scrubber functions as designed at all times. LDEQ will add requirements
+to maintain the scrubber flow rate and pH within the appropriate ranges and to monitor and record
+these values least once every 4 hours.
+Regarding the control of organic compounds, see LDEQ Response to Comment Nos. 3 and 7.
+7 Save Our Hills v. Louisiana Dept. of Envtl. Quality, 2018-0100 (La. App. 1 Cir. 11/5/18); 266 So. 3d 916, 931.
+7 EDMS Doc ID 14462848 (pp. 181-182 of 464)
+24

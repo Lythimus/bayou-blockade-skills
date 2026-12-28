@@ -74,6 +74,8 @@ CHECK_DPI = 75  # enough to tell whether a born-digital page's ink lies under it
 SPLIT_GAP = 1.2
 # An embedded image covering this much of a born-digital page is a figure worth MinerU's look.
 LARGE_IMAGE_AREA = 0.15
+# An image at least this share of the page's width or height runs edge to edge.
+SPANS_PAGE = 0.9
 # psm 0 reports orientation with a confidence; below this it is guessing.
 MIN_OSD_CONF = 1.5
 SAMPLE_PAGES = 3
@@ -149,13 +151,15 @@ def pdf_pages(pdf):
     return int(m.group(1)) if m else 0
 
 
-def image_coverage(pdf, n):
-    """{page: largest share of the page covered by one embedded image}."""
+def image_coverage(pdf, n, strips=False):
+    """{page: largest share of the page covered by one embedded image}. With strips, images that
+    span the page's width or height count together, since some scans are stored as a stack of them.
+    Photos beside each other on a text page don't span it and stay separate."""
     info = run(["pdfinfo", "-f", "1", "-l", str(max(n, 1)), pdf], text=True).stdout or ""
     sizes = {int(m.group(1)): (float(m.group(2)), float(m.group(3)))
              for m in re.finditer(r"Page\s+(\d+) size:\s+([\d.]+) x ([\d.]+)", info)}
     listing = (run(["pdfimages", "-list", pdf], text=True).stdout or "").splitlines()[2:]
-    best = defaultdict(float)
+    best, stacked = defaultdict(float), defaultdict(float)
     for line in listing:
         c = line.split()
         try:
@@ -164,8 +168,16 @@ def image_coverage(pdf, n):
             continue
         if pg not in sizes or xp <= 0 or yp <= 0:
             continue
+        # A soft mask covers the same area as the image it belongs to.
+        if strips and c[2] == "smask":
+            continue
         pw, ph = sizes[pg]
-        best[pg] = max(best[pg], (w / xp * 72) * (h / yp * 72) / (pw * ph))
+        iw, ih = w / xp * 72, h / yp * 72
+        area = iw * ih / (pw * ph)
+        best[pg] = max(best[pg], area)
+        if strips and (iw >= SPANS_PAGE * pw or ih >= SPANS_PAGE * ph):
+            stacked[pg] += area
+            best[pg] = max(best[pg], stacked[pg])
     return best
 
 
@@ -217,6 +229,22 @@ def _support(words):
     return sum(w["conf"] for w in words if w["conf"] >= pq.LOW_WORD_CONF)
 
 
+def check_text_layer(pdf, page, tl, base):
+    """(usable, why, text metrics, ink metrics) for the text layer of a page with no full-page image.
+    tl is the page's text_layer() entry; base is a path prefix for the temporary render."""
+    _block, words, boxes, _size = tl
+    metrics = pq.text_metrics(words)
+    if not words:
+        return (*pq.textlayer_usable(metrics, False), metrics, None)
+    pgm = render(pdf, page, CHECK_DPI, base + ".check")
+    ink = None
+    if pgm:
+        s = CHECK_DPI / tlr.PT_PER_INCH
+        ink = pq.ink_metrics(pgm, [(b[0] * s, b[1] * s, b[2] * s, b[3] * s) for b in boxes], subsample=1)
+        os.remove(pgm)
+    return (*pq.textlayer_usable(metrics, False, ink=ink), metrics, ink)
+
+
 # --- one page -----------------------------------------------------------------------------------
 
 def scan_page(pdf, page, tl, image_area, cache_dir):
@@ -234,19 +262,12 @@ def scan_page(pdf, page, tl, image_area, cache_dir):
     full_page_image = image_area >= pq.FULL_PAGE_IMAGE_AREA
     rec = {"v": CACHE_VERSION, "page": page, "image_area": round(image_area, 3),
            "full_page_image": full_page_image}
-    tl_block, tl_words, tl_boxes, tl_size = tl if tl else (None, [], [], None)
+    tl_block, tl_words, _boxes, tl_size = tl if tl else (None, [], [], None)
     tl_m = pq.text_metrics(tl_words) if tl else None
 
     # Born-digital page: the text layer is the text, as long as it accounts for the page's ink.
     if tl and not full_page_image and tl_words:
-        pgm = render(pdf, page, CHECK_DPI, base + ".check")
-        ink = None
-        if pgm:
-            s = CHECK_DPI / tlr.PT_PER_INCH
-            ink = pq.ink_metrics(pgm, [(b[0] * s, b[1] * s, b[2] * s, b[3] * s) for b in tl_boxes],
-                                 subsample=1)
-            os.remove(pgm)
-        ok, why = pq.textlayer_usable(tl_m, False, ink=ink)
+        ok, why, tl_m, ink = check_text_layer(pdf, page, tl, base)
         rec["textlayer"] = {"metrics": tl_m, "ink": ink, "usable": ok, "why": why}
         if ok:
             rec.update(engine="textlayer", status="ok", reasons=[], metrics=tl_m, ink=ink,

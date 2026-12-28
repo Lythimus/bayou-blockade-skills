@@ -25,13 +25,8 @@ IN="${1:?Usage: backend-remote.sh <IN_DIR_OR_PDF> <OUT_TXT> <WORK>}"
 OUT_TXT="${2:?Usage: backend-remote.sh <IN_DIR_OR_PDF> <OUT_TXT> <WORK>}"
 WORK="${3:?Usage: backend-remote.sh <IN_DIR_OR_PDF> <OUT_TXT> <WORK>}"
 
-CREDFILE="${BAYOU_CREDENTIALS:-$HOME/.claude/bayou-credentials.md}"
-cred() {
-  [ -f "$CREDFILE" ] || return 1
-  grep "^$1:" "$CREDFILE" | head -1 | cut -d' ' -f2-
-}
-OCR_SSH_HOST="${OCR_SSH_HOST:-$(cred OCR_SSH_HOST)}"
-OCR_REMOTE_ROOT="${OCR_REMOTE_ROOT:-$(cred OCR_REMOTE_ROOT)}"
+# Exported, so the probe checks the same host and folder this run then uses.
+eval "$(python3 "$DOC_OCR_DIR/../../scripts/bayou_creds.py" env OCR_SSH_HOST OCR_REMOTE_ROOT 2>/dev/null)"
 OCR_REMOTE_ROOT="${OCR_REMOTE_ROOT:-ocr}"
 
 # --- Probe first -- fail loudly and distinguishably rather than let rsync/ssh time out weirdly.

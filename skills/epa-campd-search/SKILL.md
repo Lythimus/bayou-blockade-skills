@@ -366,6 +366,7 @@ A large volume of allowance purchases or end-of-period shortfalls indicates the 
 - **Waterford 5 & 6** are proposed nuclear units and will not appear in CAMPD.
 - **Little Gypsy** (ORISPL 6096, Killona, LA) is in the same St. Charles Parish as Waterford and is the most relevant active fossil unit for demonstrating Entergy Louisiana's current air compliance posture.
 - For FSAR / COL intervenor filings, CAMPD data supports arguments about cumulative air quality impacts and operator compliance culture — particularly useful in 10 CFR 51 NEPA environmental review comments.
+- `bayou:carbon-mapper-plumes` lists CO2 plumes that aircraft and satellites recorded near a plant, with dates to look up in the hourly data.
 - Pair CAMPD results with `bayou:epa-echo-search` (CAA enforcement and inspections) for a complete compliance narrative.
 
 $ARGUMENTS

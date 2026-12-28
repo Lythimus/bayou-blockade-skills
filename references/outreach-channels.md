@@ -1,7 +1,7 @@
 ---
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "USPS EDDM Retail price and volume limits; Meta's SIEP ad policy, its Marketing API special-ad-category audience rules, Customer List Custom Audience Terms and Business Tools Terms; Nextdoor Ads policy on political and local-issue ads; Kit Acceptable Use Policy (permission and list-sourcing rules); Twilio US SMS and carrier fees; Campaign Verify eligibility; Meta's pre-election restriction window"
+  freshness-watch: "USPS EDDM Retail price and volume limits; Meta's SIEP ad policy, its Marketing API special-ad-category audience rules, Customer List Custom Audience Terms and Business Tools Terms; Nextdoor Ads policy on political and local-issue ads; Kit Acceptable Use Policy (permission and list-sourcing rules); Twilio US SMS and carrier fees; Campaign Verify eligibility; Meta's pre-election restriction window; Change.org privacy policy and terms (what a petition starter receives about signers, where promotion money goes)"
   freshness-sources: "Pew Research Center social media fact sheet | annual | 2026 (survey Jan 30-Jun 18, 2026) | 2027-10; USPS Notice 123 price list | irregular | effective 2026-10-04 | 2027-01"
 ---
 
@@ -14,7 +14,7 @@ that produce the pieces are elsewhere: `canvass-lists` (doors and addressed mail
 (flyers, door hangers, radio, press), `kit-dissemination` (email), `nextdoor-campaign` (organic
 posts), `campaign-site` (the page every piece links to).
 
-Prices and platform rules below were checked on 2026-12-06 against the sources listed at the end.
+Prices and platform rules below were checked on 2026-12-06, unless another date is given, against the sources listed at the end.
 Anything marked **not confirmed** wasn't. Re-check prices before quoting a budget to anyone.
 
 ## The order of work
@@ -129,6 +129,70 @@ Keep the working list of commenters private, under the same rules as `canvass-li
 deleted when the campaign ends). Material people tell you in replies falls under
 `references/community-information.md`.
 
+## Public petitions and sign-on letters
+
+A public petition collects names behind an ask. It is not a legal petition: a rulemaking petition
+(LAC 33:I.907) or a Title V petition to EPA has its own rules and clock, and one filer is enough
+(`bayou:public-comment`). Where both exist, call the public one a **sign-on letter**.
+
+**When it helps**
+- An official with the power to act has a decision ahead, and the signers are that official's
+  constituents or live near the site.
+- It feeds the owned list, so signers can be asked to a hearing or a meeting later.
+
+**When it doesn't**
+- A comment period is open. Ask for individual comments instead (`references/lay-comment.md`): a
+  signature adds no fact to the record.
+- The target already agrees or can't grant the ask. A body that made the recommendation gets a
+  copy, not a petition.
+- Nobody has set a delivery date. Signatures that aren't delivered do nothing.
+
+Expect little from the count alone. In Congressional Management Foundation surveys of congressional
+staff, in-person visits and individualized messages ranked well above form emails for influence on
+an undecided member (USA Today, 2017-02-13). That is Congress, not a Louisiana agency or parish
+council; no local equivalent was found. So give signers a box for their own experience, and use the
+letter to find people willing to call or meet the official.
+
+**Choose the platform by who keeps the signers**
+
+| | Change.org (policies read 2026-12-24) | The campaign's own form |
+|---|---|---|
+| Signer's email | Not shared with an individual starter. A nonprofit Change.org has verified gets it only where the signer opted in | Collected with the campaign's own consent text |
+| Name, city, country or postcode, date signed | Shared with the starter, even if the signer hides their name publicly | Whatever the form asks |
+| Money | "Promoting" a petition buys ads for it on Change.org. It isn't a donation to the campaign | None |
+| Other use of signer data | Change.org may email signers about other petitions, and lists advertising partners among recipients | Only what the consent text says |
+
+Default to the campaign's own form. Use Change.org when reach beyond the parish matters more than
+being able to contact signers again, and link the campaign page from it. Whether an individual can
+export the signer list there, and Action Network's export and pricing, are **not confirmed**.
+
+A Kit form makes every person who submits it a subscriber. If the letter runs on one, say so beside
+the button. To let people sign without joining the list, use a form tool with a separate, unticked
+box for updates. The campaign site links to the form and doesn't embed it (`campaign-site`, No
+tracking).
+
+**What the form asks and says**
+- Name, ZIP Code and parish. Email if signers will be contacted. Street address only if the official
+  needs it to confirm a constituent.
+- Optional: "What happened to you?", with a separate choice on whether it may be quoted by name.
+  Sharing scope follows `references/community-information.md`.
+- Beside the button: which officials get the names, that names given to a public body may become
+  public record, and that emails won't be handed over. People who work at the plant need to read
+  that before they sign.
+
+**Text.** One page: the ask, the few facts that carry it, who is asked to do what. Every fact comes
+from the campaign's fact base, with the same limits the report states. Freeze the text once the
+first person signs; a changed letter needs new signatures.
+
+**Delivery**
+1. Set the date before launch, tied to a clock: an agency's decision deadline, a bill prefile
+   deadline (`bayou:la-legislature`), a hearing or a vote.
+2. Remove duplicates, and count by parish and district. Report constituents separately from the
+   total.
+3. Hand it over in person with two or three signers, and send the press the count
+   (`bayou:press-kit`). Give names and parish or ZIP Code only.
+4. Tell signers what happened, and give the next ask.
+
 ## Meta ads about a local concern
 
 An ad asking people to oppose a plant, a rezoning or a data centre, or to attend its hearing, is an
@@ -230,6 +294,11 @@ from consented sign-ups and engagement instead, and count channel results with d
 - Nextdoor Ads policy, effective 2025-04-01.
 - Kit Acceptable Use Policy, dated 2026-05-07.
 - Twilio US SMS pricing (November 2026). Twilio's 10DLC registration-fee article returned no text.
+- Change.org privacy policy (section 4) and terms of service (sections 1 and 7), read 2026-12-24; the
+  later sections of both pages were not read in full.
+- USA Today, "Survey: Congress does care what voters have to say" (2017-02-13), reporting the
+  Congressional Management Foundation surveys of 2004–2016. Read as a search summary on 2026-12-24,
+  not in full.
 - Campaign Verify (campaignverify.org): $95 per entity per two-year cycle; eligibility.
 - Pew Research Center, "Americans' Use of Social Media in 2026" fact sheet (October 19, 2026).
 - Gerber, A. S. and Green, D. P., "Does canvassing increase voter turnout? A field experiment,"

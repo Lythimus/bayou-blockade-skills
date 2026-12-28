@@ -54,6 +54,7 @@ checks that they match.
   (`${KEY:-DEMO_KEY}`) where the API has one. Never tell Claude to `Read` the credentials file:
   that puts every stored key into the conversation. To save a key the user gives:
   `printf '%s\n' '<key>' | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" set NAME`.
-- Names ending `_HOST`, `_ROOT`, `_URL`, `_ENDPOINT`, `_EMAIL`, `_FORMAT`, `_SECRETS` or `_CACHE`
-  are settings: they stay in the file, where shell scripts read them. Don't give a secret such a
-  name.
+- Settings that aren't secrets (hosts, paths, URLs, account emails) are stored and looked up the
+  same way as keys. A shell script reads them with
+  `eval "$(python3 .../scripts/bayou_creds.py env NAME ...)"`, never from the file, which may not
+  exist.

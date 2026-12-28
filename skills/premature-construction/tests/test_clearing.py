@@ -548,6 +548,166 @@ class Png(unittest.TestCase):
         self.assertEqual(list(rows[0]), [1, 2, 3, 5, 6, 7])
 
 
+def radar_rows(step=None, noise=0.15, start="2018-01-04", passes=90, common=None):
+    """Synthetic radar rows for zone Z and control C every 12 days; step(date) is added to Z's vh_db,
+    common(date) to both bands of both zones."""
+    rows, d0 = [], datetime.date.fromisoformat(start)
+    for i in range(passes):
+        d = d0 + datetime.timedelta(days=12 * i)
+        shared = common(d) if common else 0.0
+        for zone in ("Z", "C"):
+            vh = -13.0 + shared + (noise * (-1) ** i if zone == "Z" else 0.0)
+            vv = vh + 6
+            if zone == "Z" and step:
+                vh += step(d)
+            rows.append({"date": d.isoformat(), "item": "i%d" % i, "platform": "sentinel-1a", "zone": zone,
+                         "usable": True, "reason": "", "coverage": 1.0, "orbit": "ascending:63",
+                         "vv": 10 ** (vv / 10), "vh": 10 ** (vh / 10), "vv_db": vv, "vh_db": vh})
+    return rows
+
+
+def cleared_from(day, drop):
+    return lambda d: -drop if d >= datetime.date.fromisoformat(day) else 0.0
+
+
+class Radar(unittest.TestCase):
+    FX = fx("s1_rtc.json")
+    SCENE = c.scene_record(c.RADAR, FX["item"])
+    ZONE = {"name": "Z", "role": "target", "type": "forest", "geometry": FX["zone"],
+            "acres": c.area_acres(FX["zone"])}
+
+    def test_scene_record_carries_the_track(self):
+        self.assertRegex(self.SCENE["orbit"], r"^(ascending|descending):\d+$")
+        self.assertIsNone(self.SCENE["cloud"])
+
+    def test_search_sends_no_empty_query(self):
+        # The STAC service answers 400 to "query": {}.
+        with mock.patch.object(c, "http_json", return_value={"features": [self.FX["item"]]}) as call:
+            c.search_scenes(c.RADAR, [-93, 31, -92.9, 31.1], "2019-01-01", "2019-12-31", 60)
+        body = call.call_args[0][1]
+        self.assertNotIn("query", body)
+        self.assertEqual(body["collections"], [c.RADAR])
+
+    def test_row_averages_linear_power_then_converts(self):
+        row = c.summarize_radar(self.SCENE, self.ZONE, self.FX["reply"])
+        self.assertTrue(row["usable"], row["reason"])
+        mean = self.FX["reply"]["vh_b1"]["mean"]
+        self.assertAlmostEqual(row["vh_db"], 10 * math.log10(mean), places=3)
+        self.assertGreaterEqual(row["coverage"], 0.95)
+
+    def test_empty_and_nonpositive_replies_are_unusable(self):
+        none = {k: dict(v, mean=None, valid_pixels=0.0) for k, v in self.FX["reply"].items()}
+        self.assertEqual(c.summarize_radar(self.SCENE, self.ZONE, none)["reason"], "no data over zone")
+        neg = {k: dict(v, mean=-1e-5) for k, v in self.FX["reply"].items()}
+        self.assertFalse(c.summarize_radar(self.SCENE, self.ZONE, neg)["usable"])
+        self.assertFalse(c.summarize_radar(self.SCENE, self.ZONE, None)["usable"])
+
+    def test_partial_coverage_is_unusable(self):
+        part = {k: dict(v, valid_pixels=v["valid_pixels"] / 2) for k, v in self.FX["reply"].items()}
+        self.assertIn("covers", c.summarize_radar(self.SCENE, self.ZONE, part)["reason"])
+
+    def test_one_track_is_chosen(self):
+        def sc(i, orbit):
+            return dict(self.SCENE, item="s%d" % i, date="2019-01-%02d" % (i + 1), orbit=orbit)
+        scenes = [sc(i, "ascending:63") for i in range(5)] + [sc(i, "ascending:136") for i in range(3)]
+        # Two slices of one pass are one date, so they must not make a track look better sampled.
+        scenes += [dict(sc(0, "ascending:136"), item="slice%d" % k) for k in range(9)]
+        track, kept, counts = c.choose_track(scenes, [self.ZONE])
+        self.assertEqual((track, len(kept)), ("ascending:63", 5))
+        self.assertEqual(counts["ascending:136"], 3)
+        self.assertEqual(c.choose_track(scenes, [self.ZONE], "ascending:136")[0], "ascending:136")
+        with self.assertRaises(ValueError):
+            c.choose_track(scenes, [self.ZONE], "descending:70")
+
+    def test_clearing_is_flagged_with_its_window(self):
+        pts = c.paired_radar(radar_rows(cleared_from("2020-03-01", 4.0)), "Z", "C")
+        res = c.detect_radar(pts, datetime.date(2019, 12, 31))
+        self.assertEqual(len(res["events"]), 1)
+        ev = res["events"][0]
+        self.assertLess(ev["onset_after"], "2020-03-01")
+        self.assertGreaterEqual(ev["first_seen"], "2020-03-01")
+        self.assertTrue(ev["ongoing"])
+
+    def test_shared_wetting_and_a_rise_are_not_flagged(self):
+        wet = radar_rows(common=lambda d: 3.0 if d.month in (1, 2) else 0.0)
+        self.assertEqual(c.detect_radar(c.paired_radar(wet, "Z", "C"), datetime.date(2019, 12, 31))["events"], [])
+        rise = radar_rows(cleared_from("2020-03-01", -4.0))
+        self.assertEqual(c.detect_radar(c.paired_radar(rise, "Z", "C"), datetime.date(2019, 12, 31))["events"], [])
+
+    def test_zone_wetting_in_both_bands_is_not_flagged(self):
+        rows = radar_rows()
+        for r in rows:
+            if r["zone"] == "Z" and r["date"] >= "2020-03-01":
+                r["vh_db"] -= 2.0
+                r["vv_db"] -= 2.0
+        self.assertEqual(c.detect_radar(c.paired_radar(rows, "Z", "C"), datetime.date(2019, 12, 31))["events"], [])
+
+    def test_short_dip_is_not_flagged(self):
+        dip = radar_rows(lambda d: -4.0 if datetime.date(2020, 3, 1) <= d <= datetime.date(2020, 3, 20) else 0.0)
+        self.assertEqual(c.detect_radar(c.paired_radar(dip, "Z", "C"), datetime.date(2019, 12, 31))["events"], [])
+
+    def test_two_slices_pair_on_the_better_covered(self):
+        rows = radar_rows(passes=1)
+        rows.append(dict(rows[0], coverage=0.92, vh_db=-30.0))
+        self.assertAlmostEqual(c.paired_radar(rows, "Z", "C")[0]["vh_db"], 0.15, places=6)
+
+    def run_check(self, rows, extra=(), ztype="forest"):
+        with tempfile.TemporaryDirectory() as d:
+            c.write_series(rows, os.path.join(d, "s.csv"))
+            Cli.zones_file(os.path.join(d, "z.geojson"), [("Z", "target", ztype), ("C", "control", ztype)])
+            rc, out, err = Cli.check_in(d, ["--series", "s.csv", "--zones", "z.geojson", "--event",
+                                            "2020-01-01:Permit", "--json-out", "o.json"] + list(extra))
+            rep = None
+            if rc == 0:
+                with open(os.path.join(d, "o.json")) as fh:
+                    rep = json.load(fh)
+        return rc, out, err, rep
+
+    def test_check_reports_radar_with_its_validation(self):
+        rc, out, err, rep = self.run_check(radar_rows(cleared_from("2020-03-01", 4.0)))
+        self.assertEqual(rc, 0, err)
+        self.assertIn("RADAR CHANGE", out)
+        # Radar can lag a clearing by months, so it may say "before" a permit but never "after" one.
+        self.assertNotIn("began after", out)
+        self.assertNotIn("- after Permit", out)
+        self.assertIn("does not show whether the change came before or after Permit", out)
+        self.assertNotIn("onset_after", rep["zones"][0]["events"][0])
+        self.assertEqual("UNVALIDATED" in out, c.RADAR_VALIDATION == "unvalidated")
+        self.assertEqual(rep["zones"][0]["validation"], c.RADAR_VALIDATION)
+        self.assertEqual(rep["orbit"], "ascending:63")
+
+    def test_flag_before_an_event_is_placed(self):
+        out = self.run_check(radar_rows(cleared_from("2020-03-01", 4.0)),
+                             ["--baseline-to", "2019-12-31", "--event", "2020-12-01:Later"])[1]
+        self.assertIn("- before Later (2020-12-01)", out)
+
+    def test_check_refusals(self):
+        self.assertEqual(self.run_check(radar_rows(), ["--no-control"])[0], 3)
+        self.assertEqual(self.run_check(radar_rows(), ztype="marsh")[0], 3)
+        mixed = radar_rows()
+        mixed[0]["orbit"] = "ascending:136"
+        self.assertEqual(self.run_check(mixed)[0], 3)
+
+    def test_series_refuses_marsh_and_skips_small_zones(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "z.geojson")
+            args = ["series", "--collection", c.RADAR, "--zones", p, "--from", "2019-01-01", "--out",
+                    os.path.join(d, "s.csv")]
+            Cli.zones_file(p, [("Z", "target", "marsh")])
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                self.assertEqual(c.main(args), 3)
+            self.assertIn("marsh", err.getvalue())
+            small = {"type": "Polygon", "coordinates": [deg_rect(-90.0, 29.6, 100, 100)]}
+            with open(p, "w") as fh:
+                json.dump({"type": "FeatureCollection", "features": [
+                    {"type": "Feature", "properties": {"name": "tiny"}, "geometry": small}]}, fh)
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                self.assertEqual(c.main(args), 3)
+            self.assertIn("tiny", err.getvalue())
+
+
 class Cli(unittest.TestCase):
     def test_check_reports_no_change_on_flat_series(self):
         rows = synth(seasonal, seasonal)

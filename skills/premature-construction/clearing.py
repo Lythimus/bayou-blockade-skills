@@ -7,7 +7,7 @@ Usage:
                    --marsh tract --marsh road --marsh ctl --corridor road=60 --out zones.geojson
   clearing.py zones zones.geojson
   clearing.py scenes  --zones zones.geojson --from 2024-01-01 --to 2026-12-05 [--collection s2|landsat]
-  clearing.py series  --zones zones.geojson --from 2024-01-01 --to 2026-12-05 [--collection s2|landsat] --out series.csv
+  clearing.py series  --zones zones.geojson --from 2024-01-01 --to 2026-12-05 [--collection s2|landsat|sentinel-1-rtc] --out series.csv
   clearing.py check   --series series.csv --zones zones.geojson [--control control] \
                       --event 2025-10-08:"Corps PJD" --event 2026-10-07:"CSW NOI dated" [--baseline-to 2026-06-30]
   clearing.py render  --zones zones.geojson --item <scene id> [--collection s2|landsat] --out scene.png
@@ -26,6 +26,9 @@ window in which the change began and where that window falls among the permit da
 Marsh zones (Sentinel-2 only, always against a control marsh) are read instead for the share of open water and of
 dry, bright mineral surface, and flag new open water, a fill-like surface, or water turned to land; all three flags
 are unvalidated.
+
+Sentinel-1 radar (sentinel-1-rtc, forest zones only) sees through cloud. It keeps one orbit track and follows the
+VH/VV ratio of each zone against the control on the same pass.
 
 What it can and cannot show: canopy loss and bare ground at 10-30 m, and in marsh a fill-like surface, new open
 water or lost water. It cannot prove fill, measure grading depth or stump removal, or say who did the work, and it does not decide
@@ -58,6 +61,9 @@ COLLECTIONS = {
     "s2": {"id": "sentinel-2-l2a", "res": 10.0, "class_res": 20.0, "classes": "SCL", "since": "2017"},
     "landsat": {"id": "landsat-c2-l2", "res": 30.0, "class_res": 30.0, "classes": "qa_pixel", "since": "1982"},
 }
+# Radar has no classes, cloud or indices, so it takes its own path and stays out of the optical table.
+RADAR = "sentinel-1-rtc"
+RADAR_RES = 10.0
 # Sentinel-2 L2A scene classification. 0 is no data; 7 (unclassified) is often thin cloud, so not clear.
 SCL_CLEAR = {4: "veg", 5: "bare", 6: "water"}
 SCL_CLOUD = {3, 8, 9, 10}  # shadow, cloud medium, cloud high, cirrus
@@ -375,10 +381,11 @@ def cache_put(kind, key, value):
 
 def search_scenes(coll, box, date_from, date_to, max_cloud):
     """All scenes over the box, oldest first, paging through the STAC API."""
-    body = {"collections": [COLLECTIONS[coll]["id"]], "bbox": box,
+    body = {"collections": [RADAR if coll == RADAR else COLLECTIONS[coll]["id"]], "bbox": box,
             "datetime": "%sT00:00:00Z/%sT23:59:59Z" % (date_from, date_to),
-            "query": {"eo:cloud_cover": {"lt": max_cloud}},
             "sortby": [{"field": "properties.datetime", "direction": "asc"}], "limit": 200}
+    if coll != RADAR:
+        body["query"] = {"eo:cloud_cover": {"lt": max_cloud}}
     if coll == "landsat":
         # Landsat 7 after May 2003 has scan-line gaps across every scene; leave it out.
         body["query"]["platform"] = {"in": ["landsat-4", "landsat-5", "landsat-8", "landsat-9"]}
@@ -398,7 +405,9 @@ def scene_record(coll, f):
     p = f["properties"]
     rec = {"item": f["id"], "date": p["datetime"][:10], "datetime": p["datetime"], "platform": p.get("platform", ""),
            "cloud": p.get("eo:cloud_cover"), "collection": coll, "footprint": f.get("geometry")}
-    if coll == "s2":
+    if coll == RADAR:
+        rec["orbit"] = "%s:%s" % (p["sat:orbit_state"], p["sat:relative_orbit"])
+    elif coll == "s2":
         rec["baseline"] = p.get("s2:processing_baseline", "")
         rec["nodata_pct"] = p.get("s2:nodata_pixel_percentage")
     else:
@@ -701,9 +710,15 @@ FIELDS = ["date", "item", "platform", "zone", "usable", "reason", "coverage", "c
 MARSH_FIELDS = FIELDS + ["water_share", "fill_share"]
 
 
+RADAR_FIELDS = ["date", "item", "platform", "orbit", "zone", "usable", "reason", "coverage", "vv", "vh", "vv_db",
+                "vh_db"]
+
+
 def write_series(rows, path):
     # Forest-only series keep their original columns so older files and readers see no change.
     fields = MARSH_FIELDS if any("water_share" in r for r in rows) else FIELDS
+    if any("vh_db" in r for r in rows):
+        fields = RADAR_FIELDS
     with open(path, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
         w.writeheader()
@@ -719,7 +734,7 @@ def read_series(path):
             for k in ("coverage", "clear", "veg", "bare_class", "water", "ndvi_mean", "ndvi_median", "ndvi_lt04",
                       "ndvi_lt06", "nbr_mean"):
                 r[k] = float(r[k]) if r.get(k) not in (None, "") else None
-            for k in ("water_share", "fill_share"):
+            for k in ("water_share", "fill_share", "vv", "vh", "vv_db", "vh_db"):
                 if k in r:
                     r[k] = float(r[k]) if r[k] not in (None, "") else None
             rows.append(r)
@@ -1012,6 +1027,201 @@ def min_detectable_marsh(points, control, baseline_to, acres, kind, k=3.0, floor
     return out[-1][1], out[-1][0], min(sizes), max(sizes)
 
 
+# ---------------------------------------------------------------- radar (Sentinel-1 RTC, forest zones)
+
+# Frozen 2026-12-24 from tuning cells only (Vernon Parish pine, dated by Sentinel-2).
+# VH comes mostly from volume scattering in a canopy, but slash and rough soil keep it up for months after a clearing
+# while VV rises at once, so the test is on their ratio (VH minus VV in dB). Water under standing trees also raises VV,
+# which is why flooded forest is this rule's likeliest false alarm.
+RADAR_MIN_ACRES = 10.0  # about 400 pixels, near 0.2 dB of speckle in a zone mean at 4.4 looks
+RADAR_FLOOR_DB = 0.2
+RADAR_PERSIST = (3, 24)  # (scenes, days)
+RADAR_VALIDATION = "unvalidated"
+
+
+def choose_track(scenes, zones, orbit=None):
+    """(track, its scenes, passes per track), keeping one orbit direction and relative orbit.
+
+    Backscatter depends on the viewing angle, so passes from two tracks are not comparable. Passes are counted by
+    date: one pass can be cut into slices, and two slices over a zone are still one look.
+    """
+    dates = {}
+    for s in scenes:
+        if all(zone_in_footprint(z, s.get("footprint")) for z in zones):
+            dates.setdefault(s["orbit"], set()).add(s["date"])
+    counts = {k: len(v) for k, v in dates.items()}
+    if not counts:
+        raise ValueError("no Sentinel-1 pass covers every zone")
+    if orbit and orbit not in counts:
+        raise ValueError("no pass on orbit %s covers every zone (found: %s)" % (orbit, ", ".join(sorted(counts))))
+    track = orbit or min(counts, key=lambda k: (-counts[k], k))
+    return track, [s for s in scenes if s["orbit"] == track], counts
+
+
+def fetch_radar_stats(scene, zone):
+    """VV and VH statistics for one scene and zone, from cache when present; None when the scene misses the zone."""
+    key = "|".join([RADAR, scene["item"], "vv,vh", json.dumps(zone["geometry"], sort_keys=True)])
+    hit = cache_get("stats", key)
+    if hit is not None:
+        return hit
+    if not zone_in_footprint(zone, scene.get("footprint")):
+        return None
+    url = DATA + "/item/statistics?" + urllib.parse.urlencode(
+        [("collection", RADAR), ("item", scene["item"]), ("assets", "vv"), ("assets", "vh")])
+    d = http_json(url, zone_feature(zone))
+    if "_error" in d:
+        raise SourceError("statistics refused (%s): %s" % (d["_error"], d["_detail"]))
+    out = (d.get("properties") or {}).get("statistics") or {}
+    cache_put("stats", key, out)
+    time.sleep(0.2)
+    return out
+
+
+def summarize_radar(scene, zone, raw, min_coverage=0.9):
+    """One radar series row. The service averages linear power; decibels are taken from that mean, because the mean
+    of per-pixel decibels is biased low by speckle."""
+    row = {"date": scene["date"], "item": scene["item"], "platform": scene["platform"], "orbit": scene["orbit"],
+           "zone": zone["name"], "usable": False, "reason": "", "coverage": 0.0, "vv": None, "vh": None,
+           "vv_db": None, "vh_db": None}
+    if raw is None:
+        row["reason"] = "zone outside the scene footprint"
+        return row
+    bands = {name: next((v for k, v in raw.items() if k.split("_")[0] == name), {}) for name in ("vv", "vh")}
+    valid = min(b.get("valid_pixels") or 0 for b in bands.values())
+    row["coverage"] = round(min(1.0, valid / (zone["acres"] * M2_PER_ACRE / RADAR_RES ** 2)), 3)
+    if not valid:
+        row["reason"] = "no data over zone"
+        return row
+    means = {name: index_mean(b) for name, b in bands.items()}
+    # Thermal-noise removal can leave a very dark zone at or below zero, which has no decibel value.
+    if any(m is None or m <= 0 for m in means.values()):
+        row["reason"] = "no positive backscatter"
+        return row
+    for name, m in means.items():
+        row[name] = round(m, 6)
+        row[name + "_db"] = round(10 * math.log10(m), 4)
+    if row["coverage"] < min_coverage:
+        row["reason"] = "covers %.0f%% of zone" % (100 * row["coverage"])
+    else:
+        row["usable"] = True
+    return row
+
+
+def paired_radar(rows, zone, control):
+    """Per pass where both are usable: zone minus control, in dB. Of two slices, the better covered one counts."""
+    by = {}
+    for r in rows:
+        if r["usable"]:
+            day = by.setdefault(r["date"], {})
+            if r["zone"] not in day or r["coverage"] > day[r["zone"]]["coverage"]:
+                day[r["zone"]] = r
+    out = []
+    for d in sorted(by):
+        if zone in by[d] and control in by[d]:
+            vh, vv = (by[d][zone][m] - by[d][control][m] for m in ("vh_db", "vv_db"))
+            out.append({"date": d, "vh_db": vh, "vv_db": vv, "ratio_db": vh - vv})
+    return out
+
+
+def detect_radar(points, baseline_to, k=3.0, floor=None, persist=None):
+    """Runs of passes whose VH/VV ratio, against the control, sits below the baseline band. excess_share holds the drop in dB."""
+    floor = RADAR_FLOOR_DB if floor is None else floor
+    scenes, days = persist or RADAR_PERSIST
+    marks, insides, last = [], {}, None
+    for p in points:
+        band = baseline_band(points, p["date"], True, baseline_to, metrics=("ratio_db",))
+        if band is None:
+            marks.append((p, None, None))
+            continue
+        med, sigma, _ = band["ratio_db"]
+        t = k * max(sigma, floor)
+        drop = med - p["ratio_db"]
+        insides[p["date"]] = drop <= t / 2
+        marks.append((p, drop > t, drop))
+        last = t
+    return {"events": runs_from_marks(marks, insides, scenes, days), "marks": marks, "threshold_db": last,
+            "tested": sum(1 for _, f, _ in marks if f is not None)}
+
+
+def place_radar(first_seen, events):
+    """Where a radar flag falls among dated events. A flag can come months after the clearing it answers to, so its
+    date is only a latest date: it can put a change before an event, never after one."""
+    hi = parse_date(first_seen)
+    return ["before %s (%s)" % (label, when) if hi < when else
+            "does not show whether the change came before or after %s (%s)" % (label, when)
+            for when, label in events]
+
+
+def cmd_check_radar(a, rows):
+    if a.no_control:
+        raise ValueError("radar needs a control zone on the same passes (no --no-control): rain moves backscatter")
+    if not a.zones:
+        raise ValueError("radar series need --zones")
+    zones = {z["name"]: z for z in load_zones(a.zones)}
+    present = {r["zone"] for r in rows}
+    marsh = sorted(n for n in present if zones.get(n, {}).get("type") == "marsh")
+    if marsh:
+        raise ValueError("radar reads forest zones only; marsh: %s" % ", ".join(marsh))
+    orbits = {r["orbit"] for r in rows}
+    if len(orbits) != 1:
+        raise ValueError("series mixes orbits (%s); read one track" % ", ".join(sorted(orbits)))
+    roles = [n for n, z in zones.items() if z["role"] == "control"]
+    control = a.control or next((n for n in roles if n in present), None)
+    if control not in present:
+        raise ValueError("no control zone in %s" % a.series)
+    dates = sorted({r["date"] for r in rows if r["usable"]})
+    if not dates:
+        print("No usable passes in %s; nothing can be said." % a.series)
+        return 0
+    events = sorted(parse_event(e) for e in (a.event or []))
+    baseline_to = parse_date(a.baseline_to) if a.baseline_to else (
+        events[0][0] if events else parse_date(dates[len(dates) // 2]))
+    orbit = orbits.pop()
+    report = {"series": a.series, "collection": RADAR, "orbit": orbit, "control": control,
+              "baseline_to": baseline_to.isoformat(), "first_usable": dates[0], "last_usable": dates[-1], "zones": []}
+    print("Radar series %s: %d passes %s to %s (UTC), orbit %s. Baseline through %s. Control: %s." % (
+        a.series, len(dates), dates[0], dates[-1], orbit, baseline_to, control))
+    if events:
+        print("Events: " + "; ".join("%s %s" % e for e in events))
+    for name in sorted(present - {control} - set(roles)):
+        pts = paired_radar(rows, name, control)
+        res = detect_radar(pts, baseline_to, k=a.k)
+        print("\n== %s (radar): %d paired passes, %d tested against a baseline" % (name, len(pts), res["tested"]))
+        if RADAR_VALIDATION == "unvalidated":
+            print("   UNVALIDATED (radar flag): not a finding")
+        if res["tested"]:
+            print("   A flag needs VH/VV to fall more than %.1f dB against the control, on %d passes over %d days." % (
+                (res["threshold_db"],) + RADAR_PERSIST))
+        else:
+            print("   Not enough baseline passes to test anything (need 4 in the band).")
+        found = []
+        for ev in res["events"]:
+            ev = {"by": ev["first_seen"], "last_seen": ev["last_seen"], "scenes": ev["scenes"],
+                  "ongoing": ev["ongoing"], "drop_db": round(ev["excess_share"], 2),
+                  "placement": place_radar(ev["first_seen"], events)}
+            print("   RADAR CHANGE: VH/VV fell about %.1f dB by %s (the change itself may be months older); flagged on "
+                  "%d passes to %s%s." % (ev["drop_db"], ev["by"], ev["scenes"], ev["last_seen"],
+                                          " (still flagged on the last usable pass)" if ev["ongoing"] else ""))
+            for line in ev["placement"]:
+                print("   - " + line)
+            found.append(ev)
+        if res["tested"] and not found:
+            print("   No persistent radar change detected through %s. Radar misses real clearings: this is not evidence "
+                  "that nothing was cleared." % pts[-1]["date"])
+        if a.verbose:
+            for p, f, _ in res["marks"]:
+                print("     %s vh/vv %+.2f vh %+.2f vv %+.2f dB %s" % (p["date"], p["ratio_db"], p["vh_db"], p["vv_db"],
+                                                          "FLAG" if f else "-" if f is None else ""))
+        report["zones"].append({"zone": name, "acres": zones.get(name, {}).get("acres"), "points": len(pts),
+                                "tested": res["tested"], "threshold_db": res["threshold_db"],
+                                "validation": RADAR_VALIDATION, "events": found})
+    if a.json_out:
+        with open(a.json_out, "w") as fh:
+            json.dump(report, fh, indent=1)
+        print("\nwrote", a.json_out)
+    return 0
+
+
 def place_among_events(det_event, events):
     """Where an onset window falls among dated permit events."""
     lo = parse_date(det_event["onset_after"]) if det_event["onset_after"] else None
@@ -1205,6 +1415,11 @@ def cmd_scenes(a):
     if a.json:
         print(json.dumps(scenes, indent=1))
         return
+    if a.collection == RADAR:
+        for s in scenes:
+            print("%s  %-11s %-14s %s" % (s["date"], s["platform"], s["orbit"], s["item"]))
+        print("%d scenes (%s)" % (len(scenes), RADAR))
+        return
     for s in scenes:
         print("%s  %-10s cloud %5.1f  %s" % (s["date"], s["platform"], s["cloud"] or 0, s["item"]))
     print("%d scenes (%s, scene cloud < %s%%)" % (len(scenes), COLLECTIONS[a.collection]["id"], a.max_cloud))
@@ -1212,16 +1427,37 @@ def cmd_scenes(a):
 
 def cmd_series(a):
     zones = load_zones(a.zones)
-    if a.collection != "s2" and any(z["type"] == "marsh" for z in zones):
+    radar = a.collection == RADAR
+    if radar:
+        if any(z["type"] == "marsh" for z in zones):
+            raise ValueError("radar reads forest zones only: in marsh, water level moves backscatter too")
+        small = [z["name"] for z in zones if z["acres"] < RADAR_MIN_ACRES]
+        zones = [z for z in zones if z["acres"] >= RADAR_MIN_ACRES]
+        if small:
+            print("skipped, under %.0f ac (speckle does not average out): %s" % (RADAR_MIN_ACRES, ", ".join(small)),
+                  file=sys.stderr)
+        if not zones:
+            raise ValueError("no zone is large enough for radar")
+    elif a.collection != "s2" and any(z["type"] == "marsh" for z in zones):
         # The marsh indicators are written for Sentinel-2 band names and its 10 m pixels.
         raise ValueError("marsh zones need --collection s2")
     box = union_bbox([bbox(z["geometry"]) for z in zones])
     scenes = search_scenes(a.collection, box, a.date_from, a.date_to, a.max_cloud)
+    if radar:
+        track, scenes, counts = choose_track(scenes, zones, a.orbit)
+        print("orbit %s (passes per orbit: %s)" % (track, ", ".join("%s %d" % kv for kv in sorted(counts.items()))))
+    elif a.orbit:
+        raise ValueError("--orbit applies to %s only" % RADAR)
     print("%d scenes to read for %d zones" % (len(scenes), len(zones)), file=sys.stderr)
     jobs = [(sc, z) for sc in scenes for z in zones]
 
     def one(job):
         sc, z = job
+        if radar:
+            try:
+                return summarize_radar(sc, z, fetch_radar_stats(sc, z), a.min_coverage), False
+            except SourceError as e:
+                return dict(summarize_radar(sc, z, None), reason="source failed: %s" % str(e)[:120]), True
         try:
             return gate(summarize(sc, z, fetch_stats(sc, z)), a.min_coverage, a.min_clear), False
         except SourceError as e:
@@ -1333,6 +1569,8 @@ def check_zone_types(rows, zones, used):
 
 def cmd_check(a):
     rows = read_series(a.series)
+    if rows and "vh_db" in rows[0]:
+        return cmd_check_radar(a, rows)
     if not a.zones and rows and "water_share" in rows[0]:
         raise ValueError("marsh series need --zones")
     zones = {z["name"]: z for z in load_zones(a.zones)} if a.zones else {}
@@ -1489,10 +1727,12 @@ def main(argv=None):
         s.add_argument("--zones", required=True)
         s.add_argument("--from", dest="date_from", required=True)
         s.add_argument("--to", dest="date_to", default=datetime.date.today().isoformat())
-        s.add_argument("--collection", choices=sorted(COLLECTIONS), default="s2")
+        s.add_argument("--collection", choices=sorted(COLLECTIONS) + [RADAR], default="s2")
         s.add_argument("--max-cloud", type=float, default=60)
         if name == "series":
             s.add_argument("--out", required=True)
+            s.add_argument("--orbit", metavar="DIRECTION:N",
+                           help="Sentinel-1 track, e.g. ascending:165 (default: the one with most passes)")
             s.add_argument("--min-coverage", type=float, default=0.9)
             s.add_argument("--min-clear", type=float, default=0.9)
             s.add_argument("--workers", type=int, default=6, help="parallel requests (be polite: 6 or fewer)")

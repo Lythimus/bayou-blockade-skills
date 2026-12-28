@@ -1,10 +1,10 @@
 ---
 name: cwa-watershed-context
-description: "Use for an NPDES/LPDES discharge permit's receiving water: HUC watersheds, 303(d) impairments and TMDLs, wasteload allocations, other dischargers ranked by load, and the applicant's limits, exceedances and DMR vs TRI loads."
+description: "Use for an NPDES/LPDES discharge permit's receiving water: HUC watersheds, 303(d) impairments and TMDLs, wasteload allocations, other dischargers ranked by load, and the applicant's limits, exceedances and DMR vs TRI loads. Also whether NHD maps a stream or canal as perennial, intermittent or ephemeral."
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "ATTAINS and ECHO water endpoints; api.data.gov key handling; WBD/HUC services"
+  freshness-watch: "ATTAINS and ECHO water endpoints; api.data.gov key handling; WBD/HUC services; NHD MapServer layer 6 and its FCodes"
   freshness-sources: "Louisiana Integrated Report (305(b)/303(d)) | 2y | 2026 cycle | 2028-04"
 ---
 
@@ -25,6 +25,7 @@ All sources are EPA or USGS, and only one needs a key:
 - **ECHO CWA facility search** (`cwa_rest_services`). Gives watershed violation rollups.
 - **EPA ATTAINS.** Gives 303(d) assessments and TMDLs. This is the one that needs an api.data.gov key.
 - **USGS Watershed Boundary Dataset (WBD).** Turns a point into a HUC12.
+- **USGS National Hydrography Dataset (NHD).** Gives the mapped flow class of a stream or canal, where it has one.
 
 This skill replaces EDGI's ECHO-Watershed notebook. That notebook depends on EDGI's token-gated Stony Brook database and is fixed to 2022 data. This skill runs the same workflow (place → watershed → dischargers → violators → pollutants) on EPA's live services, then adds impairment and TMDL context.
 
@@ -110,6 +111,43 @@ for x in f:
 - With no DFR there is no AU linkage. Take the AU list from ATTAINS `huc12summary` in Step 2.
   - That list covers every AU in the HUC12, not just the one the outfall reaches.
   - Ask the user which waterbody the outfall discharges to, or read it from the application (`bayou:ldeq-edms-search`).
+
+## Step 1c: Flow class of a stream or canal (NHD)
+
+Use this when the question is whether a channel is perennial, intermittent or ephemeral, e.g. a Clean Water Act jurisdiction argument after *Sackett*. It needs no key. Set `NAME` to filter by waterbody name, or leave it empty for every flowline within `RADIUS_M`.
+
+```bash
+LAT=29.93; LON=-90.41; RADIUS_M=1500; NAME="Hymel"
+python3 -I - "$LAT" "$LON" "$RADIUS_M" "$NAME" <<'PY'
+import collections, json, sys, urllib.parse, urllib.request
+lat, lon, radius, name = sys.argv[1:5]
+CLASS = {46000: 'stream/river, no flow category', 46003: 'stream/river, INTERMITTENT', 46006: 'stream/river, PERENNIAL',
+         46007: 'stream/river, EPHEMERAL', 33600: 'canal/ditch, no flow category', 55800: 'artificial path, no flow category'}
+q = {'geometry': lon + ',' + lat, 'geometryType': 'esriGeometryPoint', 'inSR': 4326, 'distance': radius, 'units': 'esriSRUnit_Meter',
+     'spatialRel': 'esriSpatialRelIntersects', 'where': "gnis_name LIKE '%" + name.replace("'", "''") + "%'" if name else '1=1',
+     'outFields': 'gnis_name,fcode,lengthkm', 'returnGeometry': 'false', 'f': 'json'}
+url = 'https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer/6/query?' + urllib.parse.urlencode(q)
+r = json.load(urllib.request.urlopen(url, timeout=90))
+if r.get('error'):
+    sys.exit('ERROR: %s' % r['error'])
+if not r['features']:
+    sys.exit('No flowline matched (check the name and radius; this is not proof that no channel exists)')
+if r.get('exceededTransferLimit'):
+    print('WARNING: truncated; use a smaller radius')
+n, km = collections.Counter(), collections.Counter()
+for f in r['features']:
+    a = f['attributes']; k = (a['gnis_name'] or '(unnamed)', a['fcode'])
+    n[k] += 1; km[k] += a['lengthkm'] or 0
+for (nm, code), c in sorted(n.items()):
+    print('%-25s FCode %s %-38s %3d segments, %6.2f km' % (nm, code, CLASS.get(code, 'see the NHD FCode list'), c, km[(nm, code)]))
+PY
+```
+
+- **Many channels have no flow category.** Canals and ditches (33600) and artificial paths (55800, a centerline through a wider mapped water area) carry none. Report "NHD does not classify its flow", never "not intermittent" or "perennial". Verified live 2026-12-27: Hymel Canal (St. Charles Parish) came back only as 33600 and 55800.
+- Lengths are for whole segments that touch the circle, not clipped to it.
+- **NHD is a mapping product, not a jurisdictional finding.** The Corps may use it as evidence. A Corps determination or data sheet for the site outweighs it: search with `bayou:usace-408-permits`.
+- **For a tidal channel, flow class is usually the wrong question.** Tidal waters are covered without the relatively-permanent test, and Section 10 is a separate law. For the wetlands beside it, the *Sackett* question is the continuous surface connection, which NHD can't show.
+- The server sometimes times out (HTTP 504). Retry later, and report the question as unanswered, not as no result.
 
 ## Step 2: Impairments, TMDLs and wasteload allocations (ATTAINS)
 

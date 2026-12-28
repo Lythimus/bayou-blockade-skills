@@ -473,8 +473,8 @@ def cmd_signup(args):
         raise SourceError("signup: %s %s" % (status, head.get("error", "")))
     for line in body.get("Data") or []:
         print(line)
-    print("EPA sends a confirmation link first and the key after it is clicked. Add AQS_EMAIL and "
-          "AQS_KEY to ~/.claude/bayou-credentials.md as 'NAME: value' lines.")
+    print("EPA sends a confirmation link first and the key after it is clicked. Store AQS_EMAIL "
+          "and AQS_KEY with bayou_creds.py set.")
     return 0
 
 

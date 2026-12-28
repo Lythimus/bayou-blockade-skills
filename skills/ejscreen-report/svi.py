@@ -4,21 +4,27 @@ with --radius-mi, every tract touching that radius), plus its county, from CDC's
 public ArcGIS service (no key).
 
 Usage:
-  svi.py --lat 30.0951 --lon -90.9925 [--radius-mi 1] [--json]
+  svi.py --lat 30.0951 --lon -90.9925 [--radius-mi 1] [--intervals] [--json]
 
 Percentile ranks (RPL_*) are national: 0.90 means more vulnerable than 90% of
 U.S. tracts. CDC publishes -999 where a value could not be computed; it is
 reported as null, never as a rank. SVI is tract-level, EJScreen block-group-level,
 so the two can disagree for the same address.
+--intervals adds a 90% interval to each tract rank from the ACS margins of error
+(rank_intervals.py; about 10 seconds). County ranks get none.
 Exit status: 0 checked, 2 a source failed, 4 no tract at the point (out of coverage).
 Stdlib only.
 """
 import argparse
 import json
+import os
 import sys
 import time
 import urllib.parse
 import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import rank_intervals as RI  # noqa: E402
 
 SERVICE = ("https://services3.arcgis.com/ZvidGQkLaDJxRSJ2/arcgis/rest/services/"
            "CDC_ATSDR_Social_Vulnerability_Index_2022_USA/FeatureServer")
@@ -77,10 +83,13 @@ def fmt_rank(v):
     return "n/a (-999)" if v is None else f"{v:.2f}"
 
 
-def show(a, detail=True, among="tracts"):
+def show(a, detail=True, among="tracts", interval=None):
+    spans = interval["ranks"] if interval else {}
     print(f"\n== {a['LOCATION']} (FIPS {a['FIPS']}), population {a['E_TOTPOP']:,} ±{a['M_TOTPOP'] or 0:,}")
     for k, name in THEMES.items():
-        print(f"  {name:<34} percentile rank among U.S. {among} {fmt_rank(a.get(k))}")
+        print(f"  {name:<34} percentile rank among U.S. {among} {fmt_rank(a.get(k))}{RI.text(spans.get(k))}")
+    for line in RI.notes(interval) if interval else []:
+        print(f"  {line}")
     print(f"  Flags (indicators at or above the 90th percentile): {a['F_TOTAL'] if a['F_TOTAL'] is not None else 'n/a'}")
     if detail:
         vals = [f"{a[k]:.1f}% {label}" for k, label in PCTS.items() if a.get(k) is not None]
@@ -92,6 +101,7 @@ def main():
     ap.add_argument("--lat", type=float, required=True)
     ap.add_argument("--lon", type=float, required=True)
     ap.add_argument("--radius-mi", type=float, default=0, help="also list every tract touching this radius")
+    ap.add_argument("--intervals", action="store_true", help="90%% interval for each tract rank from ACS margins")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
 
@@ -115,6 +125,16 @@ def main():
         result.update(status="source_failed", error=str(e))
         status = 2
 
+    spans = {}
+    if a.intervals and result["status"] == "found":
+        ids = sorted({t["FIPS"] for t in [result["tract"]] + result.get("tracts_touching_radius", [])})
+        try:
+            spans = RI.svi_intervals(ids)
+            result["intervals"] = {"method": RI.METHOD, "tracts": spans}
+        except RI.A.SourceError as e:
+            result["intervals"] = {"status": "source_failed", "error": str(e)}
+            status = 2
+
     if a.json:
         json.dump(result, sys.stdout, indent=2)
         print()
@@ -125,13 +145,17 @@ def main():
         elif result["status"] == "out_of_coverage":
             print("OUT OF COVERAGE: no SVI census tract at this point (offshore, or outside the U.S.).")
         else:
-            show(result["tract"])
+            show(result["tract"], interval=spans.get(result["tract"]["FIPS"]))
             if result["county"]:
                 show(result["county"], detail=False, among="counties")
             for t in result.get("tracts_touching_radius", []):
                 if t["FIPS"] != result["tract"]["FIPS"]:
-                    print(f"  within {a.radius_mi:g} mi: {t['LOCATION']} overall {fmt_rank(t['RPL_THEMES'])}, "
+                    print(f"  within {a.radius_mi:g} mi: {t['LOCATION']} overall {fmt_rank(t['RPL_THEMES'])}"
+                          f"{RI.text(spans[t['FIPS']]['ranks'].get('RPL_THEMES')) if spans else ''}, "
                           f"minority {t['EP_MINRTY']}%, below 150% poverty {t['EP_POV150']}%")
+            if a.intervals:
+                err = result["intervals"].get("error")
+                print(f"\nIntervals NOT COMPUTED ({err})" if err else f"\nBrackets: {RI.METHOD}")
     sys.exit(status)
 
 

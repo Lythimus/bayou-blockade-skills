@@ -57,14 +57,15 @@ File: `$WORK/canonical/<stem>.json`
 ## Top-level fields
 
 - `stem` — file stem, matches `<stem>.txt` / `<stem>.pdf`.
-- `backend` — `remote` | `local` | `surya-only`. Which tier produced this file (stamped per-file,
+- `backend` — `remote` | `local` | `surya-only` | `azure` (text layer where it is good, Azure
+  elsewhere). Which tier produced this file (stamped per-file,
   not per-batch — a mixed batch can have different backends across its `canonical/*.json` files).
 - `readers` — which reader(s) actually ran and contributed lines: `[]`, `["mineru"]`, or
   `["olmocr", "chandra"]`. `azure` is tracked separately since it's additive at any tier.
 - `azure` — `true` if `$WORK/azure/<stem>.layout.json` exists and was merged in.
 - `azure_pages` — present when `azure` is true: the source page numbers Azure actually analyzed.
   A `--pages` run covers only some pages (usually the ones `detect-table-pages.py` flagged), and
-  Azure counts toward `m` only on these.
+  Azure counts toward `m` only on these, and never on one whose `engine` is `azure`.
 - `match_method` — `"rapidfuzz.partial_ratio"`, `"difflib"`, or `"none"` (no readers ran, so no
   fuzzy matching happened). Same value as the per-line `agreement.method` field, but hoisted to the
   top level so a mixed-`match_method` batch (e.g. one document merged before `rapidfuzz` was
@@ -80,6 +81,9 @@ File: `$WORK/canonical/<stem>.json`
 ## Per-page fields
 
 - `page` — 1-based page number.
+- `engine` — which engine supplied this page's lines: `surya`, `tesseract`, `textlayer` or `azure`.
+  On an `azure` page Azure does not vote, because it would be agreeing with its own text; with no
+  other reader, `agreement.m` is 0.
 - `frame` — `{width, height, unit}` for **this page's Surya render** (`bbox` on every line in this
   page is in this frame, verbatim Surya pixels). `unit` is always `"px"` for the Surya-derived
   frame; see the coordinate-spaces hazard below for what other backends' native units look like
@@ -101,7 +105,8 @@ File: `$WORK/canonical/<stem>.json`
 
 - `line_id` — stable id, `p<page>-l<index>`, unique within the file.
 - `text` — the Surya-geometry line's text, verbatim (not reader text — see `backend`).
-- `backend` — always `"surya"` today. Every line in `lines[]` originates from Surya's grid; readers
+- `backend` — the engine that supplied this line, the same as the page's `engine`. Every line in
+  `lines[]` originates from that one engine's grid; readers
   never contribute their own line entries, only `agreement` votes on Surya's lines and `text` from
   a dissenting reader recorded inline (see `agreement.dissent` shape in Phase 2). This is what makes
   `results.json` a single witness for blankness even though multiple backends can vote.
@@ -119,7 +124,8 @@ File: `$WORK/canonical/<stem>.json`
   matched and Azure ran and the config says prefer Azure for this field. `null` if no real
   transcription-confidence score is available (default: Surya's is always available, so this is
   `null` only in unusual cases).
-- `confidence_source` — which backend the `confidence` value came from (`"surya"` or `"azure"`).
+- `confidence_source` — which backend the `confidence` value came from (`"surya"`, `"tesseract"` or
+  `"azure"`; `null` with a text layer, which has no confidence).
   Never left ambiguous — a consumer must be able to tell whose number this is.
 - `layout_score` — MinerU's `score` field when a MinerU line matched this record (agree or
   dissent — either verdict still tells us which MinerU span this is), `null` otherwise. Kept
@@ -128,7 +134,7 @@ File: `$WORK/canonical/<stem>.json`
 - `reading_order` — float, present only on pages where a reader matched at least half of the
   page's lines (`MIN_READER_ORDER_COVERAGE` in `merge-canonical.py`, see `assign_reading_order`);
   absent entirely otherwise. `render-txt.py` sorts
-  a page's lines by this field when present, falling back to Surya `(y, x)` bbox order when it
+  a page's lines by this field when present, falling back to printed-row order from the boxes (rows top to bottom, left to right within a row, sideways pages turned upright) when it
   isn't. Matched lines get the chosen reader's own linear position on that page (see
   `READER_PRIORITY` in `merge-canonical.py` for which reader wins when more than one is present);
   lines that reader never matched are linearly interpolated between their nearest matched

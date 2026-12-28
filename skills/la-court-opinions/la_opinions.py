@@ -319,8 +319,9 @@ def cmd_verify(a):
             gaps += hgaps
     late = rows and rows[0]["docket"] and rows[0]["docket"]["circuit"] in (1, 3, 5) and (rows[0]["decision_date"] or "9999") > "2018"
     if (not rows and claims["circuit"] in (None, 1, 3, 5)) or late:
-        gaps.append("CourtListener carries no First, Third or Fifth Circuit opinions after 2018; the First Circuit index "
-                    "covers the First, and the Third and Fifth need WebSearch on la3circuit.org / fifthcircuit.org.")
+        gaps.append("CourtListener carries few or no First, Third or Fifth Circuit opinions after 2018. The First Circuit "
+                    "index covers the First; search the Third at la3circuit.org/Cases/Opinions.aspx in a browser (scripts "
+                    "get a 403); the Fifth needs WebSearch on fifthcircuit.org.")
     if not rows and claims["circuit"] == 1 and (claims["year"] or THIS_YEAR) < 2006:
         gaps.append("The First Circuit's own site holds only 35 documents for 1988-2005.")
     if rows:

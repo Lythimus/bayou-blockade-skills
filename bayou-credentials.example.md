@@ -1,6 +1,6 @@
 # Bayou Skills — Service Credentials (TEMPLATE)
 
-Copy this file to `~/.claude/bayou-credentials.md` and fill in real values, or keep the secrets
+Copy this file to `~/.claude/bayou-credentials.md` and fill in real values, or keep them
 in the OS keyring instead (see "Keyring" below).
 
 Skills and scripts look every name up through `scripts/bayou_creds.py` (bayou-lab and scp-civics
@@ -16,7 +16,7 @@ belongs under version control.
 
 ### Keyring (optional)
 
-The keyring keeps secrets encrypted and out of any file Claude could read whole. It needs the
+The keyring keeps values encrypted and out of any file Claude could read whole. It needs the
 `keyring` command: `uv tool install keyring` or `pipx install keyring`.
 
 - macOS: the login Keychain, no setup. The first read from a new `keyring` install may ask to
@@ -34,10 +34,10 @@ python3 "$H" migrate --strip      # also replace the copied values here with "(i
 printf '%s\n' '<key>' | python3 "$H" set CAMPD_API_KEY   # store one value
 ```
 
-Only secrets move. Hosts, paths, URLs and account emails (names ending `_HOST`, `_ROOT`, `_URL`,
-`_ENDPOINT`, `_EMAIL`, `_SECRETS`, `_CACHE`) stay in the file, where shell scripts and the
-campaign site's `deploy.sh` read them. Account notes without a `NAME:` (a portal login you use by
-hand) stay too.
+Every `NAME: value` line moves, including hosts, paths, URLs and account emails; scripts look those
+up the same way as keys. Account notes without a `NAME:` (a portal login you use by hand) stay in
+the file. A campaign site's `deploy.sh` is a copy of bayou's template: if yours reads
+`bayou-credentials.md` directly, copy the current template over it before using `--strip`.
 
 Every entry below is optional. Skills that need a key say so and fail with a clear message
 if the entry is missing; the rest work with no credentials at all.
@@ -317,7 +317,7 @@ OCR_REMOTE_ROOT: /home/<user>/ocr
 
 ## Azure Document Intelligence
 
-Used by `bayou:document-ocr --azure` as an opt-in escalation — `prebuilt-layout` is the only real
+Used by `bayou:document-ocr`, as the opt-in `--azure` escalation and by `OCR_BACKEND=azure` — `prebuilt-layout` is the only real
 per-word-confidence and checkbox-state source in the whole OCR stack. Billable (~$10/1000 pages);
 the skill confirms page count and estimated cost with the user before submitting anything.
 
@@ -409,10 +409,10 @@ NATIVE_LAND_API_KEY: <key>
 
 ## Census Data API (api.census.gov), optional
 
-Used by `bayou:tribal-context` for ACS counts. Free key at https://api.census.gov/data/key_signup.html.
-api.census.gov has refused keyless requests since at least 2026-11-19, so without a key the skill falls back
-to data.census.gov's table endpoint. That endpoint is undocumented and may change. The skill reads the line
-below, or the `CENSUS_API_KEY` environment variable.
+Used by `bayou:tribal-context` for ACS counts and `bayou:ejscreen-report` (`eji.py --intervals`) for ACS
+margins of error. Free key at https://api.census.gov/data/key_signup.html. api.census.gov has refused keyless
+requests since at least 2026-11-19, so without a key the skills fall back to data.census.gov's table endpoint.
+That endpoint is undocumented and may change. The skills read the line below, or the `CENSUS_API_KEY` environment variable.
 
 CENSUS_API_KEY: <key>
 

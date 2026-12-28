@@ -5,7 +5,7 @@ argument-hint: "[operator or project name] [parish]"
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "quarterly"
-  freshness-watch: "Class VI program status (primacy, litigation, moratoria); DCE injection-control pages; SONRIS Class VI queries; BLM PLSS CadNSDI MapServer layers 1-2 (aor_figure.py overlay); DCE Class V table layout and site-ID list, DCE Class V Permit Status PDF, SONRIS GIS DNRSvc/OC layer 0 (CLASSIFICATION, WELL_CLASS_TYPE_CODE 30/33) and DNRSvc/OCM layers 0, 6, 16, 32 (locate_wells.py)"
+  freshness-watch: "Class VI program status (primacy, litigation, moratoria; EO JML 25-119 suspending new applications, and any later order); DCE injection-control pages; SONRIS Class VI queries; BLM PLSS CadNSDI MapServer layers 1-2 (aor_figure.py overlay); DCE Class V table layout and site-ID list, DCE Class V Permit Status PDF, SONRIS GIS DNRSvc/OC layer 0 (CLASSIFICATION, WELL_CLASS_TYPE_CODE 30/33) and DNRSvc/OCM layers 0, 6, 16, 32 (locate_wells.py)"
 ---
 
 # Louisiana Class VI / Carbon Sequestration Tracker
@@ -17,13 +17,21 @@ paused. The DCE tracking page (Step 1) is CAPTCHA-free, so the skill works with 
 `bayou:sonris-session` established. The SONRIS report in Step 2 is used only when a session exists. It's the natural first stop for any CCS project (like the High West/Spoonbill
 case) before pulling individual documents via `bayou:sonris-doc-search`.
 
-> **Program status carries a real caveat as of the last verified check (2026-08-15):**
-> Gov. Landry's **October 15, 2025 executive order paused new Class VI permit review**
-> statewide. Only two permits have been issued to date: **Hackberry (Cameron Parish)** and
-> **Strategic Biofuels Green Fuels (Caldwell Parish, issued June 2026)**. Re-verify this —
-> it's exactly the kind of fast-moving executive/regulatory status that goes stale between
-> runs — via `bayou:federal-register-search` and a fresh fetch of the sources below rather
-> than repeating this note as if it were still current.
+> **The 2025 executive order stops new applications, not pending ones (read in full, verified
+> 2026-12-28).** Executive Order JML 25-119 (Oct. 15, 2025) tells the Department to "suspend review
+> of any new Class VI applications to construct that are submitted to it after the effective date of
+> this order, unless directed otherwise" (§ 1). It sets no end date. **Don't write that Class VI
+> review is paused:** applications already on file go on, and § 2 had the Department re-rank them.
+> - § 7: the Department must document local governments' concerns in writing and show how it
+>   considered them. Cite it in a resolution or a parish letter.
+> - § 10: draft permits, project summaries and final permits go on the Department's website.
+> - No later order changing it was on the governor's list on 2026-12-28 (newest: JML 26-121). A letter
+>   directing "otherwise" would not show there, so ask the Department.
+>
+> **Permits issued (checked 2026-08-15, not re-checked since):** two, **Hackberry (Cameron Parish)**
+> and **Strategic Biofuels Green Fuels (Caldwell Parish, issued June 2026)**. Re-verify both the count
+> and the order with a fresh fetch of the sources below; the governor's order list
+> (`gov.louisiana.gov/news?cat=11`) needs a browser, and its search box matches titles only.
 
 ## Step 1 — DCE Class VI / Class V tracking page
 
@@ -228,8 +236,9 @@ fixtures; no network).
 
 ## Presenting results
 
-1. **Program status headline**: primacy date, current pause/moratorium status (re-verified,
-   not assumed from this file's notes), count of issued permits.
+1. **Program status headline**: primacy date, whether EO JML 25-119's suspension of **new**
+   applications still stands and which side of Oct. 15, 2025 the project's application falls on
+   (re-verified, not assumed from this file's notes), count of issued permits.
 2. **Table**: Project | Operator | Parish | Well Serial (if any) | Status | Source
    (DCE page / SONRIS report) — merge the two sources, flag any disagreement between them
    rather than silently picking one.

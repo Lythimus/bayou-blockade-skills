@@ -11,7 +11,7 @@ Usage:
       [--stem STEM]
       [--reader olmocr=PATH] [--reader chandra=PATH] [--reader mineru=PATH]
       [--azure PATH]
-      [--backend remote|local|surya-only]
+      [--backend remote|local|surya-only|azure]
 
 Each --reader flag names one backend and its raw output file. --azure points at a raw
 analyzeResult JSON. All are optional; with none given this produces the same degenerate
@@ -451,8 +451,8 @@ def assign_reading_order(lines, primary_matches):
 
     If primary_matches is empty (reader ran but matched nothing on this page, or no reader
     present at all) or covers fewer than MIN_READER_ORDER_COVERAGE of the lines, leaves
-    reading_order unset -- render-txt.py's fallback to Surya (y, x)
-    bbox-sort then applies unchanged.
+    reading_order unset -- render-txt.py's fallback to
+    printed-row order from the line boxes then applies.
     """
     if not primary_matches or len(primary_matches) < MIN_READER_ORDER_COVERAGE * len(lines):
         return False
@@ -517,10 +517,14 @@ def build_canonical(results_json_path, backend, readers, azure_path):
         (azure_word_pages, azure_selection_marks, azure_tables_by_page,
          azure_pages) = adapt_azure(azure_path)
 
+    any_azure_votes = False
     for page in canonical["pages"]:
         page_num = page["page"]
         all_reader_names = list(reader_names)
-        if page_num in azure_pages:
+        # On a page Azure itself supplied the lines for, its vote would be agreement with its own text.
+        azure_votes = page_num in azure_pages and page["engine"] != "azure"
+        any_azure_votes = any_azure_votes or azure_votes
+        if azure_votes:
             all_reader_names.append("azure")
         m = len(all_reader_names)
         lines = page["lines"]
@@ -544,7 +548,7 @@ def build_canonical(results_json_path, backend, readers, azure_path):
         for name in reader_names:
             units = list(reader_page_units.get(name, {}).get(page_num, []))
             per_reader_verdicts[name] = match_reader_to_page(surya_texts, units)
-        if page_num in azure_pages:
+        if azure_votes:
             units = [w[0] for w in azure_word_pages.get(page_num, [])]
             per_reader_verdicts["azure"] = match_reader_to_page(surya_texts, units)
 
@@ -620,7 +624,7 @@ def build_canonical(results_json_path, backend, readers, azure_path):
     if azure_path:
         canonical["azure_pages"] = sorted(azure_pages)
     canonical["stem"] = Path(results_json_path).parent.name
-    canonical["match_method"] = MATCH_METHOD if (reader_names or azure_pages) else "none"
+    canonical["match_method"] = MATCH_METHOD if (reader_names or any_azure_votes) else "none"
 
     return canonical
 
@@ -632,7 +636,7 @@ def main():
     parser.add_argument("--stem", default=None)
     parser.add_argument("--reader", action="append", default=[], metavar="NAME=PATH")
     parser.add_argument("--azure", default=None)
-    parser.add_argument("--backend", default="surya-only", choices=["remote", "local", "surya-only"])
+    parser.add_argument("--backend", default="surya-only", choices=["remote", "local", "surya-only", "azure"])
     args = parser.parse_args()
 
     readers = {}

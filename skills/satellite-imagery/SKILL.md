@@ -114,6 +114,8 @@ Other thermal/night layers: `MODIS_Combined_Thermal_Anomalies_All`, `VIIRS_NOAA2
 
 For numbers rather than a picture (annual flared volume per flare site, 2012-2024, or a night-radiance series over a plant, a ring around it and a dark control), use `bayou:night-lights`. It reads the gap-filled Black Marble layer through the same GIBS WMS and decodes the grey levels to radiance bins.
 
+Methane and CO2 are invisible in these images. For plumes already detected near a plant, use `bayou:carbon-mapper-plumes`.
+
 ## Step 3C: EOX Sentinel-2 cloudless backdrop (keyless, 10 m, not date-specific)
 
 A cloud-free annual mosaic — great clean basemap, but it is a **composite over a whole year**, not that day.

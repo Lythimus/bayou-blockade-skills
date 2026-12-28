@@ -1,11 +1,11 @@
 ---
 name: premature-construction
 description: "Use when a site may have been cleared or marsh filled before its permits (a stormwater NOI, wetland determination or pending CUP but no fill permit): satellite time series against a control, dated among the permit dates."
-argument-hint: make --add NAME=FILE ... --control NAME [--marsh NAME --corridor NAME=WIDTH_M] | series --zones FILE --from DATE | check --series CSV --event DATE:LABEL | pair --before ID --after ID
+argument-hint: make --add NAME=FILE ... --control NAME [--marsh NAME --corridor NAME=WIDTH_M] | series --zones FILE --from DATE [--collection landsat|sentinel-1-rtc] | check --series CSV --event DATE:LABEL | pair --before ID --after ID
 allowed-tools: Bash, Read, AskUserQuestion, Skill
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "Planetary Computer STAC search and data API (item/statistics with expression, categorical, histogram_bins; item/bbox PNG); sentinel-2-l2a s2:processing_baseline and the -1000 offset; landsat-c2-l2 raster:bands scale/offset and asset keys (red, nir08, swir22, qa_pixel); marsh mode: sentinel-2-l2a B03, B11, B12 and SCL class 2, ';'-joined multi-expression item/statistics calls with where() and abs() and their 384-character expression limit; 33 CFR 323.2(d) and 323.4 text; LDEQ LAR100000 Part I.B.3 48-hour authorization"
+  freshness-watch: "Planetary Computer STAC search and data API (item/statistics with expression, categorical, histogram_bins; item/bbox PNG); sentinel-2-l2a s2:processing_baseline and the -1000 offset; landsat-c2-l2 raster:bands scale/offset and asset keys (red, nir08, swir22, qa_pixel); marsh mode: sentinel-2-l2a B03, B11, B12 and SCL class 2, ';'-joined multi-expression item/statistics calls with where() and abs() and their 384-character expression limit; sentinel-1-rtc STAC fields (sat:orbit_state, sat:relative_orbit) and vv/vh item/statistics (linear power, valid_pixels); 33 CFR 323.2(d) and 323.4 text; LDEQ LAR100000 Part I.B.3 48-hour authorization"
   freshness-sources: "LDEQ LAR100000 construction stormwater general permit | 5y | 2024 reissue (old coverage carried to 2025-03-28) | 2029-10; 33 CFR Parts 323, 326, 331 | irregular | eCFR current 2026-12-03 | -"
   freshness-verified: "2026-12-05"
 ---
@@ -45,6 +45,9 @@ python3 -I "$C" make --add tract=tract.geojson --add road=centreline.geojson --a
 # 2. Series: per scene and zone, the clear/vegetation/bare/water mix, NDVI, NBR and fixed NDVI bins.
 python3 -I "$C" series --zones zones.geojson --from 2024-01-01 --out series.csv
 python3 -I "$C" series --zones zones.geojson --collection landsat --from 2002-01-01 --to 2008-12-31 --out ls.csv
+
+# 2b. Radar, forest zones only: sees through cloud, about one pass every 12 days. `check` reads it the same way.
+python3 -I "$C" series --zones zones.geojson --collection sentinel-1-rtc --from 2024-01-01 --out radar.csv
 
 # 3. Check against the permit dates.
 python3 -I "$C" check --series series.csv --zones zones.geojson \
@@ -197,6 +200,35 @@ the marsh set uses 351.
 Before reading anything into a flag, check the coastal permit layers in SONRIS GIS and ORM-Public around
 every zone and its control (`bayou:la-coastal-use-permits`, `bayou:usace-408-permits`).
 
+## Radar series
+
+Cloud leaves the longest gaps in the Sentinel-2 series. Sentinel-1 radar reads the ground through cloud and at night,
+so `--collection sentinel-1-rtc` adds dates inside those gaps. It does not add detail: speckle makes a single 10 m
+pixel meaningless, and only zone averages are used. Its tier is under [Validation status](#validation-status).
+
+- **What it reads.** Mean VV and VH backscatter per zone and pass, from Planetary Computer's terrain-corrected Sentinel-1
+  product. The averages are taken in linear power and then converted to dB. `check` follows VH/VV, zone minus control:
+  when a canopy goes, VH (scattered inside the canopy) falls against VV (scattered by soil, slash and water). VH alone is
+  a poor test, because slash and rough soil hold it up for months.
+- **One orbit.** Backscatter depends on the viewing angle, so the series keeps one direction and relative orbit: the one
+  with the most passes, or `--orbit ascending:165`. If you run `series` in pieces, pass `--orbit` each time; `check`
+  refuses a mixed file. Southeast and southwest Louisiana are covered almost only by ascending passes.
+- **UNVALIDATED: a lead, never a finding.** In its test it raised no false alarm on 12 quiet cells but missed two of six
+  real clearings and was over four months late on a third. A radar flag inside a cloud gap says where to look on the next
+  clear scene. A quiet radar series says nothing: never cite it as evidence that a site was untouched.
+- **"By", never "after".** `check` gives the date by which the ratio had fallen. The clearing may be months older, so radar
+  can place a change before a permit but cannot show it came after one. Take the start of the window from Sentinel-2.
+- **Control required,** and like for like: same forest type, same drainage. Rain, wind and wet leaves change backscatter,
+  and only a control on the same pass removes that.
+- **Zones under 10 acres are skipped**, because speckle does not average out.
+- **Flooding is the likeliest false alarm.** Water under standing trees raises VV and lowers VH/VV, as a clearing does. If
+  a flooded forest zone flags, check the river stage (`bayou:usgs-water-data`) before anything else.
+- **Marsh is refused** (exit 3). C-band backscatter in herbaceous marsh follows water depth, so a tide can look like
+  fill, and no water-level control is built.
+- **Dates are UTC.** The ascending pass is near 00:00 UTC, the evening of the day before in Louisiana. Allow a day either
+  side of a permit date.
+- **Confirm by eye with `pair`** on the clear Sentinel-2 scenes around the flag; `pair` and `render` do not draw radar.
+
 ## What a change can mean
 
 The skill reports canopy loss. Whether that loss needed a permit is a separate question, and the
@@ -340,6 +372,9 @@ west of LA 3127 and a 2002-2004 baseline:
   list under [Marsh mode](#marsh-mode).
 - **10 m and 30 m pixels.** A haul road or a single pad under the "smallest clearing" figure is
   invisible here; NAIP or a ground photo is the only way to see it.
+  `bayou-lab:satellite-sharpen` (bayou-lab plugin, if installed) draws a 2.5 m version of a scene beside the
+  real 10 m pixels. It is model output that can invent detail, and it found no more known lines than plain
+  enlargement did, so use it only to pick where to look in NAIP, never as evidence.
 - **A quiet series is a finding, not an all-clear.** "No persistent change detected through <last usable
   date>" covers only those zones, at that resolution, through that date. Cloudy months leave gaps; say
   how long the gap before the last usable scene is.
@@ -428,10 +463,40 @@ All three flags stay UNVALIDATED. Run 2026-12-21; the results are under **Last r
     such season (2026; 2023 had 7). Neither zone had a burn-like run, although OPERA confirms vegetation loss
     from the 2026-03 burn on about 24 ac of `m3a-rainey`.
 
+**Radar (Sentinel-1, forest zones).** Tier: failed. The flag is UNVALIDATED; the result is below.
+
+- **Frozen 2026-12-24**, from tuning cells only: nine 40-acre pine cells and a control in Vernon Parish (orbit
+  ascending:63, 2018-2023), three of them clearings dated by the Sentinel-2 check and six quiet.
+  - Metric: VH/VV in dB, zone minus control. Fall of more than 3 × max(band spread, 0.2 dB), on at least 3 passes
+    spanning at least 24 days.
+  - VH alone was tried first and dropped: at the same settings it flagged those clearings 38 to 170 days after Sentinel-2
+    did and raised one false alarm. The ratio took 2 to 26 days and raised none.
+- **Pass rule** (written 2026-12-24, before any radar over the test cells was read). Test cells are 40 acres, picked and
+  dated from Sentinel-2 only. Baseline through 2019-12-31, series 2018-2023.
+  - **R1, clearings:** Washington and Tangipahoa Parish pine (orbit ascending:165). A cell qualifies if its first
+    Sentinel-2 event has an onset window of at most 120 days and covers at least half the cell. Every qualifying cell
+    must be flagged, with `first_seen` after the Sentinel-2 `onset_after` date and no later than 60 days after the
+    Sentinel-2 `first_seen` date. At least 3 qualifying cells are needed, or R1 is INCOMPLETE.
+  - **R2, quiet pine:** six undisturbed cells in the same area. No radar event.
+  - **R3, flooded forest:** six undisturbed cells of Atchafalaya Basin bottomland forest, which floods most years. No radar
+    event.
+  - **Promotion:** R1, R2 and R3 must all pass.
+- **Result** (2026-12-24, frozen numbers): **not promoted.**
+  - **R1: FAIL.** All six candidate cells qualified. Three were flagged in time (3, 11 and 41 days after Sentinel-2's
+    `first_seen`), one was 137 days late, and two neighbouring cells that Sentinel-2 dates to July-August 2023 were never
+    flagged through December 2023.
+  - **R2: PASS.** No event on six cells, 153 passes each.
+  - **R3: PASS.** No event on six cells, 173 passes each (orbit ascending:63). River stage was not checked, so how many of
+    those passes saw standing water is unknown.
+  - Post hoc, output only: `check` first printed a "began after" date for radar, as it does for Sentinel-2. For the late
+    cell that date was four months after the clearing. Radar now prints only a "by" date. The flag rule did not change.
+  - A new rule needs new test cells: these are used.
+
 ## Not built
 
 - No automatic disturbance alerts (NASA OPERA DIST-ALERT, GLAD) are read; they would be a useful second
   opinion at 30 m but need an Earthdata or Global Forest Watch key.
 - No campaign-watch adapter yet: rerun `series` and `check` after each clear week during buildout (the
   cache makes reruns cheap).
-- Sentinel-1 radar (sees through cloud) is not used.
+- Radar in marsh: it needs a water-level control (gauge or tide at each pass) that does not exist yet. See
+  [Radar series](#radar-series).

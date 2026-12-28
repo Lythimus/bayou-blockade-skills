@@ -1,7 +1,7 @@
 ---
 metadata:
   freshness-cadence: "annual"
-  freshness-watch: "R.S. 14:61, 14:337, C.C.P. art. 971 and the other statutes quoted, read on the dates shown; Meta SIEP authorization and Ad Library disclaimer rules (rule 9)"
+  freshness-watch: "R.S. 14:61, 14:128.1(A)(6), 14:337, C.C.P. art. 971 and the other statutes quoted, read on the dates shown; 5th Cir. No. 25-30128 on R.S. 14:109; Meta SIEP authorization and Ad Library disclaimer rules (rule 9)"
   freshness-sources: "La. R.S. (acts of each regular session) | session | 2026 RS | 2027-08-01"
 ---
 
@@ -78,7 +78,13 @@ test a statute.
 - **Carve-outs (E).** The statute doesn't apply to "lawful assembly and peaceful and orderly
   petition, picketing, or demonstration", to lawful fishing, hunting, boating and birdwatching "in
   the open or unconfined areas around a pipeline", or to a landowner's use of their own land.
-- **Recent amendments:** Acts 2024 No. 565, 2025 No. 26, 2026 No. 188 and No. 804.
+- **Recent amendments:** Acts 2024 No. 565, 2025 No. 26, 2026 No. 188 (effective May 15, 2026) and
+  No. 804 (effective Aug. 1, 2026). Both 2026 acts widen what counts as critical infrastructure;
+  neither changes (A)(3) (enrolled acts read, verified 2026-12-28).
+- **New crime, (A)(6) (Act 804).** "The intentional and malicious use of any electronic, digital, or
+  technological means, without authority, to access, control, disrupt, disable, manipulate, or
+  materially interfere with any camera system, computer" or control system used at critical
+  infrastructure. Never suggest touching a plant's cameras, Wi-Fi or systems.
 - **Federal reading.** *White Hat v. Murrill*, No. 24-30272 (5th Cir. June 20, 2025) rejected
   vagueness and First Amendment challenges. It relied on the district court's limiting construction,
   which the Attorney General adopted. Under that construction, (A)(3) reaches only "property over
@@ -87,10 +93,27 @@ test a statute.
   elements as a pipeline or construction site on private property, or on public property not open to
   the public, plus refusal to leave after a request by someone with legal authority. The arrested
   plaintiffs' as-applied claims were moot, and one judge dissented on vagueness.
-  - That reading is a federal court's. It predates the 2026 amendments and doesn't bind state courts.
-  - Whether review was sought in the Supreme Court wasn't checked.
+  - **The judgment is final** (verified 2026-12-28). Rehearing was denied Aug. 12, 2025 and the mandate
+    issued Aug. 19, 2025. The Supreme Court's docket search shows no petition, and the 90 days ran
+    about Nov. 10, 2025.
+  - The text it construed, (A)(3), is unchanged by the 2026 acts. The reading is still a federal
+    court's and doesn't bind state courts, and it was argued about pipelines, not the sites added
+    since. No later decision applying or rejecting it was found (CourtListener, 2026-12-28).
 - **Open.** Whether a data center, or a data-center construction site, is a "data network internet
   facility" under (B)(1)(a)(vii) wasn't found in any source. Treat one as covered.
+
+### R.S. 14:128.1(A)(6) and (B)(6), terrorism by unauthorized entry (Acts 2026 No. 804, read 2026-12-28)
+
+- **The crime, effective Aug. 1, 2026.** "Theft or unauthorized entry of a critical infrastructure" is
+  **terrorism** when "the offender has the intent to intimidate or coerce the civilian population,
+  influence the policy of a unit of government by intimidation or coercion, or affect the conduct of a
+  unit of government by intimidation or coercion".
+- **Penalty.** Five to twenty years at hard labor.
+- **Why it matters here.** A protest is meant to influence government. The statute requires
+  "intimidation or coercion", but a flyer or post that pairs a site entry with a demand on a council or
+  agency could be offered as evidence of that intent. Rules 1 and 4 above cover this: no draft sends
+  anyone onto a site, and none uses threat language, even as a joke. No case applying it was looked for.
+  Send questions to counsel.
 
 ### R.S. 14:61.1, criminal damage to a critical infrastructure (read 2026-11-20)
 
@@ -150,10 +173,14 @@ off-limits list says the same).
   duties "after the peace officer has ordered the person to stop approaching or to retreat". Penalty:
   up to $500, 60 days, or both. There is an affirmative defense where the order couldn't be received
   or understood.
-- **Status.** A federal court preliminarily enjoined enforcement as unconstitutionally vague
-  (*Deep South Today v. Murrill*, M.D. La. No. 3:24-cv-00623, ruling of January 31, 2025, per the
-  Reporters Committee's case page). The state appealed, and a Fifth Circuit panel heard argument in
-  2026. No appellate decision was found as of 2026-11-20.
+- **Status (verified 2026-12-28): enjoined, but only against three officials.** *Deep South Today v.
+  Murrill*, No. 3:24-cv-00623 (M.D. La. Jan. 31, 2025) (Doc. 43, read), found the statute
+  unconstitutionally vague and ordered that "Defendants and their agents shall be prohibited from
+  enforcing" it. The defendants are the Attorney General, the State Police superintendent and the East
+  Baton Rouge district attorney. **The order names no other district attorney, sheriff or city
+  police**, so don't tell anyone the law is blocked statewide.
+  - On appeal, No. 25-30128 (5th Cir.), argued June 1, 2026. No opinion on the docket (updated
+    Dec. 15, 2026) or at the court's opinion pages on 2026-12-28.
 - **Rule.** Comply with an order to step back. Record from where you are.
 
 ### R.S. 42:23, recording public meetings (read 2026-11-20)

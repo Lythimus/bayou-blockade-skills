@@ -3,8 +3,8 @@
 #
 # Usage: probe.sh
 # Reads OCR_SSH_HOST (required -- an ~/.ssh/config Host alias) and OCR_REMOTE_ROOT (default
-# "ocr", relative to the remote $HOME) from the environment, falling back to
-# ~/.claude/bayou-credentials.md (grep '^KEY:' | cut -d' ' -f2 -- the adsb-flight-search idiom).
+# "ocr", relative to the remote $HOME) through scripts/bayou_creds.py: the environment, the OS
+# keyring, then ~/.claude/bayou-credentials.md.
 #
 # Exit 0 and print a one-line "[OCR] probe: ready ..." summary plus GPU occupancy on success.
 # Exit 1 and print one of two distinguishable "[OCR] FAIL setup:" messages otherwise: not reachable
@@ -13,27 +13,23 @@
 
 set -uo pipefail
 
-CREDFILE="${BAYOU_CREDENTIALS:-$HOME/.claude/bayou-credentials.md}"
-
-cred() {
-  [ -f "$CREDFILE" ] || return 1
-  grep "^$1:" "$CREDFILE" | head -1 | cut -d' ' -f2-
-}
-
-OCR_SSH_HOST="${OCR_SSH_HOST:-$(cred OCR_SSH_HOST)}"
-OCR_REMOTE_ROOT="${OCR_REMOTE_ROOT:-$(cred OCR_REMOTE_ROOT)}"
+CREDS="$(dirname "${BASH_SOURCE[0]}")/../../../scripts/bayou_creds.py"
+eval "$(python3 "$CREDS" env OCR_SSH_HOST OCR_REMOTE_ROOT 2>/dev/null)"
+OCR_SSH_HOST="${OCR_SSH_HOST:-}"
 OCR_REMOTE_ROOT="${OCR_REMOTE_ROOT:-ocr}"
 
 if [ -z "$OCR_SSH_HOST" ]; then
-  echo "[OCR] FAIL setup: no OCR_SSH_HOST configured. Set OCR_SSH_HOST in $CREDFILE (an ~/.ssh/config Host alias) or export it." >&2
+  echo "[OCR] FAIL setup: no OCR_SSH_HOST configured. Export it (an ~/.ssh/config Host alias) or store it:" >&2
+  echo "[OCR]   printf '%s\n' '<alias>' | python3 $CREDS set OCR_SSH_HOST" >&2
   exit 1
 fi
 
 SSH_ERR="$(mktemp)"
 trap 'rm -f "$SSH_ERR"' EXIT
 
-if ! ssh -o BatchMode=yes -o ConnectTimeout=10 "$OCR_SSH_HOST" true 2>"$SSH_ERR"; then
-  rc=$?
+ssh -o BatchMode=yes -o ConnectTimeout=10 "$OCR_SSH_HOST" true 2>"$SSH_ERR"
+rc=$?
+if [ "$rc" -ne 0 ]; then
   if [ "$rc" -eq 255 ] && grep -qi 'could not resolve hostname' "$SSH_ERR"; then
     echo "[OCR] FAIL setup: OCR_SSH_HOST '$OCR_SSH_HOST' did not resolve -- the OCR box isn't reachable from this network." >&2
     echo "[OCR]   Re-run from a network that can reach it, or use OCR_BACKEND=local; already-finished files are skipped automatically." >&2

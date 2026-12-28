@@ -5,7 +5,7 @@ argument-hint: <findings-or-memo-path> [more paths...] [--posture <permit|rulema
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, AskUserQuestion, Skill, WebSearch, WebFetch
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "posture files: federal and Louisiana legal hooks, ECA and NCP procedures, federal rollbacks and litigation status; NOAA 91 FR 77445 (15 CFR 930.32, docket NOAA-NOS-2026-1718, comments close 2026-12-31); Commonwealth LNG CUP (38th JDC C-1021127 and C-1021318, any Third Circuit ruling); La. EO JML 26-078; suits over the ESA harm rescission (91 FR 43300) and a final 50 CFR Part 402 rule; 50 CFR Part 22 eagle permits (last amended 2024-12-31) and 17.71 threatened-plant cutoff; the federal-review posture and the NEPA section of federal-hooks.md: 33 CFR Part 333 (90 FR 29472) and any amendment, 42 USC 4332, 4336, 4336a and 4336e(10), Seven County (605 U.S. 168) final pagination, the CEQ regulations' removal (91 FR 618), the 2026 nationwide permits (91 FR 768) with MVN's regional conditions and programmatic general permit, a final WOTUS rule (proposals 90 FR 52498 and 91 FR 57284) and EPA's WOTUS rule-status page (the North Dakota and Texas injunctions that put Louisiana in the pre-2015 regime), Treasury's NEPA procedures and 15 U.S.C. 793(c)(1) for tax credits, a Section 408 rule superseding EC 1165-2-220, the 1992 404(q) MOA and any new 404(c) action"
+  freshness-watch: "references/ocm-responses.md: OCM decisions newer than 2025-11 that credit a change to comments; references/ldeq-responses.md: LDEQ responses newer than 2026-12 that change a standard refusal, and LAC 33:III.501.B.1.c-d; posture files: federal and Louisiana legal hooks, ECA and NCP procedures, federal rollbacks and litigation status; NOAA 91 FR 77445 (15 CFR 930.32, docket NOAA-NOS-2026-1718, comments close 2026-12-31); Commonwealth LNG CUP (38th JDC C-1021127 and C-1021318, any Third Circuit ruling); Healthy Gulf's Cloud Connector pipeline suit over PL Orders 8794 and 8795 (19th JDC, filed about 2026-11-30, any ruling); La. EO JML 26-078; suits over the ESA harm rescission (91 FR 43300; N.D. Cal. merits hearing 2027-06-23) and a final 50 CFR Part 402 rule; D.C. Cir. 26-1326 on the Title V rule (91 FR 61026); any appeal in Louisiana v. EPA, W.D. La. 2:23-cv-00692 (Title VI disparate-impact rules vacated 2026-09-15), and EPA's own rescission of 40 CFR 7.35(b)-(c); any Fifth Circuit CAA citizen-suit standing ruling after Exxon II's vacatur; 50 CFR Part 22 eagle permits (last amended 2024-12-31) and 17.71 threatened-plant cutoff; the federal-review posture and the NEPA section of federal-hooks.md: 33 CFR Part 333 (90 FR 29472) and any amendment, 42 USC 4332, 4336, 4336a and 4336e(10), Seven County (605 U.S. 168) final pagination, the CEQ regulations' removal (91 FR 618), the 2026 nationwide permits (91 FR 768) with MVN's regional conditions and programmatic general permit, a final WOTUS rule (proposals 90 FR 52498 and 91 FR 57284) and EPA's WOTUS rule-status page (the North Dakota and Texas injunctions that put Louisiana in the pre-2015 regime), Treasury's NEPA procedures and 15 U.S.C. 793(c)(1) for tax credits, a Section 408 rule superseding EC 1165-2-220, the 1992 404(q) MOA and any new 404(c) action"
   freshness-sources: "La. R.S. (acts of each regular session) | session | 2026 RS | 2027-08-01; USACE nationwide permits | 5y | 2026 NWPs (91 FR 768) | 2031-03; MVN programmatic general permit | irregular | 1998 PGP | 2027-06-01"
 ---
 
@@ -57,6 +57,11 @@ Bundled in this skill's directory:
   Tier 4 cut list, and the structural multipliers. The posture file carries Tiers 1–3.
 - `references/louisiana-hooks.md` — Louisiana authorities with current status and the trap
   attached to each. Contains at least one case that reads as helpful and is not.
+- `references/ldeq-responses.md` — for an LDEQ air or water permit: requests that LDEQ answered with
+  a new condition, with source and page, and its standard refusals with how to answer each in
+  advance. Cite its examples, never a success rate.
+- `references/ocm-responses.md` — for a coastal use permit: the two changes found that followed public
+  comments, what speakers said, and OCM conditions worth quoting.
 - `references/federal-hooks.md` — federal authorities outside a state permit (APA, enabling
   statutes with conditions, tax-exempt bond law, Title V petitions, Section 106, Corps hearings, coastal
   consistency, essential fish habitat, endangered species and migratory birds, citizen suits, export credit), same format.
@@ -418,7 +423,9 @@ Rules that are not negotiable:
 
   What does not count: "this permit is inadequate," "this rule is bad policy," "this project
   is not in the public interest." A request the decision-maker's own drafter can implement is a
-  request that gets implemented.
+  request that can get implemented. For an LDEQ permit, check each request against
+  `references/ldeq-responses.md`: Part 1 for wording that led to a condition, Part 2 for the standard
+  refusal it will draw. For a coastal use permit, use `references/ocm-responses.md`.
 - **A numbered comment may never rest on a religious or moral premise.** Theology cannot
   generate a draftable condition, rule edit, or disclosure, so it cannot satisfy the rule
   above. Where a congregation, cemetery, or burial ground is the subject, make the argument as church-as-receptor,
@@ -711,6 +718,8 @@ revised proposed permit (all in EDMS; OCR with `bayou:document-ocr` if scanned).
 4. **Diff the permits term by term:** draft against proposed against revised proposed against final.
    Every term that appeared or changed after the comment period gets a row in "Changed after the
    comment period" with the foreseeability question answered from the draft and statement of basis.
+   For an LDEQ permit with numbered Specific Requirements, `bayou:comment-uptake` lists these changes and
+   the response behind each one; use only rows checked on the page images.
 5. **Route each row** with `postures/title-v-petition.md`: a Title V row needs a permit term and a
    Title V-reviewable requirement; an NSR/PSD term as set, a 112(r)(1) claim, or a state-law ground
    routes to the state appeal only. Fill the routing summary.

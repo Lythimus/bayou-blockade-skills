@@ -5,17 +5,30 @@
 #   ./deploy.sh --go     # upload (only after a person has read the dry run)
 #   ./deploy.sh --backup # copy the live site down to ../site-backups/<timestamp>/
 #
-# Host settings come from ~/.claude/bayou-credentials.md:
+# Host settings come from the environment, or else from the bayou plugin's bayou_creds.py, which
+# looks in the OS keyring and then ~/.claude/bayou-credentials.md:
 #   CAMPAIGN_SITE_SSH_HOST     an ~/.ssh/config alias (carries HostName, Port, User, key)
 #   CAMPAIGN_SITE_REMOTE_ROOT  web root on the host, e.g. public_html
 # Never sync anything but dist/: the project folder around the site holds private files.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-CREDS="$HOME/.claude/bayou-credentials.md"
-HOST=$(rg -o "CAMPAIGN_SITE_SSH_HOST:\s*(\S+)" -r '$1' "$CREDS" | head -1)
-REMOTE=$(rg -o "CAMPAIGN_SITE_REMOTE_ROOT:\s*(\S+)" -r '$1' "$CREDS" | head -1)
-[[ -n "$HOST" && -n "$REMOTE" ]] || { echo "Set CAMPAIGN_SITE_SSH_HOST and CAMPAIGN_SITE_REMOTE_ROOT in $CREDS" >&2; exit 2; }
+# This file is a copy inside the site folder, so it has to find the plugin: a checkout, or else the
+# most recently installed copy.
+PLUGINS="$HOME/.claude/plugins"
+for creds in "$PLUGINS/bayou/scripts/bayou_creds.py" \
+             "$(ls -t "$PLUGINS"/cache/*/bayou/*/scripts/bayou_creds.py 2>/dev/null | head -1)"; do
+  if [[ -f "$creds" ]]; then
+    eval "$(python3 "$creds" env CAMPAIGN_SITE_SSH_HOST CAMPAIGN_SITE_REMOTE_ROOT 2>/dev/null)"
+    break
+  fi
+done
+HOST="${CAMPAIGN_SITE_SSH_HOST:-}"
+REMOTE="${CAMPAIGN_SITE_REMOTE_ROOT:-}"
+if [[ -z "$HOST" || -z "$REMOTE" ]]; then
+  echo "Set CAMPAIGN_SITE_SSH_HOST and CAMPAIGN_SITE_REMOTE_ROOT: export them, or store each with bayou_creds.py set" >&2
+  exit 2
+fi
 
 if [[ "${1:-}" == "--backup" ]]; then
   dest="../site-backups/$(date +%Y%m%d-%H%M%S)"

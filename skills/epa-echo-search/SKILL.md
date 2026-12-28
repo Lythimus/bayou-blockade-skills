@@ -1,10 +1,10 @@
 ---
 name: epa-echo-search
-description: Search EPA ECHO for facility compliance and enforcement history (recent five years via REST, decades of CAA/CWA/RCRA violations, inspections and enforcement cases via EPA's bulk downloads); also returns GPS coordinates (lat/lon) for regulated facilities
+description: Search EPA ECHO for facility compliance and enforcement history (recent five years via REST, decades of CAA/CWA/RCRA violations, inspections and enforcement cases via EPA's bulk downloads); lists Louisiana facilities with recorded noncompliance but no recorded inspection, checked against LDEQ's files; also returns GPS coordinates (lat/lon) for regulated facilities
 allowed-tools: Bash, AskUserQuestion
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "ECHO REST parameter names (p_frs vs p_id); rate limit 300/h and 1,500/day; bulk download file names"
+  freshness-watch: "ECHO REST parameter names (p_frs vs p_id); rate limit 300/h and 1,500/day; bulk download file names and columns; EDMS aiSearch and documentSearch endpoints (uninspected list)"
 ---
 
 # EPA ECHO Facility Search
@@ -86,28 +86,81 @@ Get the program IDs from `bayou:epa-frs-crosswalk`. One registry ID usually maps
 Cache the zips in `~/.cache/bayou/echo/`, where `bayou:comparable-facilities` keeps its bulk file. Stream one member and filter as you go, so the 100–500 MB CSVs never load whole:
 
 ```bash
-mkdir -p ~/.cache/bayou/echo
-Z=ICIS-AIR_downloads.zip
-[ -f ~/.cache/bayou/echo/$Z ] || curl -s -f -o ~/.cache/bayou/echo/$Z "https://echo.epa.gov/files/echodownloads/$Z"
-
-python3 -I -c "
-import sys, zipfile, io, csv
-zpath, member, key, *ids = sys.argv[1:]
-with zipfile.ZipFile(zpath).open(member) as fh:
-    for r in csv.DictReader(io.TextIOWrapper(fh, encoding='utf-8', newline='')):
-        if r[key] in ids:
-            print({k: v for k, v in r.items() if v.strip()})
-" ~/.cache/bayou/echo/$Z ICIS-AIR_FORMAL_ACTIONS.csv PGM_SYS_ID LA0000002208900002 LA0000002208900079
+E="${CLAUDE_PLUGIN_ROOT}/skills/epa-echo-search/echo_bulk.py"
+python3 -I "$E" fetch ICIS-AIR_downloads.zip          # prints size and free disk, exits 4; --yes downloads
+python3 -I "$E" rows ICIS-AIR_downloads.zip ICIS-AIR_FORMAL_ACTIONS PGM_SYS_ID LA0000002208900002 LA0000002208900079
 ```
+
+Tell the user the size and get a yes before running `fetch --yes`. `ICIS_PERMITS` contains NUL bytes,
+which make Python's `csv` module fail; `echo_bulk.py` strips them.
 
 **Date formats are not uniform.** A tally of the first 300,000 rows of each file, run 2026-10-08, found:
 - `ICIS-AIR_VIOLATION_HISTORY` (every date column) and `ICIS-AIR_FCES_PCES` (`ACTUAL_END_DATE`) use `MM-DD-YYYY`.
 - Every other file above uses `MM/DD/YYYY`.
-- `NPDES_QNCR_HISTORY.YEARQTR` is `YYYYQ`, e.g. `20061` for 2006 Q1.
+- `NPDES_QNCR_HISTORY.YEARQTR` is `YYYYQ` in **federal fiscal quarters** (EPA's download summary: "the fiscal year (Oct. – Sept.) and quarter"). `20061` is October–December 2005. Checked 2026-12-24: the file built 2026-10-04 already held a full `20264`.
 
 Parse each file with its own format. Sorting the strings as they are mixes up years.
 
 Re-download a zip when its `Last-Modified` header (`curl -sI`) is newer than the cached copy. Name the file and its `Last-Modified` date in any citation.
+
+### Violating but uninspected: `uninspected`
+
+Use it to ask LDEQ and EPA Region 6 a question: these facilities have recorded noncompliance, so why is
+no inspection on record?
+
+```bash
+E="${CLAUDE_PLUGIN_ROOT}/skills/epa-echo-search/echo_bulk.py"
+python3 -I "$E" uninspected --parish "St. James" --parish "St. John"   # add --years N, --program water|air, --json
+python3 -I "$E" uninspected --statewide                                # counts and leads only; no EDMS check
+```
+
+It needs `npdes_downloads.zip` and `ICIS-AIR_downloads.zip` in the cache. The window is `--years`
+(default 5) back from the date EPA built the file, printed at the top.
+
+**ECHO alone gets this wrong, so the command checks LDEQ's files too.** ECHO does carry LDEQ
+inspections, but not all of them. In a random sample of 24 Louisiana water permits with effluent
+violations and no inspection in ECHO since October 2021, 23 matched an LDEQ AI, and 9 of those had an
+LDEQ water inspection report in EDMS inside the window (checked 2026-12-24). The ECHO file was built
+2026-10-04. By the 2026-12-20 file ECHO had caught up on 2 of the 9. The other 7 were still missing, with
+reports 7 months to 4 years old, so refresh the files first and still check EDMS. Nine inspected facilities that could be matched all agreed with
+ECHO on the date.
+
+| Group in the output | What you may say |
+|---|---|
+| none found | "We found no inspection since DATE in EPA's ECHO or in LDEQ's EDMS." Open the named AI first and confirm it is the same site. |
+| not matched | Nothing yet. Find the AI with `bayou:ldeq-ai-lookup`, then check EDMS. |
+| check failed, unchecked | Nothing yet. Rerun with EDMS. |
+| REMOVED | It was inspected. A report from the last few months may only be ECHO's lag. ECHO missing a state inspection for a year or more is its own question for LDEQ. |
+
+Never write "never inspected", and never rank facilities by this list as if it scored risk.
+
+What counts:
+- **Noncompliance (water):** a quarter with an effluent, schedule, single-event or reporting violation.
+  Status codes that only carry an old problem forward (`P`, `Q`, `R`) or say nothing (`U`, blank) don't
+  count. `REPORTS ONLY` means late or missing reports, not a recorded discharge over a limit; keep those
+  apart. "Type not given" is an `N` or `V` status with no violation count behind it.
+- **Noncompliance (air):** a high-priority or federally reportable violation dated in the window, or a
+  high-priority one with no resolved date. Most of Louisiana's federally reportable violations carry no
+  date at all, so they can't be placed in a window. The command counts them as left out, and an empty
+  air list means little.
+- **Inspection:** any type for water; on-site evaluations for air, since an off-site one is a desk
+  review. A visit filed under another permit with the same registry ID counts.
+- **Active:** effective or administratively continued water permits, and air facilities not permanently
+  closed. Expired general permits are left out and counted.
+- `NEWER THAN THE WINDOW` marks a permit first issued inside the window. It has had fewer than N years
+  to be inspected, so don't fault the agency for the full period.
+- Parish comes from ECHO's county code, which is sometimes wrong or blank (about 1,200 Louisiana water
+  facilities have none). A facility missing from the list is not cleared.
+
+**EPA's own yardstick.** These are recommended goals, and a state can negotiate an alternative plan, so
+ask which plan applies before calling a gap a breach.
+- Water: "at least one comprehensive inspection every two years" for major permittees, and "inspect all
+  traditional non-majors at least once every five years" ([NPDES Compliance Monitoring Strategy,
+  2014](https://www.epa.gov/sites/default/files/2013-09/documents/npdescms.pdf)).
+- Air: a full compliance evaluation "at a minimum, once every two Federal fiscal years at all Title V
+  major sources except those classified as mega-sites" (three years), and five years at SM-80 sources
+  ([CAA Compliance Monitoring Strategy,
+  2016](https://www.epa.gov/sites/default/files/2013-09/documents/cmspolicy.pdf)).
 
 ### SIC/NAICS codes by source system
 

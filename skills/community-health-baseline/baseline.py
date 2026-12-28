@@ -294,7 +294,7 @@ LIMITS = """## Read first
    Discussion, p. 65). With 17 cancer types per tract, some "higher" results are expected by chance.
    That is why the cancer types were chosen from the facility's chemicals before the rates were read.
 3. **Not published is not zero.** LTR publishes a tract only if the 10-year population exceeds 20,000
-   and the case count exceeds 16. A missing row means the tract fell below those criteria.
+   and the case count is at least 16. A missing row means the tract fell below those criteria.
 4. **Two tract vintages.** LTR uses 2010 census tracts; PLACES and EJI use 2020 tracts. Each 2020
    tract is matched to the 2010 tracts it overlaps by land area (Census relationship file). The LTR
    rate is shown as published, never split or averaged across tracts.

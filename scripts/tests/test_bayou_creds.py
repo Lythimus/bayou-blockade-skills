@@ -177,13 +177,13 @@ class KeyringTests(Base):
         stored = load(self.store)
         self.assertEqual(stored["bayou/PACER_PASSWORD"], "pacer-pass-9")
         self.assertNotIn("bayou/Password", stored)
-        self.assertNotIn("bayou/CAMPAIGN_SITE_ROOT", stored)  # settings stay in the file
-        self.assertNotIn("bayou/AQS_EMAIL", stored)
+        self.assertEqual(stored["bayou/CAMPAIGN_SITE_ROOT"], "/srv/campaign site")
+        self.assertEqual(stored["bayou/AQS_EMAIL"], "monitor@example.org")
         text = read(self.path)
         self.assertNotIn("abc123def456", text)
         self.assertIn("NRC_ADAMS_KEY: (in keyring)", text)
         self.assertIn("Password: hunter2hunter2", text)  # account notes stay for the user
-        self.assertIn("CAMPAIGN_SITE_ROOT: /srv/campaign site", text)
+        self.assertIn("CAMPAIGN_SITE_ROOT: (in keyring)", text)
         self.assertEqual(bc.file_values().get("NRC_ADAMS_KEY"), None)
         bc._keyring_cache.clear()
         self.assertEqual(bc.get("NRC_ADAMS_KEY"), "abc123def456")
@@ -202,6 +202,15 @@ class KeyringTests(Base):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(load(self.store)["bayou/NEW_API_KEY"], "s3cret")
         self.assertNotIn("s3cret", r.stdout)
+
+    def test_set_replaces_a_setting_the_keyring_holds(self):
+        """The keyring is read before the file, so a new value written to the file would be ignored."""
+        dump({"bayou/OCR_SSH_HOST": "old-box"}, self.store)
+        r = subprocess.run([sys.executable, os.path.join(HERE, "..", "bayou_creds.py"), "set", "OCR_SSH_HOST"],
+                           input="new-box\n", capture_output=True, text=True, env=os.environ.copy())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(bc.lookup("OCR_SSH_HOST"), ("new-box", "keyring"))
+        self.assertNotIn("OCR_SSH_HOST", read(self.path))
 
     def test_list_never_prints_values(self):
         dump({"bayou/NRC_ADAMS_KEY": "from-keyring"}, self.store)
@@ -232,9 +241,6 @@ class CliTests(Base):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("uv tool install keyring", r.stderr)
         self.assertEqual(bc.file_values()["NEW_API_KEY"], "v-123")
-        r = subprocess.run([sys.executable, script, "set", "OCR_SSH_HOST"], input="box\n",
-                           capture_output=True, text=True, env=env)
-        self.assertNotIn("keyring", r.stderr)  # a setting belongs in the file anyway
 
     def test_env_quotes(self):
         out = io.StringIO()
@@ -257,8 +263,6 @@ class CopyTests(unittest.TestCase):
         names = bc.template_names()
         for n in ("PACER_USERNAME", "PACER_PASSWORD", "COURTLISTENER_TOKEN", "CAMPD_API_KEY", "OCR_SSH_HOST"):
             self.assertIn(n, names)
-        self.assertTrue(bc.is_setting("OCR_SSH_HOST") and bc.is_setting("AQS_EMAIL"))
-        self.assertFalse(bc.is_setting("CDSE_CLIENT_SECRET") or bc.is_setting("KIT_API_KEY"))
 
 
 if __name__ == "__main__":

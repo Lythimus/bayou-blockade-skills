@@ -4,7 +4,7 @@ Replaces the old results.json -> make-pdf-reportlab.py -> pdftotext round-trip. 
 comes from the canonical file's own line order (already resolved by merge-canonical.py from the
 highest-priority reader present); if no canonical file exists yet, this script derives a
 degenerate zero-reader canonical structure directly from Surya's results.json and falls back to
-sorting lines by (page, y, x). Stdlib only -- no reportlab, no pdftotext, no poppler.
+sorting lines by printed row, then left to right. Stdlib only -- no reportlab, no pdftotext, no poppler.
 
 Usage: render-txt.py <results.json> <out.txt> [canonical.json]
 
@@ -34,6 +34,7 @@ def surya_to_canonical(results):
             continue
         for idx, block in enumerate(content_list):
             page_num = block.get("page", idx + 1)
+            engine = block.get("engine") or "surya"
             image_bbox = block.get("image_bbox") or [0, 0, 0, 0]
             width = image_bbox[2] - image_bbox[0]
             height = image_bbox[3] - image_bbox[1]
@@ -56,13 +57,13 @@ def surya_to_canonical(results):
                     {
                         "line_id": f"p{page_num}-l{i}",
                         "text": line.get("text", ""),
-                        "backend": "surya",
+                        "backend": engine,
                         "surya_ref": i,
                         "bbox": bbox,
                         "bbox_norm": bbox_norm,
                         "bbox_frame": "surya-px",
                         "confidence": line.get("confidence"),
-                        "confidence_source": "surya" if line.get("confidence") is not None else None,
+                        "confidence_source": engine if line.get("confidence") is not None else None,
                         "layout_score": None,
                         "agreement": {
                             "m": 0,
@@ -80,6 +81,7 @@ def surya_to_canonical(results):
             pages.append(
                 {
                     "page": page_num,
+                    "engine": engine,
                     "frame": frame,
                     "selection_marks": [],
                     "tables": [],
@@ -105,10 +107,44 @@ def load_canonical(canonical_path, results_path):
     return surya_to_canonical(results)
 
 
-def reading_order_key(line):
-    """Fallback sort when a page carries no reader-assigned order: (y0, x0) of bbox_norm."""
-    bbox_norm = line.get("bbox_norm") or [0, 0, 0, 0]
-    return (bbox_norm[1], bbox_norm[0])
+def _upright_boxes(lines):
+    """One [x0, y0, x1, y1] per line, turned upright when the page was scanned sideways.
+
+    On a sideways page most long lines are taller than wide. OCR emits a block's lines in reading
+    order even then, so the direction they advance across the page tells which way it is turned.
+    """
+    boxes = [line.get("bbox") or line.get("bbox_norm") or [0, 0, 0, 0] for line in lines]
+    long_ones = [b for b, line in zip(boxes, lines) if len(line.get("text") or "") > 25]
+    tall = sum(b[3] - b[1] > b[2] - b[0] for b in long_ones)
+    if len(long_ones) < 5 or tall <= len(long_ones) / 2:
+        return boxes
+    steps = [b[0] - a[0] for a, b in zip(boxes, boxes[1:]) if b[0] != a[0]]
+    if sum(1 if s > 0 else -1 for s in steps) >= 0:
+        return [[-b[3], b[0], -b[1], b[2]] for b in boxes]
+    return [[b[1], -b[2], b[3], -b[0]] for b in boxes]
+
+
+def _by_printed_row(lines):
+    """Lines top to bottom, and left to right within one printed row.
+
+    Columns of a row (number, citation, text) get boxes whose tops differ by a few pixels, so sorting
+    on the exact top would interleave them. A line joins a row when it shares at least half its
+    height with the row's first line and sits beside, not under, everything already in the row.
+    """
+    rows = []
+    boxed = sorted(zip(_upright_boxes(lines), range(len(lines)), lines), key=lambda t: (t[0][1], t[0][0], t[1]))
+    for item in boxed:
+        b = item[0]
+        for row in rows[-3:]:
+            top = row[0][0]
+            shared = min(b[3], top[3]) - max(b[1], top[1])
+            height = min(b[3] - b[1], top[3] - top[1])
+            if height > 0 and shared >= height / 2 and all(b[0] >= o[0][2] or b[2] <= o[0][0] for o in row):
+                row.append(item)
+                break
+        else:
+            rows.append([item])
+    return [line for row in rows for _, _, line in sorted(row, key=lambda t: (t[0][0], t[1]))]
 
 
 def sorted_page_lines(page):
@@ -121,7 +157,7 @@ def sorted_page_lines(page):
     lines = page.get("lines") or []
     if any("reading_order" in line for line in lines):
         return sorted(lines, key=lambda line: line.get("reading_order", 0))
-    return sorted(lines, key=reading_order_key)
+    return _by_printed_row(lines)
 
 
 def render(canonical, out_path):

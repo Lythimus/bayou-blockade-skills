@@ -70,9 +70,9 @@ browser tool, so rule 1 covers those.
   Chrome steps these skills describe. That means no `curl`, `wget`, Python or Node requests,
   with or without the session cookie, and no `-w '%{http_code}'` checks. For an APEX
   `wwv_flow.ajax` POST, use `sonris_get.js --url <url> --data-file <body>`.
-- Before any Claude in Chrome step on SONRIS, run
-  `ls ~/.claude/plugins/bayou/skills/sonris-session/.session/blocked.json`. If the file exists,
-  stop and tell the user.
+- Before any Claude in Chrome step on SONRIS, count the requests it will send and run
+  `node ~/.claude/plugins/bayou/skills/sonris-session/sonris_count.js <n>`. Go ahead only on
+  exit 0. Exit 5 means blocked: stop and tell the user. Exit 6 means over the cap: wait.
 - Don't switch `--transport` on your own to make a download work. `curl` and `node` are
   refused for documents.
 - One `--url-file` run, not a shell loop of single-URL calls.
@@ -81,7 +81,11 @@ browser tool, so rule 1 covers those.
 
 Every SONRIS request from `sonris_get.js`, `--probe`, `--headful` and `sonris_login.js` is logged
 in `.session/request_log`. That includes the browser transport's landing-page load. The cap
-covers all runs and all Claude sessions on this machine:
+covers all runs and all Claude sessions on this machine. The browser is not counted
+automatically, so log Claude in Chrome requests first with `sonris_count.js <n>`, which also
+checks the block marker. Count one for each page load, "Rows" change, pager click, filter or
+search, and two for a `finddocuments?idx=...&val=...` URL, because it redirects to the results page.
+`sonris_count.js --status` shows what is used. The caps:
 
 | Window | Cap |
 |---|---|

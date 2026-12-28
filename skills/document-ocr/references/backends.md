@@ -216,7 +216,7 @@ installing `rapidfuzz` where possible.
 **Reading order** (`reading_order`, see output-schema.md) is derived from whichever reader in
 `READER_PRIORITY` (`olmocr` > `chandra` > `mineru` > `azure` — a documented judgment call, the
 plan doesn't pin this) matched at least half of a page's lines (`MIN_READER_ORDER_COVERAGE`).
-Below that, as on drawings, data sheets and boring logs, the page keeps Surya's `(y, x)` order:
+Below that, as on drawings, data sheets and boring logs, the page keeps printed-row order from the line boxes:
 with a few anchors in an order unrelated to the layout, interpolating the rest between them
 interleaved the bottom of the page with its header (2026-11-25, 284-page soil report: 9.9% of
 adjacent lines jumped upward with no threshold, 0.1% at 0.5).

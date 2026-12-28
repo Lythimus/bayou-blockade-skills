@@ -17,6 +17,9 @@
 #               handed off in one call -- the remote leg manages its own per-file progress)
 #   local       Surya + MinerU, run on this machine via lib/backend-local.sh (Phase 4)
 #   surya-only  Surya alone, no readers -- this file's own per-file loop below
+#   azure       the PDF's own text layer where it is good, Azure Document Intelligence for the rest,
+#               via lib/backend-azure.sh. Billed per page: it stops with exit 4 until
+#               OCR_AZURE_MAX_PAGES covers the batch. Never chosen by auto.
 #   auto        probe remote (lib/probe.sh); fall back to local with a one-line stderr notice
 #               if the probe fails. Never switches mid-batch.
 # Per file (surya-only / local): surya_ocr -> results.json -> render-txt.py -> <stem>.txt
@@ -57,7 +60,7 @@ while [ "$#" -gt 0 ]; do
   case "$1" in
     --rerender) RERENDER=1; shift ;;
     --backend)
-      OCR_BACKEND="${2:?--backend requires a value (remote|local|surya-only|auto)}"
+      OCR_BACKEND="${2:?--backend requires a value (remote|local|surya-only|azure|auto)}"
       shift 2
       ;;
     --azure)
@@ -93,6 +96,9 @@ if [ "$RERENDER" -eq 0 ]; then
     local)
       exec "$BACKEND_LOCAL" "$IN" "$OUT_TXT" "$WORK"
       ;;
+    azure)
+      exec "$SCRIPT_DIR/lib/backend-azure.sh" "$IN" "$OUT_TXT" "$WORK"
+      ;;
     surya-only)
       : # falls through to this file's own per-file loop below
       ;;
@@ -105,7 +111,7 @@ if [ "$RERENDER" -eq 0 ]; then
       fi
       ;;
     *)
-      echo "[OCR] FAIL setup: unknown OCR_BACKEND '$OCR_BACKEND' (remote|local|surya-only|auto)" >&2
+      echo "[OCR] FAIL setup: unknown OCR_BACKEND '$OCR_BACKEND' (remote|local|surya-only|azure|auto)" >&2
       exit 1
       ;;
   esac

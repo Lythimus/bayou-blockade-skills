@@ -30,6 +30,7 @@ airport," or "is there a Class I railroad / at-grade crossing near the site."
   geo.dot.gov are **security-restricted** (the `NPMS` and `PHMSA_DS` folders return
   an empty service list to anonymous callers); for class-location and incident
   data use the PHMSA skill / PRIMIS instead.
+- **bayou:road-traffic** — daily vehicle and truck counts (AADT) on the roads near a point.
 - **bayou:facility-coordinates** — get the lat/lon to feed into this skill first.
 
 ## Step 0: Get coordinates

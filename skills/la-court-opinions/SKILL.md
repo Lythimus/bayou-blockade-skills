@@ -5,7 +5,7 @@ argument-hint: <party or case name> | verify-cite "<citation>" | --docket <2023 
 allowed-tools: Bash, Read, WebFetch, WebSearch, AskUserQuestion
 metadata:
   freshness-cadence: "quarterly"
-  freshness-watch: "lasc.org opinion pages; First Circuit CivicLive site; CourtListener API; DAL docket and Ethics decisions"
+  freshness-watch: "lasc.org opinion pages and Court Actions pages; la3circuit.org opinion search (browser only); First Circuit CivicLive site; CourtListener API; DAL docket and Ethics decisions"
 ---
 
 # Louisiana court opinions
@@ -65,12 +65,22 @@ In re Browning-Ferris Indus. Petit Bois Landfill, 93-2050 (La. App. 1 Cir. 6/23/
 | Source / court | Covered | Not covered — say so |
 |---|---|---|
 | **First Circuit** | The court's own index at la-fcca.org (one CivicLive folder per docket year), 2006 to today, ~1,200–1,300 documents a year. CourtListener through 2018. | The court site holds only 35 documents for 1988–2005, so older First Circuit cases come from CourtListener. Full-text search runs only over opinions already downloaded (`grep --cached`); the site's own full-text search needs JavaScript. |
-| **Supreme Court** (`la`) | CourtListener, including 2026 opinions from lasc.org. | One-line writ grants and denials are often missing: the Sept. 4, 2024 denial of writs in RISE St. James (2023 CA 0578) is not there. `verify-cite` reports a missing writ as a gap. Search lasc.org and the web (`"<caption>" writ denied`) for the action, and cite the LASC action itself, not a secondary report. |
+| **Supreme Court** (`la`) | CourtListener, including 2026 opinions from lasc.org. | One-line writ grants and denials are often missing: the Sept. 4, 2024 denial of writs in RISE St. James (2023 CA 0578) is not there. `verify-cite` reports a missing writ as a gap. Read the court's release pages in a browser (see "Browser-only courts") for the action, and cite the LASC action itself, not a secondary report. |
 | **Second and Fourth Circuits** | CourtListener, current (la2nd.org and la4th.org scrapers). | — |
-| **Third and Fifth Circuits** | CourtListener through 2018 (newest Third Circuit opinion found: Sept. 2018). | Nothing after 2018 is on CourtListener and this skill has no index for their sites. Use WebSearch with `site:la3circuit.org` or `site:fifthcircuit.org`, and say the result is unverified. |
+| **Third Circuit** | The court's own search, 2007 to today, in a browser (see "Browser-only courts"). CourtListener through 2018, plus stray later opinions (*Healthy Gulf*, 25-552, 3/4/26, is there; checked 2026-12-28). | Scripts get a 403 from la3circuit.org. Without a browser, say "Third Circuit after 2018 not checked". A pending appeal doesn't show in the index. |
+| **Fifth Circuit** | CourtListener through 2018. | This skill has no index for the site. Use WebSearch with `site:fifthcircuit.org`, and say the result is unverified. |
 | **19th JDC** (and every district court) | Not covered. | Trial-court dockets and judgments need a subscription (the clerk's remote access) or a records request. Say "not checked — 19th JDC records are subscription-only", never "no district court ruling". The First Circuit opinion usually recites the district court's judgment, docket number and date. |
 | **DAL** | `docket.html` (scheduled hearings, current only); Ethics and Board of Ethics decisions (`dal-ethics`). | DAL publishes no LDEQ, DCE or DENR decisions, and calls its docket "non-exhaustive". Route decisions to `bayou:la-public-records-request`. Under R.S. 30:2024 an adjudicatory hearing is requested by the applicant or respondent, so a community challenge to a permit goes to the 19th JDC, not DAL. |
 | **Federal courts** | — | `bayou:pacer-case-search`. |
+
+## Browser-only courts
+
+Two sources refuse scripts but open normally in a browser (checked 2026-12-28). Use a browser tool if the session has one; otherwise give the user the page and the search to run. Read pages one at a time at a person's pace, and don't try to get around a block or CAPTCHA.
+
+- **Third Circuit opinions:** https://www.la3circuit.org/Cases/Opinions.aspx. Search by party name. Rehearing actions are listed as separate entries, so read the whole list for a docket. Search each party, including the agency's old and new names ("Department of Natural Resources", "Conservation and Energy"). `/Cases/Dockets.aspx` is the argument calendar, not a docket.
+- **Louisiana Supreme Court writ actions:** `https://www.lasc.org/CourtActions/<year>` lists the year's releases, about 40 to 60. Each opens a page of actions with captions, grouped under headings such as "Writ application denied". A script gets an empty page because the text loads afterward, so wait until the page's length stops changing before reading it. Search captions for a party on **both** sides, starting from the date of the court of appeal's judgment or rehearing denial. If any release wasn't read, name it in the gap.
+
+Neither shows a case that is pending without an action. "No action found" needs the search date and the range of releases read.
 
 ## Traps
 
@@ -85,7 +95,8 @@ In re Browning-Ferris Indus. Petit Bois Landfill, 93-2050 (La. App. 1 Cir. 6/23/
 
 - CourtListener REST v4 search: https://www.courtlistener.com/api/rest/v4/search/ (`type=o`, `court=la` or `lactapp`)
 - First Circuit opinion index: https://www.la-fcca.org/decisions → year pages on `lafcca.hosted2.civiclive.com`, read through `/portal/svc/ContentItemSvc.asmx/GetItemList`
-- Louisiana Supreme Court: https://www.lasc.org/opinions (PDFs need https; http returns 522)
+- Louisiana Supreme Court: https://www.lasc.org/opinions (PDFs need https; http returns 522); writ actions: https://www.lasc.org/CourtActions/2026 (browser)
+- Third Circuit opinion search: https://www.la3circuit.org/Cases/Opinions.aspx (browser; 403 to scripts)
 - DAL docket: https://www.adminlaw.la.gov/docket.html; Ethics decisions: https://www.adminlaw.la.gov/ethics-decisions/
 
 If the First Circuit decisions page stops listing year links, the script exits with a "layout may have changed" error rather than returning nothing. Fix the parser; never report "no opinions".

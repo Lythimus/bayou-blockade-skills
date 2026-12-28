@@ -28,7 +28,9 @@ questions, in this order, and a petition should answer them in the same order fo
 3. What did LDEQ say in its response to comments, and why is that inadequate? (70.12(a)(2)(vi))
    Orders deny claims for not engaging the response (the Nucor Convent order's framework section collects them: *Murphy Oil*, *Noranda Alumina*).
 4. Is the claim one EPA will hear at all? Since 91 FR 61026 (effective 2026-10-26), a claim that an
-   applicable requirement was "incorrectly established" is not a ground for objection.
+   applicable requirement was "incorrectly established" is not a ground for objection. The rule is
+   under review in *Kentucky Resources Council v. EPA*, No. 26-1326 (D.C. Cir.), with no stay as of
+   2026-12-28, so it applies.
 
 Where claims fail in practice, from the Nucor Convent order (2024-09-27, granted in part):
 - **Granted:** LDEQ added new sulfur-content limits for natural gas and iron ore after EPA's objection

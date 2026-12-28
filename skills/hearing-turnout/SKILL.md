@@ -132,7 +132,7 @@ Write `<slug>-turnout.md` with:
    event post, press release, media advisory) and the post series with `bayou:nextdoor-campaign`. If
    the campaign has a page built with `bayou:campaign-site`, its `action` block is the one source for
    date, time, place and ask. Update it first, then draft from it. To choose channels and budget
-   (doors, text, route mail, signs, the paper, paid social) and recruit earlier commenters, read
+   (doors, text, route mail, signs, the paper, paid social, a petition) and recruit earlier commenters, read
    `${CLAUDE_PLUGIN_ROOT}/references/outreach-channels.md`.
 
 ## Step 5: Hand back

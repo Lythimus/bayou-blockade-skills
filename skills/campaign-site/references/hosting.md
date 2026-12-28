@@ -16,9 +16,9 @@ the common cPanel shared-hosting setup.
       User <cPanel username>
       IdentityFile ~/.ssh/<key>
   ```
-- Credentials file entries (`~/.claude/bayou-credentials.md`, never committed):
+- Settings, stored with `bayou_creds.py set <NAME>` (OS keyring, or `~/.claude/bayou-credentials.md`
+  where there is none; never committed):
   ```
-  ## Campaign site
   CAMPAIGN_SITE_ROOT: /absolute/path/to/site
   CAMPAIGN_SITE_SSH_HOST: my-site-host
   CAMPAIGN_SITE_REMOTE_ROOT: public_html
@@ -34,7 +34,7 @@ the common cPanel shared-hosting setup.
 - No `--delete`: old files on the host stay until removed by hand, so links in old posts
   keep working or redirect.
 - FTP-only host: `lftp -e "mirror -R --dry-run dist/ public_html/; quit" -u user ftp.host`
-  then without `--dry-run`. Keep the FTP password in the credentials file.
+  then without `--dry-run`. Keep the FTP password in the OS keyring or the credentials file.
 - First time: `./deploy.sh --backup` copies the live web root to `../site-backups/`.
 
 ## Redirects and server config

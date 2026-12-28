@@ -25,7 +25,7 @@ BASELINE.md opens with these; carry them into any comment.
 2. **Many comparisons:** 30.7% of Louisiana tracts are significantly high for at least one cancer
    type (Vol. 9, p. 65). Choose the cancer types from the chemicals **before** reading rates.
 3. **Not published ≠ zero:** LTR publishes a tract only when the 10-year population is >20,000 and
-   cases >16. Most small tracts are absent for most cancer types.
+   cases ≥16. Most small tracts are absent for most cancer types.
 4. **2010 vs 2020 tracts:** each 2020 tract lists the 2010 tracts it overlaps by land area; LTR rows
    are shown as published, never split or averaged. Overlaps under 5% are slivers.
 5. **PLACES is modeled** from BRFSS and population makeup, so tract differences largely reflect who

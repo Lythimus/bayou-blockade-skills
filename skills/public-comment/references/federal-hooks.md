@@ -204,8 +204,12 @@ physical address. Attachments go with the petition, by the same method. File onc
 
 ### 91 FR 61026 (Sept. 25, 2026): "Clarifying the Scope of 'Applicable Requirements'" ⚠️
 **Status: final rule, effective 2026-10-26. Docket EPA-HQ-OAR-2023-0401, RIN 2060-AW77. Read in
-the Federal Register text, 2026-11-17. Litigation status not established** (a D.C. Cir. petition,
-No. 26-1238, was filed 2026-09-17; its subject was not confirmed).
+the Federal Register text, 2026-11-17. Under challenge but in effect (verified 2026-12-28):**
+*Kentucky Resources Council v. EPA*, No. 26-1326 (D.C. Cir., filed Nov. 20, 2026), consolidated with
+Nos. 26-1327, 26-1330, 26-1331 and 26-1336. Environmental groups, Texas and industry groups all
+petitioned. The docket (updated Dec. 16, 2026) shows no stay motion or order; dispositive motions are
+due Jan. 7, 2027. Check it before filing. (No. 26-1238 is a different case, on power-plant carbon
+standards.)
 
 What it changed:
 - § 70.2 "applicable requirement" (1): where a preconstruction permit "is issued with public notice
@@ -223,7 +227,8 @@ modeling, an emission limit as set) is now not a ground for objection when that 
 notice, comment and judicial review, which LDEQ's PSD and minor-source permits do. EPA says the
 rule codifies existing policy, so pre-2026 orders that refused NSR claims remain consistent with
 it. The rule names "limited situations" where NSR issues stay reviewable, including requirements
-"not conclusively established outside of the title V permitting process". **NSR claims go to the
+"not conclusively established outside of the title V permitting process". The pending challenge is no
+reason to wait: the state clock runs anyway. **NSR claims go to the
 state appeal (R.S. 30:2050.21) within its 30 days; the Title V petition carries monitoring,
 recordkeeping and reporting sufficiency, missing or misstated applicable requirements,
 statement-of-basis and public-participation defects.**
@@ -885,6 +890,26 @@ limited-English residents, the controversy on similar proposals, a site visit) a
 specific date no more than 30 days past the original deadline. The request doesn't extend anything.
 File on the noticed date unless the district says otherwise in writing.
 
+### 33 C.F.R. 325.3(a), 325.2(a)(2), 325.2(b)(5), 332.4(b)(1): what the notice must say, and correcting it
+**Status: read in eCFR, 2026-12-28.** 325.3(a): the notice "must ... include sufficient information to
+give a clear understanding of the nature and magnitude of the activity to generate meaningful comment".
+⚠️ The numbered items that follow are things it "should" include, among them "its purpose and intended
+use" and the structures to be erected on fills (a)(5). The (a)(5) clause on the "type, composition, and
+quantity of materials" concerns disposal "in the ocean"; plead inland fill under the general sentence.
+325.2(b)(5): the district engineer "will include a statement in the public notice of his current
+knowledge of endangered species". 332.4(b)(1): a Section 404 notice "must contain a statement explaining
+how impacts ... are to be avoided, minimized, and compensated for", ⚠️ but the amount, type and location
+of mitigation only "to the extent that such information is provided in the mitigation statement".
+325.2(a)(2): the district engineer "will issue a supplemental, revised, or corrected public notice if in
+his view there is a change in the application data that would affect the public's review".
+
+**Use:** ask for a corrected notice together with the extension, naming each missing item and its page.
+
+### 33 C.F.R. 327.8(g)-(h), 327.11(a): how the hearing runs
+**Status: read in eCFR, 2026-12-28.** The record stays open "not less than 10 days after the close of
+the public hearing". The district "may participate in joint public hearings" with other federal or state
+agencies. Hearing notice "should normally" give at least 30 days.
+
 ---
 
 ## Coastal Zone Management Act federal consistency (`postures/permit.md`, OCM and Corps comments)
@@ -1278,15 +1303,23 @@ species or threatened species or result in the destruction or adverse modificati
 - Section 7 as quoted here has no public comment step. Get the documents from the agency or the docket, and comment on
   the permit itself.
 - The consultation regulations (50 C.F.R. Part 402) are proposed for revision (90 FR 52600, Nov. 21, 2025; comments
-  closed Dec. 22, 2025). No final rule was found in the Federal Register as of 2026-12-04. Check before quoting a
-  Part 402 definition.
+  closed Dec. 22, 2025). Not final as of 2026-12-28: the Federal Register has only the proposal, and eCFR shows no
+  change to Part 402 since 2024-05-06. Check before quoting a Part 402 definition.
 - FWS and NMFS keep separate lists. A FWS IPaC list alone can miss species under NMFS jurisdiction; Step 2b
   queries both.
 
 ### 16 U.S.C. 1538(a)(1)(B), 1532(19), 1539(a) (ESA §§ 9, 10): take, and incidental take permits — ⚠️ "harm" rescinded
 **Status: statute live; the regulatory definition of "harm" was rescinded by 91 FR 43300 (July 14, 2026), effective
-Sept. 14, 2026, per the Federal Register. Several suits challenge the rescission (state attorneys general and environmental groups). No ruling was found as
-of 2026-12-04. [verify]** It is unlawful to "take any such species within the United States" (1538(a)(1)(B)),
+Sept. 14, 2026, per the Federal Register. The rescission is in effect. Suits are pending in three federal
+districts; the dockets' recent entries, read 2026-12-28, show no ruling on its legality and no stay.**
+- N.D. Cal. (Judge Chhabria): *EPIC v. NMFS*, 3:26-cv-07176; *Defenders of Wildlife v. FWS*, 3:26-cv-07507; *California
+  v. Burgum*, 3:26-cv-10071. The government's early summary-judgment motions were denied as premature on Oct. 16, 2026,
+  and the plaintiffs' motions to complete the record on Dec. 10. **Merits hearing June 23, 2027.**
+- W.D. Wash.: *Swinomish Indian Tribal Community v. NMFS*, 2:26-cv-02473 (consolidated).
+- D.S.C.: *National Wildlife Federation v. FWS*, 2:26-cv-02897 (Louisiana Wildlife Federation is a plaintiff). Merits
+  briefing waits on record and dismissal motions.
+
+It is unlawful to "take any such species within the United States" (1538(a)(1)(B)),
 where "take" means "to harass, harm, pursue, hunt, shoot, wound, kill, trap, capture, or collect, or to attempt to
 engage in any such conduct" (1532(19)). For threatened species the prohibitions reach only as far as a regulation
 says (1538(a)(1)(G)). FWS removed the "blanket rule" option for newly listed threatened species (91 FR 45723, July
@@ -1441,13 +1474,41 @@ wound, kill, capture, trap, collect, molest or disturb" (668c). Louisiana is in 
   comment on the permit.
 - Sections 668–668d contain no citizen-suit provision. Enforcement is by Interior (668b). Don't carry over the ESA
   §1540(g) route; frame missing permits as questions for FWS and the permitting agency.
-- *CITGO* construed the MBTA only. BGEPA's "take" expressly includes "molest or disturb", a textual difference, but no
-  Fifth Circuit decision applying BGEPA to incidental disturbance was checked. **[verify]**
+- *CITGO* construed the MBTA only. BGEPA's "take" expressly includes "molest or disturb", a textual difference. No
+  Fifth Circuit or Louisiana district decision on "disturb" or incidental take under BGEPA, and none applying *CITGO* to
+  it, was found on CourtListener (searched 2026-12-28; unpublished rulings can be missing). Say the question is open in
+  this circuit. *McAllen Grace Brethren Church v. Salazar*, 764 F.3d 465 (5th Cir. 2014), is about feathers and
+  religious use, not disturbance.
 - "A permit is not required when an activity that may ordinarily disturb eagles is ongoing at the time an eagle pair
   initiates nesting" (22.280(a)). The rule doesn't say whether building a new unit at an existing plant is the same
   "ongoing" activity. Ask which activity the applicant says was ongoing, and since when.
 - At the Step 2b example point (St. Charles Parish) IPaC gave a Bald Eagle breeding season of Sept. 1 to July 31,
   across the new year. Check the dates IPaC gives for the site before proposing a timing condition.
+
+---
+
+## Title VI of the Civil Rights Act (any comment that argues disparate impact)
+
+### 40 C.F.R. 7.35(b)–(c) and former 28 C.F.R. 42.104(b)(2): disparate-impact rules — ⚠️ **vacated; don't cite as enforceable**
+**Status: judgments, order and docket read 2026-12-28.** *Louisiana v. EPA*, No. 2:23-cv-00692 (W.D. La.)
+(Cain, J.):
+- **Aug. 22, 2024 (Doc. 65):** permanently enjoined EPA and DOJ from enforcing these rules "against any entity
+  in the State of Louisiana", and from enforcing any Title VI cumulative-impact requirement not ratified by the
+  President and not contained in 40 C.F.R. Part 7.
+- **Sept. 15, 2026 (Doc. 86, amended judgment):** both rules "are hereby VACATED insofar as they impose
+  disparate-impact liability". The order calls it "a universal vacatur" (Doc. 85 at 4), so it isn't limited to
+  Louisiana. No notice of appeal on the docket (updated Dec. 4, 2026).
+- **DOJ removed its own rule:** 90 FR 57141 (Dec. 10, 2025, effective that day); 42.104(b)(2) now reads
+  "[Reserved]". **EPA's text is still printed in the eCFR** (read as of 2026-12-22), so a reader can be misled.
+
+**Use:** Title VI's bar on intentional discrimination and 40 C.F.R. 7.30 and 7.35(a) are not touched by the
+judgment. For unequal burden in a permit comment, use state law that doesn't depend on Title VI: art. IX, § 1
+and the IT questions, and for a coastal permit the guidelines (`louisiana-hooks.md`). Put the burden in
+numbers there.
+
+**The trap:** older EJ comments and templates cite 7.35(b) and EPA's cumulative-impact guidance. Remove those
+cites before reusing the text. A Title VI complaint to EPA that rests only on disparate impact has no
+enforceable rule behind it now; send that question to counsel.
 
 ---
 
@@ -1479,8 +1540,8 @@ any permit term or condition, and any requirement to obtain a permit as a condit
 
 **The traps:**
 - **"Repeated" is the CAA's own reach to past violations,** unlike the CWA (*Gwaltney*, below). In the
-  Fifth Circuit a claim needs at least two violations of the same standard (*Exxon II*, below, citing
-  *Env't Tex.*, 824 F.3d 507, 518–19 (5th Cir. 2016)). The ledger groups rows by standard for this reason.
+  Fifth Circuit a claim needs at least two violations of the same standard (*Env't Tex.*, 824 F.3d 507,
+  518–20 (5th Cir. 2016)). The ledger groups rows by standard for this reason.
 - **Only a court action bars the suit** under (b)(1)(B). An administrative compliance order or LDEQ
   penalty assessment does not, on the text; the CWA differs (309(g)(6)) and so does R.S. 30:2026(B)(4).
 - **Title V permit terms are enforceable** through (f)(4), which is what makes self-reported deviations
@@ -1590,9 +1651,12 @@ affected area and "for whom the aesthetic and recreational values of the area wi
 a case", and civil penalties "may serve, as an alternative to an injunction, to deter future violations
 and thereby redress the injuries that prompted a citizen suitor to commence litigation", *id.* at 174.
 
-### *Environment Texas Citizen Lobby, Inc. v. ExxonMobil Corp.*, 968 F.3d 357 (5th Cir. 2020) ("*Exxon II*"), and the en banc affirmance (No. 17-20545, Dec. 11, 2024), cert. denied, No. 24-982 (June 30, 2025) ⚠️
-**Status: read 2026-11-20 (2020 slip opinion and 2024 en banc opinions); cert denial read on the Supreme
-Court docket.** *Exxon II*: "Clean Air Act plaintiffs must prove standing for each violation in support
+### *Environment Texas Citizen Lobby, Inc. v. ExxonMobil Corp.*, 968 F.3d 357 (5th Cir. 2020) ("*Exxon II*"), **vacated**, 61 F.4th 1012 (5th Cir. 2023) (en banc), and the en banc affirmance (No. 17-20545, Dec. 11, 2024), cert. denied, No. 24-982 (June 30, 2025) ⚠️ **don't cite as binding**
+**Status: *Exxon II* is vacated and binds no one (verified 2026-12-28).** The order granting rehearing
+(Feb. 17, 2023, corrected Feb. 24) says "the panel opinions in this case dated July 29, 2020, and
+August 30, 2022, are VACATED", under 5th Cir. R. 41.3. The 2024 per curiam did not reinstate either.
+2020 slip opinion and 2024 en banc opinions read 2026-11-20 and 2026-12-28; cert denial read on the
+Supreme Court docket. What the vacated opinion said: "Clean Air Act plaintiffs must prove standing for each violation in support
 of their claims", 968 F.3d at 367 (as quoted in the 2024 opinions). A claim needs at least two violations
 of the same standard. The panel set a traceability rubric for remand (*id.* at 370–71): for small events
 that violated only a zero-emission standard, evidence must show the pollutants could have reached
@@ -1600,8 +1664,8 @@ members offsite; emissions above non-zero limits or reportable quantities, to me
 discharge zone", could have; and "the geographic nexus inquiry is unnecessary for any violation that
 could have caused or contributed to flaring, smoke, or haze". On remand the district court found 3,651
 days traceable and set a $14.25 million penalty (March 2, 2021). The en banc court heard argument in May
-2023, vacating the 2022 panel opinion (47 F.4th 408), and on Dec. 11, 2024 affirmed the March 2, 2021
-judgment per curiam, citing delay, with separate concurrences and dissents. The district court's day
+2023 and on Dec. 11, 2024 affirmed the March 2, 2021 judgment per curiam, citing delay, with separate
+concurrences and dissents. The district court's day
 count ("a twenty-four-hour period", each standard violated by an event counted separately) was not
 disputed (968 F.3d at 363 n.1).
 
@@ -1610,9 +1674,15 @@ disputed (968 F.3d at 363 n.1).
   carries the pollutant, the emission point, the standard type (zero, numeric, reportable quantity),
   whether the event could produce flaring, smoke, haze, odor or irritation, and the declarant roles who
   could perceive it.
-- **What binds now is unsettled.** The en banc per curiam gives no majority rationale. Whether *Exxon II*'s
-  per-violation rule survives as circuit precedent is an open Verify row. Build to satisfy it anyway,
-  because the district court applied it and the affirmance left that judgment standing.
+- **No Fifth Circuit rule now settles it.** Seven judges (Davis, J., concurring) would analyze standing
+  "on a claim-by-claim basis", by emission standard, and said *Exxon II* erred. Eight (Jones, J.,
+  dissenting) would require proof that "each violation for which they seek a civil penalty" caused the
+  injury, a stricter test than *Exxon II*'s. Neither is a holding. Build to the per-violation standard
+  because a panel could adopt it, and tell counsel the point is open. No later Fifth Circuit opinion
+  citing 968 F.3d 357 was found (CourtListener, 2026-12-28).
+- **If a brief or comment cites 968 F.3d 357, the cite must say it was vacated.** The 2016 opinion, 824
+  F.3d 507 (a claim needs a repeated violation of the same standard, *id.* at 518–20), is not named in the
+  vacatur order, though the eight dissenters say none of the three panel opinions can be relied on.
 - **The evidence was the operator's own event reports** (Texas STEERS). Louisiana's equivalents are LDEQ
   unauthorized-discharge and emission-event notifications, Title V deviation reports and CEDRI
   excess-emission reports (`bayou:violation-ledger`).

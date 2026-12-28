@@ -1,5 +1,5 @@
 {
- "built": "2026-11-21",
+ "built": "2026-12-28",
  "files": [
   {
    "file": "ltr-appendix.pdf",
@@ -28,8 +28,8 @@
   {
    "file": "iarc-sites.pdf",
    "url": "https://monographs.iarc.who.int/wp-content/uploads/2019/07/Classifications_by_cancer_site.pdf",
-   "sha256": "7807c5f72163f719c64aa9a2e53ef18087b67450a7e30d8a7dc82c8aca7c3604",
-   "bytes": 131459,
+   "sha256": "185e257b979b0cea48a25eeccac90430913552dfd298982a77f910fd1486435f",
+   "bytes": 372103,
    "last_modified": "",
    "fetched": ""
   }

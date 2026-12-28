@@ -61,8 +61,10 @@ drilling, seismic work, injection or pipelines, or to direct enforcement.** That
 Livingston court drew. A user who wants a binding measure needs counsel. Point them to the cases
 above and draft nothing binding.
 
-For the state of the Class VI program (permits issued, the 10/15/2025 executive-order pause), use
-`bayou:la-class-vi`. Don't restate it here.
+For the state of the Class VI program (permits issued; EO JML 25-119 of 10/15/2025, which suspends
+review of new applications only), use `bayou:la-class-vi`. Don't restate it here. Section 7 of that
+order has the Department document local governments' concerns and how it weighed them, which is a
+reason for a body to put its concerns in a resolution (verified 2026-12-28).
 
 ## Step 1: Pick the body and learn its route
 

@@ -1,12 +1,12 @@
 ---
 name: csb-nrc-hazmat
-description: "Use for a facility's, company's or parish's federal release and accident record: National Response Center spill reports (1990 on), Chemical Safety Board investigations and recommendations, CSB accidental release events. Not the Nuclear Regulatory Commission."
-argument-hint: nrc --state LA --county "<parish>" [--company "A|B"] [--years 2021-2026] | nrc-report <SEQNOS> | nrc-summary ... | csb-investigations --state LA | csb-detail <slug> | csb-releases --state Louisiana | health
+description: "Use for a facility's, company's or parish's federal release and accident record: National Response Center spill reports (1990 on), whether releases rose around a hurricane, flood or freeze, Chemical Safety Board investigations and recommendations, CSB accidental release events. Not the Nuclear Regulatory Commission."
+argument-hint: nrc --state LA --county "<parish>" [--company "A|B"] [--years 2021-2026] | nrc-report <SEQNOS> | nrc-summary ... | nrc-storm --storm ida | csb-investigations --state LA | csb-detail <slug> | csb-releases --state Louisiana | health
 allowed-tools: Bash, Read, AskUserQuestion, WebFetch
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "NRC FOIA workbook URLs and sheet layout; CSB investigations and recommendations pages; 40 CFR 1604 event list"
-  freshness-sources: "NRC yearly FOIA workbook | annual | current-year workbook | 2027-01"
+  freshness-watch: "NRC FOIA workbook URLs and sheet layout; CSB investigations and recommendations pages; 40 CFR 1604 event list; HURDAT2 filename for the STORMS table in hazmat.py"
+  freshness-sources: "NRC yearly FOIA workbook | annual | current-year workbook | 2027-01; NHC HURDAT2 Atlantic | annual | 1851-2025 | 2027-04"
 ---
 
 # CSB and National Response Center incident records
@@ -36,6 +36,7 @@ uv run -q --no-project --with openpyxl python -I "$S/hazmat.py" <command> ...
 | `nrc --state LA [--county X] [--city X] [--type PIPELINE] [--company "A\|B"] [--text X] [--material X] [--years 2021-2026] [--near LAT LON --radius-km N] [--csv out.csv]` | NRC reports, one entry per report number, newest first. Drills are excluded unless `--include-drills` |
 | `nrc-summary` (same filters) | Counts by year, incident type, medium, parish, cause, company and material; injury, evacuation and reached-water totals |
 | `nrc-report <SEQNOS> [--year YYYY]` | Every field of one report, across all the workbook's sheets |
+| `nrc-storm --storm NAME \| --landfall YYYY-MM-DD [--reference years\|same-year] [--csv out.csv]` (same filters, no `--years`) | Releases in the days around a storm against matched storm-free windows, as counts and ratios. `--list` shows the storms it knows |
 | `csb-investigations [--state LA] [--company X] [--status current\|completed]` | CSB investigation list with location, date and summary |
 | `csb-detail <slug or URL>` | Facts, description, final-report links, and each recommendation's number, recipient, text and status |
 | `csb-releases [--state Louisiana] [--company X] [--city X] [--csv out.csv]` | 40 CFR 1604 events with harm flags and incident-report PDF links |
@@ -66,6 +67,50 @@ Parish names follow NRC's spelling (`ST. CHARLES`, `E. BATON ROUGE`, `ST. JOHN T
 - **Why a release was reported.** 40 CFR 302.6 requires anyone in charge of a facility to notify the NRC immediately on learning of a release of a CERCLA hazardous substance at or above its reportable quantity. Oil discharges in a harmful quantity, which includes a sheen (40 CFR 110.3, notice under 110.6) and pipeline, rail and vessel incidents are also reported. A report is evidence a release was called in. It is not proof the reportable quantity was exceeded, and callers report below-RQ releases too.
 - **Louisiana follow-up.** `STATE_AGENCY_NOTIFIED` and `STATE_AGENCY_REPORT_NUM` (for example `LA STATE POLICE / LDEQ`, `26-02887`) appear in `nrc-report`. Only 253 of the 1,749 Louisiana reports in 2026 carry a state report number. Most are State Police numbers in `YY-NNNNN` form, the same form as the "LSP Case #" on LDEQ release reports, so the number can tie an NRC call to the state file. In Louisiana, the discharger must also call the State Police hazmat hotline: within 1 hour for an emergency condition, regardless of amount (LAC 33:I.3915), or within 24 hours for a non-emergency release over a reportable quantity (LAC 33:I.3917). It must then file a written report with LDEQ's Single Point of Contact within 7 calendar days (LAC 33:I.3925). Find those written reports with `bayou:ldeq-edms-search` (function `Single Point of Contact (SPOC)` or `Incidents - Emergency`), searching by AI number and date. They usually carry the cause analysis and the quantity estimate the NRC call lacked.
 - Workbook quirks the script handles: a line break inside a free-text field can push the rest of the record onto a new row, and the script keeps those fragments with the report as `_CONTINUED`. One continuous-release sheet is spelled `MATERIAL_INV0LVED_CR` (with a zero). Workbooks from 1990, 2000, 2010 and 2026 share the same sheets and columns.
+
+### Did releases rise around a storm?
+
+`nrc-storm` counts incidents from 2 days before landfall (shutdowns) to 11 days after, and compares them with windows of the same length and weekdays. It works for any filter, and `--landfall` takes the date of any storm, flood or freeze.
+
+| `--reference` | Compares with | Needs |
+|---|---|---|
+| `years` (default) | The same dates in the nearest storm-free year on each side, the design of Berberian et al. | Up to 3 workbooks, about 43 MB. Exits 4 for the user's approval |
+| `same-year` | Every storm-free window in the storm's own year, with their low and high | 1 workbook |
+
+Use `same-year` for a first look: it needs one workbook, and 14 to 21 windows show how much ordinary fortnights vary. **Run `years` before quoting a ratio.** Late summer has more reports than the rest of the year, so `same-year` overstates a hurricane's effect. Quote the lower ratio, or both.
+
+The script moves past any reference window that touches the four weeks after a listed Louisiana landfall, and prints which ones. Plain year-before and year-after dates fail here: Ida's year-before dates fall in Laura's aftermath, and Laura's year-after dates contain Ida.
+
+**Statewide results, `same-year` (run 2026-12-24):**
+
+| Event | Releases | Mean of reference windows (low-high) | Ratio | In a parish | Without unknown sheens |
+|---|---|---|---|---|---|
+| Ida, 2021 | 270 | 80.2 (47-112) | 3.4 | 4.1 | 2.5 |
+| Laura, 2020 | 132 | 76.9 (52-100) | 1.7 | 2.3 | 1.8 |
+| Zeta, 2020 (in Delta's aftermath) | 130 | 77.7 (51-106) | 1.7 | 2.2 | 1.6 |
+| Edouard, 2026 (60 mph) | 82 | 73.1 (42-116) | 1.1 | 0.9 | 1.0 |
+
+**The same storms, `years` (run 2026-12-24):**
+
+| Event | Reference years | Releases | Reference counts | Ratio | In a parish | Without unknown sheens |
+|---|---|---|---|---|---|---|
+| Ida, 2021 | 2019, 2022 | 270 | 110, 105 | 2.5 | 3.6 | 2.0 |
+| Laura, 2020 | 2019, 2022 | 132 | 107, 91 | 1.3 | 1.9 | 1.5 |
+
+**The rise is not general to every storm.** In a parish, `years`, run 2026-12-24: Ida 3.6, Zeta 2.0 (in Delta's aftermath), Laura 1.9, Barry 1.7, Claudette 1.1, Delta 1.0, Cristobal 0.7. Report the storms with no rise beside the ones with one.
+
+A separate recount of the Ida and Laura workbooks gave the same totals. The published Harvey result has not been reproduced.
+
+Reading it:
+- **Quote the row that fits the claim.** For communities, use `In a parish`. `--type FIXED` is not plants only: Ida's 67 (against 29 and 18) include about 15 utility transformers and 18 oil-field wells, lines and tank batteries, so read the `--csv` list before writing "plants". 115 of Ida's 270 releases are sheens with no known source, many seen from the air or by satellite because people were looking.
+- **A ratio inside the ordinary range is not a rise.** Compare the count with the reference high before writing "rose".
+- **One facility rarely has enough reports.** Under a reference mean of 5 the script gives no ratio. State the counts, and use the parish or `--type` result for the pattern.
+- **Storms suppress reporting.** Late calls rise too: 13% of Ida incidents were called in two or more days late, against 1% to 3% in the reference. Calls made in a later calendar year are left out of every window. Never write that few reports means few releases.
+- **`HURRICANE` as the caller's cause is not a storm count.** Taylor Energy's Mississippi Canyon leak, from a 2004 hurricane, is reported under that cause year-round.
+- **The air side is thin.** NRC takes reportable-quantity releases, not permit exceedances or most flaring. LDEQ's incident documents add to it. EDMS answers a statewide search by date with the three incident functions (`bayou:ldeq-edms-search`): 472 documents for 2021-08-28 to 2021-09-10. They are dated by report, not by release, several can cover one incident, and they carry an AI number but no parish. Do not add those counts to NRC's.
+- `bayou:night-lights` and `bayou:firms-active-fire` can show flaring on the same dates.
+
+**Precedent.** Berberian, Morello-Frosch, Karasaki and Cushing, "Climate Justice Implications of Natech Disasters", *Environ. Sci. Technol.* 58(32):14180-14192 (2024), [doi 10.1021/acs.est.3c10797](https://doi.org/10.1021/acs.est.3c10797), used NRC reports for land and water and Texas's emission-event database for air. Harvey had 135 land and water releases in 27 counties, 3 times the reference average. They dropped causes such as operator error and dumping; this script keeps every cause in both windows, so its ratios are not directly comparable with theirs.
 
 ## CSB Accidental Release Events (40 CFR 1604)
 
@@ -119,6 +164,9 @@ Reading CSB records:
 
 ### Pattern
 > "Of the N reports, [X] involve [chemical] from [unit or cause], a recurring release pathway. [Operator] nonetheless characterizes [project] as presenting no significant risk."
+
+### Storm window
+> "In the 14 days around Hurricane [name] ([start] to [end]), callers reported [N] releases in [parish / Louisiana parishes] to the National Response Center. The same dates in [year] and [year], which had no Louisiana landfall nearby, had [M1] and [M2]. These are initial reports, not amounts, and storms interrupt reporting. The application does not say what the facility would release during a storm, or which permit condition would limit it."
 
 ### Recommendation follow-through
 > "CSB Recommendation [number] to [recipient], issued after the [incident] investigation, called for [action]. CSB lists its status as '[status]' (retrieved [date])."

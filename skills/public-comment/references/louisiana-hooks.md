@@ -238,6 +238,43 @@ enacted the same right in LDEQ appeals under R.S. 30:2050.21 (R.S. 30:2050.22(C)
 **Open:** whether Class VI (carbon storage) permit decisions are reviewed under this section or
 under the carbon-storage statute (R.S. 30:1101 et seq.) hasn't been checked.
 
+### R.S. 30:554 and 30:555 — state approval and expropriation power for an in-state gas pipeline
+**Read at legis.la.gov (d=87608, 87609; definitions 30:503, d=87584), 2026-12-28; amended Acts 2026, No. 762.**
+- **Authority order, 555(C), (E), (H):** no one may build a line to carry "intrastate natural gas" for others, or connect
+  two systems, without the secretary's order. (E) requires a finding that the project "is or will be required by the present
+  or future public interest; otherwise, such application shall be denied", and allows conditions.
+- **Certificate of transportation, 554(A):** issued "after a public hearing" on a public-interest finding. It carries the
+  power to expropriate private land and to cross streams, roads and public places.
+- **Parish leverage, 554(B):** the section gives no right to use a parish or municipal "public street or alley ... except by
+  express permission" of its governing authority, and the owner pays the parish for road damage.
+- **"Intrastate natural gas", 503(4):** gas "produced, transported, and utilized wholly within the state of Louisiana", or
+  brought in and delivered to an intrastate line "to be used or consumed wholly within this state".
+
+### *Healthy Gulf v. Secretary, La. Dep't of Conservation & Energy* (Cloud Connector pipeline), 19th JDC, 2026 — ⚠️ **a petition, not a ruling**
+**Status: petition read in full, 2026-12-28 (Earthjustice's copy, dated Nov. 30, 2026, docket number blank). No answer or
+ruling seen; the 19th JDC's docket was not checked.** It challenges PL Order Nos. 8795 (authority) and 8794 (expropriation),
+dated Sept. 30, 2026, for Venture Global's 165-mile, 48-inch line through eight parishes to its Plaquemines LNG terminals.
+What it alleges:
+- **Wrong statute (¶¶ 36–44):** gas shipped abroad isn't "utilized wholly within" Louisiana, so the secretary had no power
+  under the act. The application itself gave the purpose as supplying an "LNG export terminal" (¶ 30).
+- **No public-interest support (¶¶ 45–49)** for a line that sends gas out while in-state demand and prices rise.
+- **No art. IX, § 1 review (¶¶ 50–59):** no findings on impacts, costs against benefits, or alternatives, no statement of
+  reasons (¶ 34) and no response to comments (¶ 35).
+
+**Use:** as an outline of what to put in the record on an application under 554 or 555, before and at the hearing: the
+gas's end use in the applicant's own words, the *Save Ourselves* questions, a narrower line or another route. Watch
+for hearing notices early: here the applications came July 1, the hearing Sept. 1 and the orders Sept. 30. Cite the
+statutes and *Save Ourselves*, and describe this case only as pending claims.
+
+**The traps:**
+- ¶ 19 quotes 555(E) without its opening words, "Except in the cases governed by the provisions contained in Subsection C".
+  555(C)(2) sends new applications to the chapter's other procedures. Quote both.
+- The petition sues under R.S. 30:12, which is in a different chapter from the gas act. The gas act has its own review section,
+  R.S. 30:606 (d=87646): rehearing request within 30 days, and no suit "by any person" without one. R.S. 30:592(B) limits that
+  Part to gas sales contracts, so it probably doesn't reach these orders, but no case on point was looked for. Take this to
+  counsel within 30 days of an order.
+- The other cases the petition cites, including the 1997 *Lake Peigneur* district court ruling, weren't checked.
+
 ### La. R.S. 49:214.35 — coastal use permits: 10 days to reconsider, 30 days to sue
 **Read at legis.la.gov (d=103641), 2026-11-17; amended Acts 2026, No. 762, eff. June 2, 2026.**
 - (B): reconsideration by the secretary if a written petition is filed "within ten days following
@@ -269,6 +306,25 @@ and retroactive application". Older petitions count from "mailing of notice" and
 copy either. The act's résumé digest says June 6, 2026, not June 2. Extracted text of an enrolled bill
 drops the strikethrough, so look at the page before reading an act as keeping a sentence.
 
+### *Deep South Center for Environmental Justice v. Secretary, La. Dep't of Natural Resources* (Plaquemines LNG), 2023-1202 (La. App. 1 Cir. 8/21/24), 395 So. 3d 30 — ⚠️ **adverse; wrong parish, case lost**
+**Status: opinion and dissent read in full from the First Circuit's site, 2026-12-28. No Louisiana Supreme Court action
+names it in the 2024 and 2025 releases (all read 2026-12-28).** In 2019 the agency found the Plaquemines LNG plant exempt
+from a coastal use permit (elevation, fastlands). In January 2022 Sierra Club asked it to reconsider, citing Hurricane Ida
+flooding; the agency refused, and nobody sued in Plaquemines within 30 days. Three groups then sought a declaratory order
+(R.S. 49:977.4) and sued in East Baton Rouge when that was denied.
+- **Venue (slip op. 6–9):** courts look at the substance and the relief sought, not the title. A petition for a declaratory
+  order that a permit is required was a "rewriting" of the reconsideration request, so R.S. 49:214.35(E) controls: suit
+  goes in the parish where the use is situated.
+- **Dismissed, not transferred (9):** the groups were held to have known the right parish, where the deadline had run.
+- **Dissent (Guidry, C.J.):** a declaratory order counts as an adjudication, so East Baton Rouge was proper.
+
+**Use:** for the clock and the court. Treat a "no permit required" or exemption finding as the decision to challenge: ask
+for reconsideration within 10 days of posting, or sue within 30, in the project's parish. Suits over Conservation orders
+under R.S. 30:12 go to the secretary's parish instead, so one project can need two suits in two courts.
+
+**The trap:** it doesn't hold that the exemption was right, or that new flood data can't matter; no court reached either.
+It does show that new evidence brought years later, under another label, won't restart the clock.
+
 ### R.S. 49:978.1(H) — courts may not defer to an agency's reading of the law
 **Read at legis.la.gov (d=1148681), 2026-12-02; history cites Acts 2025, No. 139, eff. June 8, 2025, and
 Acts 2026, No. 762, eff. June 2, 2026.** "In interpreting a state statute or rule, a court,
@@ -296,11 +352,13 @@ names Caturus as the developer; search both names.
   below, ¶¶ 11, 16).
 - **Dec. 18, 2025:** the same petitioners sued again, *Sierra Club v. La. Dep't of Conservation &
   Energy*, No. C-1021318 (38th JDC): no public notice or comment on the reissue, the vacated permit
-  can't be "reissued", and the revision adopts FERC's analysis. **No ruling found as of 2026-12-02**
-  (searched twice that day; the 38th JDC docket was not checked).
-- The Attorney General said the state would appeal the October ruling. **No appeal, writ or appellate
-  decision on it was found** (web search and `la-court-opinions`, which has no Third Circuit index).
-  Check the Third Circuit and the 38th JDC clerk before citing.
+  can't be "reissued", and the revision adopts FERC's analysis. **No ruling found as of 2026-12-28**
+  (web search and the Climate Litigation Database, which lists only the petition; the 38th JDC has no
+  free online docket).
+- The Attorney General said the state would appeal the October ruling. **No appellate opinion exists on
+  either case in the Third Circuit's own index** (searched by party, 2026-12-28), and no Louisiana Supreme
+  Court writ action from January 2025 to Dec. 17, 2026 names them. A pending appeal would not show in
+  either. Ask the 38th JDC clerk before citing.
 - Construction has gone ahead: groundbreaking in May 2026 (The Center Square, in the American Press,
   2026-07-08).
 
@@ -336,13 +394,13 @@ months later and said the constitutional duty adds nothing to the guidelines. It
 environmental justice as issues, and did not mention this ruling.
 
 ### *Healthy Gulf v. Secretary, La. Dep't of Natural Resources* (CP2), 25-551 c/w 25-552 (La. App. 3 Cir. 3/4/26) — ⚠️ **adverse; Third Circuit**
-**Status: opinion read in full, 2026-12-02 (National Sea Grant Law Center copy). Date from
-CourtListener. Reporter cite 431 So.3d 388 unconfirmed: CourtListener assigns it to two cases. Leagle's
-listing shows rehearing denied May 6, 2026, not seen directly. No Supreme Court writ action found (web search,
-2026-12-02; clerk not checked). Press only (American Press, 2026-06-30): FISH and Sierra Club filed on June 26,
-2026, in the 38th JDC against the coastal use permit for the 44-mile Marais Pipeline that would feed CP2; petition not
-seen.** Affirms the CP2
-terminal and pipeline permits.
+**Status: opinion read in full, 2026-12-02 (National Sea Grant Law Center copy). Cite: 431 So.3d 388, reh'g
+denied (5/6/26). The rehearing denial was read on the court's own notice, and Leagle and CourtListener both give the
+reporter cite (verified 2026-12-28). No Louisiana Supreme Court writ action names the case in the releases from
+May 6 to Dec. 17, 2026 (all read 2026-12-28).** From Cameron Parish Nos. 1021076 and 1021077. Affirms the CP2
+terminal and pipeline permits. *Related, petitioners' press release only:* on June 26, 2026, Louisiana Bucket Brigade
+and Sierra Club sued in the 38th JDC over the coastal use permit for the 44-mile Marais Pipeline that would feed CP2;
+petition, docket number and any ruling not seen.
 - **Alternatives (slip op. 11–13):** a site mostly outside the coastal zone doesn't force denial. All
   three alternatives hit more wetlands; costs are weighed against economic benefits.
 - **Fishing (14–16):** 701.G covers only "significant" impacts, avoided only to the maximum extent
@@ -367,7 +425,8 @@ coastal zone.
 
 ### *Healthy Gulf v. Secretary, La. Dep't of Natural Resources* (Evangeline Pass), 2024-0286 (La. App. 4 Cir. 12/23/24) — ⚠️ **adverse; climate**
 **Status: climate pages read, 2026-12-02 (`la4th.org/opinion/2024/4932666.pdf`); reporter cite 407 So.3d
-705 as the CP2 opinion and the Commonwealth ruling give it. Writ history not checked.** Affirms a
+705 as the CP2 opinion and the Commonwealth ruling give it. No Louisiana Supreme Court writ action names it in the
+2025 and 2026 releases (read 2026-12-28).** Affirms a
 pipeline CUP: "there is no legal authority requiring the LDENR to consider global impacts on overall
 climate change when issuing a CUP" (slip op. 19). It noted the agency's own line that cumulative and
 secondary impacts "are limited to the localized effects in coastal Louisiana", and that a mitigation

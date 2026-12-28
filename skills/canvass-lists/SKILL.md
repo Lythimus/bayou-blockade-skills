@@ -159,7 +159,10 @@ with `mail_by_default`); `letter-draft-<date>.md`; and `summary-<date>.md`, the 
    supplied", never "has not signed": acts are recorded late, and index names vary.
 7. **Edit the letter.** `letter-draft` is the template in `templates/landowner-letter.md`. Fill every
    bracket, keep the one "who may expropriate" line that fits the project, and check whether a CPCN or
-   a common-carrier filing exists before saying so. An interstate natural gas line with a FERC
+   a common-carrier filing exists before saying so. For natural gas moving within Louisiana, look for a
+   "certificate of transportation" order from the Department of Conservation and Energy: it carries the
+   expropriation power (R.S. 30:554(A), read 2026-12-28), and one is being challenged in court
+   (`public-comment/references/louisiana-hooks.md`, Cloud Connector). An interstate natural gas line with a FERC
    certificate condemns under 15 U.S.C. 717f(h), in federal or state court, and federal courts in
    Louisiana have granted such companies possession before compensation by preliminary injunction
    (*Columbia Gulf Transmission v. 14.226 Acres*, E.D. La. 2023). For those lines keep the template's FERC

@@ -29,6 +29,12 @@ Each result includes: `caseName`, `docketNumber`, `dateFiled`, `court`, `assigne
 
 **This is genuinely free** — no per-page charges, no PACER account, unlike everything below.
 
+**Is there a ruling yet?** (checked 2026-12-28)
+- Open the docket page with `?order_by=desc` added to `docket_absolute_url`: newest entries first, with a "Last Updated" date near the top. Report that date with any "no ruling found", because RECAP holds only what its users have pulled. Read the entry text too: a summary-judgment order can be "denied as premature", which is not a ruling on the merits.
+- To read a document with `is_available: true`, fetch `https://storage.courtlistener.com/` plus its `filepath_local`. Free, no key.
+- The Fifth Circuit posts opinions at `https://www.ca5.uscourts.gov/opinions/pub/<yy>/<docket>-CV0.pdf` (CV1, CV2 for later ones). A 404 means nothing at that address, not proof there is no opinion.
+- Before citing a panel opinion, check for an en banc grant: in the Fifth Circuit it vacates the panel opinion (5th Cir. R. 41.3).
+
 ### When to fall back to PACER
 
 Only proceed to Step 2 if:

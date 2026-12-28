@@ -17,6 +17,9 @@ re-checked against Last-Modified daily, older years kept; CSB pages 7 days).
                 [--years 2021-2026] [--near LAT LON --radius-km N] [--csv out.csv] [--yes]
   hazmat.py nrc-report <SEQNOS> [--year YYYY]
   hazmat.py nrc-summary --state LA [same filters as nrc]
+  hazmat.py nrc-storm --storm ida | --landfall YYYY-MM-DD [--before 2] [--after 11]
+                [--reference years|same-year] [same filters as nrc except --years] [--csv out.csv]
+  hazmat.py nrc-storm --list
   hazmat.py csb-investigations [--state LA] [--company X] [--status current|completed]
   hazmat.py csb-detail <slug or URL>
   hazmat.py csb-releases [--state Louisiana] [--company X] [--city X] [--csv out.csv]
@@ -43,6 +46,8 @@ import urllib.request
 
 CACHE = os.path.expanduser("~/.cache/bayou/csb-nrc-hazmat")
 TTL = 7 * 24 * 3600
+# Per process, so that two runs at once do not rename each other's half-written file.
+PART = ".%d.part" % os.getpid()
 UA = "Mozilla/5.0 (bayou-csb-nrc-hazmat)"
 NRC = "https://nrc.uscg.mil/"
 NRC_FILE = NRC + "FOIAFiles/CY%02d.xlsx"
@@ -157,9 +162,9 @@ def cached_text(name, url, ttl=TTL, refresh=False):
         return None
     text = body.decode("utf8", "replace")
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path + ".part", "w", encoding="utf8") as fh:
+    with open(path + PART, "w", encoding="utf8") as fh:
         fh.write(text)
-    os.replace(path + ".part", path)
+    os.replace(path + PART, path)
     return text
 
 
@@ -197,9 +202,9 @@ def nrc_index():
 
 def save_index(idx):
     p = os.path.join(nrc_dir(), "index.json")
-    with open(p + ".part", "w") as fh:
+    with open(p + PART, "w") as fh:
         json.dump(idx, fh, indent=1, sort_keys=True)
-    os.replace(p + ".part", p)
+    os.replace(p + PART, p)
 
 
 def parse_years(spec):
@@ -342,7 +347,7 @@ def download_year(y, url, size, iso, raw):
     if size and len(body) != size:
         raise SourceDown("%s: got %d of %d bytes" % (url, len(body), size))
     # openpyxl refuses files that do not end in .xlsx.
-    tmp = os.path.join(nrc_dir(), "CY%d.tmp.xlsx" % y)
+    tmp = os.path.join(nrc_dir(), "CY%d.%d.tmp.xlsx" % (y, os.getpid()))
     with open(tmp, "wb") as fh:
         fh.write(body)
     try:
@@ -350,9 +355,9 @@ def download_year(y, url, size, iso, raw):
     finally:
         os.remove(tmp)
     out = os.path.join(nrc_dir(), "CY%d.json.gz" % y)
-    with gzip.open(out + ".part", "wt", encoding="utf8") as fh:
+    with gzip.open(out + PART, "wt", encoding="utf8") as fh:
         json.dump(recs, fh, separators=(",", ":"), default=str)
-    os.replace(out + ".part", out)
+    os.replace(out + PART, out)
     idx = nrc_index()
     seqs = [int(s) for s in recs]
     idx[str(y)] = {"url": url, "size": size, "last_modified": iso, "last_modified_raw": raw,
@@ -507,6 +512,19 @@ def filters_desc(a):
     return ", ".join(parts)
 
 
+def write_nrc_csv(path, rows):
+    cols = ["seqnos", "year", "received", "incident_date", "type", "cause", "potential", "company",
+            "address", "city", "county", "state", "lat", "lon", "medium", "body_of_water", "injured",
+            "hospitalized", "fatalities", "evacuated", "update_of", "materials", "description"]
+    with open(path, "w", newline="", encoding="utf8") as fh:
+        w = csv.writer(fh)
+        w.writerow(cols)
+        for r in rows:
+            mats = "; ".join("%s %s %s" % (m.get("name") or "?", m.get("amount") or "unknown amount",
+                                           m.get("unit") or "") for m in r["materials"])
+            w.writerow([mats if c == "materials" else r.get(c) for c in cols])
+
+
 def cmd_nrc(a):
     if a.near and not a.radius_km:
         die("--near needs --radius-km")
@@ -514,16 +532,7 @@ def cmd_nrc(a):
     ensure_years(years, a.refresh, a.yes)
     rows, no_coords = nrc_filter(a, years)
     if a.csv:
-        cols = ["seqnos", "year", "received", "incident_date", "type", "cause", "potential", "company",
-                "address", "city", "county", "state", "lat", "lon", "medium", "body_of_water", "injured",
-                "hospitalized", "fatalities", "evacuated", "update_of", "materials", "description"]
-        with open(a.csv, "w", newline="", encoding="utf8") as fh:
-            w = csv.writer(fh)
-            w.writerow(cols)
-            for r in rows:
-                mats = "; ".join("%s %s %s" % (m.get("name") or "?", m.get("amount") or "unknown amount",
-                                               m.get("unit") or "") for m in r["materials"])
-                w.writerow([mats if c == "materials" else r.get(c) for c in cols])
+        write_nrc_csv(a.csv, rows)
     if not rows:
         die("no NRC reports match: %s (years %s%s)" % (filters_desc(a), ", ".join(map(str, years)),
             "; %d matches lacked coordinates" % no_coords if no_coords else ""), 3)
@@ -559,6 +568,238 @@ def cmd_nrc_summary(a):
             # Company keeps a long tail: one-off spellings are how aliases get found.
             "by": {k: v.most_common({"company": 60, "material": 25, "cause": 15}.get(k)) for k, v in by.items()},
             "totals": dict(tot), "vintage": nrc_vintage(years), "note": NRC_NOTE}
+
+
+# ---------------------------------------------------------------- storm windows
+
+# First Louisiana landfall, local date, of every storm at tropical-storm strength or more there (HU, TS, SS),
+# 1990-2025, from NHC's HURDAT2 "L" records (hurdat2-1851-2025-092326.txt). Edouard is from NHC's landfall
+# update of 2026-09-01, because HURDAT2 is published the following spring.
+STORMS = [("Andrew", "1992-08-26", "HU"), ("Danny", "1997-07-18", "HU"), ("Hermine", "1998-09-20", "TS"),
+          ("Bertha", "2002-08-04", "TS"), ("Hanna", "2002-09-14", "TS"), ("Isidore", "2002-09-26", "TS"),
+          ("Lili", "2002-10-03", "HU"), ("Bill", "2003-06-30", "TS"), ("Matthew", "2004-10-10", "TS"),
+          ("Cindy", "2005-07-05", "HU"), ("Katrina", "2005-08-29", "HU"), ("Rita", "2005-09-24", "HU"),
+          ("Gustav", "2008-09-01", "HU"), ("Lee", "2011-09-04", "SS"), ("Isaac", "2012-08-28", "HU"),
+          ("Cindy", "2017-06-22", "TS"), ("Harvey", "2017-08-30", "TS"), ("Nate", "2017-10-07", "HU"),
+          ("Barry", "2019-07-13", "HU"), ("Cristobal", "2020-06-07", "TS"), ("Laura", "2020-08-27", "HU"),
+          ("Delta", "2020-10-09", "HU"), ("Zeta", "2020-10-28", "HU"), ("Claudette", "2021-06-18", "TS"),
+          ("Ida", "2021-08-29", "HU"), ("Francine", "2024-09-11", "HU"), ("Edouard", "2026-09-01", "TS")]
+STORMS = [{"name": n, "date": datetime.date.fromisoformat(d), "strength": k} for n, d, k in STORMS]
+# Reports stay high for about three weeks after a major landfall (Laura, 2020), so a reference window may not
+# touch the four weeks after any listed storm.
+AFTERMATH = 28
+# Below this mean, one report more or less moves the ratio too much to state it.
+MIN_REF = 5
+PARISHES = {" ".join(x.split()) for x in """ACADIA|ALLEN|ASCENSION|ASSUMPTION|AVOYELLES|BEAUREGARD|BIENVILLE|BOSSIER
+|CADDO|CALCASIEU|CALDWELL|CAMERON|CATAHOULA|CLAIBORNE|CONCORDIA|DE SOTO|DESOTO|E BATON ROUGE|E CARROLL|E FELICIANA
+|EVANGELINE|FRANKLIN|GRANT|IBERIA|IBERVILLE|JACKSON|JEFFERSON|JEFFERSON DAVIS|LAFAYETTE|LAFOURCHE|LA SALLE|LASALLE
+|LINCOLN|LIVINGSTON|MADISON|MOREHOUSE|NATCHITOCHES|ORLEANS|OUACHITA|PLAQUEMINES|POINTE COUPEE|RAPIDES|RED RIVER
+|RICHLAND|SABINE|ST BERNARD|ST CHARLES|ST HELENA|ST JAMES|ST JOHN THE BAPTIST|ST LANDRY|ST MARTIN|ST MARY
+|ST TAMMANY|TANGIPAHOA|TENSAS|TERREBONNE|UNION|VERMILION|VERNON|WASHINGTON|WEBSTER|W BATON ROUGE|W CARROLL
+|W FELICIANA|WINN""".split("|")}
+STORM_NOTE = ("Counts are initial reports by incident date, with follow-ups folded into the first report. They are "
+              "not amounts, and most callers gave none. A storm also suppresses reporting (evacuated staff, no "
+              "phones, no overflights), so the count is what was called in, not what was released, and a low ratio "
+              "does not show that little was released. Overflights and satellite "
+              "passes add sheens with no known source after a storm; 'Without unknown sheens' leaves those out.")
+
+
+def find_storm(spec):
+    words = spec.lower().replace("-", " ").split()
+    year = next((int(w) for w in words if w.isdigit()), None)
+    name = " ".join(w for w in words if not w.isdigit())
+    hits = [s for s in STORMS if s["name"].lower() == name and year in (None, s["date"].year)]
+    if len(hits) == 1:
+        return hits[0]
+    if hits:
+        die("%s names more than one storm; add the year: %s"
+            % (spec, ", ".join("%s %d" % (s["name"], s["date"].year) for s in hits)))
+    die("%s is not in the list of Louisiana landfalls (nrc-storm --list). For a storm that landed elsewhere, or a "
+        "flood or freeze, give its date with --landfall YYYY-MM-DD." % spec)
+
+
+def storm_overlap(start, end):
+    """The first listed storm whose approach or aftermath touches start..end, or None."""
+    for s in STORMS:
+        if start <= s["date"] + datetime.timedelta(AFTERMATH) and end >= s["date"] - datetime.timedelta(2):
+            return s
+    return None
+
+
+def year_references(start, end):
+    """([(start, end)] one earlier and one later year, [(start, reason)] passed over). Shifts are whole weeks, so
+    weekdays match."""
+    refs, skipped = [], []
+    for sign in (-1, 1):
+        for k in range(1, 6):
+            shift = datetime.timedelta(sign * 364 * k)
+            a, b = start + shift, end + shift
+            if b >= datetime.date.today():
+                skipped.append((a.isoformat(), "not over yet"))
+                break
+            if a.year < NRC_FIRST:
+                break
+            s = storm_overlap(a, b)
+            if not s:
+                refs.append((a, b))
+                break
+            skipped.append((a.isoformat(), "overlaps %s %d" % (s["name"], s["date"].year)))
+    return sorted(refs), skipped
+
+
+def same_year_references(start, end, published):
+    """Every storm-free block of the same length and starting weekday in the storm's calendar year."""
+    step = datetime.timedelta(-(-((end - start).days + 1) // 7) * 7)
+    last = min(datetime.date(start.year, 12, 31), published)
+    out = []
+    for sign in (-1, 1):
+        a, b = start + sign * step, end + sign * step
+        while a.year == start.year and b <= last:
+            if not storm_overlap(a, b):
+                out.append((a, b))
+            a, b = a + sign * step, b + sign * step
+    return sorted(out)
+
+
+def storm_events(rows):
+    """(one row per incident, follow-ups folded in). A follow-up whose original is not among the rows still
+    counts, once per original."""
+    by_seq = {r["seqnos"]: r for r in rows}
+    groups = collections.defaultdict(list)
+    for r in rows:
+        key, seen = r["seqnos"], set()
+        while key in by_seq and by_seq[key]["update_of"] and key not in seen:
+            seen.add(key)
+            key = by_seq[key]["update_of"]
+        groups[min(seen) if key in seen else key].append(r)
+    out = []
+    for g in groups.values():
+        g.sort(key=lambda r: r["seqnos"])
+        # A later call can confirm a release first reported as only threatened.
+        out.append(dict(g[0], potential=all(r["potential"] for r in g), reports=len(g)))
+    return out, len(rows) - len(out)
+
+
+def event_day(r, key="incident_date"):
+    try:
+        return datetime.date.fromisoformat((r.get(key) or r.get("received") or "")[:10])
+    except ValueError:
+        return None
+
+
+def in_parish(r):
+    return norm_county(r["county"]) in PARISHES
+
+
+def is_release(r):
+    return not r["potential"] and "N/A" not in (r["medium"] or "")
+
+
+def late_share(events):
+    """Share of incidents called in two or more days after they happened or were found."""
+    lags = [(event_day(r, "received") - event_day(r)).days for r in events if event_day(r, "received")]
+    return round(sum(x >= 2 for x in lags) / len(lags), 2) if lags else None
+
+
+def cmd_nrc_storm(a):
+    if a.list:
+        return {"storms": [dict(s, date=s["date"].isoformat()) for s in STORMS]}
+    if a.near and not a.radius_km:
+        die("--near needs --radius-km")
+    if bool(a.storm) == bool(a.landfall):
+        die("give one of --storm NAME or --landfall YYYY-MM-DD")
+    if a.before < 0 or a.after < 0:
+        die("--before and --after are days, 0 or more")
+    la = a.state.upper() == "LA"
+    if a.storm and not la:
+        die("storm names carry Louisiana landfall dates; for %s use --landfall YYYY-MM-DD" % a.state)
+    if a.landfall:
+        try:
+            storm = {"name": None, "date": datetime.date.fromisoformat(a.landfall)}
+        except ValueError:
+            die("--landfall must be YYYY-MM-DD")
+    else:
+        storm = find_storm(a.storm)
+    start = storm["date"] - datetime.timedelta(a.before)
+    end = storm["date"] + datetime.timedelta(a.after)
+    if start > datetime.date.today():
+        die("the window has not started")
+
+    refs, skipped = year_references(start, end) if a.reference == "years" else ([], [])
+    years = sorted({d.year for w in refs + [(start, end)] for d in w})
+    try:
+        ensure_years(years, a.refresh, a.yes)
+    except NeedsConfirm as e:
+        raise NeedsConfirm(str(e).replace("narrow --years", "use --reference same-year, which needs only the "
+                                                            "storm's own year"))
+    vintage = nrc_vintage(years)
+    pub = next((v["published"] for v in vintage if v["year"] == end.year), None)
+    pub = datetime.date.fromisoformat(pub) if pub else datetime.date.today()
+    if a.reference == "same-year":
+        # A week of slack, because calls about a day keep arriving after it.
+        refs = same_year_references(start, end, pub - datetime.timedelta(7))
+
+    rows, no_coords = nrc_filter(a, years)
+    if not rows:
+        die("no NRC reports match in any window year: %s" % filters_desc(a), 3)
+    events, updates = storm_events(rows)
+
+    def window(w):
+        # Calls made in a later year count for no window: the next year's workbook is loaded for some windows and
+        # not for others.
+        return [e for e in events if event_day(e) and w[0] <= event_day(e) <= w[1]
+                and e["year"] == event_day(e).year]
+    inside, ref_events = window((start, end)), [window(w) for w in refs]
+    storm_rel, ref_rel = [r for r in inside if is_release(r)], [[r for r in e if is_release(r)] for e in ref_events]
+
+    def line(label, test):
+        n, counts = sum(map(test, storm_rel)), [sum(map(test, e)) for e in ref_rel]
+        mean = sum(counts) / len(counts) if counts else None
+        return {"label": label, "storm": n, "refs": counts, "ref_mean": round(mean, 1) if counts else None,
+                "ratio": round(n / mean, 1) if counts and mean >= MIN_REF else None}
+    table = [line("All releases", lambda r: True),
+             line("Without unknown sheens", lambda r: r["type"] != "UNKNOWN SHEEN")]
+    if la and not a.county:
+        table += [line("In a parish", in_parish), line("Offshore or no parish given", lambda r: not in_parish(r))]
+    for label, media in (("To air", ("AIR",)), ("To water", ("WATER",)), ("To land or soil", ("LAND", "SOIL"))):
+        table.append(line(label, lambda r, media=media: r["medium"] in media))
+
+    def top(key):
+        c = collections.Counter(r[key] or "(blank)" for r in storm_rel)
+        return [{"name": k, "storm": n,
+                 "ref_mean": round(sum(sum((r[key] or "(blank)") == k for r in e) for e in ref_rel) / len(ref_rel), 1)
+                 if ref_rel else None} for k, n in c.most_common(12)]
+
+    warnings = []
+    if pub < end + datetime.timedelta(7):
+        warnings.append("the CY%d workbook was published %s, so this window is incomplete" % (end.year, pub))
+    others = [s for s in STORMS if s["date"] != storm["date"] and start <= s["date"] <= end]
+    if others:
+        warnings.append("the storm window also contains " + ", ".join("%s (%s)" % (s["name"], s["date"])
+                                                                      for s in others))
+    prior = [s for s in STORMS if storm["date"] - datetime.timedelta(AFTERMATH) <= s["date"] < start]
+    if prior:
+        warnings.append("the window falls in the aftermath of " + ", ".join("%s (%s)" % (s["name"], s["date"])
+                                                                            for s in prior))
+    if a.reference == "years" and len(refs) < 2:
+        warnings.append("only %d reference year available" % len(refs))
+    if not la:
+        warnings.append("reference windows are checked against Louisiana landfalls only; check them for %s storms"
+                        % a.state.upper())
+    if a.csv:
+        write_nrc_csv(a.csv, sorted(inside, key=lambda r: r["seqnos"]))
+    return {"filters": filters_desc(a), "storm": storm["name"], "landfall": storm["date"].isoformat(),
+            "reference": a.reference,
+            "window": {"start": start.isoformat(), "end": end.isoformat(), "days": (end - start).days + 1,
+                       "potential": sum(bool(r["potential"]) for r in inside),
+                       "non_release": sum(not r["potential"] and not is_release(r) for r in inside),
+                       "caller_said_hurricane": sum(r["cause"] == "HURRICANE" for r in storm_rel),
+                       "late_share": late_share(inside)},
+            "refs": [{"start": x.isoformat(), "end": y.isoformat()} for x, y in refs],
+            "ref_late_share": late_share([r for e in ref_events for r in e]),
+            "skipped": skipped, "table": table, "parishes": top("county"), "companies": top("company"),
+            "updates_folded_all_years": updates, "no_coords_skipped": no_coords, "warnings": warnings,
+            "csv": a.csv, "vintage": vintage, "note": STORM_NOTE + "\n" + NRC_NOTE}
 
 
 def year_for_seqnos(seq):
@@ -718,9 +959,9 @@ def arre_rows(refresh):
         if body is None or not body.startswith(b"PK"):
             raise SourceDown("%s did not return a workbook" % url)
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path + ".part", "wb") as fh:
+        with open(path + PART, "wb") as fh:
             fh.write(body)
-        os.replace(path + ".part", path)
+        os.replace(path + PART, path)
     import openpyxl
     # Report hyperlinks are only exposed when the workbook is not opened read-only.
     wb = openpyxl.load_workbook(path, data_only=True)
@@ -867,6 +1108,49 @@ def show_vintage(v):
                                                                      x["url"]))
 
 
+def show_storm(r):
+    if "storms" in r:
+        for s in r["storms"]:
+            print("%s  %s  %s" % (s["date"], s["strength"], s["name"]))
+        print("Local date of first Louisiana landfall, tropical-storm strength or more. Source: NHC HURDAT2 through "
+              "2025; Edouard from NHC's landfall update. Other 2026 storms are not checked.")
+        return
+    w = r["window"]
+    print("NRC releases around %s, %s" % (r["storm"] or "the event", r["filters"]))
+    print("  landfall or event %s; window %s to %s (%d days)" % (r["landfall"], w["start"], w["end"], w["days"]))
+    same = r["reference"] == "same-year"
+    if same:
+        print("  reference: %d storm-free windows of the same length in the same year" % len(r["refs"]))
+    else:
+        print("  reference: %s" % ("; ".join("%s to %s" % (x["start"], x["end"]) for x in r["refs"]) or "none"))
+    for d, why in r["skipped"]:
+        print("  passed over the window starting %s: %s" % (d, why))
+    for x in r["warnings"]:
+        print("  WARNING: " + x)
+    print("\n  %-30s %6s  %-14s %6s  %s" % ("", "storm", "ref low-high" if same else "ref by year", "mean", "ratio"))
+    for t in r["table"]:
+        refs = t["refs"]
+        shown = "-" if not refs else "%d-%d" % (min(refs), max(refs)) if same else ", ".join(map(str, refs))
+        print("  %-30s %6d  %-14s %6s  %s" % (t["label"], t["storm"], shown, "-" if t["ref_mean"] is None
+              else t["ref_mean"], "%.1fx" % t["ratio"] if t["ratio"] is not None else "too few to compare"))
+    print("\n  Not in the table: %d potential releases never confirmed, %d non-release or rail reports"
+          % (w["potential"], w["non_release"]))
+    print("  Caller gave a hurricane as the cause: %d of %d" % (w["caller_said_hurricane"], r["table"][0]["storm"]))
+    pct = ["-" if x is None else "%d%%" % round(100 * x) for x in (w["late_share"], r["ref_late_share"])]
+    print("  Called in 2 or more days late: %s in the storm window, %s in the reference" % tuple(pct))
+    for k, title in (("parishes", "parish or offshore area"), ("companies", "company, as the caller spelled it")):
+        print("\nStorm window by %s (reference mean):" % title)
+        for x in r[k]:
+            print("  %5d  (%s)  %s" % (x["storm"], "-" if x["ref_mean"] is None else x["ref_mean"], x["name"]))
+    if r["no_coords_skipped"]:
+        print("\n%d otherwise-matching reports had no coordinates and were left out" % r["no_coords_skipped"])
+    if r["csv"]:
+        print("\nCSV written (every incident in the storm window): %s" % r["csv"])
+    print("\nSource: U.S. Coast Guard National Response Center FOIA data; landfall dates from NHC HURDAT2")
+    show_vintage(r["vintage"])
+    print("\n" + r["note"])
+
+
 def show(cmd, r):
     if cmd == "health":
         for c in r["checks"]:
@@ -911,6 +1195,9 @@ def show(cmd, r):
         print("\nSource: U.S. Coast Guard National Response Center FOIA data")
         show_vintage(r["vintage"])
         print("\n" + r["note"])
+        return
+    if cmd == "nrc-storm":
+        show_storm(r)
         return
     if cmd == "nrc-report":
         show_nrc_row(r["summary"], long=True)
@@ -988,7 +1275,7 @@ def main():
 
     sub.add_parser("health", help="sources up, cached NRC years")
 
-    def nrc_filters(s):
+    def nrc_filters(s, years=True):
         s.add_argument("--state", default="LA", help="incident location state, two-letter")
         s.add_argument("--county", help="county or parish, e.g. 'St. Charles'")
         s.add_argument("--city", help="nearest city as the caller gave it")
@@ -996,8 +1283,9 @@ def main():
         s.add_argument("--company", help="responsible party words; alternatives separated by |")
         s.add_argument("--text", help="words in the description, location or address")
         s.add_argument("--material", help="material name words or exact CAS number")
-        s.add_argument("--years", help="year NRC received the call, e.g. 2021-2026 or 2019,2023 (default: last 5); "
-                                       "late-December incidents can sit in the next year's file")
+        if years:
+            s.add_argument("--years", help="year NRC received the call, e.g. 2021-2026 or 2019,2023 (default: last "
+                                           "5); late-December incidents can sit in the next year's file")
         s.add_argument("--near", nargs=2, type=float, metavar=("LAT", "LON"))
         s.add_argument("--radius-km", type=float)
         s.add_argument("--include-drills", action="store_true")
@@ -1007,6 +1295,17 @@ def main():
     s.add_argument("--csv")
     s = sub.add_parser("nrc-summary", help="counts and totals for matching NRC reports")
     nrc_filters(s)
+    s = sub.add_parser("nrc-storm", help="releases around a storm against matched storm-free windows")
+    s.add_argument("--storm", help="a Louisiana landfall by name, with the year if the name repeats: ida, 'cindy 2017'")
+    s.add_argument("--landfall", help="date of any other storm, flood or freeze, YYYY-MM-DD")
+    s.add_argument("--list", action="store_true", help="the storms --storm knows")
+    s.add_argument("--before", type=int, default=2, help="days before landfall, for shutdowns (default 2)")
+    s.add_argument("--after", type=int, default=11, help="days after landfall (default 11)")
+    s.add_argument("--reference", choices=["years", "same-year"], default="years",
+                   help="same dates in the nearest storm-free year on each side (default), or every storm-free "
+                        "window in the storm's own year, which needs one workbook")
+    nrc_filters(s, years=False)
+    s.add_argument("--csv")
     s = sub.add_parser("nrc-report", help="every field of one NRC report")
     s.add_argument("seqnos")
     s.add_argument("--year", type=int, help="year NRC received the call")
@@ -1023,8 +1322,8 @@ def main():
     s.add_argument("--csv")
 
     args = ap.parse_args()
-    fn = {"health": cmd_health, "nrc": cmd_nrc, "nrc-summary": cmd_nrc_summary, "nrc-report": cmd_nrc_report,
-          "csb-investigations": cmd_csb_investigations, "csb-detail": cmd_csb_detail,
+    fn = {"health": cmd_health, "nrc": cmd_nrc, "nrc-summary": cmd_nrc_summary, "nrc-storm": cmd_nrc_storm,
+          "nrc-report": cmd_nrc_report, "csb-investigations": cmd_csb_investigations, "csb-detail": cmd_csb_detail,
           "csb-releases": cmd_csb_releases}[args.cmd]
     try:
         res = fn(args)

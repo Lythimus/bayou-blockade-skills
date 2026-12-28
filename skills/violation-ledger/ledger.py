@@ -643,7 +643,7 @@ def summarize(rows, filing, statute=None, today=None):
             block["standards"] = [{"standard": k, "rows": v, "fewer_than_two": len(v) < 2}
                                   for k, v in sorted(groups.items())]
             block["repeated_rule"] = ("Fifth Circuit: a past CAA violation needs evidence it was repeated, "
-                                      "at least two of the same standard (Exxon II, citing Env't Tex., 824 F.3d 507)")
+                                      "at least two of the same standard (Env't Tex., 824 F.3d 507, 518-20)")
         if s == "cwa":
             groups = {}
             for r in rs:

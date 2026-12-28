@@ -11,7 +11,7 @@ Two filings about a facility's past violations, not about a pending permit:
 **This file comes from primary sources.** No filing in this posture by the campaign exists to learn
 from. The authorities are in `references/federal-hooks.md` ("Citizen enforcement") and
 `references/louisiana-hooks.md` (R.S. 30:2026, 30:2050.7). Points not established are marked, and their
-Verify-register numbers are given (V55–V58).
+Verify-register numbers are given (V56–V58).
 
 The evidence for both modes comes from `bayou:violation-ledger`: one row per violation, each row
 screened for prior enforcement. Build the ledger first. If it has no rows inside the five-year window,
@@ -38,8 +38,9 @@ lawyers and the regulators read it, to look for a defect. A notice fails in thre
    - for the CWA, a state administrative penalty action (*Lockett*);
    - for R.S. 30:2026, any LDEQ order on the same violation.
 
-   On top of that, Fifth Circuit standing has to be shown violation by violation (*Exxon II*, 968 F.3d
-   at 367, 370–71; whether it survives is V55).
+   On top of that, plan to show standing violation by violation. *Exxon II* required it (968 F.3d at
+   367), and that opinion was vacated in 2023, so the Fifth Circuit has no settled rule; eight en banc
+   judges would still require it (`federal-hooks.md`).
 
 **(b) LDEQ's Office of Enforcement and the Secretary** decide whether to sign the settlement. The
 Attorney General may reject it in writing for failure to follow the Act (2050.7(E)). For a consent
@@ -49,10 +50,11 @@ the violations in the facility's own record, using numbers.
 
 ## Standing
 
-**(a) Standing is a gate. It is Article III injury, member by member and violation by violation.**
+**(a) Standing is a gate. It is Article III injury, member by member and, to be safe, violation by violation.**
 - Injury is shown by members' "reasonable concerns" about the pollution affecting their use of an area
   (*Laidlaw*, 528 U.S. at 183–84).
-- Traceability in the Fifth Circuit follows *Exxon II*'s rubric:
+- Traceability: sort rows by *Exxon II*'s rubric. It is vacated and binds no court, but it is the most
+  detailed sorting of evidence available:
   - a violation of a zero-emission standard, or one causing flaring, smoke or haze, is the easiest to
     trace;
   - a numeric exceedance with nothing a person could perceive needs more.
@@ -89,7 +91,7 @@ or move it under another statute.
   decide whether the CONOPP (V56) or the settlement commenced a 309(g)(6) penalty action as to those
   six. For CWA injunctive relief, there is no (g)(6) bar."
 - *Example:* "Permit 2520-xxxx-V0 condition 14: SO2 over the hourly limit during flaring on 6 days
-  (ADVF T-2xxxxx and others). Each day is visible flaring, the *Exxon II* rubric's strongest category.
+  (ADVF T-2xxxxx and others). Each day is visible flaring, the easiest kind to trace to a person offsite.
   No court action was found, so the CAA bar screen is clear."
 
 **(b) A change to the settlement, tied to ledger rows.** Each request ends in one of:

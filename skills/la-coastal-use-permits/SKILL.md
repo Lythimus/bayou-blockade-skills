@@ -140,6 +140,9 @@ Parish bodies that act on coastal projects also post agendas, read with `bayou:p
 the St. James Coastal Zone committee, and the Plaquemines and St. Bernard councils, which issue parish
 construction permits for terminals, LNG and pipelines.
 
+To find out whether public comments changed a decided CUP, use `bayou:comment-uptake`, which has a
+by-hand guide for coastal permits.
+
 ## How to present results
 
 1. A table of candidate CUPs: CUP # | Applicant | Parish | Corps # | Report period | Status.

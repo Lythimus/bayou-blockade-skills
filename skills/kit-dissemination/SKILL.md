@@ -270,6 +270,8 @@ Only proceed if the user's request to send is unambiguous and given as its own a
   lists. People join through a Kit form (double opt-in is proof). If sign-ups may later seed a Meta
   audience, the form's consent text must say so. `${CLAUDE_PLUGIN_ROOT}/references/outreach-channels.md`
   covers recruiting earlier commenters one at a time and the Meta rules.
+- Petitions and sign-on letters: a Kit form subscribes everyone who submits it, so the page must say
+  that beside the button. The same reference covers the form text, signer privacy and delivery.
 
 - `bayou:campaign-site` — link the campaign's permanent `/campaigns/<slug>/` page, not
   the homepage, and keep the email's ask and date the same as the page's `action` block.

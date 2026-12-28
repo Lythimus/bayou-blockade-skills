@@ -43,8 +43,9 @@ Templates for every file are in `templates/` beside this file. Read before worki
 Get `CAMPAIGN_SITE_ROOT` (local path to the site folder), `CAMPAIGN_SITE_SSH_HOST` and
 `CAMPAIGN_SITE_REMOTE_ROOT` with `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" get <NAME>`; they are settings, not
 secrets, but reading the whole credentials file would show its keys too. If they're missing, ask
-the user and add them to `~/.claude/bayou-credentials.md` under a `## Campaign site` section,
-where `deploy.sh` reads them. Then read the site's own
+the user and store each with `printf '%s\n' '<value>' | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" set <NAME>`;
+`deploy.sh` looks them up the same way. A site's `deploy.sh` that reads `bayou-credentials.md`
+directly is an old copy: offer to replace it with `templates/deploy.sh`. Then read the site's own
 `CLAUDE.md` and `site.json` — site identity, voice and who runs it live there, never in
 this skill (the bayou repo is public).
 
@@ -166,6 +167,8 @@ instead, and build ad audiences from consented sign-ups
   release for the featured campaign, all read from its `action` block. `kit_lint.py`
   checks them, and any Nextdoor series, against that block, so update campaign.json first
   when a date or room changes.
+- A petition or sign-on letter: link to its form. Platform choice, signer privacy and delivery are in
+  `${CLAUDE_PLUGIN_ROOT}/references/outreach-channels.md`.
 - `bayou:hearing-turnout`: the day-one hearing, extension and notice-list letters.
 - Copy that sends people somewhere follows [organizer-legal-risk](../../references/organizer-legal-risk.md)'s operating rules. The site is English;
   translated flyers and posts follow `${CLAUDE_PLUGIN_ROOT}/references/translation.md`.

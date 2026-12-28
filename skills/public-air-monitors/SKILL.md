@@ -303,8 +303,8 @@ If either credential is missing, request a key, but only with the user's agreeme
 3. Run `python3 -I $S signup --email '<address from the profile>'`. Pass the address only on
    the command line. Never write it into the skill, a script, a log or a report.
 4. EPA emails a confirmation link to that address, and then the key once the link is clicked.
-   Tell the user to click the link and then add an `AQS_EMAIL: ...` line to
-   `~/.claude/bayou-credentials.md` and store the key with `printf '%s\n' '<key>' | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" set AQS_KEY`. EPA's API notes (as recalled, not
+   Tell the user to click the link, then store the address and the key, each with
+   `printf '%s\n' '<value>' | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/bayou_creds.py" set <NAME>` (`AQS_EMAIL`, `AQS_KEY`). EPA's API notes (as recalled, not
    checked) say a repeat signup for the same address issues a new key, so don't repeat it while a
    key is on its way.
 

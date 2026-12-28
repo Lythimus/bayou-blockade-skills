@@ -12,9 +12,11 @@ metadata:
 # bayou:violation-ledger: per-violation ledger for citizen enforcement
 
 A citizen-suit notice has to name each violation specifically enough for the facility to identify it
-(40 C.F.R. 54.3(b), 135.3(a)). In the Fifth Circuit, the plaintiffs also have to show standing violation by
-violation (*Env't Tex. v. ExxonMobil*, 968 F.3d 357, 367, 370–71 (5th Cir. 2020)). This skill builds the
-table that both requirements need, one row per violation, from the facility's own reports.
+(40 C.F.R. 54.3(b), 135.3(a)). Plaintiffs in the Fifth Circuit should also be ready to show standing
+violation by violation. The opinion that required it (*Exxon II*, 968 F.3d 357 (5th Cir. 2020)) was vacated,
+61 F.4th 1012 (5th Cir. 2023) (en banc), and nothing has replaced it, but eight en banc judges would
+require it (verified 2026-12-28). This skill builds the table that both need, one row per violation, from
+the facility's own reports.
 
 **It researches and drafts. It never sends a notice, never files anything, and never tells the user a
 violation is or is not barred.** Bars are flagged "possible bar — for counsel". A notice is a legal act
@@ -40,7 +42,7 @@ without them.
 | `row_id` | yes | `V0001`… assigned by the script |
 | `statute` | yes | `caa`, `cwa` or `state`. A row can be re-filed under another statute by copying it |
 | `standard_cited` | yes | The permit number and condition, NPDES limit, or rule. For DMR rows: permit, outfall, parameter, statistical base and limit (`LA0003522 Outfall 002 BOD5 DAILY MX <= 2496 lb/d`) |
-| `standard_type` | yes | `zero` (no release allowed, e.g. a prohibited bypass), `numeric` (a number in the permit), `reportable-quantity`, `monitoring` (failed to sample), `reporting` (late or missing report). *Exxon II* treats these differently for traceability |
+| `standard_type` | yes | `zero` (no release allowed, e.g. a prohibited bypass), `numeric` (a number in the permit), `reportable-quantity`, `monitoring` (failed to sample), `reporting` (late or missing report). The vacated *Exxon II* rubric sorts these differently for traceability |
 | `parameter` | | Pollutant or parameter |
 | `point` | | Emission point, EIQ number or outfall |
 | `statistical_base` | | `DAILY MX`, `MO AVG`, `1-hr`, … |
@@ -52,7 +54,7 @@ without them.
 | `source_doc` | yes | Where a reader can check the row: EDMS document id and URL, or ECHO violation id(s) as `ECHO:<id>;<id>`. **ECHO is a federal copy, not the record.** For a notice, pair each DMR row with the EDMS DMR document (function Enforcement, titled like `LA0003522 - 002 - A`) |
 | `days_min` | | Days of violation on the narrowest reading: 1 per row |
 | `days_ceiling` | | Days on the widest reading: for an average limit, the days in the averaging period. Labelled in every output "per-day reading adopted outside the Fifth Circuit (*Tyson*, 11th Cir.); not established here". 1 for maxima, minima, instantaneous and totals |
-| `perceptible` | | `flaring`, `smoke`, `haze`, `odor`, `irritation` or `none`, from the source document or a declarant. *Exxon II*'s rubric turns on this for numeric violations without one |
+| `perceptible` | | `flaring`, `smoke`, `haze`, `odor`, `irritation` or `none`, from the source document or a declarant. The vacated *Exxon II* rubric turned on this for numeric violations; it is still the evidence a court will look for |
 | `declarant_roles` | | Roles only (`resident 0.4 mi NE`, `angler`), **never names**. The names stay with counsel |
 | `possible_bar` | | Filled by `enforcement` |
 | `link_status` | | Filled by `enforcement`: `linked`, `unlinked`, or `link unknown (cache <date>)` |
@@ -188,6 +190,7 @@ State notices carry the fee warning at the top.
   7/8/8. That matches ECHO's 23 in `bayou:cwa-watershed-context`.
 - **Settlements backtest:** `settlements --ai 194203` must list SA-AE-25-0093 (Venture Global Calcasieu
   Pass / TransCameron, Date To AG 2026-02-06, comment-by 2026-03-23).
-- Open questions are in ROADMAP.md's Verify register: V55 (does *Exxon II* survive), V56 (is a CONOPP
+- Settled 2026-12-28: *Exxon II* is vacated (`federal-hooks.md`). Never cite it in a notice as binding.
+- Open questions are in ROADMAP.md's Verify register: V56 (is a CONOPP
   "commenced" for 309(g)(6)), V57 (limitations under R.S. 30:2026; tolling of 2462), V58 (Fifth Circuit
   day counting for averages).
