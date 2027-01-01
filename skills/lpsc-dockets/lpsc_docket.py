@@ -4,6 +4,7 @@
 The DocketDetails page renders its Documents grid client-side, but the grid's data
 endpoint answers a plain POST, and ViewFile serves the PDFs directly.
 
+  lpsc_docket.py new --since 2026-12-01 [--until D] [--json]     # dockets opened in a window
   lpsc_docket.py info 32689 [--json]              # docket number, dates, synopsis, parties
   lpsc_docket.py docs 32689 [--grep REGEX] [--public] [--json]   # one row per filing, with its files
   lpsc_docket.py download 32689 --out DIR [--match REGEX] [--public] [--yes]
@@ -14,10 +15,13 @@ files named as a public or redacted version, which usually mention the sealed ve
 `download` refuses more than 25 files or 100 MB without --yes; filings with exhibits run
 to tens of MB each, so narrow with --match first. `--json` (info, docs) is what campaign-watch's
 `lpsc` source reads; a filing count that disagrees with the portal's total is in its "gaps".
+`new` steps through docketIds because the portal's searches fail. Dockets it has read are kept in
+~/.cache/bayou/lpsc-dockets (or $BAYOU_LPSC_CACHE); the first run reads every id since the anchor
+(a page each, a minute or two), later runs only the empty slots and the ids past the newest.
 Stdlib, plus pdftotext for `grep`.
 """
 import argparse, datetime as dt, glob, html, json, os, re, subprocess, sys, time
-import urllib.parse, urllib.request
+import urllib.error, urllib.parse, urllib.request
 
 BASE = "https://lpscpubvalence.lpsc.louisiana.gov/portal/PSC"
 UA = {"User-Agent": "Mozilla/5.0 (bayou-lpsc-dockets)"}
@@ -25,6 +29,12 @@ SEALED = re.compile(r"confidential|under seal|highly sensitive|HSPM", re.I)
 # A public version's file name usually also describes the sealed version it stands in for:
 # "Public Redacted Version of ... (Confidential Version Filed Under Seal)".
 PUBLIC = re.compile(r"\bpublic\b|\bredacted\b", re.I)
+# `new` starts here: U-37853, opened 2026-02-24. Earlier dockets need --from-id.
+ANCHOR = 32689
+# How many ids in a row must be empty before the last docket read counts as the newest. The longest
+# run of empty ids inside the sequence was 10 (32963-32972, checked 2026-12-28).
+LOOKAHEAD = 25
+DOCKET_NUMBER = re.compile(r"[A-Z]-(\d{4,6})$")
 # Parentheticals that describe a different document than this file:
 # "(Confidential Documents were Filed Previously on 10-30-2024)",
 # "(Attachment B Confidential Filed Under Seal)" on Attachment A's file, or one item of a list,
@@ -84,13 +94,9 @@ def details_url(docket_id):
     return f"{BASE}/DocketDetails?docketId={docket_id}"
 
 
-def info(docket_id):
+def details(docket_id):
     """Docket-level fields from the DocketDetails page, by their on-page labels."""
-    try:
-        t = http(details_url(docket_id)).decode("utf-8", "replace")
-    except urllib.error.HTTPError as e:
-        # The portal answers an unknown docketId with a 500, not a 404.
-        sys.exit(f"docketId {docket_id}: DocketDetails returned HTTP {e.code} (unknown docketId, or the portal is down)")
+    t = http(details_url(docket_id)).decode("utf-8", "replace")
     t = re.sub(r"<script.*?</script>|<style.*?</style>", " ", t, flags=re.S)
     t = html.unescape(re.sub(r"<[^>]+>", "\n", t))
     lines = [l.strip() for l in t.splitlines() if l.strip()]
@@ -100,8 +106,106 @@ def info(docket_id):
     for i, l in enumerate(lines):
         # The grid headers further down reuse "Description"; keep the first block only.
         if l in keys and l not in out and i + 1 < len(lines):
-            out[l] = " ".join(lines[i + 1].split())
+            # A blank field is followed directly by the next label.
+            out[l] = "" if lines[i + 1] in keys else " ".join(lines[i + 1].split())
     return out
+
+
+def info(docket_id):
+    try:
+        return details(docket_id)
+    except urllib.error.HTTPError as e:
+        # The portal answers an unknown docketId with a 500, not a 404.
+        sys.exit(f"docketId {docket_id}: DocketDetails returned HTTP {e.code} (unknown docketId, or the portal is down)")
+
+
+class PortalDown(Exception):
+    """The anchor docket didn't answer, so empty ids say nothing about what exists."""
+
+
+def read_docket(docket_id):
+    """A docketId's fields, or None for an empty slot, which the portal answers with a 500."""
+    try:
+        return details(docket_id)
+    except urllib.error.HTTPError as e:
+        if e.code == 500:
+            return None
+        raise
+
+
+def iso(mmddyyyy):
+    m = re.match(r"(\d{2})/(\d{2})/(\d{4})", mmddyyyy or "")
+    return f"{m.group(3)}-{m.group(1)}-{m.group(2)}" if m else ""
+
+
+def docket_record(docket_id, d):
+    """The stored form of a DocketDetails page, or None when it isn't a docket.
+
+    The id sequence also holds pages such as "2025 Resolutions" and "1 (Railroad Commission)".
+    """
+    if not d or not DOCKET_NUMBER.match(d.get("Docket Number", "")) or not iso(d.get("Date Opened")):
+        return None
+    return {"docket_id": str(docket_id), "docket_number": d["Docket Number"], "date": iso(d["Date Opened"]),
+            "published": iso(d.get("Date Published")), "description": d.get("Description", ""),
+            "synopsis": d.get("Synopsis", ""), "companies_involved": d.get("Companies Involved", ""),
+            "url": details_url(docket_id)}
+
+
+def new_dockets(since, until, known, read=read_docket, anchor=ANCHOR):
+    """Dockets opened from `since` to `until`, found by reading every docketId from the anchor on.
+
+    `known` maps docketId (str) to its record and is filled in place. Ids not in it are read on
+    every call, because the portal fills skipped slots late: 32905 (S-38032) was opened in
+    October 2026 among dockets opened in June, so starting from the newest id seen would miss it.
+    """
+    i, empty, last = anchor, 0, None
+    while empty < LOOKAHEAD:
+        rec = known.get(str(i)) or docket_record(i, read(i))
+        if rec:
+            known[str(i)] = rec
+            last, empty = i, 0
+        else:
+            empty += 1
+        i += 1
+    if last is None or not read(anchor):
+        raise PortalDown(f"docketId {anchor} did not answer, so the portal is down or its page changed")
+
+    lo, hi = since.isoformat(), until.isoformat()
+    walked = {int(k): r for k, r in known.items() if int(k) >= anchor}
+    opened = {int(DOCKET_NUMBER.match(r["docket_number"]).group(1)): r["date"] for r in walked.values()}
+    # A skipped number belongs to this window when both dockets around it do. The lower one gets a
+    # month's slack, because numbers are not strictly in date order.
+    slack = (since - dt.timedelta(days=30)).isoformat()
+    nums, missing = sorted(opened), []
+    for a, b in zip(nums, nums[1:]):
+        if slack <= opened[a] and lo <= opened[b] <= hi:
+            missing += [str(n) for n in range(a + 1, b)]
+    hits = [r for r in walked.values() if lo <= r["date"] <= hi]
+    return {"dockets": sorted(hits, key=lambda r: (r["date"], int(r["docket_id"]))), "missing_numbers": missing,
+            "first_id": str(anchor), "last_id": str(last), "starts_late": lo < walked[min(walked)]["date"]}
+
+
+def cache_path():
+    return os.path.join(os.path.expanduser(os.environ.get("BAYOU_LPSC_CACHE", "~/.cache/bayou/lpsc-dockets")), "dockets.json")
+
+
+def load_known():
+    try:
+        with open(cache_path()) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_known(known):
+    p = cache_path()
+    try:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p + ".tmp", "w") as f:
+            json.dump(known, f)
+        os.replace(p + ".tmp", p)
+    except OSError as e:
+        print(f"warning: docket cache not saved ({e}); the next run reads every id again", file=sys.stderr)
 
 
 def cmd_info(a):
@@ -114,6 +218,37 @@ def cmd_info(a):
         return
     for k, v in d.items():
         print(f"{k}: {v}")
+
+
+def cmd_new(a):
+    since = dt.date.fromisoformat(a.since)
+    until = dt.date.fromisoformat(a.until) if a.until else dt.date.today()
+
+    def read(i):
+        time.sleep(0.1)
+        return read_docket(i)
+    known = load_known()
+    if not known:
+        print("first run: reading every docket page since the anchor, a minute or two", file=sys.stderr)
+    try:
+        r = new_dockets(since, until, known, read=read, anchor=a.from_id)
+    except (PortalDown, urllib.error.URLError) as e:
+        sys.exit(f"new dockets not read: {e}")
+    finally:
+        save_known(known)
+    gaps = []
+    if r["starts_late"]:
+        gaps.append(f"the walk starts at docketId {r['first_id']}; dockets opened before it are not covered (--from-id)")
+    if r["missing_numbers"]:
+        gaps.append("docket number(s) with no readable page, skipped or not posted yet: " + ", ".join(r["missing_numbers"]))
+    if a.json:
+        print(json.dumps({**r, "since": a.since, "until": until.isoformat(), "gaps": gaps}, indent=1))
+        return
+    for d in r["dockets"]:
+        print(f"{d['date']}  {d['docket_number']}  docketId={d['docket_id']}  {d['description']} {d['synopsis']}")
+    print(f"-- {len(r['dockets'])} dockets opened {a.since} to {until}; newest docketId read {r['last_id']}")
+    for g in gaps:
+        print(f"gap: {g}")
 
 
 def cmd_docs(a):
@@ -190,6 +325,9 @@ def cmd_grep(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
+    p = sp.add_parser("new"); p.add_argument("--since", required=True, metavar="YYYY-MM-DD")
+    p.add_argument("--until", metavar="YYYY-MM-DD", help="default today"); p.add_argument("--json", action="store_true")
+    p.add_argument("--from-id", type=int, default=ANCHOR, help=f"first docketId to read (default {ANCHOR}, opened 2026-02-24)")
     p = sp.add_parser("info"); p.add_argument("docket_id"); p.add_argument("--json", action="store_true")
     p = sp.add_parser("docs"); p.add_argument("docket_id"); p.add_argument("--grep"); p.add_argument("--public", action="store_true")
     p.add_argument("--json", action="store_true")
@@ -197,7 +335,7 @@ def main():
     p.add_argument("--match"); p.add_argument("--public", action="store_true"); p.add_argument("--yes", action="store_true")
     p = sp.add_parser("grep"); p.add_argument("dir"); p.add_argument("patterns", nargs="+"); p.add_argument("--max", type=int, default=15)
     a = ap.parse_args()
-    {"info": cmd_info, "docs": cmd_docs, "download": cmd_download, "grep": cmd_grep}[a.cmd](a)
+    {"new": cmd_new, "info": cmd_info, "docs": cmd_docs, "download": cmd_download, "grep": cmd_grep}[a.cmd](a)
 
 
 if __name__ == "__main__":

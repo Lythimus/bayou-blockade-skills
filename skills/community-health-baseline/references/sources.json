@@ -1,5 +1,5 @@
 {
- "built": "2026-12-28",
+ "built": "2026-12-29",
  "files": [
   {
    "file": "ltr-appendix.pdf",
@@ -14,8 +14,24 @@
    "url": "https://publichealth.lsuhsc.edu/louisiana-tumor-registry/docs/01_Cancer-Incidence-in-LA-by-Census-Tract_Vol-9_2013-2022.pdf",
    "sha256": "ae3b12fac2038ea7e4653ae2aeb287fe68e9a3ba75a873a5adc7865f24ea9479",
    "bytes": 6712993,
-   "last_modified": "",
-   "fetched": ""
+   "last_modified": "Tue, 31 Mar 2026 18:24:14 GMT",
+   "fetched": "2026-12-29"
+  },
+  {
+   "file": "ltr-vol35.pdf",
+   "url": "https://publichealth.lsuhsc.edu/louisiana-tumor-registry/docs/1%20Cancer%20in%20LA_Vol%2035_Full%20Document_update.pdf",
+   "sha256": "117fb4a4f69bdfec36740ff4573ba31a8c2b3cbde52082389e822c2af00f2a1d",
+   "bytes": 7924772,
+   "last_modified": "Wed, 15 Oct 2025 19:14:39 GMT",
+   "fetched": "2026-12-28"
+  },
+  {
+   "file": "ltr-vol40.pdf",
+   "url": "https://publichealth.lsuhsc.edu/_migrated-binaries/wp-content/uploads/2024/10/1%20Ca%20in%20LA_Vol%2040_Full%20Document.pdf",
+   "sha256": "7ef671d3fba80fa519ba714fe55a36bd5897be6f6fd244597b8e51211a16eefe",
+   "bytes": 5194477,
+   "last_modified": "Mon, 20 Oct 2025 20:32:51 GMT",
+   "fetched": "2026-12-28"
   },
   {
    "file": "rel-st22.txt",

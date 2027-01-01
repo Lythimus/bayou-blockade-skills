@@ -7,7 +7,7 @@ Read by `bayou:message-frame`. Evidence ids (E-xx) are cited by `swaps.csv`.
 someone opens the source and marks it published here.
 
 Data center findings come first (E-01 to E-18), then general environmental-justice messaging
-(E-19 to E-27), which holds for any fenceline fight: refinery, chemical plant, pipeline, landfill,
+(E-19 to E-30), which holds for any fenceline fight: refinery, chemical plant, pipeline, landfill,
 carbon storage.
 
 ## Published evidence
@@ -196,6 +196,45 @@ carbon storage.
   *Judgment:* residents may use the name in their own voice. For persuadable outsiders, pair it with
   a specific EPA risk figure for a named community (`bayou:community-health-baseline`,
   `bayou:household-exposure`), which a parish average can't wave off.
+
+### Conversations and invitations: field experiments
+
+- **E-28. A two-way exchange of stories changed minds; arguments alone did not.** *Published, read in full
+  2026-12-28 (authors' open version).* Kalla and Broockman, *American Political Science Review* 2020. Three
+  pre-registered, placebo-controlled experiments: 230 canvassers and 6,869 voters in 7 U.S. places.
+  - **What the canvasser does:** asks the voter's view and what weighs on each side; asks for a story of the voter's
+    own ("a time when someone showed you compassion when you really needed it"); tells one of their own; never judges
+    a hostile answer; lets the voter say aloud what the stories imply; only then answers misconceptions and gives
+    arguments. About 10 minutes.
+  - **Experiment 1** (unauthorized immigrants, at the door, 2018): the full conversation moved the attitude index by
+    d = 0.08, and it held about 4.5 months later. The same conversation without the stories: d = 0.02, p = 0.27. The gap
+    between the two is itself significant (d = 0.06, p < 0.01).
+  - **Experiments 2 and 3** (transgender people, 2016): d = 0.08 at the door, and also with a video story in place of the
+    personal ones; d = 0.04 by phone. Both measured to one month.
+  - **Limits, in the authors' own terms.** The effects are small: "a very large number of such conversations would be
+    needed to produce detectable changes in aggregate public opinion". Only survey answers were measured, not votes or
+    attendance. Whether it works "on other topics where personal narratives may be more difficult to share and elicit
+    (e.g., climate change)" is "an open question", and a canvass on abortion failed to persuade.
+  - *Inference:* no test on a plant, a pipeline or a permit was found. A fenceline fight has personal stories to trade
+    (a child's asthma, a flooded street), which is a reason to try it, not evidence that it works.
+  <https://escholarship.org/uc/item/4d77v7n9> · <https://doi.org/10.1017/S0003055419000923>
+- **E-29. Phone invitations to a civic meeting: promising, not proven.** *Published, abstract read 2026-12-28; the
+  article is paywalled and was not read.* Hock, Anderson and Potoski, *Public Administration Review* 2013. Stakeholders
+  were randomly assigned to get an invitation call. Attendance was 8.3% of the 108 called and 4.7% of the 169 not
+  called. The abstract says calls "can significantly increase meeting attendance", at about $20 per extra person.
+  - **Those counts are about 9 people against 8.** `frame_check.py abtest` on them gives +3.6 points, 95% interval −2.5
+    to +9.7, "too small to read". Michigan State's IPPSR summary also says the p-values are not statistically
+    significant. Don't write that calls "double" turnout.
+  - *Lead, from that summary and E-30:* everyone also got a written notice, an added postcard had no effect, and the
+    gain came largely from stakeholders and business owners.
+  <https://doi.org/10.1111/j.1540-6210.2012.02627.x> · <https://ippsr.msu.edu/node/712>
+- **E-30. Door-knocking raised sign-ups for a citizens' assembly, from a very low base.** *Published, results sections
+  read 2026-12-28 (open access).* Tabero and others, *European Journal of Political Research* 2026: Southampton, UK, climate
+  assembly, 2023. Every address had a mailed invitation. After canvassing began, 1.08% of the 1,224 canvassed
+  addresses registered, against 0.25% of 1,219 not canvassed: 0.83 points, or about 2.2 points among those who answered
+  the door. Over the whole sign-up period the difference was not significant. About £261 per added registration. The
+  assembly asked for several days, so a one-evening hearing is an easier ask.
+  <https://www.cambridge.org/core/journals/european-journal-of-political-research/article/get-out-to-deliberate-gotd-doortodoor-canvassing-to-improve-civic-engagement/1E2158D7F6DE91B489762C669A8FB3DD>
 
 ## Frame menu by audience
 

@@ -5,7 +5,7 @@ argument-hint: "box | frames [--audience <list>] | check <draft> [--swaps <csv>]
 allowed-tools: Bash, Read, Write, Edit, Glob, Grep, AskUserQuestion, Skill
 metadata:
   freshness-cadence: "annual"
-  freshness-watch: "Items still marked lead in frames.md (E-02 detail, E-03 Annenberg/Change, E-05 later counts, E-11, E-13 figure, E-15, E-16, E-18 LPSC vote, E-19 WE ACT, E-23, E-25 Republican figure, E-26, E-27): open each and promote or drop; new data center polls (Heatmap Pro, Pew, UVA monitor, CAP/Blue Rose, Rainey Center, FDU, Consumer Reports); whether the Save Our State Alliance survey has been published (then it moves from the private file to frames.md)"
+  freshness-watch: "Items still marked lead in frames.md (E-02 detail, E-03 Annenberg/Change, E-05 later counts, E-11, E-13 figure, E-15, E-16, E-18 LPSC vote, E-19 WE ACT, E-23, E-25 Republican figure, E-26, E-27, E-29 full article): open each and promote or drop; new data center polls (Heatmap Pro, Pew, UVA monitor, CAP/Blue Rose, Rainey Center, FDU, Consumer Reports); whether the Save Our State Alliance survey has been published (then it moves from the private file to frames.md)"
   freshness-review-by: "2027-03-01"
 ---
 
@@ -66,7 +66,7 @@ its press releases (`bayou:web-history` keeps old versions), hearing statements
 
 ## Step 3: A frame per audience
 
-Seven rules hold for any environmental-justice fight. The evidence is in `frames.md`, E-19 to E-27:
+Seven rules hold for any environmental-justice fight. The evidence is in `frames.md`, E-19 to E-30:
 
 1. **Lead with health and children** (E-20, E-23). "Our kids breathe this" beats "the planet" or
    "the environment". Never borrow the other side's national-security or energy-dominance frame.
@@ -84,6 +84,13 @@ Seven rules hold for any environmental-justice fight. The evidence is in `frames
    the disparity with its numbers. With a community telling its own history, its history leads.
 7. **Neighbors over institutions** (E-15, E-16, E-26). Local, unofficial messengers, and norms
    that are personal and positive ("200 of your neighbors"), never "nobody came last time".
+
+**Face to face, trade stories before arguments** (E-28). In the one field experiment that took the stories out, arguments
+alone did nothing measurable. For a door or phone script: ask what they think, ask about a time it touched them or their
+family, tell one true story of your own, don't correct or judge, ask what they make of it, and only then give the fact and
+the dated ask. The effect is small, was measured on other issues, and was measured in surveys, not turnout. Test it (Step
+6) before building a canvass on it. The canvasser's story is their own and true; never hand out a script of someone
+else's.
 
 Then start from `${CLAUDE_PLUGIN_ROOT}/skills/nextdoor-campaign/archetypes.md` and the frame menu in
 `frames.md`. For each audience the campaign actually needs, fill in one row:

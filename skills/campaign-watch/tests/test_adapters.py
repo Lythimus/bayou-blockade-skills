@@ -13,7 +13,7 @@ from unittest import mock
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[1] / "scripts"))
-from adapters import common as c, edms, issuers, legislature as leg, lpsc, miso, negotiations as neg, ocm, ocm_status, parish_agendas as pa, titlev  # noqa: E402
+from adapters import common as c, corps, edms, issuers, legislature as leg, lpsc, lpsc_new, miso, negotiations as neg, ocm, ocm_status, parish_agendas as pa, titlev  # noqa: E402
 
 SKILLS = HERE.parents[2]
 spec = importlib.util.spec_from_file_location("ocm_notices", SKILLS / "la-coastal-use-permits" / "ocm_notices.py")
@@ -387,6 +387,140 @@ class Negotiations(unittest.TestCase):
 
     def test_runs_with_no_inputs(self):
         self.assertEqual(neg.NEEDS, ())
+
+
+class LpscNew(unittest.TestCase):
+    """Descriptions copied from the portal, 2026-12-28."""
+
+    def docket(self, i, number, desc, synopsis, companies="LPSC Staff"):
+        return {"docket_id": str(i), "docket_number": number, "date": "2026-11-04", "published": "2026-11-06",
+                "description": desc, "synopsis": synopsis, "companies_involved": companies, "url": "https://example/%d" % i}
+
+    def run_fetch(self, dockets, cfg=None, gaps=()):
+        def run(script, args, **kw):
+            self.assertEqual(script, "lpsc-dockets/lpsc_docket.py")
+            self.assertEqual(args, ["new", "--since", "2026-11-01", "--until", "2026-12-28", "--json"])
+            return {"dockets": dockets, "first_id": "32689", "last_id": "33079", "gaps": list(gaps)}
+        with mock.patch.object(lpsc_new.c, "run_json", side_effect=run):
+            return lpsc_new.fetch(cfg or {}, dt.date(2026, 11, 1), dt.date(2026, 12, 28))
+
+    def test_utility_dockets_listed_routine_ones_counted(self):
+        r = self.run_fetch([
+            self.docket(33051, "U-38134", "Southwestern Electric Power Company, ex parte.", "Request for recovery of storm costs."),
+            self.docket(33047, "X-38131", "Louisiana Public Service Commission, ex parte.", "Notice of investigation of Louisiana Water Company"),
+            self.docket(33043, "S-38127", "Concordia Electric Cooperative, Inc.", "Joint Request for full membership status"),
+            self.docket(33025, "T-38112", "LPSC vs. AFI & Logistics, LLC", "Cancellation of Common Carrier Certificate No. 7648-A"),
+            self.docket(33031, "S-38116", "BellSouth Telecommunications, LLC d/b/a AT&T Louisiana", "amendment of an Interconnection Agreement pursuant to Sections 251 and 252"),
+            self.docket(33066, "S-38144", "Delta Energy Group LLC of Texas, ex parte.", "changes in ownership for Common Carrier Certificate Nos. 8539"),
+        ], gaps=["docket number(s) with no readable page: 38138"])
+        self.assertEqual([i["key"] for i in r["items"]], ["33051", "33047", "33043"])
+        self.assertTrue(any("3 motor-carrier and telecom" in x for x in r["checked"]))
+        self.assertEqual(r["gaps"], ["docket number(s) with no readable page: 38138"])
+
+    def test_generator_interconnection_is_not_telecom(self):
+        r = self.run_fetch([self.docket(1, "S-1", "Entergy Louisiana, LLC", "Approval of a generator Interconnection Agreement")])
+        self.assertEqual(len(r["items"]), 1)
+
+    def test_term_lists_a_routine_docket_and_matches_parties(self):
+        d = self.docket(33078, "T-38156", "Lucky Strike Services LLC, ex parte.", "non-hazardous oilfield waste", "Example Energy, LLC")
+        r = self.run_fetch([d], {"terms": ["Example Energy"]})
+        self.assertEqual(r["items"][0]["match"], ["term 'Example Energy'"])
+
+    def test_item_says_how_to_follow_it(self):
+        it = self.run_fetch([self.docket(33051, "U-38134", "SWEPCO", "Costs")], {"dockets": ["33051"]})["items"][0]
+        self.assertEqual(it["fields"]["follow"], "already followed")
+        it = self.run_fetch([self.docket(33051, "U-38134", "SWEPCO", "Costs")])["items"][0]
+        self.assertEqual(it["fields"]["follow"], "watch.py add --docket 33051")
+        self.assertEqual(it["date"], "2026-11-04")
+
+    def test_runs_with_no_inputs(self):
+        self.assertEqual(lpsc_new.NEEDS, ())
+
+
+class CorpsPermits(unittest.TestCase):
+    SINCE, UNTIL = dt.date(2026, 11, 1), dt.date(2026, 12, 28)
+
+    def permit(self, da, project, parishes, **kw):
+        return dict({"da": da, "status": "pending", "type": "Standard Permit", "project": project, "applicant": "Pat Doe-Acme",
+                     "parishes": parishes, "received": "2026-11-12", "notice_date": "", "decided": "", "action": "",
+                     "lat": 30.1, "lon": -90.9}, **kw)
+
+    def run_fetch(self, pending, issued=(), cfg=None, fail=()):
+        def run(script, args, **kw):
+            self.assertEqual(script, "usace-408-permits/orm_permits.py")
+            if args[0] in fail:
+                raise RuntimeError("orm_permits.py exited 1: ORM-Public not read")
+            rows = pending if args[0] == "pending" else issued
+            rows = list(rows) + [self.permit("MVN-0", "Elsewhere - Cameron", ["Cameron"], applicant="Other Co")]
+            return {"total": len(rows), "page": "https://example/orm", "permits": rows}
+        with mock.patch.object(corps.c, "run_json", side_effect=run):
+            return corps.fetch(cfg or {"parishes": ["Ascension"]}, self.SINCE, self.UNTIL)
+
+    def test_parish_and_term_match_and_notice_flag(self):
+        r = self.run_fetch([
+            self.permit("MVN-1", "Levee cut - Ascension", ["Ascension"], notice_date="2026-11-23"),
+            self.permit("MVN-2", "Pipeline - Beauregard", ["Beauregard"]),
+            self.permit("MVN-3", "Texas Gateway - Beauregard", ["Beauregard"]),
+        ], cfg={"parishes": ["ascension"], "terms": ["Texas Gateway"]})
+        self.assertEqual([i["key"] for i in r["items"]], ["MVN-1", "MVN-3"])
+        a, b = r["items"]
+        self.assertEqual((a["flag"], a["date"]), ("public notice", "2026-11-23"))
+        self.assertIn("not in this source", a["fields"]["comment deadline"])
+        self.assertNotIn("deadline", a)
+        self.assertEqual((b.get("flag"), b["date"], b["match"]), (None, "2026-11-12", ["term 'Texas Gateway'"]))
+
+    def test_old_notice_does_not_ask_for_its_comment_deadline(self):
+        it = self.run_fetch([self.permit("MVN-1", "Ammonia plant - Ascension", ["Ascension"], notice_date="2023-12-25")])["items"][0]
+        self.assertEqual(it["flag"], "public notice")
+        self.assertNotIn("comment deadline", it["fields"])
+
+    def test_applicant_contact_names_are_matched_but_not_kept(self):
+        r = self.run_fetch([self.permit("MVN-1", "Fill - Ascension", ["Ascension"])], cfg={"terms": ["Acme"]})
+        self.assertEqual(len(r["items"]), 1)
+        self.assertNotIn("Pat Doe", str(r))
+
+    def test_private_home_work_is_counted_not_listed(self):
+        r = self.run_fetch([self.permit("MVN-1", "Pat Doe - bulkhead and dock - Ascension", ["Ascension"]),
+                            self.permit("MVN-2", "BWB Ventures, LLC - Bulkhead - Ascension", ["Ascension"]),
+                            self.permit("MVN-3", "Oak Ridge Residential Subdivision - Ascension", ["Ascension"])])
+        self.assertEqual([i["key"] for i in r["items"]], ["MVN-2", "MVN-3"])
+        self.assertTrue(any(x.startswith("1 small") for x in r["checked"]))
+
+    def test_issued_permit_replaces_the_pending_one(self):
+        p = self.permit("MVN-1", "Fill - Ascension", ["Ascension"], notice_date="2026-11-23")
+        i = dict(p, status="issued", decided="2026-12-18", action="Issued With Special Conditions")
+        before = self.run_fetch([p])["items"][0]
+        after = self.run_fetch([], [i])["items"][0]
+        self.assertEqual(before["key"], after["key"])
+        self.assertEqual((after["track"]["status"], after["date"], after["flag"]), ("issued", "2026-12-18", "permit issued"))
+
+    def test_new_application_on_an_issued_permit_stays_pending(self):
+        p = self.permit("MVN-1", "Fill - Ascension", ["Ascension"])
+        r = self.run_fetch([p], [dict(p, status="issued", decided="2026-11-02")])
+        self.assertEqual([x["track"]["status"] for x in r["items"]], ["pending"])
+
+    def test_permit_that_left_the_pending_list_undecided_is_reported_once(self):
+        first = self.run_fetch([self.permit("MVN-1", "Fill - Ascension", ["Ascension"])])["items"][0]
+        cfg = {"parishes": ["Ascension"], "snapshots": {"corps-permits": {"MVN-1": first}}}
+        gone = self.run_fetch([], cfg=cfg)["items"]
+        self.assertEqual([x["key"] for x in gone], ["MVN-1"])
+        self.assertEqual(gone[0]["track"]["status"], "off the pending list, not in the issued list")
+        self.assertEqual(gone[0]["flag"], "no longer pending")
+        cfg["snapshots"]["corps-permits"]["MVN-1"] = gone[0]
+        self.assertEqual(self.run_fetch([], cfg=cfg)["items"], [])
+
+    def test_failed_issued_list_is_a_gap_and_no_permit_is_called_gone(self):
+        first = self.run_fetch([self.permit("MVN-1", "Fill - Ascension", ["Ascension"])])["items"][0]
+        cfg = {"parishes": ["Ascension"], "snapshots": {"corps-permits": {"MVN-1": first}}}
+        r = self.run_fetch([], cfg=cfg, fail=("issued",))
+        self.assertEqual(r["items"], [])
+        self.assertTrue(r["gaps"])
+        with self.assertRaises(RuntimeError):
+            self.run_fetch([], fail=("pending",))
+
+    def test_empty_pending_list_is_an_error(self):
+        with self.assertRaises(RuntimeError):
+            corps.pending_or_raise({"total": 0, "permits": []})
 
 
 class Lpsc(unittest.TestCase):

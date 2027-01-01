@@ -147,8 +147,22 @@ curl -s 'https://permits.ops.usace.army.mil/orm-public-api/permits/search?da=fal
 curl -s 'https://permits.ops.usace.army.mil/orm-public-api/get_orm_as_of_date'   # data refresh time
 ```
 
+`orm_permits.py` wraps the pending and issued lists (verified 2026-12-28):
+
+```bash
+O="${CLAUDE_PLUGIN_ROOT}/skills/usace-408-permits/orm_permits.py"
+python3 -I "$O" pending [--grep "Ascension|Shintech"] [--json]     # with public notice dates
+python3 -I "$O" issued --since 2026-10-01 [--json]                 # by decision date
+```
+
+It gives each permit's DA number, type, project, parishes (read from the project name), received, notice and
+decision dates, and center point. `--org MVK` reads the Vicksburg District (north Louisiana). A pending permit
+with a `publicNoticeDate` has had its notice published; the notice's text and expiration date are only on the
+district page, so use the browser recipe above for those. `bayou:campaign-watch` runs this as its
+`corps-permits` source. The `applicant` field holds contact people's names: match on it, don't repeat them.
+
 - `q` takes the page's query syntax: `org:MVN`, `vtype:<issued|pending|jds|s408|nepa_ea|wrda|emergency|dwhs>`,
-  `AND`, and wildcards (`*St Charles*`, `*00642*`). A bare DA number with no wildcard returns nothing.
+  `AND`, wildcards (`*St Charles*`, `*00642*`) and decision-date ranges (`vdate:[20261001 TO 20261231]`). A bare DA number with no wildcard returns nothing.
 - The reply is `{total, results: GeoJSON FeatureCollection}`. Page with `start` in steps of `max`
   (500 works). In December 2026 all of MVN was about 6,260 records, so the whole district takes 13 requests.
 - **`bbox` is ignored.** A tight box still returns the whole district. To find everything near a

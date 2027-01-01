@@ -5,7 +5,7 @@ argument-hint: nrc --state LA --county "<parish>" [--company "A|B"] [--years 202
 allowed-tools: Bash, Read, AskUserQuestion, WebFetch
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "NRC FOIA workbook URLs and sheet layout; CSB investigations and recommendations pages; 40 CFR 1604 event list; HURDAT2 filename for the STORMS table in hazmat.py"
+  freshness-watch: "NRC FOIA workbook URLs and sheet layout; CSB investigations and recommendations pages; wording of NOAA satellite reports relayed to the NRC (NOAA_RE in hazmat.py); 40 CFR 1604 event list; HURDAT2 filename for the STORMS table in hazmat.py"
   freshness-sources: "NRC yearly FOIA workbook | annual | current-year workbook | 2027-01; NHC HURDAT2 Atlantic | annual | 1851-2025 | 2027-04"
 ---
 
@@ -64,6 +64,7 @@ Parish names follow NRC's spelling (`ST. CHARLES`, `E. BATON ROUGE`, `ST. JOHN T
 - **The caller's account, not a finding.** NRC states that its spreadsheets "contain INITIAL incident data that has not been validated or investigated by a federal/state response agency". Quote it as "reported to the NRC by [caller]", not as fact.
 - **Unknown is not zero.** About 60% of material lines in 2026 say `UNKNOWN AMOUNT` (the script prints "unknown amount"). CAS `000000-00-0` means none was given. Do not sum amounts across reports with mixed units or unknowns.
 - **Reports are not events.** Count follow-ups separately. The script flags reports whose description cites an earlier report number ("UPDATE TO NRC 1461720", "CORRECTION TO NRC REPORT 1470627", PHMSA 48-hour updates) as `update of N`, and the header counts them. `POTENTIAL` marks reports of a threatened release with none confirmed at the time (a sinking vessel, a damaged tank). In St. Charles 2026, 39 reports include 6 updates and 1 potential report.
+- **Some reports are satellite images, not calls.** NOAA analysts send the NRC every possible slick they see in satellite images. The script marks these `[NOAA satellite report]` from their wording, and counts them in `nrc` and `nrc-summary`. In Louisiana they were 297 of 617 `UNKNOWN SHEEN` reports in 2026, 236 of 560 in 2025, 204 of 564 in 2022, 96 of 597 in 2017, 43 of 821 in 2013 and none in 2010 or 2012. Checked against every workbook from 2010 to 2026 (verified 2026-12-31). So changes in unknown sheens from year to year partly reflect how many reports NOAA sent: compare years with these left out. Some 2013-2016 reports are marked from the analyst's phrasing alone, and a few more from those years may be unmarked. Canada's satellite reports (ISTOP, mostly the Great Lakes and the Pacific) are not marked. Each is "possible oil", unconfirmed. Don't count one again from `bayou:noaa-slick-reports`, which has the full text, area and position. When describing what people reported, leave them out.
 - **Why a release was reported.** 40 CFR 302.6 requires anyone in charge of a facility to notify the NRC immediately on learning of a release of a CERCLA hazardous substance at or above its reportable quantity. Oil discharges in a harmful quantity, which includes a sheen (40 CFR 110.3, notice under 110.6) and pipeline, rail and vessel incidents are also reported. A report is evidence a release was called in. It is not proof the reportable quantity was exceeded, and callers report below-RQ releases too.
 - **Louisiana follow-up.** `STATE_AGENCY_NOTIFIED` and `STATE_AGENCY_REPORT_NUM` (for example `LA STATE POLICE / LDEQ`, `26-02887`) appear in `nrc-report`. Only 253 of the 1,749 Louisiana reports in 2026 carry a state report number. Most are State Police numbers in `YY-NNNNN` form, the same form as the "LSP Case #" on LDEQ release reports, so the number can tie an NRC call to the state file. In Louisiana, the discharger must also call the State Police hazmat hotline: within 1 hour for an emergency condition, regardless of amount (LAC 33:I.3915), or within 24 hours for a non-emergency release over a reportable quantity (LAC 33:I.3917). It must then file a written report with LDEQ's Single Point of Contact within 7 calendar days (LAC 33:I.3925). Find those written reports with `bayou:ldeq-edms-search` (function `Single Point of Contact (SPOC)` or `Incidents - Emergency`), searching by AI number and date. They usually carry the cause analysis and the quantity estimate the NRC call lacked.
 - Workbook quirks the script handles: a line break inside a free-text field can push the rest of the record onto a new row, and the script keeps those fragments with the report as `_CONTINUED`. One continuous-release sheet is spelled `MATERIAL_INV0LVED_CR` (with a zero). Workbooks from 1990, 2000, 2010 and 2026 share the same sheets and columns.
@@ -81,28 +82,28 @@ Use `same-year` for a first look: it needs one workbook, and 14 to 21 windows sh
 
 The script moves past any reference window that touches the four weeks after a listed Louisiana landfall, and prints which ones. Plain year-before and year-after dates fail here: Ida's year-before dates fall in Laura's aftermath, and Laura's year-after dates contain Ida.
 
-**Statewide results, `same-year` (run 2026-12-24):**
+**Statewide results, `same-year` (run 2026-12-24, rerun 2026-12-31 with the NOAA column):**
 
-| Event | Releases | Mean of reference windows (low-high) | Ratio | In a parish | Without unknown sheens |
-|---|---|---|---|---|---|
-| Ida, 2021 | 270 | 80.2 (47-112) | 3.4 | 4.1 | 2.5 |
-| Laura, 2020 | 132 | 76.9 (52-100) | 1.7 | 2.3 | 1.8 |
-| Zeta, 2020 (in Delta's aftermath) | 130 | 77.7 (51-106) | 1.7 | 2.2 | 1.6 |
-| Edouard, 2026 (60 mph) | 82 | 73.1 (42-116) | 1.1 | 0.9 | 1.0 |
-
-**The same storms, `years` (run 2026-12-24):**
-
-| Event | Reference years | Releases | Reference counts | Ratio | In a parish | Without unknown sheens |
+| Event | Releases | Mean of reference windows (low-high) | Ratio | In a parish | Without NOAA satellite | Without unknown sheens |
 |---|---|---|---|---|---|---|
-| Ida, 2021 | 2019, 2022 | 270 | 110, 105 | 2.5 | 3.6 | 2.0 |
-| Laura, 2020 | 2019, 2022 | 132 | 107, 91 | 1.3 | 1.9 | 1.5 |
+| Ida, 2021 | 270 | 80.2 (47-112) | 3.4 | 4.1 | 2.9 | 2.5 |
+| Laura, 2020 | 132 | 76.9 (52-100) | 1.7 | 2.3 | 1.8 | 1.8 |
+| Zeta, 2020 (in Delta's aftermath) | 130 | 77.7 (51-106) | 1.7 | 2.2 | 1.7 | 1.6 |
+| Edouard, 2026 (60 mph) | 82 | 73.1 (42-116) | 1.1 | 0.9 | 1.0 | 1.0 |
+
+**The same storms, `years` (run 2026-12-24, rerun 2026-12-31):**
+
+| Event | Reference years | Releases | Reference counts | Ratio | In a parish | Without NOAA satellite | Without unknown sheens |
+|---|---|---|---|---|---|---|---|
+| Ida, 2021 | 2019, 2022 | 270 | 110, 105 | 2.5 | 3.6 | 2.2 | 2.0 |
+| Laura, 2020 | 2019, 2022 | 132 | 107, 91 | 1.3 | 1.9 | 1.4 | 1.5 |
 
 **The rise is not general to every storm.** In a parish, `years`, run 2026-12-24: Ida 3.6, Zeta 2.0 (in Delta's aftermath), Laura 1.9, Barry 1.7, Claudette 1.1, Delta 1.0, Cristobal 0.7. Report the storms with no rise beside the ones with one.
 
 A separate recount of the Ida and Laura workbooks gave the same totals. The published Harvey result has not been reproduced.
 
 Reading it:
-- **Quote the row that fits the claim.** For communities, use `In a parish`. `--type FIXED` is not plants only: Ida's 67 (against 29 and 18) include about 15 utility transformers and 18 oil-field wells, lines and tank batteries, so read the `--csv` list before writing "plants". 115 of Ida's 270 releases are sheens with no known source, many seen from the air or by satellite because people were looking.
+- **Quote the row that fits the claim.** For communities, use `In a parish`. `--type FIXED` is not plants only: Ida's 67 (against 29 and 18) include about 15 utility transformers and 18 oil-field wells, lines and tank batteries, so read the `--csv` list before writing "plants". 115 of Ida's 270 releases are sheens with no known source, many seen from the air or by satellite because people were looking. 50 of the 270 are NOAA's satellite reports.
 - **A ratio inside the ordinary range is not a rise.** Compare the count with the reference high before writing "rose".
 - **One facility rarely has enough reports.** Under a reference mean of 5 the script gives no ratio. State the counts, and use the parish or `--type` result for the pattern.
 - **Storms suppress reporting.** Late calls rise too: 13% of Ida incidents were called in two or more days late, against 1% to 3% in the reference. Calls made in a later calendar year are left out of every window. Never write that few reports means few releases.

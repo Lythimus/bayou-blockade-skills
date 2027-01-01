@@ -10,6 +10,7 @@ Usage:
   clearing.py series  --zones zones.geojson --from 2024-01-01 --to 2026-12-05 [--collection s2|landsat|sentinel-1-rtc] --out series.csv
   clearing.py check   --series series.csv --zones zones.geojson [--control control] \
                       --event 2025-10-08:"Corps PJD" --event 2026-10-07:"CSW NOI dated" [--baseline-to 2026-06-30]
+  clearing.py alerts  --zones zones.geojson --from 2024-01-01 [--to DATE] [--event DATE:LABEL ...]
   clearing.py render  --zones zones.geojson --item <scene id> [--collection s2|landsat] --out scene.png
   clearing.py pair    --zones zones.geojson --before <id> --after <id> [--collection ...] --out pair.png
 
@@ -29,6 +30,10 @@ are unvalidated.
 
 Sentinel-1 radar (sentinel-1-rtc, forest zones only) sees through cloud. It keeps one orbit track and follows the
 VH/VV ratio of each zone against the control on the same pass.
+
+`alerts` is a second, independent reading: NASA's OPERA DIST-ALERT vegetation status (30 m, daily tiles from 2023),
+fetched keyless from NASA GIBS. It gives the first day by which confirmed heavy loss covered a tenth of a zone, or
+confirmed loss of any size covered half of it. Unvalidated: a pointer for a check by eye, never a finding.
 
 What it can and cannot show: canopy loss and bare ground at 10-30 m, and in marsh a fill-like surface, new open
 water or lost water. It cannot prove fill, measure grading depth or stump removal, or say who did the work, and it does not decide
@@ -77,11 +82,34 @@ ZONE_TYPES = ("forest", "marsh")
 MIN_MARSH_WIDTH_M = 60
 
 
+# OPERA DIST-ALERT vegetation status as GIBS serves it: 512-pixel palette tiles, one layer date per satellite pass.
+DIST_URL = ("https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/OPERA_L3_DIST-ALERT-HLS_Color_Index/default/"
+            "%s/31.25m/11/%d/%d.png")
+DIST_TILE = 512
+DIST_PX = 360.0 / (2560 * DIST_TILE)  # degrees, from (-180, 90)
+DIST_START = "2023-01-01"
+# The class is read from the color, not the palette index: an all-empty tile puts "no data" at index 0 and moves
+# every class up by one. Colors: gibs.earthdata.nasa.gov/colormaps/v1.3/OPERA_Vegetation_Disturbance_Status.xml
+DIST_COLORS = {(18, 18, 18): 0, (0, 85, 85): 1, (137, 127, 78): 2, (222, 224, 67): 3, (0, 136, 136): 4,
+               (228, 135, 39): 5, (224, 27, 7): 6, (119, 119, 119): 7, (221, 221, 221): 8, (0, 0, 0): None}
+# Two readings, {name: (classes, least share of the zone)}. Heavy loss alone misses clearings that the product files
+# as under half the vegetation; loss of any size over a small share picks up ordinary field and canopy change.
+DIST_READINGS = {"heavy": (("6", "8"), 0.10), "any": (("3", "6", "7", "8"), 0.50)}
+DIST_WORDS = {"heavy": "confirmed heavy loss", "any": "confirmed loss, mostly under half the vegetation,"}
+DIST_VALIDATION = "unvalidated"
+DIST_MIN_PIXELS = 9
+DIST_SETTLED_DAYS = 30  # a pass can reach the layer more than a week late, so newer days are read again
+
+
 class SourceError(Exception):
     pass
 
 
 # ---------------------------------------------------------------- geometry
+
+class NoTile(SourceError):
+    """The server has nothing at this address (HTTP 404)."""
+
 
 def polygons(geom):
     """Every polygon of a Polygon or MultiPolygon as a list of rings."""
@@ -352,6 +380,8 @@ def http_bytes(url, tries=3, timeout=120):
                 return r.read()
         except urllib.error.HTTPError as e:
             last = "HTTP %s: %s" % (e.code, e.read()[:300].decode("utf-8", "replace"))
+            if e.code == 404:
+                raise NoTile("%s (%s)" % (last, url.split("?")[0]))
             if e.code < 500:
                 break
         except (urllib.error.URLError, TimeoutError, OSError) as e:
@@ -1246,6 +1276,30 @@ def parse_event(s):
 
 # ---------------------------------------------------------------- png (decode, outline, compose)
 
+def png_unfilter(raw, stride, h, bpp):
+    rows, prev, i = [], bytearray(stride), 0
+    for _ in range(h):
+        ft = raw[i]
+        line = bytearray(raw[i + 1:i + 1 + stride])
+        i += 1 + stride
+        for x in range(stride) if ft else ():
+            a = line[x - bpp] if x >= bpp else 0
+            b = prev[x]
+            c = prev[x - bpp] if x >= bpp else 0
+            if ft == 1:
+                line[x] = (line[x] + a) & 255
+            elif ft == 2:
+                line[x] = (line[x] + b) & 255
+            elif ft == 3:
+                line[x] = (line[x] + (a + b) // 2) & 255
+            elif ft == 4:
+                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        rows.append(line)
+        prev = line
+    return rows
+
+
 def png_decode(data):
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         raise ValueError("not a PNG")
@@ -1261,28 +1315,7 @@ def png_decode(data):
             idat += chunk
         pos += 12 + n
     bpp = 3 if ctype == 2 else 4
-    raw = zlib.decompress(idat)
-    stride = w * bpp
-    rows, prev, i = [], bytearray(stride), 0
-    for _ in range(h):
-        ft = raw[i]
-        line = bytearray(raw[i + 1:i + 1 + stride])
-        i += 1 + stride
-        for x in range(stride):
-            a = line[x - bpp] if x >= bpp else 0
-            b = prev[x]
-            c = prev[x - bpp] if x >= bpp else 0
-            if ft == 1:
-                line[x] = (line[x] + a) & 255
-            elif ft == 2:
-                line[x] = (line[x] + b) & 255
-            elif ft == 3:
-                line[x] = (line[x] + (a + b) // 2) & 255
-            elif ft == 4:
-                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
-                line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
-        rows.append(line)
-        prev = line
+    rows = png_unfilter(zlib.decompress(idat), w * bpp, h, bpp)
     if bpp == 4:
         rows = [bytearray(b for j in range(0, len(r), 4) for b in r[j:j + 3]) for r in rows]
     return w, h, rows
@@ -1393,6 +1426,186 @@ def cmd_make(a):
         print("%-16s %-8s %8.1f ac  %s" % (f["properties"]["name"], f["properties"]["role"], f["properties"]["acres"],
                                            f["properties"]["source"]))
     print("wrote", a.out)
+
+
+# ---------------------------------------------------------------- DIST-ALERT status tiles
+
+def dist_today():
+    return datetime.date.today()
+
+
+def dist_classes(data):
+    """Rows of disturbance classes 0-8, None where the product has no data, from one palette PNG tile."""
+    try:
+        return read_dist_tile(data)
+    except (struct.error, zlib.error, IndexError, UnboundLocalError) as e:
+        raise SourceError("GIBS tile is damaged or cut short: %s" % e)
+
+
+def read_dist_tile(data):
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise SourceError("GIBS reply is not a PNG")
+    pos, idat, plte = 8, b"", b""
+    while pos < len(data):
+        n, typ = struct.unpack(">I4s", data[pos:pos + 8])
+        chunk = data[pos + 8:pos + 8 + n]
+        if typ == b"IHDR":
+            w, h, depth, ctype, _, _, interlace = struct.unpack(">IIBBBBB", chunk)
+            if (depth, ctype, interlace) != (8, 3, 0):
+                raise SourceError("GIBS tile is no longer an 8-bit palette PNG")
+        elif typ == b"PLTE":
+            plte = chunk
+        elif typ == b"IDAT":
+            idat += chunk
+        pos += 12 + n
+    rows = png_unfilter(zlib.decompress(idat), w, h, 1)
+    classes = {}
+    for i in set().union(*rows):
+        color = tuple(plte[3 * i:3 * i + 3])
+        if color not in DIST_COLORS:
+            raise SourceError("GIBS tile has a color outside the DIST-ALERT legend: %s" % (color,))
+        classes[i] = DIST_COLORS[color]
+    return [[classes[i] for i in r] for r in rows]
+
+
+def dist_pixels(zone):
+    """{(tile row, tile column): [(y, x), ...]} for the pixels whose centers the zone holds."""
+    geom = zone["geometry"]
+    x0, y0, x1, y1 = bbox(geom)
+    out = {}
+    for r in range(int((90 - y1) / DIST_PX), int((90 - y0) / DIST_PX) + 1):
+        for k in range(int((x0 + 180) / DIST_PX), int((x1 + 180) / DIST_PX) + 1):
+            if point_in_geom(-180 + (k + 0.5) * DIST_PX, 90 - (r + 0.5) * DIST_PX, geom):
+                out.setdefault((r // DIST_TILE, k // DIST_TILE), []).append((r % DIST_TILE, k % DIST_TILE))
+    return out
+
+
+def dist_day(day, pixels):
+    """{zone: {class: pixels}} for one day, reading each tile once. Class "none" is no data."""
+    want = {name: "|".join([day, json.dumps(sorted(px.items()))]) for name, px in pixels.items()}
+    out = {name: cache_get("dist", key) for name, key in want.items()}
+    todo = [n for n, v in out.items() if v is None]
+    tiles = {}
+    for t in sorted({t for n in todo for t in pixels[n]}):
+        try:
+            tiles[t] = dist_classes(http_bytes(DIST_URL % ((day,) + t)))
+        except NoTile:
+            tiles[t] = None
+    settled = (dist_today() - parse_date(day)).days > DIST_SETTLED_DAYS
+    for n in todo:
+        counts = {}
+        for t, px in pixels[n].items():
+            for y, x in px:
+                v = tiles[t][y][x] if tiles[t] else None
+                key = "none" if v is None else str(v)
+                counts[key] = counts.get(key, 0) + 1
+        out[n] = counts
+        if settled:
+            cache_put("dist", want[n], counts)
+    return out
+
+
+def dist_confirmed(counts, reading):
+    return sum(counts.get(k, 0) for k in DIST_READINGS[reading][0])
+
+
+def dist_first_alert(days, total):
+    """(date, reading) for the first day either reading covers enough of the zone; days is [(date, counts)], oldest
+    first. Heavy loss is named when both apply on that day."""
+    for d, counts in days:
+        for reading, (_, share) in DIST_READINGS.items():
+            if dist_confirmed(counts, reading) >= max(DIST_MIN_PIXELS, share * total):
+                return d, reading
+    return None
+
+
+def cmd_alerts(a):
+    lo, hi = parse_date(a.date_from), parse_date(a.date_to)
+    if lo < parse_date(DIST_START):
+        raise ValueError("DIST-ALERT starts %s; use --from on or after it" % DIST_START)
+    if hi < lo:
+        raise ValueError("--to is before --from")
+    zones = load_zones(a.zones)
+    events = sorted(parse_event(e) for e in (a.event or []))
+    pixels = {z["name"]: dist_pixels(z) for z in zones}
+    total = {n: sum(len(v) for v in px.values()) for n, px in pixels.items()}
+    dates = [(lo + datetime.timedelta(i)).isoformat() for i in range((hi - lo).days + 1)]
+    failed, series = {}, {z["name"]: [] for z in zones}
+
+    def one(day):
+        try:
+            return day, dist_day(day, pixels)
+        except SourceError as e:
+            failed[day] = str(e)
+            return day, None
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, a.workers)) as pool:
+        for n, (day, got) in enumerate(pool.map(one, dates), 1):
+            for name, counts in (got or {}).items():
+                if set(counts) - {"none"}:
+                    series[name].append((day, counts))
+            if n % 200 == 0:
+                print("  %d/%d days (%s)" % (n, len(dates), day), file=sys.stderr)
+
+    control = next((z["name"] for z in zones if z["role"] == "control"), None)
+    ctl_alert = dist_first_alert(series[control], total[control]) if control else None
+    ctl_days = dict(series[control]) if control else {}
+    report = {"source": "OPERA DIST-ALERT vegetation status via NASA GIBS", "from": a.date_from, "to": a.date_to,
+              "control": control, "control_alerted_by": ctl_alert and ctl_alert[0], "failed_days": sorted(failed), "zones": []}
+    print("OPERA DIST-ALERT vegetation status, %s to %s. Control: %s." % (a.date_from, a.date_to, control or "none"))
+    if DIST_VALIDATION == "unvalidated":
+        print("UNVALIDATED: a pointer, not a finding. Check every reading by eye with `pair` before using it.")
+    if events:
+        print("Events: " + "; ".join("%s %s" % (d, label) for d, label in events))
+    for z in zones:
+        name, days, n = z["name"], series[z["name"]], total[z["name"]]
+        if z["role"] == "control":
+            continue
+        first = dist_first_alert(days, n)
+        row = {"zone": name, "acres": z["acres"], "pixels": n, "days_with_data": len(days), "alerted_by": first and first[0],
+               "reading": first and first[1], "validation": DIST_VALIDATION, "share": None, "control_share": None, "at_start": False, "placement": []}
+        print("\n== %s: %d pixels of 30 m; %d of %d days have data" % (name, n, len(days), len(dates)))
+        if z["type"] == "marsh":
+            print("   UNVALIDATED here: this reading was not tested in marsh.")
+        if n < DIST_MIN_PIXELS:
+            print("   The zone is too small to alert: %d pixels, and %d are needed." % (n, DIST_MIN_PIXELS))
+        elif first:
+            when, reading = first
+            row.update(share=dist_confirmed(dict(days)[when], reading) / n, at_start=when == days[0][0],
+                       placement=place_radar(when, events))
+            line = "   ALERT: %s on %.0f%% of the zone by %s" % (DIST_WORDS[reading], 100 * row["share"], when)
+            if when in ctl_days:
+                row["control_share"] = dist_confirmed(ctl_days[when], reading) / total[control]
+                line += " (control %.0f%%)" % (100 * row["control_share"])
+            print(line + ".")
+            print("   The loss itself is older: confirmation takes several passes.")
+            if row["at_start"]:
+                print("   It was already alerted on the first day read, so it may predate %s." % a.date_from)
+            if ctl_alert:
+                print("   Caution: the control is alerted too (by %s): look for a storm, fire or drought." % ctl_alert[0])
+            for line in row["placement"]:
+                print("   - " + line)
+            print("   Latest reading %s: confirmed heavy loss on %.0f%%, any confirmed loss on %.0f%%." % (
+                (days[-1][0],) + tuple(100 * dist_confirmed(days[-1][1], r) / n for r in ("heavy", "any"))))
+        elif days:
+            print("   No confirmed alert through %s. This is not evidence that nothing was cleared." % days[-1][0])
+        else:
+            print("   No data; nothing can be said.")
+        if a.verbose:
+            prev = None
+            for d, counts in days:
+                if counts != prev:
+                    print("     %s %s" % (d, " ".join("%s:%d" % kv for kv in sorted(counts.items()))))
+                prev = counts
+        report["zones"].append(row)
+    if a.json_out:
+        with open(a.json_out, "w") as fh:
+            json.dump(report, fh, indent=1)
+        print("\nwrote", a.json_out)
+    if failed:
+        print("\n%d day%s failed at the source (%s); rerun the same command to retry only those." % (
+            len(failed), "" if len(failed) == 1 else "s", sorted(failed.items())[0][1][:120]))
+        return 2
 
 
 def cmd_zones(a):
@@ -1750,6 +1963,14 @@ def main(argv=None):
     c.add_argument("--min-days", type=int, default=10)
     c.add_argument("--json-out")
     c.add_argument("--verbose", action="store_true")
+    d = sub.add_parser("alerts")
+    d.add_argument("--zones", required=True)
+    d.add_argument("--from", dest="date_from", default=DIST_START)
+    d.add_argument("--to", dest="date_to", default=datetime.date.today().isoformat())
+    d.add_argument("--event", action="append")
+    d.add_argument("--workers", type=int, default=6, help="parallel requests (be polite: 6 or fewer)")
+    d.add_argument("--json-out")
+    d.add_argument("--verbose", action="store_true", help="print the class counts each time they change")
     for name in ("render", "pair"):
         r = sub.add_parser(name)
         r.add_argument("--zones", required=True)
@@ -1765,7 +1986,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     try:
         return {"make": cmd_make, "zones": cmd_zones, "scenes": cmd_scenes, "series": cmd_series,
-                "check": cmd_check, "render": cmd_render, "pair": cmd_pair}[a.cmd](a) or 0
+                "check": cmd_check, "alerts": cmd_alerts, "render": cmd_render, "pair": cmd_pair}[a.cmd](a) or 0
     except SourceError as e:
         print("source failed: %s" % e, file=sys.stderr)
         return 2

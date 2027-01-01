@@ -242,9 +242,9 @@ def render(state, results, until, replay):
             "- What a confidential negotiation is about (R.S. 44:22, 44:22.1, 44:22.2): the `negotiations` source shows "
             "only that one exists, its code name and date. Also confidential FastLane records beyond parish and amount, "
             "and bonds an issuer hasn't sent to the State Bond Commission.",
-            "- Sources not in this watch (`watch.py sources` lists them), and sources no adapter reads: Corps New "
-            "Orleans District notices and eClerks land records (browser only), and new LPSC dockets (only dockets added "
-            "with --docket are followed). OCM status reports "
+            "- Sources not in this watch (`watch.py sources` lists them), and sources no adapter reads: eClerks "
+            "land records (searched by hand). `corps-permits` shows that a Corps notice was published, not its text or comment "
+            "deadline, and `lpsc-new` lists new LPSC dockets but follows filings only for those added with --docket. OCM status reports "
             "(`ocm-status`) never list a state-concern CUP that is still under review.", ""]
     return "\n".join(out)
 
@@ -269,7 +269,7 @@ def cmd_add(a):
     bad = [d for d in (a.docket or []) if not d.strip().isdigit()]
     if bad:
         sys.exit("--docket takes the LPSC portal's numeric docketId (DocketDetails?docketId=N), not %s. The portal's "
-                 "search is broken; find the id in a link to the docket (bayou:lpsc-dockets, 'Finding a docketId')."
+                 "search is broken; find the id with lpsc_docket.py new (bayou:lpsc-dockets, 'Finding a docketId')."
                  % ", ".join(bad))
     for key, vals in (("terms", a.term), ("parishes", a.parish), ("ais", a.ai), ("bills", bills),
                       ("dockets", a.docket), ("sources", a.source)):

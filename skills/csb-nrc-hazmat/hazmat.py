@@ -369,6 +369,12 @@ def download_year(y, url, size, iso, raw):
 def ensure_years(years, refresh, yes):
     todo = plan_years(years, refresh)
     guard(todo, yes)
+    if todo:
+        try:
+            import openpyxl  # noqa: F401
+        except ImportError:
+            die("reading NRC workbooks needs openpyxl; run with: "
+                "uv run -q --no-project --with openpyxl python -I hazmat.py ...")
     for t in todo:
         download_year(*t)
 
@@ -398,6 +404,21 @@ def iso_dt(v):
 
 UPDATE_RE = re.compile(r"(?:UPDATE|CORRECTION|FOLLOW[- ]?UP)S?\s+(?:TO|FOR|OF)\s+(?:THE\s+)?(?:NRC\s*)?"
                        r"(?:INCIDENT\s*)?(?:REPORT\s*)?(?:NO\.?|NUMBER|#)?\s*(\d{6,8})", re.I)
+
+
+# NOAA analysts send the slicks they see in satellite images to the NRC. The wording varies: the whole report, its
+# heading, or only its stock first sentence. Canada's reports ("IMAGE DATE / DATE DE L'IMAGE") do not match.
+NOAA_RE = re.compile(
+    # Titles and set phrases, with the NRC operators' misspellings.
+    r"NESDIS|\bNEDIS\b|\bMPSRS?\b|MARINE\s+POLLUTION\s*S\w+ANCE\b|MARINE SURVEILLANCE REPORT|"
+    r"NOAA (?:MARINE )?SATELLITE (?:IMAGE(?:RY)? |SURVEILLANCE )?REPORT|NOAA POLLUTION REPORT|FROM NOAA EMAIL|"
+    r"^\s*IMAGE DATE:|SATELLITE (?:AND )?OBSERVATION DATE|\bOIL (?:ANOMALY |SLICK )?WAS OBSERVED IN SATELLITE IMAGERY|"
+    r"\b(?:DETECTED|SEEN|OBSERVED) IN (?:THIS )?SATELLITE IMAGE(?:RY)?\b|"
+    r"\A\W*(?:RECENT )?SATELLITE (?:ANALYSIS|IMAGE(?:RY)?)\b|"
+    # Many 2013-2016 reports are the analyst's text alone; analysts, unlike callers, write this way.
+    r"(?:POSSIBLE|SUSPECTED) (?:AREA OF )?OIL\b[\s\S]*\bANOMAL(?:Y|IES)\b|"
+    r"\bAREAS? OF (?:POSSIBLE|SUSPECTED) OIL\b|\bSUSPECTED AREAS? OF OIL\b|\bSLICK IS SEEN AS\b|"
+    r"\b(?:SLICK|SHEEN) (?:IS|WAS) SEEN EXTENDING\b", re.I | re.M)
 
 
 def summarize(seq, rec, year):
@@ -436,6 +457,7 @@ def summarize(seq, rec, year):
         "lat": round(lat, 5) if lat else None, "lon": round(lon, 5) if lon else None,
         "description": desc,
         "update_of": int(upd.group(1)) if upd else None,
+        "noaa_satellite": bool(NOAA_RE.search(desc)),
         "materials": mats,
         "medium": d.get("MEDIUM_DESC"), "body_of_water": d.get("BODY_OF_WATER"),
         "injured": d.get("NUMBER_INJURED"), "hospitalized": d.get("NUMBER_HOSPITALIZED"),
@@ -515,7 +537,8 @@ def filters_desc(a):
 def write_nrc_csv(path, rows):
     cols = ["seqnos", "year", "received", "incident_date", "type", "cause", "potential", "company",
             "address", "city", "county", "state", "lat", "lon", "medium", "body_of_water", "injured",
-            "hospitalized", "fatalities", "evacuated", "update_of", "materials", "description"]
+            "hospitalized", "fatalities", "evacuated", "update_of", "noaa_satellite", "materials",
+            "description"]
     with open(path, "w", newline="", encoding="utf8") as fh:
         w = csv.writer(fh)
         w.writerow(cols)
@@ -538,6 +561,7 @@ def cmd_nrc(a):
             "; %d matches lacked coordinates" % no_coords if no_coords else ""), 3)
     return {"filters": filters_desc(a), "count": len(rows), "rows": rows, "no_coords_skipped": no_coords,
             "updates": sum(1 for r in rows if r["update_of"]), "potential": sum(1 for r in rows if r["potential"]),
+            "noaa_satellite": sum(r["noaa_satellite"] for r in rows),
             "csv": a.csv, "vintage": nrc_vintage(years), "note": NRC_NOTE}
 
 
@@ -563,7 +587,10 @@ def cmd_nrc_summary(a):
         tot["with_injury"] += bool(r.get("injured"))
         tot["with_evacuation"] += bool(r.get("evacuated"))
         tot["reached_water"] += any(m.get("reached_water") == "YES" for m in r["materials"])
+    sheens = [r for r in rows if r["type"] == "UNKNOWN SHEEN"]
     return {"filters": filters_desc(a), "count": len(rows), "updates": sum(1 for r in rows if r["update_of"]),
+            "noaa_satellite": sum(r["noaa_satellite"] for r in rows), "unknown_sheens": len(sheens),
+            "noaa_unknown_sheens": sum(r["noaa_satellite"] for r in sheens),
             "potential": sum(1 for r in rows if r["potential"]), "no_coords_skipped": no_coords,
             # Company keeps a long tail: one-off spellings are how aliases get found.
             "by": {k: v.most_common({"company": 60, "material": 25, "cause": 15}.get(k)) for k, v in by.items()},
@@ -601,7 +628,8 @@ STORM_NOTE = ("Counts are initial reports by incident date, with follow-ups fold
               "not amounts, and most callers gave none. A storm also suppresses reporting (evacuated staff, no "
               "phones, no overflights), so the count is what was called in, not what was released, and a low ratio "
               "does not show that little was released. Overflights and satellite "
-              "passes add sheens with no known source after a storm; 'Without unknown sheens' leaves those out.")
+              "passes add sheens with no known source after a storm; 'Without unknown sheens' leaves those out, and "
+              "'Without NOAA satellite' leaves out NOAA's own reports from satellite images.")
 
 
 def find_storm(spec):
@@ -758,6 +786,7 @@ def cmd_nrc_storm(a):
         return {"label": label, "storm": n, "refs": counts, "ref_mean": round(mean, 1) if counts else None,
                 "ratio": round(n / mean, 1) if counts and mean >= MIN_REF else None}
     table = [line("All releases", lambda r: True),
+             line("Without NOAA satellite", lambda r: not r["noaa_satellite"]),
              line("Without unknown sheens", lambda r: r["type"] != "UNKNOWN SHEEN")]
     if la and not a.county:
         table += [line("In a parish", in_parish), line("Offshore or no parish given", lambda r: not in_parish(r))]
@@ -1081,6 +1110,8 @@ def show_nrc_row(r, long=False):
         flags.append("POTENTIAL")
     if r["update_of"]:
         flags.append("update of %s" % r["update_of"])
+    if r["noaa_satellite"]:
+        flags.append("NOAA satellite report")
     if r.get("calltype") and r["calltype"] != "INC":
         flags.append(r["calltype"])
     harm = ", ".join("%s %s" % (r[k], k) for k in ("injured", "hospitalized", "fatalities", "evacuated")
@@ -1166,6 +1197,8 @@ def show(cmd, r):
         if r["count"]:
             print("  of which: updates or corrections to an earlier report %d; potential, no confirmed release %d"
                   % (r["updates"], r["potential"]))
+            if r["noaa_satellite"]:
+                print("  %d are NOAA satellite reports of possible oil, not calls from people" % r["noaa_satellite"])
             if r.get("no_coords_skipped"):
                 print("  %d otherwise-matching reports had no coordinates and were left out of the radius search"
                       % r["no_coords_skipped"])
@@ -1183,6 +1216,9 @@ def show(cmd, r):
     if cmd == "nrc-summary":
         print("NRC reports matching %s: %d (%d updates, %d potential)" % (r["filters"], r["count"], r["updates"],
                                                                           r["potential"]))
+        if r["noaa_satellite"]:
+            print("NOAA satellite reports of possible oil, not calls from people: %d, including %d of the %d unknown "
+                  "sheens" % (r["noaa_satellite"], r["noaa_unknown_sheens"], r["unknown_sheens"]))
         t = r["totals"]
         print("Reported harm (caller's figures): %d injured, %d hospitalized, %d fatalities, %d evacuated; "
               "%d reports with injuries, %d with evacuations, %d with material reaching water"

@@ -1,6 +1,6 @@
 ---
 name: lpsc-dockets
-description: Louisiana Public Service Commission dockets. Gets docket metadata, lists every filing with its files, downloads public filings (testimony, briefs, orders) and greps their text, by docketId with no browser. Use for Entergy, Cleco or SWEPCO certification, rate, large-load and IRP dockets.
+description: Louisiana Public Service Commission dockets. Finds newly opened dockets, gets docket metadata, lists every filing with its files, downloads public filings (testimony, briefs, orders) and greps their text, by docketId with no browser. Use for Entergy, Cleco or SWEPCO certification, rate, large-load and IRP dockets.
 allowed-tools: WebFetch, Bash, AskUserQuestion
 metadata:
   freshness-cadence: "quarterly"
@@ -144,7 +144,15 @@ https://lpscpubvalence.lpsc.louisiana.gov/portal/PSC/DocketDetails?docketId=DOCK
 >
 > The Service List grid uses `Docket_ServiceList` the same way (untested).
 >
-> **Finding a docketId without the broken search:** docketIds often appear in third-party citations, news, or prior research notes (e.g. an LPSC link of the form `…DocketDetails?docketId=32689`). **Confirmed docketIds:** U-37425 = `32146` (Meta single-customer generation/transmission settlement); U-37853 = `32689` ("construct Waterford 6 + Westlake Power Station, cost recovery," Entergy LA, opened 02/24/2026).
+> **New dockets (verified 2026-12-28, when the three searches still failed).** docketIds rise with the opening date, so the script finds new dockets by reading the ids in order:
+>
+> ```bash
+> python3 -I "$S" new --since 2026-12-01 [--until YYYY-MM-DD] [--json]
+> ```
+>
+> The first run reads every id since 32689 (opened 2026-02-24), about two minutes; dockets are then cached in `~/.cache/bayou/lpsc-dockets`, and later runs read only the empty slots and the ids past the newest. Cached fields are as first read, so use `info` for a docket's current status and parties. For dockets opened earlier, pass `--from-id` with a lower docketId. Empty slots are retried every run because the portal fills some months later. Skipped docket numbers are printed as gaps.
+>
+> **Finding a docketId without the broken search:** for a docket opened since 2026-02-24, `new --since 2026-02-24` lists the number beside its docketId. Older docketIds often appear in third-party citations, news, or prior research notes (e.g. an LPSC link of the form `…DocketDetails?docketId=32689`). **Confirmed docketIds:** U-37425 = `32146` (Meta single-customer generation/transmission settlement); U-37853 = `32689` ("construct Waterford 6 + Westlake Power Station, cost recovery," Entergy LA, opened 02/24/2026).
 
 ---
 
@@ -152,7 +160,9 @@ https://lpscpubvalence.lpsc.louisiana.gov/portal/PSC/DocketDetails?docketId=DOCK
 
 - `U-XXXXX` — general utility dockets (largest category)
 - `R-XXXXX` — rulemaking dockets
-- `T-XXXXX` — telecommunications dockets
+- `T-XXXXX` — motor-carrier dockets (certificates, insurance, violations)
+- `S-XXXXX` — letters of non-opposition, ownership changes, telecom agreements
+- `X-XXXXX` — Commission investigations and informational dockets
 - `C-XXXXX` — complaints
 
 Example LPSC dockets relevant to utility/energy regulation:

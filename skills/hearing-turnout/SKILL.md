@@ -5,7 +5,7 @@ argument-hint: <public notice path or URL> [--parish <name> | --lat <lat> --lon 
 allowed-tools: Bash, Read, Write, Glob, Grep, AskUserQuestion, Skill, WebFetch
 metadata:
   freshness-cadence: "annual"
-  freshness-watch: "LDEQ public-notice page; the hearing and extension rules cited per permit type"
+  freshness-watch: "LDEQ public-notice page; the hearing and extension rules cited per permit type; the full article behind the invitation-call figures (message-frame E-29), read only as an abstract"
   freshness-sources: "ACS 5-year | annual | 2020-2024 | 2026-12; La. R.S. (acts of each regular session) | session | 2026 RS | 2027-08-01"
 ---
 
@@ -134,6 +134,14 @@ Write `<slug>-turnout.md` with:
    date, time, place and ask. Update it first, then draft from it. To choose channels and budget
    (doors, text, route mail, signs, the paper, paid social, a petition) and recruit earlier commenters, read
    `${CLAUDE_PLUGIN_ROOT}/references/outreach-channels.md`.
+5. **Personal invitations.** After the notice and flyers go out, have volunteers phone or visit the people from item 1
+   and anyone who already signed, commented or joined, and ask each one to come. The evidence is
+   thin, so plan it as worth trying, not as a forecast. In the one experiment found on invitation calls to a civic meeting,
+   8.3% of 108 people called came, against 4.7% of 169 not called: about 9 people against 8, too few to rule out chance.
+   Door-knocking for a UK citizens' assembly added 0.83 points to sign-ups. Both are in
+   `${CLAUDE_PLUGIN_ROOT}/skills/message-frame/frames.md` (E-29, E-30). Expect most people called not to come, so
+   call many. Keep a count of who was called and who came: that is the campaign's own test
+   (`bayou:message-frame` Step 6). Volunteers dial by hand, no robocalls or autodialed texts, and drop anyone who asks.
 
 ## Step 5: Hand back
 

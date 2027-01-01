@@ -186,6 +186,8 @@ Options: `--types hl,gt,gd,lng,gravity,typer|all` (default `hl,gt`), `--state` (
 
 Operators must report pipeline incidents and accidents to the National Response Center by telephone (49 CFR 191.5, 195.52). NRC posts each call in its yearly FOIA workbooks, including the PHMSA 48-hour updates. `bayou:csb-nrc-hazmat nrc --state LA --county "<parish>" --type PIPELINE [--company "<operator>"]` returns them with the caller's narrative, and updates are flagged `update of <SEQNOS>`. NRC data is the operator's initial report, so use PHMSA's incident records for final figures.
 
+For a line on the coast or offshore, `bayou:noaa-slick-reports` lists possible oil slicks NOAA analysts saw in satellite images near it, and any NRC report they tied to one.
+
 ### Current NPMS mapping (user-solved CAPTCHA)
 
 The BTS layers in Source 1 date from 2020. For current NPMS lines, operator contacts or a county view, the user opens `https://pvnpms.phmsa.dot.gov/PublicViewer/` in their own browser and solves the reCAPTCHA. Claude can then read what the user's tab shows, but never solves the CAPTCHA and never sends WebFetch to the viewer.

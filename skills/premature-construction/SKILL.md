@@ -1,11 +1,11 @@
 ---
 name: premature-construction
 description: "Use when a site may have been cleared or marsh filled before its permits (a stormwater NOI, wetland determination or pending CUP but no fill permit): satellite time series against a control, dated among the permit dates."
-argument-hint: make --add NAME=FILE ... --control NAME [--marsh NAME --corridor NAME=WIDTH_M] | series --zones FILE --from DATE [--collection landsat|sentinel-1-rtc] | check --series CSV --event DATE:LABEL | pair --before ID --after ID
+argument-hint: make --add NAME=FILE ... --control NAME [--marsh NAME --corridor NAME=WIDTH_M] | series --zones FILE --from DATE [--collection landsat|sentinel-1-rtc] | check --series CSV --event DATE:LABEL | alerts --zones FILE --from DATE --event DATE:LABEL | pair --before ID --after ID
 allowed-tools: Bash, Read, AskUserQuestion, Skill
 metadata:
   freshness-cadence: "semiannual"
-  freshness-watch: "Planetary Computer STAC search and data API (item/statistics with expression, categorical, histogram_bins; item/bbox PNG); sentinel-2-l2a s2:processing_baseline and the -1000 offset; landsat-c2-l2 raster:bands scale/offset and asset keys (red, nir08, swir22, qa_pixel); marsh mode: sentinel-2-l2a B03, B11, B12 and SCL class 2, ';'-joined multi-expression item/statistics calls with where() and abs() and their 384-character expression limit; sentinel-1-rtc STAC fields (sat:orbit_state, sat:relative_orbit) and vv/vh item/statistics (linear power, valid_pixels); 33 CFR 323.2(d) and 323.4 text; LDEQ LAR100000 Part I.B.3 48-hour authorization"
+  freshness-watch: "Planetary Computer STAC search and data API (item/statistics with expression, categorical, histogram_bins; item/bbox PNG); sentinel-2-l2a s2:processing_baseline and the -1000 offset; landsat-c2-l2 raster:bands scale/offset and asset keys (red, nir08, swir22, qa_pixel); marsh mode: sentinel-2-l2a B03, B11, B12 and SCL class 2, ';'-joined multi-expression item/statistics calls with where() and abs() and their 384-character expression limit; sentinel-1-rtc STAC fields (sat:orbit_state, sat:relative_orbit) and vv/vh item/statistics (linear power, valid_pixels); NASA GIBS WMTS layer OPERA_L3_DIST-ALERT-HLS_Color_Index (set 31.25m, level 11, palette PNG, class colors); 33 CFR 323.2(d) and 323.4 text; LDEQ LAR100000 Part I.B.3 48-hour authorization"
   freshness-sources: "LDEQ LAR100000 construction stormwater general permit | 5y | 2024 reissue (old coverage carried to 2025-03-28) | 2029-10; 33 CFR Parts 323, 326, 331 | irregular | eCFR current 2026-12-03 | -"
   freshness-verified: "2026-12-05"
 ---
@@ -52,6 +52,9 @@ python3 -I "$C" series --zones zones.geojson --collection sentinel-1-rtc --from 
 # 3. Check against the permit dates.
 python3 -I "$C" check --series series.csv --zones zones.geojson \
     --event 2025-10-08:"Corps PJD" --event 2026-10-07:"CSW NOI dated" --event 2027-02-15:"NOI planned start"
+
+# 3b. Second opinion, 2023 on: NASA's disturbance alerts over the same zones. UNVALIDATED: check every reading by eye.
+python3 -I "$C" alerts --zones zones.geojson --from 2024-01-01 --event 2025-10-08:"Corps PJD"
 
 # 4. Evidence: dated before/after crops with the zones outlined (control in white).
 python3 -I "$C" pair --zones zones.geojson --before <scene id> --after <scene id> --out pair.png
@@ -228,6 +231,26 @@ pixel meaningless, and only zone averages are used. Its tier is under [Validatio
 - **Dates are UTC.** The ascending pass is near 00:00 UTC, the evening of the day before in Louisiana. Allow a day either
   side of a permit date.
 - **Confirm by eye with `pair`** on the clear Sentinel-2 scenes around the flag; `pair` and `render` do not draw radar.
+
+## DIST-ALERT second opinion
+
+`alerts` reads NASA's OPERA DIST-ALERT vegetation status (30 m, 2023 on, from Landsat and Sentinel-2) over the same zones,
+with no key. It is made by a different method from `check`, so agreement between the two is worth reporting to the user.
+
+- **UNVALIDATED: check every reading by eye.** It failed its first test (see [Validation status](#validation-status)). Before
+  using an alert, run `pair` on clear Sentinel-2 scenes from before and after its date and look. Never cite an alert alone,
+  and tell the user that it was machine-read and whether the crops bear it out.
+- **Two readings.** "Confirmed heavy loss" is loss of half the vegetation or more, on at least 10% of the zone. "Confirmed
+  loss, mostly under half the vegetation" is loss of any size, on at least half the zone. The first day either is met is
+  printed. Unconfirmed detections are ignored, because single ones are often cloud errors.
+- **"By", never "after".** Confirmation takes several passes, so the loss is older than the alert. An alert can place a
+  change before a permit but cannot show it came after one. Take the start of the window from Sentinel-2.
+- **No alert means nothing.** It is not evidence that a site was untouched.
+- **It gives no cause.** Storms, fire, a shifted cane harvest and ordinary change in open fields also set it off. Keep
+  cropland out of the zones, include a control, and read the caution line if the control is alerted too.
+- **Not tested in marsh.** Marsh zones are read, with a warning.
+- Days over 30 days old are cached. Four years over one zone took a few minutes the first time.
+- By hand: the same layer is in NASA Worldview (<https://worldview.earthdata.nasa.gov>).
 
 ## What a change can mean
 
@@ -492,10 +515,28 @@ All three flags stay UNVALIDATED. Run 2026-12-21; the results are under **Last r
     cell that date was four months after the clearing. Radar now prints only a "by" date. The flag rule did not change.
   - A new rule needs new test cells: these are used.
 
+**OPERA DIST-ALERT as a second check (forest zones).** Tier: failed. `alerts` is UNVALIDATED; the result is below.
+
+- **Pass rule** (written 2026-12-28, before any alert tile over the test cells was read). A 40-acre cell is alerted on the
+  first day when confirmed loss of 50% or more covers at least 10% of its pixels. Every clearing that Sentinel-2 dates to
+  2023 or later (onset window up to 120 days, at least half the cell) must be alerted after its `onset_after` date and
+  within 60 days of its `first_seen` date, and none of 12 quiet cells may be alerted.
+- **Result** (2026-12-28, daily layer 2023-01-01 to 2026-12-20): **FAIL.**
+  - **Clearings: FAIL.** Three of five pine cells were alerted in time, 8, 15 and 34 days after Sentinel-2's `first_seen`.
+    Two neighbouring cells cleared in July-August 2023 never were. The radar test missed the same two.
+  - **Quiet cells: PASS.** No alert on six pine and six Atchafalaya cells.
+  - Outside the rule, 3 of 95 more quiet cells were alerted. On Sentinel-2 crops two are real partial clearings and one is
+    open field with no visible forest cut.
+- **Why it missed** (post hoc): the layer did mark both missed cells as confirmed loss, on 95% and 87% of their pixels, but
+  almost all of it in the "under 50%" class, which the rule ignored.
+- **What `alerts` uses now** (2026-12-28, chosen after seeing these results, so not a test): the frozen reading, plus confirmed
+  loss of any size over at least half the zone. On the same used cells, through 2026-11-20, it reports all five clearings, 7
+  to 32 days after Sentinel-2, and alerts on 7 of 107 quiet cells. Of those seven, two are real partial clearings, one is
+  open field, and four were not looked at.
+- To validate it, freeze this rule and run it on new cells: these are used.
+
 ## Not built
 
-- No automatic disturbance alerts (NASA OPERA DIST-ALERT, GLAD) are read; they would be a useful second
-  opinion at 30 m but need an Earthdata or Global Forest Watch key.
 - No campaign-watch adapter yet: rerun `series` and `check` after each clear week during buildout (the
   cache makes reruns cheap).
 - Radar in marsh: it needs a water-level control (gauge or tide at each pass) that does not exist yet. See
